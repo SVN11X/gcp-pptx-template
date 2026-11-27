@@ -65,6 +65,10 @@ Generados específicamente para este repositorio como fondos libres de marcas co
 - `assets/photos/bg-infraestructura-cloud-limpia.png` (centro de datos moderno luminoso)
 - `assets/photos/bg-portada-oscura-geometrica.png` (fondo oscuro `#1F1F1F` con acentos geométricos sutiles)
 
+### C. Fotografías capturadas de fuentes abiertas (`assets/photos/collected/`)
+
+Capturadas mediante [`scripts/fetch_gcp_images.py`](scripts/fetch_gcp_images.py) desde APIs públicas con verificación automática de licencia abierta compatible con uso comercial (`CC0`, `CC BY`, `CC BY-SA`). Cada archivo conserva su autor, enlace original y licencia exacta en [`assets/photos/manifest.json`](assets/photos/manifest.json) y [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md).
+
 ---
 
 ## 5. Marcos de comunicación ejecutiva y narrativa visual

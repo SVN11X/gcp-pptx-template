@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -14,9 +15,11 @@ MS_CATALOG_PATH = ROOT / "assets" / "icons" / "material-symbols" / "catalog.json
 MS_CODEPOINTS_PATH = ROOT / "assets" / "icons" / "material-symbols" / "material-symbols-outlined.codepoints"
 BRAND_TOKENS_PATH = ROOT / "brand-kit" / "brand-tokens.json"
 PROMPT_PATH = ROOT / "ai" / "prompt-arquitecto-narrativo.md"
+IMAGES_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
+FETCH_SCRIPT_PATH = ROOT / "scripts" / "fetch_gcp_images.py"
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.0.0"}
+SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.1.0"}
 
 TOOLS = [
     {
@@ -75,6 +78,33 @@ TOOLS = [
         "name": "get_narrative_prompt",
         "description": "Devuelve el prompt completo de 4 fases (Diagnóstico -> Plano -> Construcción -> Auditoría QA) preconfigurado para presentaciones GCP.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "list_repository_images",
+        "description": "Lista todas las imágenes y fondos disponibles en assets/photos/manifest.json con autor, licencia y dimensiones.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "group": {
+                    "type": "string",
+                    "description": "Filtro opcional: editorial_backgrounds, collected_open_web o unsplash_reference (vacío para todo).",
+                    "default": "",
+                }
+            },
+        },
+    },
+    {
+        "name": "search_open_images",
+        "description": "Busca en vivo imágenes con licencia abierta comercial (Wikimedia Commons u Openverse) y devuelve candidatos con comando para descargar.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Consulta en inglés (ej. 'Google Data Center' o 'minimalist white architecture')."},
+                "provider": {"type": "string", "enum": ["wikimedia", "openverse"], "default": "wikimedia"},
+                "limit": {"type": "integer", "default": 5},
+            },
+            "required": ["query"],
+        },
     },
 ]
 
@@ -198,6 +228,36 @@ def tool_get_narrative_prompt() -> dict[str, Any]:
     return {"prompt_markdown": PROMPT_PATH.read_text(encoding="utf-8")}
 
 
+def tool_list_repository_images(group: str = "") -> dict[str, Any]:
+    manifest = _load_json(IMAGES_MANIFEST_PATH)
+    valid_groups = ("editorial_backgrounds", "collected_open_web", "unsplash_reference")
+    if group in valid_groups:
+        return {group: manifest.get(group, [])}
+    return {
+        "editorial_backgrounds": manifest.get("editorial_backgrounds", []),
+        "collected_open_web": manifest.get("collected_open_web", []),
+        "unsplash_reference": manifest.get("unsplash_reference", []),
+    }
+
+
+def tool_search_open_images(query: str, provider: str = "wikimedia", limit: int = 5) -> dict[str, Any]:
+    if not FETCH_SCRIPT_PATH.exists():
+        raise FileNotFoundError(f"No se encontro {FETCH_SCRIPT_PATH}")
+    spec = importlib.util.spec_from_file_location("fetch_gcp_images", FETCH_SCRIPT_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("No se pudo cargar scripts/fetch_gcp_images.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cap = max(1, min(limit, 10))
+    candidates = mod.search_candidates(provider, query, limit=cap, min_width=1200)
+    return {
+        "query": query,
+        "provider": provider,
+        "candidates": candidates,
+        "capture_command": f'python scripts/fetch_gcp_images.py --provider {provider} --query "{query}" --limit {cap}',
+    }
+
+
 def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
     method = req.get("method")
     req_id = req.get("id")
@@ -230,6 +290,14 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                 payload = tool_get_slide_steering(int(args.get("slide_number", 0)))
             elif name == "get_narrative_prompt":
                 payload = tool_get_narrative_prompt()
+            elif name == "list_repository_images":
+                payload = tool_list_repository_images(str(args.get("group", "")))
+            elif name == "search_open_images":
+                payload = tool_search_open_images(
+                    str(args.get("query", "")),
+                    str(args.get("provider", "wikimedia")),
+                    int(args.get("limit", 5)),
+                )
             else:
                 return {
                     "jsonrpc": "2.0",

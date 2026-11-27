@@ -11,6 +11,8 @@ Este directorio incluye un servidor **Model Context Protocol (MCP)** local en Py
 | `get_brand_tokens()` | Entrega `brand-kit/brand-tokens.json` (12 colores PowerPoint, 9 zonas de diagramas, tipografías, reglas narrativas). |
 | `get_slide_steering(slide_number)` | Devuelve las reglas de *Note steering* y Diccionario para una lámina (1–8) o todas (`0`). |
 | `get_narrative_prompt()` | Entrega el prompt completo de 4 fases (`ai/prompt-arquitecto-narrativo.md`). |
+| `list_repository_images(group)` | Lista los fondos editoriales, referencias Unsplash y fotos abiertas en `assets/photos/manifest.json` con autor y licencia. |
+| `search_open_images(query, provider, limit)` | Busca en vivo imágenes abiertas (Wikimedia Commons u Openverse) y entrega los comandos de captura con `scripts/fetch_gcp_images.py`. |
 
 ## Prueba rápida local
 

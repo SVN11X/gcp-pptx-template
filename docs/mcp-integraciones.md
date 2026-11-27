@@ -8,7 +8,7 @@ El **Model Context Protocol (MCP)** permite conectar asistentes de IA (**Claude 
 
 | Servidor MCP | Tipo | Fuente / Endpoint | Cuándo usarlo |
 | :--- | :--- | :--- | :--- |
-| **`gcp-pptx-brand-kit`** *(incluido)* | Local (Python stdio, sin dependencias) | [`mcp/server.py`](../mcp/server.py) | Consultar al instante iconos GCP 2026, 97 Material Symbols, los 12 tokens de color, *Note steering* y el prompt de 4 fases. |
+| **`gcp-pptx-brand-kit`** *(incluido)* | Local (Python stdio, sin dependencias) | [`mcp/server.py`](../mcp/server.py) | Consultar al instante iconos GCP 2026, 97 Material Symbols, los 12 tokens de color, *Note steering*, el prompt de 4 fases e imágenes abiertas (`list_repository_images`, `search_open_images`). |
 | **Google Developer Knowledge MCP** | Remoto oficial (HTTP + API Key) | `https://developerknowledge.googleapis.com/mcp` | Verificar precios, arquitectura y documentación oficial actualizada de Google Cloud sin alucinar APIs ni nombres. |
 | **Google Cloud MCP (Cloud Run, GKE, SecOps)** | Remoto oficial Google Cloud | Documentación oficial de Google Cloud MCP | Inspeccionar recursos reales si presentas una arquitectura existente (requiere IAM `roles/mcp.toolUser`). |
 | **`Office-PowerPoint-MCP-Server`** | Local abierto (`python-pptx`) | [`GongRzhe/Office-PowerPoint-MCP-Server`](https://github.com/GongRzhe/Office-PowerPoint-MCP-Server) | Editar o generar archivos `.pptx` por lotes sin necesidad de tener Microsoft PowerPoint abierto. |

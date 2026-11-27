@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0.0",
+  "collector_script": "scripts/fetch_gcp_images.py",
+  "editorial_backgrounds": [
+    {
+      "path": "assets/photos/bg-portada-clara-arquitectura.png",
+      "title": "Portada clara: arquitectura minimalista blanca",
+      "author": "Generado para gcp-pptx-template",
+      "license": "MIT (activo original del repositorio)",
+      "license_url": "LICENSE",
+      "source_url": "https://github.com/SVN11X/gcp-pptx-template",
+      "width": 1376,
+      "height": 768,
+      "sha256": "ab09b06530ea988f9a0167f57a523ae1547280d54d412b89d4dcda368eb0a256",
+      "trademark_note": "Libre de marcas comerciales de terceros."
+    },
+    {
+      "path": "assets/photos/bg-gradiente-azul-material.png",
+      "title": "Fondo limpio Material Design (azul #4285F4 y verde #34A853)",
+      "author": "Generado para gcp-pptx-template",
+      "license": "MIT (activo original del repositorio)",
+      "license_url": "LICENSE",
+      "source_url": "https://github.com/SVN11X/gcp-pptx-template",
+      "width": 1376,
+      "height": 768,
+      "sha256": "f23251d8f164d3060023d761c039ee5e20f79c8b29b96c1db662b3ede05bfb0c",
+      "trademark_note": "Libre de marcas comerciales de terceros."
+    },
+    {
+      "path": "assets/photos/bg-infraestructura-cloud-limpia.png",
+      "title": "Centro de datos moderno luminoso (estética cloud)",
+      "author": "Generado para gcp-pptx-template",
+      "license": "MIT (activo original del repositorio)",
+      "license_url": "LICENSE",
+      "source_url": "https://github.com/SVN11X/gcp-pptx-template",
+      "width": 1376,
+      "height": 768,
+      "sha256": "4af211e87fad72d5e0939980f1594601d00490c1882ff51de22fb051c01e435b",
+      "trademark_note": "Libre de marcas comerciales de terceros."
+    },
+    {
+      "path": "assets/photos/bg-portada-oscura-geometrica.png",
+      "title": "Portada oscura geométrica (#1F1F1F)",
+      "author": "Generado para gcp-pptx-template",
+      "license": "MIT (activo original del repositorio)",
+      "license_url": "LICENSE",
+      "source_url": "https://github.com/SVN11X/gcp-pptx-template",
+      "width": 1376,
+      "height": 768,
+      "sha256": "96e7a08b5ac41edec687951f328ff2962697963945b6be31f51c47015b796518",
+      "trademark_note": "Usar solo con logotipos blancos invertidos."
+    }
+  ],
+  "unsplash_reference": [
+    {
+      "path": "assets/photos/ref-pizarra-arquitectura-gcp.jpg",
+      "title": "Referencia visual: pizarra con imanes de arquitectura legacy GCP",
+      "author": "Unsplash (autor no especificado)",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/",
+      "width": 682,
+      "height": 1024,
+      "sha256": "52dc258676461ba6be6a4f68e30a979228296771a5fcbd9ea1a4c6d0dc97959e",
+      "trademark_note": "Muestra nombres e iconos legacy de Google Cloud."
+    },
+    {
+      "path": "assets/photos/ref-logo-gcp-oscuro.jpg",
+      "title": "Referencia visual: logotipo 3D de Google Cloud sobre fondo oscuro",
+      "author": "Unsplash (autor no especificado)",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/",
+      "width": 819,
+      "height": 1024,
+      "sha256": "3d9edc346a3d2dcae9f86d767b704c6f7d9719f38a26cb06b72d55450d3e053b",
+      "trademark_note": "Muestra logotipo Google Cloud; respetar reglas de co-branding."
+    },
+    {
+      "path": "assets/photos/ref-movil-logo-gcp.jpg",
+      "title": "Referencia visual: móvil con logotipo de Google Cloud",
+      "author": "Unsplash (autor no especificado)",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/",
+      "width": 1024,
+      "height": 682,
+      "sha256": "6e302da1146aaee244f330c8891c11c4596c203c57c2343c743ad2b76e678674",
+      "trademark_note": "Muestra logotipos Google Cloud y Google; respetar reglas de co-branding."
+    }
+  ],
+  "collected_open_web": [
+    {
+      "path": "assets/photos/collected/wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg",
+      "provider": "wikimedia",
+      "title": "Google data center and wind turbines in Eemshaven",
+      "author": "Wvdp",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Google_data_center_and_wind_turbines_in_Eemshaven.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "189345b4f9e2a03ed40579c3cda14f4ee935105f9580d08b4ebdd745170349b2",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg",
+      "provider": "wikimedia",
+      "title": "Google Data Center, Council Bluffs Iowa (49062863796)",
+      "author": "Chad Davis",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Google_Data_Center,_Council_Bluffs_Iowa_(49062863796).jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "78d844d538df9e198fa3a0f64ce3c68eb7c7b698b4c2f9ca98a5cf3bcb5a0a5f",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg",
+      "provider": "wikimedia",
+      "title": "Google Data Center, The Dalles",
+      "author": "Visitor7",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Google_Data_Center,_The_Dalles.jpg",
+      "width": 1920,
+      "height": 1280,
+      "sha256": "68fd01c987f9cfd608b9b4c9d3ab74f1212c1aee05175b4b3d0807f78570361d",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-google-data-center.jpg",
+      "provider": "wikimedia",
+      "title": "Google data center",
+      "author": "Lambtron",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Google_data_center.jpg",
+      "width": 1920,
+      "height": 1403,
+      "sha256": "d5961c024710c17e984f1b044e6ee0b37f2b7cbf770fb8701aad4f9e0896e46d",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-racks-amravati-data-center.jpg",
+      "provider": "wikimedia",
+      "title": "Racks Amravati Data Center",
+      "author": "PiDatacenters",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Racks_Amravati_Data_Center.jpg",
+      "width": 1920,
+      "height": 1281,
+      "sha256": "753b369cce480f510534786148d2ebd6734393cccfb26e68ca97ca2ad0c2a1d0",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg",
+      "provider": "wikimedia",
+      "title": "Technician with laptop working on server rack at NERSC",
+      "author": "Derrick Coetzee from Berkeley, CA, USA",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg",
+      "width": 1920,
+      "height": 1275,
+      "sha256": "7a23c040c04241c515ff4ceb2d020171632197e1469626be322a5746a8230e75",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    }
+  ]
+}

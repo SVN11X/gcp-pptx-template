@@ -13,7 +13,23 @@ Listos para portadas, separadores de sección y fondos de Copilot Brand Kit sin 
 | `bg-infraestructura-cloud-limpia.png` | Láminas de modernización de infraestructura o migración | Centro de datos luminoso limpio con iluminación azul suave |
 | `bg-portada-oscura-geometrica.png` | Portadas oscuras (`#1F1F1F`) usando logotipos invertidos en blanco | Geometría mate carbón con acentos sutiles `#4285F4` y `#34A853` |
 
-## 2. Fotografías de referencia de Unsplash (`ref-*.jpg`)
+## 2. Fotografías abiertas capturadas de Internet (`collected/`)
+
+Capturadas mediante [`scripts/fetch_gcp_images.py`](../../scripts/fetch_gcp_images.py) (APIs abiertas de Wikimedia Commons y Openverse con filtros comerciales `CC0` / `CC BY` / `CC BY-SA`). El inventario completo con autores, licencias, hashes SHA-256 y URLs fuente vive en [`manifest.json`](manifest.json) y [`docs/catalogo-imagenes.md`](../../docs/catalogo-imagenes.md).
+
+Para buscar y agregar nuevas fotografías durante el desarrollo de una presentación:
+
+```bash
+# Buscar sin descargar
+python scripts/fetch_gcp_images.py --provider wikimedia --query "Google Cloud data center" --search-only
+
+# Descargar (redimensionando a max 1920px) y regenerar manifest.json + catalogo-imagenes.md
+python scripts/fetch_gcp_images.py --provider wikimedia --preset gcp-datacenter --limit 4
+```
+
+También admite `PEXELS_API_KEY` (`--provider pexels`) y `UNSPLASH_ACCESS_KEY` (`--provider unsplash`) si decides conectar claves propias.
+
+## 3. Fotografías de referencia de Unsplash (`ref-*.jpg`)
 
 | Archivo | Uso sugerido | Fuente y aviso de marca |
 | :--- | :--- | :--- |
@@ -23,7 +39,7 @@ Listos para portadas, separadores de sección y fondos de Copilot Brand Kit sin 
 
 > **Regla de marca:** Las imágenes con el logotipo de Google Cloud protagónico (`ref-logo-gcp-oscuro.jpg` y `ref-movil-logo-gcp.jpg`) no deben sugerir respaldo oficial de Google hacia tu empresa ni reemplazar el co-branding donde tu marca va primero. Para uso externo sin restricciones, prefiere los fondos `bg-*.png` o colecciones verificadas de Unsplash sin logotipos.
 
-## 3. Colecciones verificadas en Unsplash y consultas recomendadas
+## 4. Colecciones verificadas en Unsplash y consultas recomendadas
 
 - **Arquitectura minimalista blanca:** [unsplash.com/s/photos/minimalist-architecture](https://unsplash.com/s/photos/minimalist-architecture) (`"minimalist white geometric architecture"`, `"modern glass building daylight"`)
 - **Centros de datos limpios:** [unsplash.com/s/photos/data-center](https://unsplash.com/s/photos/data-center) (`"modern data center clean lighting"`, `"server rack blue light clean"`)

@@ -93,6 +93,22 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     if len(copilot_ms) < 20:
         errors.append(f"Se esperaban al menos 20 archivos ms-*.svg en copilot-upload/04_Iconos/, encontrados: {len(copilot_ms)}")
 
+    manifest_path = photos_dir / "manifest.json"
+    if not manifest_path.exists():
+        errors.append("Falta manifiesto de imagenes: assets/photos/manifest.json")
+    else:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        collected = manifest.get("collected_open_web", [])
+        if len(collected) < 4:
+            errors.append(f"Se esperaban al menos 4 fotos capturadas en manifest.json, encontradas: {len(collected)}")
+        for group_name in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"):
+            for entry in manifest.get(group_name, []):
+                p = ROOT / entry.get("path", "")
+                if not p.exists():
+                    errors.append(f"Imagen faltante en manifest.json[{group_name}]: {entry.get('path')}")
+                if not entry.get("author") or not entry.get("license") or not entry.get("source_url"):
+                    errors.append(f"Falta atribucion en manifest.json[{group_name}]: {entry.get('path')}")
+
     core_ids = {item["id"] for item in catalog["core_icons"]}
     cat_ids = {item["id"] for item in catalog["category_icons"]}
 
@@ -133,6 +149,12 @@ def check_mcp_server(errors: list[str]) -> None:
             "method": "tools/call",
             "params": {"name": "search_material_symbols", "arguments": {"query": "shield"}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {"name": "list_repository_images", "arguments": {"group": "collected_open_web"}},
+        },
     ]
     stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
     proc = subprocess.run(
@@ -149,21 +171,24 @@ def check_mcp_server(errors: list[str]) -> None:
         return
 
     lines = [l for l in proc.stdout.splitlines() if l.strip()]
-    if len(lines) != 4:
-        errors.append(f"mcp/server.py debia devolver 4 respuestas JSON-RPC, devolvio {len(lines)}")
+    if len(lines) != 5:
+        errors.append(f"mcp/server.py debia devolver 5 respuestas JSON-RPC, devolvio {len(lines)}")
         return
 
     try:
         resps = [json.loads(l) for l in lines]
         tools = [t["name"] for t in resps[1]["result"]["tools"]]
-        if len(tools) != 5:
-            errors.append(f"mcp/server.py debia exponer 5 tools, expuso {tools}")
+        if len(tools) != 7:
+            errors.append(f"mcp/server.py debia exponer 7 tools, expuso {tools}")
         bq_text = resps[2]["result"]["content"][0]["text"]
         sh_text = resps[3]["result"]["content"][0]["text"]
+        img_text = resps[4]["result"]["content"][0]["text"]
         if "bigquery" not in bq_text.lower():
             errors.append("mcp/server.py lookup_gcp_icon('BigQuery') no devolvio BigQuery")
         if "shield" not in sh_text.lower():
             errors.append("mcp/server.py search_material_symbols('shield') no devolvio shield")
+        if "collected_open_web" not in img_text:
+            errors.append("mcp/server.py list_repository_images no devolvio collected_open_web")
     except Exception as exc:
         errors.append(f"Respuesta MCP invalida: {exc}")
 
