@@ -85,16 +85,7 @@ def extract_grouped_icons(zip_path: Path, dest_dir: Path) -> int:
 
 
 def extract_legacy_icons(zip_path: Path, dest_dir: Path) -> int:
-    # Preserve legacy README.md if already present
-    readme_backup = None
-    readme_path = dest_dir / "README.md"
-    if readme_path.exists():
-        readme_backup = readme_path.read_text(encoding="utf-8")
-
     reset_dir(dest_dir)
-    if readme_backup is not None:
-        readme_path.write_text(readme_backup, encoding="utf-8", newline="\n")
-
     count = 0
     with zipfile.ZipFile(zip_path) as archive:
         for member in sorted(archive.namelist()):
@@ -113,33 +104,6 @@ def extract_legacy_icons(zip_path: Path, dest_dir: Path) -> int:
             target_file.write_bytes(archive.read(member))
             count += 1
     return count
-
-
-def populate_copilot_starter_pack(core_dir: Path, category_dir: Path, out_dir: Path) -> int:
-    readme_backup = None
-    readme_path = out_dir / "README.md"
-    if readme_path.exists():
-        readme_backup = readme_path.read_text(encoding="utf-8")
-
-    reset_dir(out_dir)
-    if readme_backup is not None:
-        readme_path.write_text(readme_backup, encoding="utf-8", newline="\n")
-
-    copied = 0
-    for group_name, slugs, src_base in [
-        ("core", COPILOT_STARTER_CORE, core_dir),
-        ("category", COPILOT_STARTER_CATEGORY, category_dir),
-    ]:
-        for slug in slugs:
-            src_dir = src_base / slug
-            for ext in (".png", ".svg"):
-                src_file = src_dir / f"{slug}{ext}"
-                if not src_file.exists():
-                    raise FileNotFoundError(f"Falta icono esperado para Copilot: {src_file}")
-                dst_file = out_dir / f"{group_name}-{slug}{ext}"
-                shutil.copy2(src_file, dst_file)
-                copied += 1
-    return copied
 
 
 def copy_photos(source_dir: Path, dest_dir: Path) -> int:
@@ -173,19 +137,17 @@ def main() -> int:
     core_dir = ROOT / "assets" / "icons" / "core"
     category_dir = ROOT / "assets" / "icons" / "category"
     legacy_dir = ROOT / "assets" / "icons" / "legacy"
-    copilot_icons_dir = ROOT / "brand-kit" / "copilot-upload" / "04_Iconos"
     photos_dir = ROOT / "assets" / "photos"
 
     core_files = extract_grouped_icons(core_zip, core_dir)
     category_files = extract_grouped_icons(category_zip, category_dir)
     legacy_files = extract_legacy_icons(legacy_zip, legacy_dir)
-    copilot_files = populate_copilot_starter_pack(core_dir, category_dir, copilot_icons_dir)
     photo_files = copy_photos(source_dir, photos_dir)
 
     print(
         f"Importacion completada: core={core_files} archivos, "
         f"category={category_files} archivos, legacy={legacy_files} archivos, "
-        f"copilot_starter={copilot_files} archivos, photos={photo_files} archivos."
+        f"photos={photo_files} archivos. Ejecuta scripts/prepare_copilot_upload.py para sincronizar Copilot."
     )
     return 0
 

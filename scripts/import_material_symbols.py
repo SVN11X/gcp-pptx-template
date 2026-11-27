@@ -12,7 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MS_DIR = ROOT / "assets" / "icons" / "material-symbols"
 SVG_DIR = MS_DIR / "svg"
-COPILOT_ICONS_DIR = ROOT / "brand-kit" / "copilot-upload" / "04_Iconos"
 
 ZIP_PREFIX = "material-design-icons-master"
 CODEPOINTS_MEMBER = f"{ZIP_PREFIX}/variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].codepoints"
@@ -222,12 +221,6 @@ def main() -> int:
         license_path = MS_DIR / "LICENSE-APACHE-2.0.txt"
         license_path.write_bytes(license_bytes)
 
-    COPILOT_ICONS_DIR.mkdir(parents=True, exist_ok=True)
-    for old_ms in COPILOT_ICONS_DIR.glob("ms-*.svg"):
-        old_ms.unlink()
-    for icon_id in COPILOT_UI_ICONS:
-        shutil.copy2(SVG_DIR / f"{icon_id}.svg", COPILOT_ICONS_DIR / f"ms-{icon_id}.svg")
-
     catalog = {
         "schema_version": "1.1.0",
         "source": "google/material-design-icons (Material Symbols Outlined 48px)",
@@ -249,7 +242,7 @@ def main() -> int:
 
     print(
         f"Material Symbols importados: bundled_svg={len(bundled)}, "
-        f"copilot_ms_svg={len(COPILOT_UI_ICONS)}, total_codepoints={total_symbols}"
+        f"total_codepoints={total_symbols}. Ejecuta scripts/prepare_copilot_upload.py para sincronizar Copilot."
     )
     return 0
 

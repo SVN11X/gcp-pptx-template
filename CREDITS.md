@@ -28,9 +28,9 @@ Este repositorio combina plantillas propias, scripts de automatización y recurs
 
 | Recurso | Autor / Titular | Fuente oficial | Licencia |
 | :--- | :--- | :--- | :--- |
-| **Material Design Icons / Material Symbols** | Google LLC (`google/material-design-icons`) | [github.com/google/material-design-icons](https://github.com/google/material-design-icons) y [fonts.google.com/icons](https://fonts.google.com/icons) | Apache License 2.0 ([copia local](assets/icons/material-symbols/LICENSE-APACHE-2.0.txt)). Se incluyen 97 SVG Outlined (48px) en `assets/icons/material-symbols/svg/`, 20 copias UI en `brand-kit/copilot-upload/04_Iconos/ms-*.svg` y el índice oficial `material-symbols-outlined.codepoints`. |
-| **Roboto** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto](https://fonts.google.com/specimen/Roboto) | Apache License 2.0 / SIL OFL 1.1 (según paquete) |
-| **Roboto Mono** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto+Mono](https://fonts.google.com/specimen/Roboto+Mono) | Apache License 2.0 |
+| **Material Design Icons / Material Symbols** | Google LLC (`google/material-design-icons`) | [github.com/google/material-design-icons](https://github.com/google/material-design-icons) y [fonts.google.com/icons](https://fonts.google.com/icons) | Apache License 2.0 ([copia local](assets/icons/material-symbols/LICENSE-APACHE-2.0.txt)). Se incluyen 97 SVG Outlined (48px) en `assets/icons/material-symbols/svg/`, sus 97 copias UI en `brand-kit/copilot-upload/03_Icons_UI_SVG/ms-*.svg` y el índice oficial `material-symbols-outlined.codepoints`. |
+| **Roboto** | Christian Robertson / Google | [github.com/googlefonts/roboto-2](https://github.com/googlefonts/roboto-2) y [fonts.google.com/specimen/Roboto](https://fonts.google.com/specimen/Roboto) | SIL OFL 1.1 / Apache 2.0 ([licencia local](assets/fonts/roboto/LICENSE.txt)). Se incluyen 5 fuentes estáticas `.ttf` en `assets/fonts/roboto/` y `brand-kit/copilot-upload/05_Fonts/`. |
+| **Roboto Mono** | Christian Robertson / Google | [github.com/googlefonts/RobotoMono](https://github.com/googlefonts/RobotoMono) y [fonts.google.com/specimen/Roboto+Mono](https://fonts.google.com/specimen/Roboto+Mono) | SIL OFL 1.1 ([licencia local](assets/fonts/roboto-mono/LICENSE.txt)). Se incluyen 3 fuentes estáticas `.ttf` en `assets/fonts/roboto-mono/` y `brand-kit/copilot-upload/05_Fonts/`. |
 
 ---
 

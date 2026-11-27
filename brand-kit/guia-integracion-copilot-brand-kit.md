@@ -1,40 +1,38 @@
-# Cómo configurar este repositorio en Microsoft 365 Copilot Brand Kit (`m365.cloud.microsoft`)
+# Guía complementaria: Microsoft 365 Copilot Brand Kit (`m365.cloud.microsoft`)
 
-Microsoft 365 Copilot **no** lee repositorios de GitHub ni carpetas locales por URL. Para usarlo dentro de Copilot PowerPoint y Microsoft 365 Create, debes cargar cada activo en la tarjeta exacta de la pantalla **`Overview`** del Brand Kit (`https://m365.cloud.microsoft/create/brandkit`).
-
----
-
-## 0. Kit Personal vs. Kit Oficial (por qué no te deja publicar como Oficial)
-
-En la esquina superior derecha de tu Brand Kit verás la barra de progreso **`Build -> Share -> Publish -> Official`**:
-
-- **Brand Kit Personal (`Personal`):** cualquier usuario con licencia de Microsoft 365 Copilot puede crearlo, editarlo, compartirlo (**Share**) y publicarlo (**Publish**) para uso propio y de personas con las que lo comparta, **sin requerir permisos de administrador TI ni PowerShell**.
-- **Kit Oficial (`Official`):** solo los usuarios incluidos en el grupo corporativo asignado a *Brand Managers* pueden marcar un kit como oficial para toda la organización. Si tu cuenta no pertenece a ese grupo, trabaja sin problema con tu Brand Kit personal publicado (**Publish**).
+Microsoft 365 Copilot **no** lee repositorios de GitHub ni carpetas locales por URL. Debes cargar cada activo en las **8 tarjetas** de `Overview` en `https://m365.cloud.microsoft/create/brandkit` (las instrucciones resumidas también están directamente en el [`README.md`](../README.md) principal).
 
 ---
 
-## 1. Mapa exacto: qué subir en cada tarjeta de Copilot Brand Kit (`Overview`)
+## 0. Kit Personal vs. Kit Oficial
 
-Si descargas [`gcp-copilot-brand-kit-<version>.zip`](https://github.com/SVN11X/gcp-pptx-template/releases) (o clonas el repositorio), las subcarpetas de [`brand-kit/copilot-upload/`](copilot-upload/README.md) ya vienen separadas y limpias **sin archivos `.md` ni `.json` mezclados** para que puedas seleccionar todo con **`Ctrl+A`** sin que la carga falle.
+En la esquina superior derecha verás **`Build -> Share -> Publish -> Official`**:
 
-| Tarjeta en pantalla (`Overview`) | Qué carpeta o archivo usar | Regla clave para que no falle |
+- **Brand Kit Personal (`Personal`):** cualquier usuario con licencia Microsoft 365 Copilot puede crearlo, editarlo, compartirlo (**Share**) y publicarlo (**Publish**) sin permisos de administrador TI ni PowerShell.
+- **Kit Oficial (`Official`):** reservado para usuarios dentro del grupo corporativo de *Brand Managers* configurado por TI en SharePoint Brand Center.
+
+---
+
+## 1. Mapa exacto con las 8 tarjetas de `Overview` (`Ctrl+A` seguro)
+
+Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos compatibles** (cero `.md`, `.txt` o `.json` mezclados):
+
+| Tarjeta en pantalla (`Overview`) | Qué carpeta o archivo usar | Contenido y regla clave |
 | :--- | :--- | :--- |
-| **1. Templates** | [`copilot-upload/01_Templates/plantilla-gcp-copilot.pptx`](copilot-upload/01_Templates/plantilla-gcp-copilot.pptx) | Sube **solo 1 archivo** (`.pptx`). Si ya ves `2 templates`, borra los anteriores para evitar plantillas duplicadas con distinto idioma o versión. |
-| **2. Images** | Toda la carpeta `brand-kit/copilot-upload/02_Images/` (`Ctrl+A`) | Incluye 10 fondos limpios 16:9 (`.png` / `.jpg`, todos < 1.3 MB, sin `.md` ni `.json`). |
-| **3. Icons** | Toda la carpeta `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | Usa los **18 `.png` oficiales GCP 2026** (`core-*` y `category-*`). Los `.svg` complejos exportados por Illustrator suelen fallar en carga manual web. *(Opcional: `03_Icons_UI_SVG/` contiene 20 iconos Material Symbols UI SVG ligeros con `fill="#5F6368"`).* |
-| **4. Logos** | Tu logotipo corporativo propio (`.png` con fondo transparente, < 10 MB) | Opcional. Sube la versión a color (sobre blanco) y, si tienes, la versión blanca (sobre carbón `#1F1F1F`). No agregues el logo aislado de Google Cloud aquí. |
-| **5. Colors** | Ingreso manual de los códigos HEX de abajo (o [`01-colores.md`](01-colores.md)) | Copilot pide los HEX directamente en el formulario de **Colors**; no acepta archivos `.md` ni `.json`. |
-| **6. Fonts** | Selector integrado de Office (`Roboto` / `Aptos` / `Segoe UI`) o `static/*.ttf` | **No subas** `Roboto-VariableFont_wdth,wght.ttf`. Si el selector de fuentes integradas ya ofrece `Roboto` o `Aptos`, elígelo directo; si cargas archivo manual, usa solo los `.ttf` de `static/`. |
-| **7. Brand voice** | Copiar y pegar el **bloque de texto plano** de la Sección 3 de esta guía | Pega texto plano sin sintaxis Markdown (`>`, `#`, enlaces `[...]`). |
-| **8. Plugins -> Skills** | [`copilot-upload/07_Skills/gcp-executive-decks.zip`](copilot-upload/07_Skills/gcp-executive-decks.zip) (o `SKILL.md` en la misma carpeta) | Contiene la estructura válida `gcp-executive-decks/SKILL.md` con frontmatter YAML para activar la metodología *Assertion-Evidence* en Copilot. |
+| **1. Templates** | [`copilot-upload/01_Templates/plantilla-gcp-copilot.pptx`](copilot-upload/01_Templates/plantilla-gcp-copilot.pptx) | Sube **solo 1 archivo** (`.pptx`). Borra plantillas previas si ves duplicados. |
+| **2. Images** | [`copilot-upload/02_Images/`](copilot-upload/02_Images) (`Ctrl+A`) | **21 imágenes 16:9** (`< 1.3 MB` cada una): 4 fondos editoriales (`bg-*.png`), **las 3 fotos GCP (`ref-*.jpg`)** y 14 fotos abiertas verificadas (`collected/*.jpg`). |
+| **3. Icons** | [`copilot-upload/03_Icons_PNG/`](copilot-upload/03_Icons_PNG) (`Ctrl+A`) | **45 PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: [`03_Icons_UI_SVG/`](copilot-upload/03_Icons_UI_SVG) trae los **97 Material Symbols SVG** con `fill="#5F6368"` inline).* |
+| **4. Logos** | Tu logotipo corporativo propio (`.png` transparente, `< 10 MB`) | Opcional. Versión a color (sobre blanco) y versión blanca (sobre `#1F1F1F`). No subas el símbolo aislado de Google Cloud aquí. |
+| **5. Colors** | Ingreso manual de los 9 HEX (Sección 2 o [`01-colores.md`](01-colores.md)) | Copilot solicita códigos HEX en el formulario de **Colors**. |
+| **6. Fonts** | [`copilot-upload/05_Fonts/`](copilot-upload/05_Fonts) (`Ctrl+A`) o selector integrado `Roboto`/`Aptos` | **8 archivos `.ttf` estáticos ya descargados** (`Roboto` Regular/Medium/Bold/Italic/BoldItalic + `Roboto Mono` Regular/Medium/Bold). Verificados sin tabla `fvar` (**nunca** `VariableFont`). |
+| **7. Brand voice** | Copiar y pegar el bloque en texto plano de la Sección 3 | Pega texto plano sin sintaxis Markdown. |
+| **8. Plugins -> Skills** | [`copilot-upload/07_Skills/`](copilot-upload/07_Skills) | **4 Skills `.zip` listas para subir:** `gcp-executive-decks.zip`, `gcp-architecture-review.zip`, `gcp-finops-business-case.zip` y `gcp-slide-auditor-qa.zip`. |
 
-> **Nota sobre importar `manual-de-marca-gcp.pdf`:** Si tu interfaz muestra un botón para importar un PDF de lineamientos (*Brand Guidelines PDF*), puedes subir [`manual-de-marca-gcp.pdf`](manual-de-marca-gcp.pdf). Ten presente que importar un PDF puede sobrescribir paletas o textos de *Brand voice* cargados manualmente; si lo usas, súbelo **antes** de ajustar **Colors** y **Brand voice**.
+> **Nota sobre importar `manual-de-marca-gcp.pdf`:** si subes [`manual-de-marca-gcp.pdf`](manual-de-marca-gcp.pdf) en *Brand Guidelines PDF*, hazlo **antes** de ajustar **Colors** y **Brand voice**, porque la importación automática de PDF puede sobrescribir ambos campos.
 
 ---
 
 ## 2. Paleta lista para copiar en **Colors**
-
-Crea la paleta principal en la tarjeta **Colors** con estos códigos HEX en orden de prioridad:
 
 ```text
 #4285F4   (Primary / Google Cloud Blue — arquitectura y acento principal)
@@ -52,8 +50,6 @@ Crea la paleta principal en la tarjeta **Colors** con estos códigos HEX en orde
 
 ## 3. Texto plano listo para copiar en **Brand voice**
 
-Copia y pega este bloque completo dentro del campo de **Brand voice** (sin prefijos `>` de cita):
-
 ```text
 Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Personalidad: directa, profesional, útil, precisa y enfocada en resolver problemas reales de negocio y arquitectura.
@@ -67,38 +63,35 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 
 ---
 
-## 4. Publicar el Brand Kit y usarlo en PowerPoint
+## 4. Publicar el Brand Kit y activar las 4 Skills en PowerPoint
 
-1. Cuando las tarjetas clave (**Templates**, **Images**, **Icons**, **Colors**, **Fonts**, **Brand voice** y **Skills**) tengan elementos cargados, haz clic en **Publish** arriba a la derecha (en tu kit personal o compartido).
-2. Abre **PowerPoint** (escritorio o web) y abre el panel de **Copilot**.
-3. En la caja del prompt haz clic en **`+`** -> **Select brand** -> elige tu Brand Kit **GCP**.
-4. Haz clic otra vez en **`+`** -> **Choose skills** -> selecciona **`gcp-executive-decks`** para que Copilot aplique automáticamente titulares *Assertion-Evidence*, máximo 3 cifras ancla y separación hacia Notas del orador.
+1. Haz clic en **Publish** (esquina superior derecha del Brand Kit).
+2. En **PowerPoint**, abre **Copilot**, pulsa **`+` -> Select brand** y selecciona tu Brand Kit **GCP**.
+3. Pulsa **`+` -> Choose skills** y elige la Skill según la tarea:
+   - `gcp-executive-decks`: presentaciones completas de 8 a 14 láminas.
+   - `gcp-architecture-review`: diagramas con zonas oficiales, flujos izquierda-derecha y seguridad en 4 pilares.
+   - `gcp-finops-business-case`: casos TCO/ROI, CUDs, BigQuery FinOps y tablas/barras planas.
+   - `gcp-slide-auditor-qa`: auditoría 5 segundos y reescritura de decks existentes.
 
 ---
 
-## 5. Por qué falla la carga manual y cómo solucionarlo
+## 5. Solución a errores de carga manual
 
-| Síntoma o fallo al cargar | Causa real | Solución exacta |
+| Síntoma o fallo | Causa real | Solución exacta |
 | :--- | :--- | :--- |
-| Error al subir iconos o imágenes con `Ctrl+A` | Entró un archivo `.md` (`README.md`) o `.json` dentro de la carpeta seleccionada | Usa **`02_Images/`**, **`03_Icons_PNG/`** y **`01_Templates/`**, que contienen **únicamente** archivos aceptados (cero `.md` / `.json`). |
-| Falla la carga en **Icons** con archivos `.svg` de GCP | Los SVG oficiales de `cloud.google.com/icons` usan bloques internos `<style>` de Illustrator que algunas validaciones web rechazan | Sube los **18 `.png` de `03_Icons_PNG/`** para servicios GCP y, si quieres vectores UI adicionales, prueba por separado **`03_Icons_UI_SVG/`** (ya llevan `fill="#5F6368"` inline). |
-| Falla la carga manual en **Fonts** | Se subió `Roboto-VariableFont_wdth,wght.ttf` (fuente variable) o un archivo > 10 MB | Elige **`Roboto`** / **`Aptos`** desde la lista integrada de Office, o descarga Google Fonts y sube **solo** los archivos de la subcarpeta **`static/`** (`Roboto-Regular.ttf`, `Roboto-Medium.ttf`, `Roboto-Bold.ttf`). |
-| Copilot ignora cambios o muestra `2 templates` | Se subió `.pptx` y `.potx` juntos, o quedó una versión antigua | Deja **únicamente** [`plantilla-gcp-copilot.pptx`](copilot-upload/01_Templates/plantilla-gcp-copilot.pptx) en **Templates**. |
-| Error al subir un prompt o `.md` en **Skills** | Copilot exige frontmatter YAML (`name:` igual al nombre de carpeta y `description:`) dentro de `SKILL.md` | Sube directamente [`07_Skills/gcp-executive-decks.zip`](copilot-upload/07_Skills/gcp-executive-decks.zip) (o `07_Skills/SKILL.md`), ya empaquetado con la estructura oficial. |
-| El botón **Publish** no pasa a **Official** | La cuenta actual no pertenece al grupo de *Brand Managers* configurado por TI en SharePoint Brand Center | No bloquea tu trabajo: publica como Brand Kit personal (**Publish**) y compártelo con **Share**, o pide a TI que te habilite / use SharePoint OAL. |
+| Error con `Ctrl+A` en **Images** o **Icons** | Entró un `.md`, `.txt` o `.json` | Selecciona solo dentro de **`02_Images/`** (21 fotos) y **`03_Icons_PNG/`** (45 PNG), 100 % libres de textos. |
+| Falla **Icons** con `.svg` de producto GCP | Los `.svg` exportados por Illustrator usan `<style>` internos rechazados | Usa **`03_Icons_PNG/`** (45 PNG GCP 2026) y, opcionalmente, **`03_Icons_UI_SVG/`** (97 Material Symbols con `fill="#5F6368"` inline). |
+| Falla **Fonts** (`FontFamilyNameValidation`) | Se subió un archivo `VariableFont` con tabla `fvar` | Sube con `Ctrl+A` los **8 `.ttf` estáticos de `05_Fonts/`** (ya descargados y validados sin `fvar`) o elige `Roboto`/`Aptos` integrado. |
+| Copilot muestra `2 templates` | Se cargó `.pptx` y `.potx` o quedó duplicado | Deja solo **`01_Templates/plantilla-gcp-copilot.pptx`**. |
+| Error en **Skills** | Se intentó subir un `.md` plano o ZIP sin carpeta interna | Sube los `.zip` dentro de **`07_Skills/`** (`gcp-*.zip`). |
+| No aparece botón **Official** | Cuenta sin rol de *Brand Manager* corporativo | Publica (**Publish**) y comparte (**Share**) como Brand Kit Personal. |
 
 ---
 
 ## 6. Solo Administradores TI: SharePoint OAL y Copilot Studio (Opcional)
 
-Si administras el tenant de Microsoft 365 y quieres distribuir el kit de forma centralizada:
-
-1. **SharePoint Organization Asset Library (OAL):**
-   - Crea una biblioteca de documentos en SharePoint y sube allí `01_Templates/plantilla-gcp-copilot.pptx`, los iconos de `03_Icons_PNG/` y los fondos de `02_Images/`.
-   - Registra la biblioteca una vez desde *SharePoint Online Management Shell*:
-     ```powershell
-     Add-SPOOrgAssetsLibrary -LibraryUrl "https://<tu-tenant>.sharepoint.com/sites/BrandAssets/GCP" -OrgAssetType ImageDocumentLibrary
-     ```
-2. **Agente declarativo en Microsoft Copilot Studio (si quieres el protocolo completo de 4 fases con JSON y catálogos):**
-   - Pega [`ai/prompt-arquitecto-narrativo.md`](../ai/prompt-arquitecto-narrativo.md) en **Instrucciones**.
-   - Adjunta [`manual-de-marca-gcp.pdf`](manual-de-marca-gcp.pdf), [`brand-tokens.json`](brand-tokens.json), [`assets/icons/catalog.json`](../assets/icons/catalog.json) y [`CREDITS.md`](../CREDITS.md) en **Conocimiento (Knowledge)**.
+1. **SharePoint Organization Asset Library (OAL):** sube `01_Templates/plantilla-gcp-copilot.pptx`, `03_Icons_PNG/` y `02_Images/` a una biblioteca SharePoint y regístrala con:
+   ```powershell
+   Add-SPOOrgAssetsLibrary -LibraryUrl "https://<tu-tenant>.sharepoint.com/sites/BrandAssets/GCP" -OrgAssetType ImageDocumentLibrary
+   ```
+2. **Agente declarativo en Microsoft Copilot Studio:** pega [`ai/prompt-arquitecto-narrativo.md`](../ai/prompt-arquitecto-narrativo.md) en **Instrucciones** y adjunta [`manual-de-marca-gcp.pdf`](manual-de-marca-gcp.pdf), [`brand-tokens.json`](brand-tokens.json), [`assets/icons/catalog.json`](../assets/icons/catalog.json) y [`CREDITS.md`](../CREDITS.md) en **Conocimiento**.

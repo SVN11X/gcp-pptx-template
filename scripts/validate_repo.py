@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Valida integridad del repositorio: JSON, iconos, fotos, PDF, POTX, JSON->PPTX, MCP y PPTX."""
+"""Valida integridad del repositorio: JSON, iconos, fotos, fuentes TTF estaticas, Skills, PDF, POTX, JSON->PPTX, MCP y PPTX."""
 
 from __future__ import annotations
 
 import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,47 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parent.parent
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+EXPECTED_SKILLS = [
+    "gcp-executive-decks",
+    "gcp-architecture-review",
+    "gcp-finops-business-case",
+    "gcp-slide-auditor-qa",
+]
+EXPECTED_USER_GCP_PHOTOS = [
+    "ref-movil-logo-gcp.jpg",
+    "ref-logo-gcp-oscuro.jpg",
+    "ref-pizarra-arquitectura-gcp.jpg",
+]
+EXPECTED_ROBOTO_TTFS = [
+    "Roboto-Regular.ttf",
+    "Roboto-Medium.ttf",
+    "Roboto-Bold.ttf",
+    "Roboto-Italic.ttf",
+    "Roboto-BoldItalic.ttf",
+]
+EXPECTED_ROBOTO_MONO_TTFS = [
+    "RobotoMono-Regular.ttf",
+    "RobotoMono-Medium.ttf",
+    "RobotoMono-Bold.ttf",
+]
+
+
+def is_static_ttf(path: Path) -> tuple[bool, str]:
+    data = path.read_bytes()
+    if len(data) < 12:
+        return False, "archivo TTF truncado"
+    sfnt, num_tables = struct.unpack(">4sH", data[:6])
+    if sfnt not in (b"\x00\x01\x00\x00", b"OTTO"):
+        return False, f"cabecera SFNT invalida ({sfnt!r})"
+    if len(data) < 12 + num_tables * 16:
+        return False, "directorio SFNT incompleto"
+    tags = {data[12 + i * 16 : 16 + i * 16].decode("ascii", errors="replace") for i in range(num_tables)}
+    if "fvar" in tags:
+        return False, "es una fuente variable (contiene tabla fvar)"
+    if len(data) >= 10 * 1024 * 1024:
+        return False, "supera el limite de 10 MB"
+    return True, "ok"
 
 
 def check_json_files(errors: list[str]) -> tuple[dict, dict]:
@@ -39,19 +81,48 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
     )
 
 
+def check_fonts(errors: list[str]) -> None:
+    roboto_dir = ROOT / "assets" / "fonts" / "roboto"
+    mono_dir = ROOT / "assets" / "fonts" / "roboto-mono"
+
+    for folder, expected in ((roboto_dir, EXPECTED_ROBOTO_TTFS), (mono_dir, EXPECTED_ROBOTO_MONO_TTFS)):
+        if not folder.exists():
+            errors.append(f"Falta carpeta de fuentes: {folder.relative_to(ROOT)}")
+            continue
+        if not (folder / "LICENSE.txt").exists():
+            errors.append(f"Falta LICENSE.txt en {folder.relative_to(ROOT)}")
+        for fname in expected:
+            fpath = folder / fname
+            if not fpath.exists():
+                errors.append(f"Falta fuente estatica descargada: {fpath.relative_to(ROOT)}")
+            else:
+                ok, reason = is_static_ttf(fpath)
+                if not ok:
+                    errors.append(f"Fuente invalida {fpath.relative_to(ROOT)}: {reason}")
+
+
+def check_single_root_readme(errors: list[str]) -> None:
+    found = [
+        p.relative_to(ROOT).as_posix()
+        for p in ROOT.rglob("README.md")
+        if ".git" not in p.parts and "dist" not in p.parts
+    ]
+    if found != ["README.md"]:
+        errors.append(f"Debe existir unicamente README.md en la raiz del repositorio; encontrados: {found}")
+
+
 def check_assets(catalog: dict, errors: list[str]) -> None:
     core_dir = ROOT / "assets" / "icons" / "core"
     cat_dir = ROOT / "assets" / "icons" / "category"
     legacy_dir = ROOT / "assets" / "icons" / "legacy"
     photos_dir = ROOT / "assets" / "photos"
-    copilot_dir = ROOT / "brand-kit" / "copilot-upload" / "04_Iconos"
 
     core_icons = [f for f in core_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     cat_icons = [f for f in cat_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     legacy_icons = [f for f in legacy_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     jpgs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
     pngs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".png"]
-    copilot_icons = [f for f in copilot_dir.iterdir() if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+    collected_jpgs = [f for f in (photos_dir / "collected").glob("*.jpg") if f.is_file()]
 
     if len(core_icons) != 38:
         errors.append(f"Se esperaban 38 archivos Core (19 PNG + 19 SVG), encontrados: {len(core_icons)}")
@@ -60,11 +131,11 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     if len(legacy_icons) != 432:
         errors.append(f"Se esperaban 432 archivos Legacy (216 PNG + 216 SVG), encontrados: {len(legacy_icons)}")
     if len(jpgs) != 3:
-        errors.append(f"Se esperaban 3 fotos JPG de Unsplash, encontradas: {len(jpgs)}")
+        errors.append(f"Se esperaban 3 fotos JPG de referencia en assets/photos/, encontradas: {len(jpgs)}")
     if len(pngs) != 4:
         errors.append(f"Se esperaban 4 fondos PNG limpios en assets/photos/, encontrados: {len(pngs)}")
-    if not copilot_icons:
-        errors.append("brand-kit/copilot-upload/04_Iconos/ esta vacia")
+    if len(collected_jpgs) < 14:
+        errors.append(f"Se esperaban >= 14 fotos abiertas en assets/photos/collected/, encontradas: {len(collected_jpgs)}")
 
     ms_dir = ROOT / "assets" / "icons" / "material-symbols"
     ms_catalog_path = ms_dir / "catalog.json"
@@ -76,8 +147,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
         ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
-        if len(ms_svgs) < 97:
-            errors.append(f"Se esperaban al menos 97 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        if len(ms_svgs) != 97:
+            errors.append(f"Se esperaban 97 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
         for item in ms_catalog.get("bundled_icons", []):
             p = ROOT / item["svg"]
             if not p.exists():
@@ -93,18 +164,14 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     if not ms_license_path.exists():
         errors.append("Falta licencia Apache 2.0 local: assets/icons/material-symbols/LICENSE-APACHE-2.0.txt")
 
-    copilot_ms = list(copilot_dir.glob("ms-*.svg"))
-    if len(copilot_ms) < 20:
-        errors.append(f"Se esperaban al menos 20 archivos ms-*.svg en copilot-upload/04_Iconos/, encontrados: {len(copilot_ms)}")
-
     manifest_path = photos_dir / "manifest.json"
     if not manifest_path.exists():
         errors.append("Falta manifiesto de imagenes: assets/photos/manifest.json")
     else:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         collected = manifest.get("collected_open_web", [])
-        if len(collected) < 4:
-            errors.append(f"Se esperaban al menos 4 fotos capturadas en manifest.json, encontradas: {len(collected)}")
+        if len(collected) < 14:
+            errors.append(f"Se esperaban >= 14 fotos capturadas en manifest.json, encontradas: {len(collected)}")
         for group_name in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"):
             for entry in manifest.get(group_name, []):
                 p = ROOT / entry.get("path", "")
@@ -323,6 +390,8 @@ def check_json_renderer(tokens: dict, errors: list[str]) -> None:
 
 def check_markdown_links(errors: list[str]) -> None:
     for md_file in ROOT.rglob("*.md"):
+        if ".git" in md_file.parts or "dist" in md_file.parts:
+            continue
         text = md_file.read_text(encoding="utf-8")
         cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         for match in LINK_RE.finditer(cleaned):
@@ -341,9 +410,10 @@ def check_markdown_links(errors: list[str]) -> None:
 
 def check_copilot_upload_ready(errors: list[str]) -> None:
     upload_root = ROOT / "brand-kit" / "copilot-upload"
-    skill_md = ROOT / "brand-kit" / "copilot-skill" / "gcp-executive-decks" / "SKILL.md"
+    if (upload_root / "04_Iconos").exists():
+        errors.append("La carpeta obsoleta brand-kit/copilot-upload/04_Iconos/ debe eliminarse")
 
-    # 01_Templates/: exactamente 1 archivo (plantilla-gcp-copilot.pptx), sin .potx ni .md
+    # 01_Templates/: exactamente 1 archivo (plantilla-gcp-copilot.pptx)
     tpl_dir = upload_root / "01_Templates"
     if not tpl_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/01_Templates/")
@@ -354,67 +424,94 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
                 f"01_Templates/ debe contener solo plantilla-gcp-copilot.pptx; encontrados: {[f.name for f in tpl_files]}"
             )
 
-    # 02_Images/: >= 8 imagenes limpias (.png / .jpg), sin .md/.json y < 10 MB
+    # 02_Images/: 21 imagenes limpias (.png / .jpg), incluyendo las 3 fotos GCP
     img_dir = upload_root / "02_Images"
     if not img_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/02_Images/")
     else:
         img_files = [f for f in img_dir.iterdir() if f.is_file()]
-        if len(img_files) < 8:
-            errors.append(f"Se esperaban >= 8 imagenes en 02_Images/, encontradas: {len(img_files)}")
+        img_names = {f.name for f in img_files}
+        if len(img_files) != 21:
+            errors.append(f"Se esperaban exactamente 21 imagenes en 02_Images/, encontradas: {len(img_files)}")
+        for req_img in EXPECTED_USER_GCP_PHOTOS:
+            if req_img not in img_names:
+                errors.append(f"Falta foto GCP requerida en 02_Images/: {req_img}")
         for f in img_files:
             if f.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
                 errors.append(f"Extension no permitida en 02_Images/: {f.name}")
             if f.stat().st_size >= 10 * 1024 * 1024:
                 errors.append(f"Imagen en 02_Images/ supera 10 MB: {f.name}")
 
-    # 03_Icons_PNG/: >= 18 PNG oficiales, sin .md ni .svg
+    # 03_Icons_PNG/: exactamente 45 PNG oficiales 2026 (19 core-* + 26 category-*)
     png_dir = upload_root / "03_Icons_PNG"
     if not png_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_PNG/")
     else:
         png_files = [f for f in png_dir.iterdir() if f.is_file()]
-        if len(png_files) < 18:
-            errors.append(f"Se esperaban >= 18 iconos en 03_Icons_PNG/, encontrados: {len(png_files)}")
+        if len(png_files) != 45:
+            errors.append(f"Se esperaban 45 iconos PNG en 03_Icons_PNG/, encontrados: {len(png_files)}")
+        core_n = sum(1 for f in png_files if f.name.startswith("core-") and f.suffix.lower() == ".png")
+        cat_n = sum(1 for f in png_files if f.name.startswith("category-") and f.suffix.lower() == ".png")
+        if core_n != 19 or cat_n != 26:
+            errors.append(f"03_Icons_PNG/ debia tener 19 core-* y 26 category-*; encontrados core={core_n}, cat={cat_n}")
         bad_png = [f.name for f in png_files if f.suffix.lower() != ".png"]
         if bad_png:
             errors.append(f"Archivos no-PNG en 03_Icons_PNG/: {bad_png}")
 
-    # 03_Icons_UI_SVG/: >= 20 SVG UI con fill= explicito y sin .md
+    # 03_Icons_UI_SVG/: exactamente 97 SVG UI con fill= explicito
     svg_dir = upload_root / "03_Icons_UI_SVG"
     if not svg_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_UI_SVG/")
     else:
         svg_files = [f for f in svg_dir.iterdir() if f.is_file()]
-        if len(svg_files) < 20:
-            errors.append(f"Se esperaban >= 20 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
+        if len(svg_files) != 97:
+            errors.append(f"Se esperaban 97 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
         for f in svg_files:
             if f.suffix.lower() != ".svg":
                 errors.append(f"Archivo no-SVG en 03_Icons_UI_SVG/: {f.name}")
             elif "fill=" not in f.read_text(encoding="utf-8"):
                 errors.append(f"SVG sin atributo fill= explicito en 03_Icons_UI_SVG/: {f.name}")
 
-    # Skill fuente + 07_Skills/
-    if not skill_md.exists():
-        errors.append("Falta Skill nativa: brand-kit/copilot-skill/gcp-executive-decks/SKILL.md")
+    # 05_Fonts/: exactamente 8 TTF estaticos (sin .txt/.md ni fvar)
+    fonts_dir = upload_root / "05_Fonts"
+    if not fonts_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/05_Fonts/")
     else:
-        skill_text = skill_md.read_text(encoding="utf-8")
-        if not skill_text.startswith("---") or "name: gcp-executive-decks" not in skill_text or "description:" not in skill_text:
-            errors.append("SKILL.md debe comenzar con frontmatter YAML valido (name: gcp-executive-decks y description:)")
+        font_files = sorted(f for f in fonts_dir.iterdir() if f.is_file())
+        if len(font_files) != 8:
+            errors.append(f"Se esperaban 8 fuentes .ttf en 05_Fonts/, encontradas: {len(font_files)}")
+        for f in font_files:
+            if f.suffix.lower() != ".ttf":
+                errors.append(f"Archivo no-TTF en 05_Fonts/: {f.name}")
+            else:
+                ok, reason = is_static_ttf(f)
+                if not ok:
+                    errors.append(f"Fuente invalida en 05_Fonts/{f.name}: {reason}")
 
+    # 4 Skills fuente + 07_Skills/ (solo los 4 ZIP)
     skills_dir = upload_root / "07_Skills"
-    zip_path = skills_dir / "gcp-executive-decks.zip"
-    direct_md = skills_dir / "SKILL.md"
-    if (skills_dir / "README.md").exists():
-        errors.append("07_Skills/ no debe contener README.md para evitar errores al subir con Ctrl+A")
-    if not direct_md.exists():
-        errors.append("Falta 07_Skills/SKILL.md")
-    if not zip_path.exists():
-        errors.append("Falta 07_Skills/gcp-executive-decks.zip")
+    if not skills_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/07_Skills/")
     else:
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            if "gcp-executive-decks/SKILL.md" not in zf.namelist():
-                errors.append("gcp-executive-decks.zip no contiene la ruta esperada gcp-executive-decks/SKILL.md")
+        skill_zips = sorted(f.name for f in skills_dir.iterdir() if f.is_file())
+        expected_zips = sorted(f"{s}.zip" for s in EXPECTED_SKILLS)
+        if skill_zips != expected_zips:
+            errors.append(f"07_Skills/ debe contener solo {expected_zips}; encontrados: {skill_zips}")
+
+    for sname in EXPECTED_SKILLS:
+        s_md = ROOT / "brand-kit" / "copilot-skill" / sname / "SKILL.md"
+        if not s_md.exists():
+            errors.append(f"Falta Skill nativa: {s_md.relative_to(ROOT)}")
+            continue
+        stext = s_md.read_text(encoding="utf-8")
+        if not stext.startswith("---") or f"name: {sname}" not in stext or "description:" not in stext:
+            errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
+        szip = skills_dir / f"{sname}.zip"
+        if szip.exists():
+            with zipfile.ZipFile(szip, "r") as zf:
+                expected_entry = f"{sname}/SKILL.md"
+                if zf.namelist() != [expected_entry]:
+                    errors.append(f"{szip.name} debe contener unicamente '{expected_entry}'; contiene {zf.namelist()}")
 
 
 def check_release_bundles(errors: list[str]) -> None:
@@ -432,6 +529,7 @@ def check_release_bundles(errors: list[str]) -> None:
         "brand-kit/copilot-upload/02_Images/",
         "brand-kit/copilot-upload/03_Icons_PNG/",
         "brand-kit/copilot-upload/03_Icons_UI_SVG/",
+        "brand-kit/copilot-upload/05_Fonts/",
         "brand-kit/copilot-upload/07_Skills/",
     )
 
@@ -455,18 +553,31 @@ def check_release_bundles(errors: list[str]) -> None:
                 continue
             with zipfile.ZipFile(zp, "r") as zf:
                 names = set(zf.namelist())
-                if "README.md" not in names:
-                    errors.append(f"Falta README.md en la raiz de {zip_name}")
+                readmes = sorted(n for n in names if n == "README.md" or n.endswith("/README.md"))
+                if readmes != ["README.md"]:
+                    errors.append(f"{zip_name} debe contener exactamente un README.md raiz; encontrados: {readmes}")
                     continue
                 readme_text = zf.read("README.md").decode("utf-8", errors="replace")
-                if len(readme_text.strip()) < 200:
+                if len(readme_text.strip()) < 250:
                     errors.append(f"README.md raiz demasiado corto en {zip_name}")
 
                 if zip_name.startswith("gcp-copilot-brand-kit-"):
-                    for needle in ("01_Templates", "02_Images", "03_Icons_PNG", "07_Skills", "gcp-executive-decks.zip"):
+                    for needle in (
+                        "01_Templates",
+                        "02_Images",
+                        "03_Icons_PNG",
+                        "05_Fonts",
+                        "07_Skills",
+                        "gcp-executive-decks.zip",
+                        "gcp-architecture-review.zip",
+                        "gcp-finops-business-case.zip",
+                        "gcp-slide-auditor-qa.zip",
+                    ):
                         if needle not in readme_text:
                             errors.append(f"README.md raiz de {zip_name} no menciona '{needle}'")
                     for clean_dir in clean_subdirs:
+                        if not any(n.startswith(clean_dir) for n in names):
+                            errors.append(f"{zip_name} no contiene {clean_dir}")
                         if f"{clean_dir}README.md" in names:
                             errors.append(f"{zip_name} no debe incluir README.md dentro de {clean_dir}")
 
@@ -482,6 +593,8 @@ def check_junk_files(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     tokens, catalog = check_json_files(errors)
+    check_single_root_readme(errors)
+    check_fonts(errors)
     check_assets(catalog, errors)
     check_copilot_upload_ready(errors)
     check_pdf_and_potx(errors)
@@ -499,7 +612,10 @@ def main() -> int:
             print(f" - {err}")
         return 1
 
-    print("VALIDACION EXITOSA: JSON, 567 iconos/SVG, 21 imagenes, PDF, POTX, JSON->PPTX, MCP stdio (8 tools) y enlaces verificados.")
+    print(
+        "VALIDACION EXITOSA: README unico, 8 fuentes TTF estaticas, 567 iconos/SVG, 21 imagenes, "
+        "4 Skills Copilot, PDF, POTX, JSON->PPTX, MCP stdio (8 tools), Release ZIPs y enlaces verificados."
+    )
     return 0
 
 

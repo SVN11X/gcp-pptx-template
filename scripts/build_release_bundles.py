@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Empaqueta los 5 bundles ZIP de Release con README raiz de instrucciones para humanos, Copilot, IA, MCP y Legacy."""
+"""Empaqueta los 5 bundles ZIP de Release con un unico README.md raiz autosuficiente en cada paquete."""
 
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ def add_path(zf: zipfile.ZipFile, rel_path: str) -> int:
     src = ROOT / rel_path
     if not src.exists():
         raise FileNotFoundError(f"Ruta faltante para bundle de Release: {rel_path}")
-    added = 0
     if src.is_file():
         zf.write(src, arcname=Path(rel_path).as_posix())
         return 1
+    added = 0
     for item in sorted(src.rglob("*")):
         if item.is_file():
             zf.write(item, arcname=item.relative_to(ROOT).as_posix())
@@ -49,80 +49,87 @@ def build_root_readmes(ver: str) -> dict[str, str]:
     return {
         f"gcp-pptx-humano-{ver}.zip": f"""# Pack PowerPoint Google Cloud (Edición 2026 — {ver})
 
-Este paquete contiene todo lo necesario para crear presentaciones ejecutivas y técnicas de **Google Cloud (GCP)** directamente en PowerPoint.
+Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnicas de **Google Cloud (GCP)** en PowerPoint.
 
 ## Inicio rápido en 4 pasos
 
-1. **Instala las tipografías:** revisa `assets/fonts/README.md` e instala `Roboto` y `Roboto Mono` (usa los `.ttf` de la carpeta `static/`).
-2. **Abre la plantilla principal:** `templates/plantilla-gcp-2026.pptx` (14 diapositivas con metodología *Assertion-Evidence*, mapa mental, hoja de ruta, defensa proactiva, anexo Q&A interactivo y kit de diagramación).
-3. **Usa los iconos vigentes 2026:**
-   - `assets/icons/core/` (19 iconos Core a 4 colores).
-   - `assets/icons/category/` (26 iconos de Categoría a 2 colores).
-   - `assets/icons/material-symbols/svg/` (97 símbolos UI Outlined).
-4. **Consulta las guías incluidas:**
-   - `brand-kit/manual-de-marca-gcp.pdf` (resumen visual en 2 páginas A4).
-   - `docs/guia-usuario.md` y `docs/metodologia-presentaciones-ejecutivas.md`.
-   - `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md` y `docs/catalogo-imagenes.md`.
+1. **Instala las fuentes ya incluidas:** abre `assets/fonts/roboto/` y `assets/fonts/roboto-mono/`, selecciona todos los `.ttf`, clic derecho -> **Instalar** (no necesitas descargar fuentes externas).
+2. **Abre la plantilla principal:** `templates/plantilla-gcp-2026.pptx` (14 diapositivas con metodología *Assertion-Evidence*, mapa mental, alcance/objeciones, anexo Q&A interactivo, kit de diagramación y portada oscura con créditos).
+3. **Usa los iconos y fondos vigentes 2026:**
+   - `assets/icons/core/` (**19** iconos Core a 4 colores).
+   - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
+   - `assets/icons/material-symbols/svg/` (**97** símbolos UI Outlined).
+   - `assets/photos/` (**21** imágenes: 4 fondos editoriales, 3 fotos GCP y 14 fotos abiertas).
+4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md` y `docs/catalogo-imagenes.md`.
 
-> **Aviso de marca y créditos:** Plantilla comunitaria independiente (no oficial de Google LLC). Coloca siempre tu logotipo primero; conserva la atribución descrita en `CREDITS.md`.
+> **Aviso de marca y créditos:** Plantilla comunitaria independiente (no oficial de Google LLC). Coloca siempre tu logotipo primero; conserva `CREDITS.md`.
 """,
         f"gcp-copilot-brand-kit-{ver}.zip": f"""# Pack Microsoft Copilot Brand Kit — Google Cloud ({ver})
 
-Este ZIP ya trae las subcarpetas limpias bajo `brand-kit/copilot-upload/` (sin `.md` ni `.json` dentro) listas para seleccionar con **`Ctrl+A`** sin que falle la carga manual en `https://m365.cloud.microsoft/create/brandkit`.
+Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpias bajo `brand-kit/copilot-upload/` **sin `.md`, `.txt` ni `.json` mezclados**, listas para seleccionar todo con **`Ctrl+A`** en `https://m365.cloud.microsoft/create/brandkit`.
 
-> **Kit Personal vs. Oficial:** si tu cuenta no pertenece al grupo corporativo de *Brand Managers*, puedes crear, compartir (**Share**) y publicar (**Publish**) tu Brand Kit como **Personal** sin necesitar permisos de administrador TI ni PowerShell.
+> **Kit Personal vs. Oficial:** si tu cuenta no pertenece al grupo corporativo de *Brand Managers*, puedes crear, compartir (**Share**) y publicar (**Publish**) tu Brand Kit como **Personal** sin necesitar permisos TI ni PowerShell.
+
+---
 
 ## Mapa 1 a 1 con las 8 tarjetas de `Overview` en Copilot Brand Kit
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-copilot.pptx`
-2. **Images:** selecciona todo con `Ctrl+A` dentro de:
-   `brand-kit/copilot-upload/02_Images/` *(10 fondos 16:9 < 1.3 MB)*.
-3. **Icons:** selecciona todo con `Ctrl+A` dentro de:
-   `brand-kit/copilot-upload/03_Icons_PNG/` *(18 PNG oficiales GCP 2026)*.
-   *(Opcional: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae 20 iconos Material Symbols SVG ligeros con `fill="#5F6368"` inline).*
-4. **Logos (opcional):** sube tu logotipo corporativo en `.png` con fondo transparente (< 10 MB). No agregues el símbolo aislado de Google Cloud aquí.
-5. **Colors:** ingresa manualmente esta paleta base en el formulario de Copilot:
+2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
+   `brand-kit/copilot-upload/02_Images/` *(**21 imágenes 16:9 < 1.3 MB**: 4 fondos limpios, las 3 fotos GCP `ref-*.jpg` y 14 fotos abiertas)*.
+3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
+   `brand-kit/copilot-upload/03_Icons_PNG/` *(**45 iconos PNG oficiales GCP 2026**: 19 `core-*` + 26 `category-*`)*.
+   *(Opcional para iconos UI genéricos: `brand-kit/copilot-upload/03_Icons_UI_SVG/` incluye **97 iconos Material Symbols SVG** con `fill="#5F6368"` inline).*
+4. **Logos (opcional):** sube tu logotipo corporativo en `.png` con fondo transparente (`< 10 MB`). No subas el logotipo aislado de Google Cloud aquí.
+5. **Colors:** ingresa manualmente esta paleta en el formulario de **Colors**:
    `#4285F4`, `#1F1F1F`, `#FFFFFF`, `#34A853`, `#FBBC04`, `#EA4335`, `#F2F2F2`, `#474747`, `#E3E3E3`
-6. **Fonts:** elige `Roboto` o `Aptos` integrado en Office. Si subes archivos manuales desde Google Fonts, usa **únicamente** los `.ttf` de la subcarpeta `static/` (`Roboto-Regular.ttf`, `Roboto-Medium.ttf`, `Roboto-Bold.ttf`); **nunca** subas `Roboto-VariableFont_wdth,wght.ttf`.
-7. **Brand voice:** pega este bloque en texto plano (sin sintaxis Markdown):
+6. **Fonts:** selecciona todo con **`Ctrl+A`** dentro de:
+   `brand-kit/copilot-upload/05_Fonts/` *(contiene **8 archivos `.ttf` estáticos ya descargados** de `Roboto` y `Roboto Mono`, validados sin tabla `fvar`)*. También puedes usar `Roboto` o `Aptos` integrado en Office.
+7. **Brand voice:** copia y pega este bloque en texto plano (sin sintaxis Markdown):
 
 ```text
 Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Personalidad: directa, profesional, útil, precisa y enfocada en resolver problemas reales de negocio y arquitectura.
 - Titulares como hallazgos (Assertion-Evidence): cada título declara la conclusión o beneficio concreto en voz activa. Nunca uses títulos genéricos como "Resultados", "Arquitectura", "Costos" o "Agenda".
-- Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 viñetas cortas (hasta 12 palabras).
-- Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después) y veredicto claro. Cálculos crudos y SKUs van solo a Notas del orador.
+- Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 viñetas cortas (hasta 12 palabras por viñeta).
+- Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real) y veredicto claro. Cálculos detallados, SKUs y supuestos técnicos van únicamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
+- Co-branding: coloca el logotipo del cliente primero y conserva atribución final a Google LLC.
 ```
 
-8. **Plugins -> Skills:** sube:
-   `brand-kit/copilot-upload/07_Skills/gcp-executive-decks.zip` *(o `SKILL.md` en la misma carpeta)*.
+8. **Plugins -> Skills:** sube una a una las **4 Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
+   - `gcp-executive-decks.zip` *(presentaciones ejecutivas completas de 8 a 14 láminas)*
+   - `gcp-architecture-review.zip` *(diagramas con zonas HEX oficiales, flujos izquierda-derecha y 4 pilares de seguridad)*
+   - `gcp-finops-business-case.zip` *(casos FinOps/TCO, CUDs, BigQuery FinOps y tablas/barras planas)*
+   - `gcp-slide-auditor-qa.zip` *(auditoría 5 segundos y reescritura de presentaciones existentes)*
 
-## Activar en PowerPoint
+---
 
-1. Haz clic en **Publish** (esquina superior derecha del Brand Kit).
-2. En **PowerPoint**, abre el panel de **Copilot**, pulsa **`+` -> Select brand** y elige tu kit **GCP**.
-3. Pulsa **`+` -> Choose skills** y activa **`gcp-executive-decks`**.
+## Activar en PowerPoint y solucionar errores rápidos
 
-Consulta la guía completa y resolución de errores en `brand-kit/guia-integracion-copilot-brand-kit.md` y el manual visual en `brand-kit/manual-de-marca-gcp.pdf`.
+1. Pulsa **Publish** arriba a la derecha en tu Brand Kit.
+2. En **PowerPoint**, abre **Copilot**, pulsa **`+` -> Select brand** (elige **GCP**) y **`+` -> Choose skills** (activa la Skill que necesites).
+3. Si tu interfaz permite importar PDF de marca (`brand-kit/manual-de-marca-gcp.pdf`), súbelo **antes** de ajustar **Colors** y **Brand voice** para no sobrescribirlos.
+4. En **Icons**, usa siempre `03_Icons_PNG/` (`45` PNG) para productos GCP; **nunca** subas `VariableFont` en **Fonts** ni sueltes archivos `.md` dentro de carpetas de carga.
+5. Licencia de fuentes incluida en `assets/fonts/roboto/LICENSE.txt` y `assets/fonts/roboto-mono/LICENSE.txt`; atribución en `CREDITS.md`.
 """,
         f"gcp-ia-pack-gemini-claude-{ver}.zip": f"""# Pack IA para Gemini, Claude y ChatGPT — Presentaciones GCP ({ver})
 
-Este paquete reúne prompts, esquema JSON, catálogos 2026 y el compilador automático `.json -> .pptx`.
+Este paquete reúne el protocolo narrativo en 4 fases, prompts detallados por plataforma, esquema JSON, catálogos 2026 y el compilador automático `.json -> .pptx`.
 
 ## Cómo usarlo en 3 pasos
 
 1. **Carga el contexto en tu modelo de IA:** adjunta `brand-kit/brand-tokens.json`, `assets/icons/catalog.json`, `assets/icons/material-symbols/catalog.json` y `ai/esquema-presentacion.json`.
-2. **Usa el prompt en 4 fases:** copia `ai/prompt-arquitecto-narrativo.md` (o `ai/instrucciones-sistema.md`) y sigue el flujo: Diagnóstico -> Plano narrativo con tu aprobación -> JSON final -> Auditoría QA.
+2. **Usa los prompts listos:** copia el protocolo completo de `ai/prompt-arquitecto-narrativo.md` (o `ai/instrucciones-sistema.md`) y los prompts ampliados en `ai/prompts/claude.md`, `ai/prompts/gemini.md` y `ai/prompts/copilot-powerpoint.md`.
 3. **Compila a PowerPoint real (opcional, requiere `python-pptx` y `lxml`):**
 
 ```bash
 python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output presentacion.pptx
 ```
 
-Revisa más detalles y prompts auxiliares en `ai/README.md` y `docs/metodologia-presentaciones-ejecutivas.md`.
+Consulta la guía metodológica en `docs/metodologia-presentaciones-ejecutivas.md`.
 """,
         f"gcp-mcp-server-{ver}.zip": f"""# Servidor MCP stdio para Presentaciones Google Cloud ({ver})
 
@@ -137,7 +144,7 @@ Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias exter
 python mcp/server.py
 ```
 
-3. Consulta la documentación completa de las 8 herramientas y el colector de imágenes (`scripts/fetch_gcp_images.py`) en `mcp/README.md` y `docs/mcp-integraciones.md`.
+3. Consulta la documentación completa de las 8 herramientas y el colector de imágenes (`scripts/fetch_gcp_images.py`) en `docs/mcp-integraciones.md`.
 """,
         f"gcp-icons-legacy-opcional-{ver}.zip": f"""# Iconos Legacy de Google Cloud — Respaldo Opcional ({ver})
 
@@ -170,7 +177,6 @@ def main() -> int:
     bundles: dict[str, list[str]] = {
         f"gcp-pptx-humano-{ver}.zip": [
             "templates/plantilla-gcp-2026.pptx",
-            "templates/README.md",
             "brand-kit/manual-de-marca-gcp.html",
             "brand-kit/manual-de-marca-gcp.pdf",
             "docs/guia-usuario.md",
@@ -185,37 +191,26 @@ def main() -> int:
             "assets/icons/material-symbols/svg",
             "assets/icons/material-symbols/LICENSE-APACHE-2.0.txt",
             "assets/photos",
-            "assets/fonts/README.md",
+            "assets/fonts/roboto",
+            "assets/fonts/roboto-mono",
             "CREDITS.md",
             "LICENSE",
         ],
         f"gcp-copilot-brand-kit-{ver}.zip": [
-            "templates/plantilla-gcp-copilot.pptx",
-            "templates/plantilla-gcp-copilot.potx",
-            "brand-kit/README.md",
-            "brand-kit/manual-de-marca-gcp.html",
             "brand-kit/manual-de-marca-gcp.pdf",
-            "brand-kit/manual-de-marca-gcp.md",
-            "brand-kit/guia-integracion-copilot-brand-kit.md",
-            "brand-kit/01-colores.md",
-            "brand-kit/02-tipografias.md",
-            "brand-kit/03-logotipos.md",
-            "brand-kit/04-estilo-visual-iconos.md",
-            "brand-kit/05-voz-y-terminologia.md",
-            "brand-kit/06-notas-del-orador.md",
             "brand-kit/brand-tokens.json",
-            "brand-kit/copilot-skill",
-            "brand-kit/copilot-upload",
-            "assets/photos/bg-portada-clara-arquitectura.png",
-            "assets/photos/bg-gradiente-azul-material.png",
-            "assets/photos/bg-infraestructura-cloud-limpia.png",
-            "assets/photos/bg-portada-oscura-geometrica.png",
-            "assets/fonts/README.md",
+            "brand-kit/copilot-upload/01_Templates",
+            "brand-kit/copilot-upload/02_Images",
+            "brand-kit/copilot-upload/03_Icons_PNG",
+            "brand-kit/copilot-upload/03_Icons_UI_SVG",
+            "brand-kit/copilot-upload/05_Fonts",
+            "brand-kit/copilot-upload/07_Skills",
+            "assets/fonts/roboto/LICENSE.txt",
+            "assets/fonts/roboto-mono/LICENSE.txt",
             "CREDITS.md",
             "LICENSE",
         ],
         f"gcp-ia-pack-gemini-claude-{ver}.zip": [
-            "ai/README.md",
             "ai/prompt-arquitecto-narrativo.md",
             "ai/instrucciones-sistema.md",
             "ai/esquema-presentacion.json",
@@ -231,7 +226,6 @@ def main() -> int:
             "LICENSE",
         ],
         f"gcp-mcp-server-{ver}.zip": [
-            "mcp/README.md",
             "mcp/server.py",
             "mcp/mcp-config.example.json",
             "scripts/fetch_gcp_images.py",
