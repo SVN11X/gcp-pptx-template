@@ -16,7 +16,7 @@ Descarga únicamente el paquete ZIP que necesitas en [**GitHub Releases**](https
 | **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 cuerpo con 2 portadillas de capítulo y subsecciones + `ÍNDICE` + `R1..R6` + `GLOSARIO`, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **132 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
 | **`gcp-material-symbols-completo-<ver>.zip`** | Diseñadores / bancos completos de UI | Todos los **4,300+ iconos Material Symbols Outlined (48px SVG)** con licencia Apache 2.0 y guía de uso por dominio. |
 | **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, regla de organización opcional, purga de meta-texto, prompts detallados, esquema JSON y compilador `.json -> .pptx`. |
-| **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 8 tools), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
+| **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incl. directorio oficial GCP), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
 | **`gcp-icons-legacy-opcional-<ver>.zip`** | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**, incl. `tensorflow_enterprise` / `transfer_appliance`). |
 
 ---
@@ -111,7 +111,8 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - **Protocolo y esquema IA:** [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (4 fases con regla de organización opcional y purga de meta-texto), [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md), [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json) y [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json).
 - **Prompts ampliados:** [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/prompts/gemini.md`](ai/prompts/gemini.md).
 - **Compilador JSON -> `.pptx`:** `python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/presentacion.pptx`.
-- **Servidor MCP stdio (8 tools):** `python mcp/server.py` (detalle en [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md)).
+- **Servidor MCP stdio (9 tools):** `python mcp/server.py` (detalle en [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md)).
+- **Directorio de fuentes oficiales de Google Cloud:** [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md).
 
 ---
 
@@ -126,7 +127,22 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 
 ---
 
-## 5. Comandos de mantenimiento y validación
+## 5. Dónde obtener información oficial de Google Cloud (Documentación, Precios, Aprendizaje y SLAs)
+
+Para evitar datos desactualizados o cifras inventadas, consulta siempre las fuentes oficiales recopiladas en [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md):
+
+| Qué necesitas consultar | Portal oficial de Google Cloud | Para qué sirve |
+| :--- | :--- | :--- |
+| **Documentación técnica y productos** | [cloud.google.com/docs](https://cloud.google.com/docs) · [cloud.google.com/products](https://cloud.google.com/products) | Guías oficiales, límites, cuotas, APIs y novedades ([Release Notes](https://cloud.google.com/release-notes)). |
+| **Precios, calculadora y planes gratuitos** | [cloud.google.com/products/calculator](https://cloud.google.com/products/calculator) · [cloud.google.com/pricing](https://cloud.google.com/pricing) · [cloud.google.com/free](https://cloud.google.com/free) | Estimaciones FinOps verificables por región/SKU, descuentos CUD 1 y 3 años, *Free Tier* y [planes de soporte](https://cloud.google.com/support). |
+| **Aprendizaje, laboratorios y certificaciones** | [cloudskillsboost.google](https://www.cloudskillsboost.google/) · [cloud.google.com/learn/training](https://cloud.google.com/learn/training) · [cloud.google.com/learn/certification](https://cloud.google.com/learn/certification) | Rutas guiadas, laboratorios en consola real y certificaciones por rol para respaldar adopción del equipo. |
+| **Arquitectura, regiones y sostenibilidad** | [cloud.google.com/architecture](https://cloud.google.com/architecture) · [cloud.google.com/about/locations](https://cloud.google.com/about/locations) · [cloud.google.com/sustainability](https://cloud.google.com/sustainability) | Patrones oficiales, disponibilidad de regiones y datos de energía libre de carbono. |
+| **Seguridad, cumplimiento y SLAs** | [cloud.google.com/trust-center](https://cloud.google.com/trust-center) · [cloud.google.com/security/compliance](https://cloud.google.com/security/compliance) · [cloud.google.com/terms/sla](https://cloud.google.com/terms/sla) | Certificaciones por servicio (ISO/SOC/PCI/GDPR) y SLAs contractuales exactos. |
+| **Estado del servicio y blog** | [status.cloud.google.com](https://status.cloud.google.com/) · [cloud.google.com/blog](https://cloud.google.com/blog) | Disponibilidad histórica/en vivo y casos reales publicados. |
+
+---
+
+## 6. Comandos de mantenimiento y validación
 
 ```bash
 python scripts/generate_catalog_docs.py
@@ -134,7 +150,7 @@ python scripts/fetch_gcp_images.py --rebuild-docs-only
 python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v2.1.0
+python scripts/build_release_bundles.py --version v2.1.1
 ```
 
-**Lectura complementaria opcional:** [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).
+**Lectura complementaria opcional:** [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md) | [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

@@ -20,7 +20,46 @@ IMAGES_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
 FETCH_SCRIPT_PATH = ROOT / "scripts" / "fetch_gcp_images.py"
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.1.0"}
+SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.2.0"}
+
+OFFICIAL_GCP_RESOURCES: dict[str, list[dict[str, str]]] = {
+    "documentacion": [
+        {"title": "Documentación general de Google Cloud", "url": "https://cloud.google.com/docs", "use": "Guías técnicas, límites, cuotas y APIs oficiales por producto."},
+        {"title": "Catálogo de productos y servicios", "url": "https://cloud.google.com/products", "use": "Capacidades oficiales de cada producto para audiencias de negocio y técnicas."},
+        {"title": "SDK y referencia gcloud CLI", "url": "https://cloud.google.com/sdk/docs", "use": "Comandos oficiales de automatización para Notas del orador."},
+        {"title": "Notas de lanzamiento (Release Notes)", "url": "https://cloud.google.com/release-notes", "use": "Verificar funciones GA, Preview o deprecadas antes de presentar."},
+        {"title": "Google Developer Documentation Style Guide", "url": "https://developers.google.com/style", "use": "Estándar de voz activa y terminología técnica oficial."},
+    ],
+    "precios_y_planes": [
+        {"title": "Precios y modelos de descuento GCP", "url": "https://cloud.google.com/pricing", "use": "Reglas de pago por uso, CUD 1/3 años y SUDs."},
+        {"title": "Google Cloud Pricing Calculator", "url": "https://cloud.google.com/products/calculator", "use": "Estimaciones reales por región y SKU para FinOps y R2."},
+        {"title": "Nivel gratuito y crédito de prueba (Free Tier)", "url": "https://cloud.google.com/free", "use": "Condiciones del crédito inicial y cuotas Always Free para pilotos."},
+        {"title": "Planes de soporte (Customer Care)", "url": "https://cloud.google.com/support", "use": "Comparativa de planes Basic, Standard, Enhanced y Premium."},
+        {"title": "Google Cloud Marketplace", "url": "https://cloud.google.com/marketplace", "use": "Licencias de terceros integradas en la facturación GCP."},
+    ],
+    "aprendizaje": [
+        {"title": "Google Cloud Training", "url": "https://cloud.google.com/learn/training", "use": "Rutas oficiales de capacitación por rol."},
+        {"title": "Google Cloud Skills Boost", "url": "https://www.cloudskillsboost.google/", "use": "Laboratorios guiados en consola real y Skill Badges."},
+        {"title": "Certificaciones oficiales Google Cloud", "url": "https://cloud.google.com/learn/certification", "use": "Rutas Cloud Digital Leader, Architect, Data, Security, ML y DevOps."},
+        {"title": "Blog oficial de Google Cloud", "url": "https://cloud.google.com/blog", "use": "Casos reales publicados, anuncios y buenas prácticas."},
+    ],
+    "arquitectura_y_red": [
+        {"title": "Cloud Architecture Center", "url": "https://cloud.google.com/architecture", "use": "Patrones de arquitectura de referencia y topologías empresariales."},
+        {"title": "Regiones, zonas y ubicaciones globales", "url": "https://cloud.google.com/about/locations", "use": "Disponibilidad de regiones, zonas y red de fibra."},
+        {"title": "Sostenibilidad y Carbon Footprint", "url": "https://cloud.google.com/sustainability", "use": "Energía renovable 24/7 y huella de carbono por región."},
+        {"title": "Estado del servicio (Service Health)", "url": "https://status.cloud.google.com/", "use": "Disponibilidad en tiempo real e historial de incidentes."},
+    ],
+    "seguridad_y_sla": [
+        {"title": "Google Cloud Trust Center", "url": "https://cloud.google.com/trust-center", "use": "Privacidad, soberanía de datos y gobierno de IA."},
+        {"title": "Cumplimiento normativo por servicio", "url": "https://cloud.google.com/security/compliance", "use": "Cobertura ISO 27001, SOC 2, PCI DSS, GDPR y HIPAA verificada."},
+        {"title": "Acuerdos de Nivel de Servicio (SLAs)", "url": "https://cloud.google.com/terms/sla", "use": "Disponibilidad contractual exacta por servicio antes de prometer métricas."},
+    ],
+    "marca_e_iconos": [
+        {"title": "Google Cloud Product Icons", "url": "https://cloud.google.com/icons", "use": "Iconos Core y Category vigentes 2025/2026."},
+        {"title": "Material Symbols Outlined", "url": "https://fonts.google.com/icons", "use": "Símbolos UI complementarios bajo licencia Apache 2.0."},
+        {"title": "Tipografía Roboto", "url": "https://fonts.google.com/specimen/Roboto", "use": "Fuente oficial corporativa en versión estática TTF."},
+    ],
+}
 
 TOOLS = [
     {
@@ -39,7 +78,7 @@ TOOLS = [
     },
     {
         "name": "search_material_symbols",
-        "description": "Busca iconos Material Symbols Outlined (48px) en los 97 SVGs incluidos y en el índice oficial de 4,304 codepoints.",
+        "description": "Busca iconos Material Symbols Outlined (48px) en los 132 SVGs incluidos y en el índice oficial de 4,304 codepoints.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -112,6 +151,20 @@ TOOLS = [
         "name": "get_example_deck_json",
         "description": "Devuelve ai/ejemplo-presentacion.json y el comando python scripts/render_from_json.py para compilar presentaciones .pptx desde JSON.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "get_official_gcp_resources",
+        "description": "Devuelve enlaces oficiales verificados de Google Cloud: documentación, precios/calculadora/planes gratuitos/soporte, aprendizaje/certificaciones, arquitectura/regiones, seguridad/cumplimiento, SLAs e iconos.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "description": "Categoría opcional: documentacion, precios_y_planes, aprendizaje, arquitectura_y_red, seguridad_y_sla, marca_e_iconos (vacío para devolver todo).",
+                    "default": "",
+                }
+            },
+        },
     },
 ]
 
@@ -279,6 +332,21 @@ def tool_get_example_deck_json() -> dict[str, Any]:
     }
 
 
+def tool_get_official_gcp_resources(category: str = "") -> dict[str, Any]:
+    cat = category.strip().lower()
+    if cat and cat in OFFICIAL_GCP_RESOURCES:
+        return {
+            "category": cat,
+            "resources": OFFICIAL_GCP_RESOURCES[cat],
+            "doc_path": "docs/fuentes-oficiales-gcp.md",
+        }
+    return {
+        "categories": OFFICIAL_GCP_RESOURCES,
+        "available_categories": list(OFFICIAL_GCP_RESOURCES.keys()),
+        "doc_path": "docs/fuentes-oficiales-gcp.md",
+    }
+
+
 def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
     method = req.get("method")
     req_id = req.get("id")
@@ -322,6 +390,8 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                 )
             elif name == "get_example_deck_json":
                 payload = tool_get_example_deck_json()
+            elif name == "get_official_gcp_resources":
+                payload = tool_get_official_gcp_resources(str(args.get("category", "")))
             else:
                 return {
                     "jsonrpc": "2.0",

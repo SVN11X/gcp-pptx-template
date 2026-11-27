@@ -44,6 +44,7 @@ PUNTUACIÓN ESTRICTA Y FILTRO ANTI-TEXTO GENÉRICO DE IA
 - Identidad visual / paleta base: Sistema GCP 2026 (`brand-kit/brand-tokens.json`: base `#FFFFFF`, carbón `#1F1F1F`, acentos `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`)
 - Iconografía obligatoria: Iconos 2026 (`assets/icons/catalog.json`: 19 Core 4-color + 26 Categoría 2-color) y Material Symbols Outlined (`assets/icons/material-symbols/catalog.json`). PROHIBIDO usar `assets/icons/legacy/`.
 - Fuentes o archivos base a revisar: [Indica los documentos, presupuestos o diagramas adjuntos]
+- Directorio oficial de Google Cloud a consultar (documentación `cloud.google.com/docs`, arquitectura `cloud.google.com/architecture`, calculadora `cloud.google.com/products/calculator`, precios `cloud.google.com/pricing`, nivel gratuito `cloud.google.com/free`, capacitación/Skills Boost `www.cloudskillsboost.google`, certificaciones `cloud.google.com/learn/certification`, SLAs `cloud.google.com/terms/sla` y cumplimiento `cloud.google.com/security/compliance` — resumido en `docs/fuentes-oficiales-gcp.md`).
 
 ================================================================
 1. FILOSOFÍA PEDAGÓGICA (POR QUÉ DISEÑAMOS ASÍ)

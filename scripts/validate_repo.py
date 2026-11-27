@@ -263,6 +263,7 @@ def check_mcp_server(errors: list[str]) -> None:
         {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "search_material_symbols", "arguments": {"query": "eco"}}},
         {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "list_repository_images", "arguments": {"group": "collected_open_web"}}},
         {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "get_example_deck_json", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "get_official_gcp_resources", "arguments": {"category": "precios_y_planes"}}},
     ]
     stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
     proc = subprocess.run(
@@ -279,19 +280,20 @@ def check_mcp_server(errors: list[str]) -> None:
         return
 
     lines = [l for l in proc.stdout.splitlines() if l.strip()]
-    if len(lines) != 6:
-        errors.append(f"mcp/server.py debia devolver 6 respuestas JSON-RPC, devolvio {len(lines)}")
+    if len(lines) != 7:
+        errors.append(f"mcp/server.py debia devolver 7 respuestas JSON-RPC, devolvio {len(lines)}")
         return
 
     try:
         resps = [json.loads(l) for l in lines]
         tools = [t["name"] for t in resps[1]["result"]["tools"]]
-        if len(tools) != 8:
-            errors.append(f"mcp/server.py debia exponer 8 tools, expuso {tools}")
+        if len(tools) != 9:
+            errors.append(f"mcp/server.py debia exponer 9 tools, expuso {tools}")
         bq_text = resps[2]["result"]["content"][0]["text"]
         eco_text = resps[3]["result"]["content"][0]["text"]
         img_text = resps[4]["result"]["content"][0]["text"]
         ex_text = resps[5]["result"]["content"][0]["text"]
+        res_text = resps[6]["result"]["content"][0]["text"]
         if "bigquery" not in bq_text.lower():
             errors.append("mcp/server.py lookup_gcp_icon('BigQuery') no devolvio BigQuery")
         if "eco" not in eco_text.lower():
@@ -300,8 +302,28 @@ def check_mcp_server(errors: list[str]) -> None:
             errors.append("mcp/server.py list_repository_images no devolvio campo when_to_use")
         if "render_from_json.py" not in ex_text:
             errors.append("mcp/server.py get_example_deck_json no devolvio render_from_json.py")
+        if "cloud.google.com/products/calculator" not in res_text:
+            errors.append("mcp/server.py get_official_gcp_resources('precios_y_planes') no devolvio calculator")
     except Exception as exc:
         errors.append(f"Respuesta MCP invalida: {exc}")
+
+    # Verificar directorio de fuentes oficiales GCP
+    sources_doc = ROOT / "docs" / "fuentes-oficiales-gcp.md"
+    if not sources_doc.exists():
+        errors.append("Falta directorio de fuentes oficiales: docs/fuentes-oficiales-gcp.md")
+    else:
+        src_text = sources_doc.read_text(encoding="utf-8")
+        for req_url in (
+            "cloud.google.com/docs",
+            "cloud.google.com/products/calculator",
+            "cloud.google.com/free",
+            "cloudskillsboost.google",
+            "cloud.google.com/learn/certification",
+            "cloud.google.com/architecture",
+            "cloud.google.com/terms/sla",
+        ):
+            if req_url not in src_text:
+                errors.append(f"docs/fuentes-oficiales-gcp.md no incluye la URL oficial '{req_url}'")
 
 
 def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: list[str]) -> None:
@@ -790,7 +812,7 @@ def main() -> int:
     print(
         "VALIDACION EXITOSA: README unico, plantilla maestra unificada (20 slides, Morph/Fade, animaciones, secciones y subsecciones), "
         "8 fuentes TTF estaticas, 34 imagenes con contexto, 132 Material Symbols UI + 45 PNG 2026, "
-        "5 Skills Copilot, JSON->PPTX, MCP stdio (8 tools), Release ZIPs y enlaces verificados."
+        "5 Skills Copilot, JSON->PPTX, MCP stdio (9 tools + fuentes GCP), Release ZIPs y enlaces verificados."
     )
     return 0
 

@@ -60,7 +60,14 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
    - `assets/icons/material-symbols/svg/` (**132** símbolos UI Outlined curados; para la colección completa de 4,304 descarga `gcp-material-symbols-completo-{ver}.zip`).
    - `assets/photos/` (**34** imágenes 16:9 con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
-4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
+4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
+
+## Dónde consultar información oficial de Google Cloud
+
+- Documentación y productos: `https://cloud.google.com/docs` y `https://cloud.google.com/products`
+- Precios, Calculadora FinOps y Free Tier: `https://cloud.google.com/pricing`, `https://cloud.google.com/products/calculator` y `https://cloud.google.com/free`
+- Aprendizaje y certificaciones: `https://www.cloudskillsboost.google/` y `https://cloud.google.com/learn/certification`
+- Arquitectura, cumplimiento y SLAs: `https://cloud.google.com/architecture`, `https://cloud.google.com/security/compliance` y `https://cloud.google.com/terms/sla`
 
 > **Aviso de marca y créditos:** Plantilla comunitaria independiente (no oficial de Google LLC). Conserva `CREDITS.md`.
 """,
@@ -120,6 +127,13 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 2. En **PowerPoint**, abre **Copilot**, pulsa **`+` -> Select brand** (elige **GCP**) y **`+` -> Choose skills** (activa las Skills que necesites, incluyendo **`gcp-visual-assets-guide`** para elegir mejores iconos y fotos).
 3. Si importas `brand-kit/manual-de-marca-gcp.pdf`, hazlo **antes** de ajustar **Colors** y **Brand voice**.
 4. En **Icons**, usa `03_Icons_PNG/` (`45` PNG); en **Fonts**, nunca subas `VariableFont`. Consulta licencias en `CREDITS.md` y `assets/fonts/*/LICENSE.txt`.
+
+## Fuentes oficiales de Google Cloud (datos reales sin inventar)
+
+- Documentación: `https://cloud.google.com/docs` | Arquitectura: `https://cloud.google.com/architecture`
+- Precios, Calculadora y Free Tier: `https://cloud.google.com/pricing`, `https://cloud.google.com/products/calculator` y `https://cloud.google.com/free`
+- Aprendizaje y certificaciones: `https://www.cloudskillsboost.google/` y `https://cloud.google.com/learn/certification`
+- Cumplimiento y SLAs: `https://cloud.google.com/security/compliance` y `https://cloud.google.com/terms/sla`
 """,
         f"gcp-ia-pack-gemini-claude-{ver}.zip": f"""# Pack IA para Gemini, Claude y ChatGPT — Presentaciones GCP ({ver})
 
@@ -139,7 +153,7 @@ Consulta la guía metodológica en `docs/metodologia-presentaciones-ejecutivas.m
 """,
         f"gcp-mcp-server-{ver}.zip": f"""# Servidor MCP stdio para Presentaciones Google Cloud ({ver})
 
-Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias externas) con **8 herramientas** para consultar tokens de marca, catálogo de iconos 2026, 4,304 Material Symbols, fotos con campo *Cuándo usar*, estructura del esquema JSON y presentación ejemplo.
+Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias externas) con **9 herramientas** para consultar tokens de marca, catálogo de iconos 2026, 4,304 Material Symbols, fotos con campo *Cuándo usar*, fuentes oficiales de Google Cloud (`get_official_gcp_resources`), esquema JSON y presentación ejemplo.
 
 ## Arranque rápido
 
@@ -166,7 +180,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.1.0", help="Etiqueta de version (ej. v2.1.0).")
+    parser.add_argument("--version", default="v2.1.1", help="Etiqueta de version (ej. v2.1.1).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version
@@ -184,6 +198,7 @@ def main() -> int:
             "templates/plantilla-gcp-2026.potx",
             "brand-kit/manual-de-marca-gcp.html",
             "brand-kit/manual-de-marca-gcp.pdf",
+            "docs/fuentes-oficiales-gcp.md",
             "docs/guia-usuario.md",
             "docs/metodologia-presentaciones-ejecutivas.md",
             "docs/guia-diagramas-arquitectura.md",
@@ -228,6 +243,7 @@ def main() -> int:
             "assets/icons/catalog.json",
             "assets/icons/material-symbols/catalog.json",
             "docs/metodologia-presentaciones-ejecutivas.md",
+            "docs/fuentes-oficiales-gcp.md",
             "CREDITS.md",
             "LICENSE",
         ],
@@ -236,6 +252,7 @@ def main() -> int:
             "mcp/mcp-config.example.json",
             "scripts/fetch_gcp_images.py",
             "docs/mcp-integraciones.md",
+            "docs/fuentes-oficiales-gcp.md",
             "brand-kit/brand-tokens.json",
             "assets/icons/catalog.json",
             "assets/icons/material-symbols/catalog.json",

@@ -50,4 +50,4 @@ Organiza el flujo visual de entrada -> ejecución -> datos e IA usando contenedo
 
 - **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·` ni comillas simples `'` en textos visibles (usa siempre comillas dobles `"` y párrafos o tarjetas limpias).
 - **Postura clara y casos reales:** justifica abiertamente qué arquitectura se elige y qué se descarta frente a fallos reales (ej. picos de cierre de mes o convivencia con ERP legado), evitando la neutralidad tibia de "enciclopedia amable".
-- **Cero datos inventados:** nunca inventes latencias, SLAs ni normas de cumplimiento; marca en Notas del orador cualquier supuesto pendiente de medir.
+- **Cero datos inventados:** nunca inventes latencias, SLAs ni normas de cumplimiento; valida arquitectura, ubicaciones, sostenibilidad, cumplimiento y SLAs en fuentes oficiales (`cloud.google.com/architecture`, `cloud.google.com/docs`, `cloud.google.com/about/locations`, `cloud.google.com/sustainability`, `cloud.google.com/security/compliance`, `cloud.google.com/terms/sla`) y marca en Notas del orador cualquier supuesto pendiente de medir.

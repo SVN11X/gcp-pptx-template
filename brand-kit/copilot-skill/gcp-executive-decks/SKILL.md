@@ -82,6 +82,7 @@ Organiza la plantilla maestra unificada (**20 láminas: `01 / 12`..`12 / 12` + `
 - **Titulares *Assertion-Evidence*:** leer solo los títulos de `01` a `10` debe contar el 100 % de la historia (prohibido `"Arquitectura"`, `"Seguridad"`, `"Costos"`).
 - **Orientación multinivel:** barra superior discreta de sección + *stepper* horizontal en procesos + etiquetas directas sobre gráficos planos + transiciones solo para continuidad lógica.
 - **Voz GCP y Visuales:** voz activa sin signos de exclamación ni adjetivos vacíos; nombres oficiales de Google Cloud en inglés; consulta `gcp-visual-assets-guide` para elegir cada icono 2026 (`03_Icons_PNG/`), Material Symbol (`03_Icons_UI_SVG/`) o foto (`02_Images/`).
+- **Fuentes oficiales verificadas de Google Cloud:** respalda cifras, arquitecturas, SLAs y planes con fuentes oficiales reales (`cloud.google.com/docs`, `cloud.google.com/architecture`, `cloud.google.com/products/calculator`, `cloud.google.com/pricing`, `cloud.google.com/free`, `cloud.google.com/support`, `cloud.google.com/learn/training`, `www.cloudskillsboost.google`, `cloud.google.com/learn/certification`, `cloud.google.com/security/compliance`, `cloud.google.com/terms/sla`). Si un dato no está verificado en esas fuentes o en los insumos del usuario, márcalo como pendiente en Notas.
 
 ## 6. Protocolo obligatorio en 4 fases (PAUSAR EN FASE 1 Y FASE 2)
 
