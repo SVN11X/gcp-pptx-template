@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "collector_script": "scripts/fetch_gcp_images.py",
   "editorial_backgrounds": [
     {

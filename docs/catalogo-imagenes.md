@@ -38,12 +38,16 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 
 ---
 
-## 4. Cómo capturar más imágenes abiertas cuando las necesites
+## 4. Cómo capturar más imágenes 16:9 cuando las necesites
+
+Consulta la guía paso a paso de claves gratuitas y comandos en [`docs/guia-captura-imagenes-apis.md`](guia-captura-imagenes-apis.md):
 
 ```bash
-# Solo buscar candidatos (sin descargar)
-python scripts/fetch_gcp_images.py --provider wikimedia --query "Google Cloud data center" --search-only
+# Fuentes sin API key (Wikimedia, Openverse, NASA)
+python scripts/fetch_gcp_images.py --provider wikimedia --query "Google Cloud data center" --aspect-16-9 --limit 4
+python scripts/fetch_gcp_images.py --provider nasa --query "supercomputer data center" --aspect-16-9 --limit 3
 
-# Descargar y registrar créditos automáticamente en manifest.json y este catálogo
-python scripts/fetch_gcp_images.py --provider wikimedia --preset gcp-datacenter --limit 4
+# Fuentes con API key gratuita (.env) y filtro por color dominante
+python scripts/fetch_gcp_images.py --provider pexels --query "minimalist white office architecture" --color "#FFFFFF" --aspect-16-9 --limit 5
+python scripts/fetch_gcp_images.py --provider unsplash --query "software engineers collaborating bright office" --color blue --aspect-16-9 --limit 5
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buscador y colector de imágenes con licencias abiertas (Wikimedia Commons, Openverse, Pexels, Unsplash)."""
+"""Buscador y colector de imágenes abiertas (Wikimedia, Openverse, NASA, Pexels, Unsplash, Pixabay)."""
 
 from __future__ import annotations
 
@@ -24,18 +24,38 @@ PHOTOS_DIR = ROOT / "assets" / "photos"
 COLLECTED_DIR = PHOTOS_DIR / "collected"
 MANIFEST_PATH = PHOTOS_DIR / "manifest.json"
 CATALOG_MD_PATH = ROOT / "docs" / "catalogo-imagenes.md"
+ENV_PATH = ROOT / ".env"
 
-USER_AGENT = "gcp-pptx-template/1.1 (https://github.com/SVN11X/gcp-pptx-template)"
+USER_AGENT = "gcp-pptx-template/1.2 (https://github.com/SVN11X/gcp-pptx-template)"
 
 PRESETS: dict[str, list[str]] = {
     "gcp-datacenter": ["Google Data Center"],
-    "architecture": ["Google Data Center wind turbines"],
+    "architecture": ["minimalist white modern glass architecture"],
     "server-cloud": ["Racks Amravati Data Center", "Technician with laptop working on server rack at NERSC"],
-    "team": ["software engineers office collaboration"],
+    "team": ["software engineers collaborating bright office"],
 }
 
 ALLOWED_WM_LICENSES = ("cc0", "public domain", "cc-by", "cc by", "cc-by-sa", "cc by-sa")
 ALLOWED_OV_LICENSES = {"cc0", "pdm", "by", "by-sa"}
+
+UNSPLASH_COLORS = {
+    "black_and_white", "black", "white", "yellow", "orange", "red", "purple", "magenta", "green", "teal", "blue"
+}
+PIXABAY_COLORS = {
+    "grayscale", "transparent", "red", "orange", "yellow", "green", "turquoise", "blue", "lilac", "pink", "white", "gray", "black", "brown"
+}
+HEX_TO_NAMED_COLOR = {
+    "FFFFFF": "white",
+    "F2F2F2": "white",
+    "1F1F1F": "black",
+    "000000": "black",
+    "4285F4": "blue",
+    "1A73E8": "blue",
+    "34A853": "green",
+    "FBBC04": "yellow",
+    "EA4335": "red",
+    "757575": "gray",
+}
 
 STATIC_BACKGROUNDS: list[dict[str, str]] = [
     {
@@ -105,6 +125,36 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
         "trademark_note": "Muestra logotipos Google Cloud y Google; respetar reglas de co-branding.",
     },
 ]
+
+
+def load_dotenv(env_path: Path = ENV_PATH) -> None:
+    """Carga variables desde .env local sin sobrescribir variables ya definidas en el entorno."""
+    if not env_path.exists():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and key not in os.environ:
+            os.environ[key] = val
+
+
+def _normalize_color_for_provider(color: str, provider: str) -> str:
+    raw = color.strip()
+    if not raw:
+        return ""
+    hex_clean = raw.lstrip("#").upper()
+    if provider == "pexels":
+        return hex_clean if re.fullmatch(r"[0-9A-F]{6}", hex_clean) else raw.lower()
+    named = HEX_TO_NAMED_COLOR.get(hex_clean, raw.lower())
+    if provider == "unsplash":
+        return named if named in UNSPLASH_COLORS else ""
+    if provider == "pixabay":
+        return named if named in PIXABAY_COLORS else ""
+    return named
 
 
 def _clean_text(raw: str) -> str:
@@ -235,12 +285,56 @@ def search_openverse(query: str, limit: int, min_width: int) -> list[dict[str, A
     return results
 
 
-def search_pexels(query: str, limit: int, min_width: int) -> list[dict[str, Any]]:
+def search_nasa(query: str, limit: int) -> list[dict[str, Any]]:
+    params = urllib.parse.urlencode({"q": query, "media_type": "image", "page_size": max(limit * 2, 8)})
+    data = _http_get_json("https://images-api.nasa.gov/search?" + params)
+    items = data.get("collection", {}).get("items", [])
+    results: list[dict[str, Any]] = []
+    for item in items:
+        meta = (item.get("data") or [{}])[0]
+        nasa_id = meta.get("nasa_id", "")
+        collection_href = item.get("href", "")
+        if not collection_href:
+            continue
+        try:
+            req = urllib.request.Request(collection_href, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                assets = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            continue
+        download_url = next((u for u in assets if u.endswith("~large.jpg")), None) or next(
+            (u for u in assets if u.endswith("~medium.jpg")), None
+        )
+        if not download_url:
+            continue
+        center = meta.get("center") or "NASA"
+        results.append(
+            {
+                "provider": "nasa",
+                "title": _clean_text(meta.get("title") or nasa_id),
+                "author": f"NASA ({center})",
+                "license": "Public domain (NASA)",
+                "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+                "source_url": f"https://images.nasa.gov/details/{nasa_id}",
+                "download_url": download_url,
+                "width": 1920,
+                "height": 1080,
+            }
+        )
+        if len(results) >= limit:
+            break
+    return results
+
+
+def search_pexels(query: str, limit: int, min_width: int, color: str = "") -> list[dict[str, Any]]:
     api_key = os.environ.get("PEXELS_API_KEY", "").strip()
     if not api_key:
         return []
-    params = urllib.parse.urlencode({"query": query, "orientation": "landscape", "per_page": limit})
-    data = _http_get_json("https://api.pexels.com/v1/search?" + params, {"Authorization": api_key})
+    query_params: dict[str, Any] = {"query": query, "orientation": "landscape", "per_page": limit}
+    norm_col = _normalize_color_for_provider(color, "pexels")
+    if norm_col:
+        query_params["color"] = norm_col
+    data = _http_get_json("https://api.pexels.com/v1/search?" + urllib.parse.urlencode(query_params), {"Authorization": api_key})
     results: list[dict[str, Any]] = []
     for item in data.get("photos", []):
         width = int(item.get("width") or 0)
@@ -266,13 +360,16 @@ def search_pexels(query: str, limit: int, min_width: int) -> list[dict[str, Any]
     return results
 
 
-def search_unsplash(query: str, limit: int, min_width: int) -> list[dict[str, Any]]:
+def search_unsplash(query: str, limit: int, min_width: int, color: str = "") -> list[dict[str, Any]]:
     access_key = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
     if not access_key:
         return []
-    params = urllib.parse.urlencode({"query": query, "orientation": "landscape", "per_page": limit})
+    query_params: dict[str, Any] = {"query": query, "orientation": "landscape", "per_page": limit}
+    norm_col = _normalize_color_for_provider(color, "unsplash")
+    if norm_col:
+        query_params["color"] = norm_col
     data = _http_get_json(
-        "https://api.unsplash.com/search/photos?" + params,
+        "https://api.unsplash.com/search/photos?" + urllib.parse.urlencode(query_params),
         {"Authorization": f"Client-ID {access_key}"},
     )
     results: list[dict[str, Any]] = []
@@ -301,18 +398,73 @@ def search_unsplash(query: str, limit: int, min_width: int) -> list[dict[str, An
     return results
 
 
-def search_candidates(provider: str, query: str, limit: int = 4, min_width: int = 1200) -> list[dict[str, Any]]:
-    providers = ["wikimedia", "openverse", "pexels", "unsplash"] if provider == "all" else [provider]
+def search_pixabay(query: str, limit: int, min_width: int, color: str = "") -> list[dict[str, Any]]:
+    api_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not api_key:
+        return []
+    query_params: dict[str, Any] = {
+        "key": api_key,
+        "q": query,
+        "image_type": "photo",
+        "orientation": "horizontal",
+        "safesearch": "true",
+        "min_width": min_width,
+        "per_page": max(3, min(limit * 2, 200)),
+    }
+    norm_col = _normalize_color_for_provider(color, "pixabay")
+    if norm_col:
+        query_params["colors"] = norm_col
+    data = _http_get_json("https://pixabay.com/api/?" + urllib.parse.urlencode(query_params))
+    results: list[dict[str, Any]] = []
+    for item in data.get("hits", []):
+        width = int(item.get("imageWidth") or 0)
+        height = int(item.get("imageHeight") or 0)
+        if width < min_width or width < height:
+            continue
+        download_url = item.get("largeImageURL") or item.get("webformatURL")
+        if not download_url:
+            continue
+        results.append(
+            {
+                "provider": "pixabay",
+                "title": _clean_text(item.get("tags") or f"Pixabay {item.get('id')}"),
+                "author": _clean_text(item.get("user") or "Pixabay contributor"),
+                "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license-summary/",
+                "source_url": item.get("pageURL") or download_url,
+                "download_url": download_url,
+                "width": width,
+                "height": height,
+            }
+        )
+        if len(results) >= limit:
+            break
+    return results
+
+
+def search_candidates(
+    provider: str,
+    query: str,
+    limit: int = 4,
+    min_width: int = 1200,
+    color: str = "",
+) -> list[dict[str, Any]]:
+    load_dotenv()
+    providers = ["wikimedia", "openverse", "nasa", "pexels", "unsplash", "pixabay"] if provider == "all" else [provider]
     found: list[dict[str, Any]] = []
     for prov in providers:
         if prov == "wikimedia":
             found.extend(search_wikimedia(query, limit, min_width))
         elif prov == "openverse":
             found.extend(search_openverse(query, limit, min_width))
+        elif prov == "nasa":
+            found.extend(search_nasa(query, limit))
         elif prov == "pexels":
-            found.extend(search_pexels(query, limit, min_width))
+            found.extend(search_pexels(query, limit, min_width, color))
         elif prov == "unsplash":
-            found.extend(search_unsplash(query, limit, min_width))
+            found.extend(search_unsplash(query, limit, min_width, color))
+        elif prov == "pixabay":
+            found.extend(search_pixabay(query, limit, min_width, color))
     return found
 
 
@@ -323,6 +475,21 @@ def _sha256_file(path: Path) -> str:
 def _image_dims(path: Path) -> tuple[int, int]:
     with Image.open(path) as im:
         return im.size
+
+
+def _crop_to_16_9(img: Image.Image) -> Image.Image:
+    w, h = img.size
+    target_ratio = 16.0 / 9.0
+    cur_ratio = w / h
+    if abs(cur_ratio - target_ratio) < 0.01:
+        return img
+    if cur_ratio > target_ratio:
+        new_w = round(h * target_ratio)
+        left = (w - new_w) // 2
+        return img.crop((left, 0, left + new_w, h))
+    new_h = round(w / target_ratio)
+    top = (h - new_h) // 2
+    return img.crop((0, top, w, top + new_h))
 
 
 def _load_existing_collected() -> list[dict[str, Any]]:
@@ -386,7 +553,7 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
             )
 
     manifest = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "collector_script": "scripts/fetch_gcp_images.py",
         "editorial_backgrounds": editorial,
         "unsplash_reference": unsplash_refs,
@@ -444,14 +611,18 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
             "",
             "---",
             "",
-            "## 4. Cómo capturar más imágenes abiertas cuando las necesites",
+            "## 4. Cómo capturar más imágenes 16:9 cuando las necesites",
+            "",
+            "Consulta la guía paso a paso de claves gratuitas y comandos en [`docs/guia-captura-imagenes-apis.md`](guia-captura-imagenes-apis.md):",
             "",
             "```bash",
-            "# Solo buscar candidatos (sin descargar)",
-            "python scripts/fetch_gcp_images.py --provider wikimedia --query \"Google Cloud data center\" --search-only",
+            "# Fuentes sin API key (Wikimedia, Openverse, NASA)",
+            "python scripts/fetch_gcp_images.py --provider wikimedia --query \"Google Cloud data center\" --aspect-16-9 --limit 4",
+            "python scripts/fetch_gcp_images.py --provider nasa --query \"supercomputer data center\" --aspect-16-9 --limit 3",
             "",
-            "# Descargar y registrar créditos automáticamente en manifest.json y este catálogo",
-            "python scripts/fetch_gcp_images.py --provider wikimedia --preset gcp-datacenter --limit 4",
+            "# Fuentes con API key gratuita (.env) y filtro por color dominante",
+            "python scripts/fetch_gcp_images.py --provider pexels --query \"minimalist white office architecture\" --color \"#FFFFFF\" --aspect-16-9 --limit 5",
+            "python scripts/fetch_gcp_images.py --provider unsplash --query \"software engineers collaborating bright office\" --color blue --aspect-16-9 --limit 5",
             "```",
             "",
         ]
@@ -463,6 +634,7 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
 def download_and_store(
     candidate: dict[str, Any],
     max_width: int,
+    aspect_16_9: bool,
     existing_urls: set[str],
     existing_hashes: set[str],
 ) -> dict[str, Any] | None:
@@ -474,6 +646,8 @@ def download_and_store(
 
     with Image.open(io.BytesIO(raw_bytes)) as im:
         rgb = im.convert("RGB")
+        if aspect_16_9:
+            rgb = _crop_to_16_9(rgb)
         w, h = rgb.size
         if w > max_width:
             new_h = max(1, round(h * (max_width / w)))
@@ -515,15 +689,22 @@ def download_and_store(
 
 
 def main() -> int:
+    load_dotenv()
     parser = argparse.ArgumentParser(
-        description="Colector de imágenes con licencias abiertas (Wikimedia, Openverse, Pexels/Unsplash opcionales) para presentaciones GCP."
+        description="Colector de imágenes con licencias abiertas (Wikimedia, Openverse, NASA, Pexels, Unsplash, Pixabay) para presentaciones GCP."
     )
-    parser.add_argument("--provider", choices=["wikimedia", "openverse", "pexels", "unsplash", "all"], default="wikimedia")
+    parser.add_argument(
+        "--provider",
+        choices=["wikimedia", "openverse", "nasa", "pexels", "unsplash", "pixabay", "all"],
+        default="wikimedia",
+    )
     parser.add_argument("--query", default="", help="Consulta personalizada en inglés para mejores resultados.")
     parser.add_argument("--preset", choices=["gcp-datacenter", "architecture", "server-cloud", "team", "all"], default="gcp-datacenter")
     parser.add_argument("--limit", type=int, default=4, help="Máximo de imágenes por consulta.")
     parser.add_argument("--min-width", type=int, default=1200, help="Ancho mínimo en píxeles.")
     parser.add_argument("--max-width", type=int, default=1920, help="Ancho máximo al guardar JPG.")
+    parser.add_argument("--color", default="", help="Filtro por color dominante (ej. white, blue, #4285F4 en Pexels/Unsplash/Pixabay).")
+    parser.add_argument("--aspect-16-9", action="store_true", help="Recorta al centro en formato exacto 16:9 (ideal para PowerPoint).")
     parser.add_argument("--search-only", action="store_true", help="Muestra candidatos sin descargar archivos.")
     parser.add_argument("--rebuild-docs-only", action="store_true", help="Regenera manifest.json y docs/catalogo-imagenes.md desde disco.")
     args = parser.parse_args()
@@ -540,7 +721,15 @@ def main() -> int:
 
     candidates: list[dict[str, Any]] = []
     for q in queries:
-        candidates.extend(search_candidates(args.provider, q, limit=args.limit, min_width=args.min_width))
+        candidates.extend(
+            search_candidates(
+                args.provider,
+                q,
+                limit=args.limit,
+                min_width=args.min_width,
+                color=args.color,
+            )
+        )
 
     if args.search_only:
         print(json.dumps(candidates, indent=2, ensure_ascii=False))
@@ -551,7 +740,7 @@ def main() -> int:
     added = 0
     for cand in candidates:
         try:
-            entry = download_and_store(cand, args.max_width, existing_urls, existing_hashes)
+            entry = download_and_store(cand, args.max_width, args.aspect_16_9, existing_urls, existing_hashes)
             if entry:
                 collected.append(entry)
                 added += 1

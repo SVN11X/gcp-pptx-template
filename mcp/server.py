@@ -95,12 +95,13 @@ TOOLS = [
     },
     {
         "name": "search_open_images",
-        "description": "Busca en vivo imágenes con licencia abierta comercial (Wikimedia Commons u Openverse) y devuelve candidatos con comando para descargar.",
+        "description": "Busca en vivo imágenes abiertas (Wikimedia, Openverse, NASA sin clave; Pexels, Unsplash, Pixabay si existen claves en .env) y devuelve comando 16:9.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Consulta en inglés (ej. 'Google Data Center' o 'minimalist white architecture')."},
-                "provider": {"type": "string", "enum": ["wikimedia", "openverse"], "default": "wikimedia"},
+                "query": {"type": "string", "description": "Consulta en inglés (ej. 'Google Data Center' o 'minimalist white office architecture')."},
+                "provider": {"type": "string", "enum": ["wikimedia", "openverse", "nasa", "pexels", "unsplash", "pixabay"], "default": "wikimedia"},
+                "color": {"type": "string", "description": "Color dominante opcional para Pexels/Unsplash/Pixabay (ej. white, blue, #4285F4).", "default": ""},
                 "limit": {"type": "integer", "default": 5},
             },
             "required": ["query"],
@@ -240,7 +241,12 @@ def tool_list_repository_images(group: str = "") -> dict[str, Any]:
     }
 
 
-def tool_search_open_images(query: str, provider: str = "wikimedia", limit: int = 5) -> dict[str, Any]:
+def tool_search_open_images(
+    query: str,
+    provider: str = "wikimedia",
+    limit: int = 5,
+    color: str = "",
+) -> dict[str, Any]:
     if not FETCH_SCRIPT_PATH.exists():
         raise FileNotFoundError(f"No se encontro {FETCH_SCRIPT_PATH}")
     spec = importlib.util.spec_from_file_location("fetch_gcp_images", FETCH_SCRIPT_PATH)
@@ -249,12 +255,14 @@ def tool_search_open_images(query: str, provider: str = "wikimedia", limit: int 
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     cap = max(1, min(limit, 10))
-    candidates = mod.search_candidates(provider, query, limit=cap, min_width=1200)
+    candidates = mod.search_candidates(provider, query, limit=cap, min_width=1200, color=color)
+    color_flag = f' --color "{color}"' if color else ""
     return {
         "query": query,
         "provider": provider,
+        "color": color,
         "candidates": candidates,
-        "capture_command": f'python scripts/fetch_gcp_images.py --provider {provider} --query "{query}" --limit {cap}',
+        "capture_command": f'python scripts/fetch_gcp_images.py --provider {provider} --query "{query}"{color_flag} --aspect-16-9 --limit {cap}',
     }
 
 
@@ -297,6 +305,7 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                     str(args.get("query", "")),
                     str(args.get("provider", "wikimedia")),
                     int(args.get("limit", 5)),
+                    str(args.get("color", "")),
                 )
             else:
                 return {

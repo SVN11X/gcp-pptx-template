@@ -15,19 +15,19 @@ Listos para portadas, separadores de sección y fondos de Copilot Brand Kit sin 
 
 ## 2. Fotografías abiertas capturadas de Internet (`collected/`)
 
-Capturadas mediante [`scripts/fetch_gcp_images.py`](../../scripts/fetch_gcp_images.py) (APIs abiertas de Wikimedia Commons y Openverse con filtros comerciales `CC0` / `CC BY` / `CC BY-SA`). El inventario completo con autores, licencias, hashes SHA-256 y URLs fuente vive en [`manifest.json`](manifest.json) y [`docs/catalogo-imagenes.md`](../../docs/catalogo-imagenes.md).
+Capturadas mediante [`scripts/fetch_gcp_images.py`](../../scripts/fetch_gcp_images.py) (APIs públicas de **Wikimedia Commons**, **Openverse** y **NASA** sin clave API; además de **Pexels**, **Unsplash** y **Pixabay** con claves gratuitas en `.env` y filtro por `--color` y `--aspect-16-9`). El inventario completo con autores, licencias, hashes SHA-256 y URLs fuente vive en [`manifest.json`](manifest.json) y [`docs/catalogo-imagenes.md`](../../docs/catalogo-imagenes.md).
 
-Para buscar y agregar nuevas fotografías durante el desarrollo de una presentación:
+Consulta el paso a paso para obtener y configurar claves gratuitas en [`docs/guia-captura-imagenes-apis.md`](../../docs/guia-captura-imagenes-apis.md):
 
 ```bash
 # Buscar sin descargar
 python scripts/fetch_gcp_images.py --provider wikimedia --query "Google Cloud data center" --search-only
 
-# Descargar (redimensionando a max 1920px) y regenerar manifest.json + catalogo-imagenes.md
-python scripts/fetch_gcp_images.py --provider wikimedia --preset gcp-datacenter --limit 4
+# Descargar en 16:9 exacto y regenerar manifest.json + catalogo-imagenes.md
+python scripts/fetch_gcp_images.py --provider pexels --query "minimalist white office architecture" --color "#FFFFFF" --aspect-16-9 --limit 4
 ```
 
-También admite `PEXELS_API_KEY` (`--provider pexels`) y `UNSPLASH_ACCESS_KEY` (`--provider unsplash`) si decides conectar claves propias.
+Copia [`.env.example`](../../.env.example) a `.env` para habilitar `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY` y `PIXABAY_API_KEY`.
 
 ## 3. Fotografías de referencia de Unsplash (`ref-*.jpg`)
 

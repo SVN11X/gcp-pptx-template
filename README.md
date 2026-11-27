@@ -63,10 +63,10 @@ gcp-pptx-template/
 ├── assets/
 │   ├── icons/                    <- core/ (19), category/ (26), material-symbols/ (97), legacy/ (216 deprecados) y catálogos JSON
 │   ├── fonts/                    <- Guía de instalación Roboto y Roboto Mono
-│   └── photos/                   <- 4 fondos 16:9 limpios, 6 fotos abiertas (Wikimedia) + 3 Unsplash y manifest.json
+│   └── photos/                   <- 4 fondos 16:9 limpios, 6 fotos abiertas + 3 Unsplash y manifest.json (guía APIs en docs/)
 ├── ai/                           <- Prompt de 4 fases, instrucciones, esquema JSON y guías Gemini/Claude/Copilot
 ├── mcp/                          <- Servidor MCP Python stdio (7 herramientas) y configuración .mcp.json
-├── docs/                         <- Metodología ejecutiva, guía usuario, diagramas, MCP y catálogos
+├── docs/                         <- Metodología ejecutiva, guía usuario, guía captura de imágenes, MCP y catálogos
 └── scripts/                      <- Importación, colector de imágenes (`fetch_gcp_images.py`), build .pptx, Releases y validación
 ```
 

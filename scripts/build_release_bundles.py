@@ -58,6 +58,7 @@ def main() -> int:
             "docs/catalogo-iconos-2026.md",
             "docs/catalogo-material-symbols.md",
             "docs/catalogo-imagenes.md",
+            "docs/guia-captura-imagenes-apis.md",
             "assets/icons/core",
             "assets/icons/category",
             "assets/icons/material-symbols/svg",
