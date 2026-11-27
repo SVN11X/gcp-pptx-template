@@ -14,9 +14,12 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 3. Consulta [`docs/guia-usuario.md`](docs/guia-usuario.md), [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) y [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md).
 
 ### 2. Si configuras Microsoft Copilot Brand Kit
-1. Lee [`brand-kit/guia-integracion-copilot-brand-kit.md`](brand-kit/guia-integracion-copilot-brand-kit.md) (explica cómo cargar cada pieza vía SharePoint OAL o paquete de Release).
-2. Sube [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf) directamente al campo *Brand Guidelines PDF*.
-3. Sube [`templates/plantilla-gcp-copilot.pptx`](templates/plantilla-gcp-copilot.pptx) (o [`plantilla-gcp-copilot.potx`](templates/plantilla-gcp-copilot.potx)), los tokens y [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos).
+1. Lee [`brand-kit/guia-integracion-copilot-brand-kit.md`](brand-kit/guia-integracion-copilot-brand-kit.md): trae el **mapa 1 a 1 con las 8 tarjetas reales** de `m365.cloud.microsoft/create/brandkit` (*Personal* vs. *Official*) y solución a errores de carga manual.
+2. Sube las carpetas limpias (sin `.md` ni `.json` mezclados, listas para `Ctrl+A`) desde [`brand-kit/copilot-upload/`](brand-kit/copilot-upload/README.md):
+   - **Templates:** `01_Templates/plantilla-gcp-copilot.pptx` (1 solo archivo).
+   - **Images:** `02_Images/` (10 fondos 16:9 < 1.3 MB) | **Icons:** `03_Icons_PNG/` (18 PNG oficiales 2026).
+   - **Colors / Fonts / Brand voice:** bloques listos para copiar/pegar en la guía (o [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf) si tu tenant importa PDF).
+   - **Plugins -> Skills:** sube `07_Skills/gcp-executive-decks.zip` para activar el protocolo *Assertion-Evidence* directo en PowerPoint Copilot.
 
 ### 3. Si trabajas con Gemini, Claude, ChatGPT o servidores MCP
 1. Usa [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (flujo guiado en 4 fases) o [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md) junto con [`assets/icons/catalog.json`](assets/icons/catalog.json), [`assets/icons/material-symbols/catalog.json`](assets/icons/material-symbols/catalog.json) y [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
@@ -32,7 +35,7 @@ En lugar de clonar todo el repositorio, descarga el ZIP específico para tu perf
 | Paquete en Releases | Dirigido a | Qué incluye |
 | :--- | :--- | :--- |
 | `gcp-pptx-humano-<ver>.zip` | Editores en PowerPoint | `plantilla-gcp-2026.pptx` (14 láminas), manual HTML->PDF, guías, iconos 2026, 97 Material Symbols y fondos limpios. |
-| `gcp-copilot-brand-kit-<ver>.zip` | Administradores Microsoft 365 | `plantilla-gcp-copilot.pptx` (8 láminas), guía SharePoint OAL + Brand Kit, manual, tokens y activos listos para subir. |
+| `gcp-copilot-brand-kit-<ver>.zip` | Administradores y creadores Microsoft 365 | `plantilla-gcp-copilot.pptx`, carpetas limpias `01_Templates`..`07_Skills` (listas para `Ctrl+A`), Skill nativa `gcp-executive-decks.zip`, guía 8 tarjetas, manual y tokens. |
 | `gcp-ia-pack-gemini-claude-<ver>.zip` | Usuarios de Gemini, Claude y ChatGPT | Prompt de 4 fases, instrucciones de sistema, esquema JSON, tokens y catálogos 2026 listos para adjuntar. |
 | `gcp-mcp-server-<ver>.zip` | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python (`mcp/server.py`), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
 | `gcp-icons-legacy-opcional-<ver>.zip` | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**). |
@@ -78,8 +81,9 @@ gcp-pptx-template/
 # Regenerar docs/catalogo-iconos-2026.md desde assets/icons/catalog.json
 python scripts/generate_catalog_docs.py
 
-# Regenerar templates .pptx / .potx y exportar manual PDF
+# Regenerar templates .pptx / .potx, carpetas limpias Copilot y exportar manual PDF
 python scripts/build_template.py
+python scripts/prepare_copilot_upload.py
 python scripts/export_brand_manual_pdf.py
 
 # Compilar una presentación .pptx directamente desde JSON IA

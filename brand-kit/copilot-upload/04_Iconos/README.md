@@ -1,6 +1,6 @@
-# Carpeta lista para subir a Microsoft Copilot (`copilot-upload/04_Iconos/`)
+# Archivo maestro curado de iconos (`copilot-upload/04_Iconos/`)
 
-Esta carpeta contiene la selección curada de **iconos oficiales de Google Cloud (sistema 2026)** y **Material Symbols UI** listos para cargar en la biblioteca de activos del Kit de marcas de Microsoft Copilot.
+> **Nota importante para carga manual en Copilot Brand Kit:** esta carpeta mezcla `.png`, `.svg` de Illustrator y este `README.md`. Si seleccionas todo con `Ctrl+A` en **Icons**, Copilot puede fallar. Para subir a la tarjeta **Icons**, utiliza **`../03_Icons_PNG/`** (solo los 18 `.png` oficiales GCP 2026) y, opcionalmente, **`../03_Icons_UI_SVG/`** (20 `.svg` UI ligeros con `fill="#5F6368"`).
 
 ## Convención de nombres
 

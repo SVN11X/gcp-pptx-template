@@ -1,12 +1,24 @@
-# Archivos listos para subir a Microsoft Copilot (`brand-kit/copilot-upload/`)
+# Carpetas limpias para carga manual en Microsoft Copilot (`brand-kit/copilot-upload/`)
 
-Esta carpeta agrupa los archivos pensados para carga directa en el **Kit de marcas de Microsoft Copilot**:
+Cada subcarpeta numerada aquí corresponde a una tarjeta de la pantalla **Overview** de Microsoft Copilot Brand Kit (`https://m365.cloud.microsoft/create/brandkit`) y contiene **únicamente archivos admitidos** (sin `.md` ni `.json` dentro) para que `Ctrl+A` funcione sin errores:
 
-- [`04_Iconos/`](04_Iconos/README.md): Paquete curado de iconos oficiales de Google Cloud (sistema 2026: *Core* 4 colores y *Categoría* 2 colores) en formato PNG y SVG.
+| Carpeta | Tarjeta en Copilot Brand Kit | Contenido exacto |
+| :--- | :--- | :--- |
+| `01_Templates/` | **Templates** | 1 archivo único: `plantilla-gcp-copilot.pptx` (marcadores nativos `Title Slide` / `Title Only` y *Note steering*). |
+| `02_Images/` | **Images** | 10 fondos limpios 16:9 (`.png` / `.jpg`, < 1.3 MB cada uno). |
+| `03_Icons_PNG/` | **Icons** *(recomendado)* | 18 iconos oficiales Google Cloud 2026 en `.png` (`core-*` y `category-*`). |
+| `03_Icons_UI_SVG/` | **Icons** *(opcional UI)* | 20 iconos **Material Symbols UI** en `.svg` ligero con `fill="#5F6368"` inline. |
+| `07_Skills/` | **Plugins -> Skills** | Paquete listo para subir: `gcp-executive-decks.zip` (y `SKILL.md` directo). |
+| [`04_Iconos/`](04_Iconos/README.md) | *(Compatibilidad / archivo histórico)* | Mezcla PNG + SVG + `README.md`. **No uses `Ctrl+A` aquí**; usa `03_Icons_PNG/` para subir a Copilot. |
 
-## Qué subir además desde otras carpetas del repositorio
+## Qué completar además desde las tarjetas de texto
 
-1. **Plantilla `.pptx`:** Sube [`templates/plantilla-gcp-copilot.pptx`](../../templates/plantilla-gcp-copilot.pptx).
-2. **Manual de marca PDF:** Abre [`manual-de-marca-gcp.html`](../manual-de-marca-gcp.html) en tu navegador y exporta a PDF mediante **Imprimir -> Guardar como PDF**.
-3. **Fuentes tipográficas:** Descarga e instala los archivos `.ttf` de la carpeta `static/` de `Roboto` y `Roboto Mono` según [assets/fonts/README.md](../../assets/fonts/README.md).
-4. **Logotipo propio:** Agrega el logotipo de tu empresa en versiones color (fondo `#FFFFFF`) y blanca invertida (fondo `#1F1F1F`).
+1. **Logos:** agrega tu logotipo corporativo en `.png` con fondo transparente (< 10 MB; color sobre `#FFFFFF` y blanco sobre `#1F1F1F`).
+2. **Colors y Brand voice:** copia los HEX y el texto plano desde [`guia-integracion-copilot-brand-kit.md`](../guia-integracion-copilot-brand-kit.md).
+3. **Fonts:** elige `Roboto` / `Aptos` en las fuentes integradas de Office o instala/sube solo los `.ttf` dentro de `static/` según [`assets/fonts/README.md`](../../assets/fonts/README.md) (nunca `VariableFont`).
+
+Para regenerar automáticamente todas estas carpetas desde las fuentes maestras del repositorio, ejecuta:
+
+```bash
+python scripts/prepare_copilot_upload.py
+```

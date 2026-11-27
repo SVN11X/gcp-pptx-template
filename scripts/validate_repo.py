@@ -339,6 +339,84 @@ def check_markdown_links(errors: list[str]) -> None:
                 )
 
 
+def check_copilot_upload_ready(errors: list[str]) -> None:
+    upload_root = ROOT / "brand-kit" / "copilot-upload"
+    skill_md = ROOT / "brand-kit" / "copilot-skill" / "gcp-executive-decks" / "SKILL.md"
+
+    # 01_Templates/: exactamente 1 archivo (plantilla-gcp-copilot.pptx), sin .potx ni .md
+    tpl_dir = upload_root / "01_Templates"
+    if not tpl_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/01_Templates/")
+    else:
+        tpl_files = [f for f in tpl_dir.iterdir() if f.is_file()]
+        if [f.name for f in tpl_files] != ["plantilla-gcp-copilot.pptx"]:
+            errors.append(
+                f"01_Templates/ debe contener solo plantilla-gcp-copilot.pptx; encontrados: {[f.name for f in tpl_files]}"
+            )
+
+    # 02_Images/: >= 8 imagenes limpias (.png / .jpg), sin .md/.json y < 10 MB
+    img_dir = upload_root / "02_Images"
+    if not img_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/02_Images/")
+    else:
+        img_files = [f for f in img_dir.iterdir() if f.is_file()]
+        if len(img_files) < 8:
+            errors.append(f"Se esperaban >= 8 imagenes en 02_Images/, encontradas: {len(img_files)}")
+        for f in img_files:
+            if f.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
+                errors.append(f"Extension no permitida en 02_Images/: {f.name}")
+            if f.stat().st_size >= 10 * 1024 * 1024:
+                errors.append(f"Imagen en 02_Images/ supera 10 MB: {f.name}")
+
+    # 03_Icons_PNG/: >= 18 PNG oficiales, sin .md ni .svg
+    png_dir = upload_root / "03_Icons_PNG"
+    if not png_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_PNG/")
+    else:
+        png_files = [f for f in png_dir.iterdir() if f.is_file()]
+        if len(png_files) < 18:
+            errors.append(f"Se esperaban >= 18 iconos en 03_Icons_PNG/, encontrados: {len(png_files)}")
+        bad_png = [f.name for f in png_files if f.suffix.lower() != ".png"]
+        if bad_png:
+            errors.append(f"Archivos no-PNG en 03_Icons_PNG/: {bad_png}")
+
+    # 03_Icons_UI_SVG/: >= 20 SVG UI con fill= explicito y sin .md
+    svg_dir = upload_root / "03_Icons_UI_SVG"
+    if not svg_dir.exists():
+        errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_UI_SVG/")
+    else:
+        svg_files = [f for f in svg_dir.iterdir() if f.is_file()]
+        if len(svg_files) < 20:
+            errors.append(f"Se esperaban >= 20 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
+        for f in svg_files:
+            if f.suffix.lower() != ".svg":
+                errors.append(f"Archivo no-SVG en 03_Icons_UI_SVG/: {f.name}")
+            elif "fill=" not in f.read_text(encoding="utf-8"):
+                errors.append(f"SVG sin atributo fill= explicito en 03_Icons_UI_SVG/: {f.name}")
+
+    # Skill fuente + 07_Skills/
+    if not skill_md.exists():
+        errors.append("Falta Skill nativa: brand-kit/copilot-skill/gcp-executive-decks/SKILL.md")
+    else:
+        skill_text = skill_md.read_text(encoding="utf-8")
+        if not skill_text.startswith("---") or "name: gcp-executive-decks" not in skill_text or "description:" not in skill_text:
+            errors.append("SKILL.md debe comenzar con frontmatter YAML valido (name: gcp-executive-decks y description:)")
+
+    skills_dir = upload_root / "07_Skills"
+    zip_path = skills_dir / "gcp-executive-decks.zip"
+    direct_md = skills_dir / "SKILL.md"
+    if (skills_dir / "README.md").exists():
+        errors.append("07_Skills/ no debe contener README.md para evitar errores al subir con Ctrl+A")
+    if not direct_md.exists():
+        errors.append("Falta 07_Skills/SKILL.md")
+    if not zip_path.exists():
+        errors.append("Falta 07_Skills/gcp-executive-decks.zip")
+    else:
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            if "gcp-executive-decks/SKILL.md" not in zf.namelist():
+                errors.append("gcp-executive-decks.zip no contiene la ruta esperada gcp-executive-decks/SKILL.md")
+
+
 def check_junk_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
         if ".git" in path.parts or "dist" in path.parts:
@@ -351,6 +429,7 @@ def main() -> int:
     errors: list[str] = []
     tokens, catalog = check_json_files(errors)
     check_assets(catalog, errors)
+    check_copilot_upload_ready(errors)
     check_pdf_and_potx(errors)
     check_mcp_server(errors)
     check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))

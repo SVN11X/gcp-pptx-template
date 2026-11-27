@@ -83,6 +83,7 @@ def main() -> int:
             "brand-kit/05-voz-y-terminologia.md",
             "brand-kit/06-notas-del-orador.md",
             "brand-kit/brand-tokens.json",
+            "brand-kit/copilot-skill",
             "brand-kit/copilot-upload",
             "assets/photos/bg-portada-clara-arquitectura.png",
             "assets/photos/bg-gradiente-azul-material.png",
