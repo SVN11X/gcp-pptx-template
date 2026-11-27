@@ -50,7 +50,7 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 - `core-ai-hypercomputer`: Clústeres masivos de TPUs/GPUs para entrenamiento de IA a gran escala.
 - `core-apigee`: Gestión completa de APIs, portales de desarrolladores y monetización.
 - `core-anthos`: Gestión uniforme de Kubernetes híbrido y multi-nube.
-- `core-distributed-cloud`: Cómputo de Google Cloud en borde, telecomunicaciones o sitio cliente aislado.
+- `core-distributed-cloud`: Infraestructura de Google Cloud en borde, telecomunicaciones o sitio cliente aislado.
 - `core-security-command-center`: Postura de seguridad continua, riesgos y cumplimiento centralizado.
 - `core-security-operations`: Detección, investigación y respuesta automatizada ante incidentes (SecOps).
 - `core-threat-intelligence`: Inteligencia proactiva de amenazas globales.
@@ -58,7 +58,7 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 
 ### B. 26 Iconos de Categoría (2 colores — siempre con nombre oficial del servicio debajo)
 - `category-serverless-computing`: `Cloud Run functions`, `App Engine` o flujos sin servidor por eventos.
-- `category-compute`: `Batch`, contenedores simples o instancias de cómputo generales.
+- `category-compute`: `Batch`, contenedores simples o instancias de servidores generales.
 - `category-containers`: `Artifact Registry`, registros o infraestructura base de contenedores.
 - `category-databases`: `Firestore`, `Bigtable`, `Memorystore` u otras bases administradas.
 - `category-data-analytics`: `Pub/Sub`, `Dataflow`, `Dataproc`, `Looker Studio` o pipelines ETL/ELT.

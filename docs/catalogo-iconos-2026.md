@@ -12,10 +12,10 @@ Este documento se genera automáticamente desde [`assets/icons/catalog.json`](..
 
 | Dominio | Servicio oficial | Tipo 2026 | Icono asignado | Archivo PNG |
 | :--- | :--- | :--- | :--- | :--- |
-| Cómputo y Contenedores | **Compute Engine** | Core (4 colores) | Compute Engine | `assets/icons/core/compute-engine/compute-engine.png` |
-| Cómputo y Contenedores | **Google Kubernetes Engine (GKE)** | Core (4 colores) | Google Kubernetes Engine (GKE) | `assets/icons/core/gke/gke.png` |
-| Cómputo y Contenedores | **Cloud Run** | Core (4 colores) | Cloud Run | `assets/icons/core/cloud-run/cloud-run.png` |
-| Cómputo y Contenedores | **Cloud Functions** | Categoría (2 colores) | Serverless Computing | `assets/icons/category/serverless-computing/serverless-computing.png` |
+| Servidores y Contenedores | **Compute Engine** | Core (4 colores) | Compute Engine | `assets/icons/core/compute-engine/compute-engine.png` |
+| Servidores y Contenedores | **Google Kubernetes Engine (GKE)** | Core (4 colores) | Google Kubernetes Engine (GKE) | `assets/icons/core/gke/gke.png` |
+| Servidores y Contenedores | **Cloud Run** | Core (4 colores) | Cloud Run | `assets/icons/core/cloud-run/cloud-run.png` |
+| Servidores y Contenedores | **Cloud Functions** | Categoría (2 colores) | Serverless Computing | `assets/icons/category/serverless-computing/serverless-computing.png` |
 | Datos y Analítica | **BigQuery** | Core (4 colores) | BigQuery | `assets/icons/core/bigquery/bigquery.png` |
 | Datos y Analítica | **Cloud Storage** | Core (4 colores) | Cloud Storage | `assets/icons/core/cloud-storage/cloud-storage.png` |
 | Datos y Analítica | **Cloud SQL** | Core (4 colores) | Cloud SQL | `assets/icons/core/cloud-sql/cloud-sql.png` |

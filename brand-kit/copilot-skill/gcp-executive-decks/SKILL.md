@@ -38,10 +38,11 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 
 ## 2B. Puntuación estricta y estilo editorial (Anti-texto genérico de IA)
 
-1. **Caracteres prohibidos en texto visible de diapositivas (0 tolerancia):**
+1. **Caracteres y vocabulario prohibidos en diapositivas (0 tolerancia):**
    - Nunca incluyas `;`, `—` (raya larga), `•` (viñeta), `·` (punto medio) ni comillas simples `'` en cajas de texto, tablas, tarjetas o gráficos.
    - Usa **siempre comillas dobles `"`** en lugar de comillas simples `'`.
    - Reemplaza `•` por párrafos separados con aire vertical, tarjetas limpias o numeración (`1.`, `2.`, `3.`); reemplaza `·` por `|` o `:`; reemplaza `;` por punto seguido o coma.
+   - **Prohibido usar la palabra `"cómputo"` / `"computo"`:** no resulta clara para audiencias de negocio; usa siempre `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente el nombre oficial del producto en inglés `Compute Engine`).
 2. **Prohibida la neutralidad excesiva:** no escribas en tono tibio de *"enciclopedia amable"*. Asume postura técnica y comercial clara (qué conviene elegir, qué se descarta y por qué).
 3. **Casos y anécdotas reales de operación:** evita ejemplos genéricos universales. Ancla las láminas a momentos reales (picos de cierre de mes, campañas comerciales, despliegues sin ventanas de madrugada, alertas al 80 % del presupuesto, convivencia con ERP legado) y pide 1 o 2 casos reales del usuario en Fase 1.
 4. **Cero alucinaciones o datos inventados:** prohibido inventar cifras, porcentajes, leyes, normativas, fechas, SLAs o biografías con tono seguro. Todo número debe venir de fuentes reales del usuario o marcarse explícitamente como supuesto pendiente de validar en Notas del orador.
@@ -67,7 +68,7 @@ Respeta el orden natural sobre la plantilla maestra unificada (**numeración `01
 
 - **Índice (`ÍNDICE`):** tablero limpio por categorías (`SEGURIDAD`, `FINOPS`, `MIGRACIÓN`, `ALTERNATIVAS`) con hipervínculos reales a cada respaldo y botón **`◂ Volver al cierre`**.
 - **Respaldos (`R1..R6`):** cada lámina es 100 % autocontenida, responde **una sola pregunta difícil** en 5 segundos e incluye **`◂ Volver al índice`** y **`Glosario`**. Comparaciones de alternativas siempre enfocadas (`1 vs. 1` o `1 vs. 2`, nunca 4 opciones amontonadas) con barra de rango `Riesgo -> Holgura` o badges `Elegido / Descartado / Mejora futura`.
-- **Glosario (`GLOSARIO`):** 4 columnas (*Red y Seguridad*, *Cómputo*, *Datos e IA*, *FinOps y Gobierno*) con definiciones de 1 línea y botón **`◂ Volver`** (*Last Slide Viewed*).
+- **Glosario (`GLOSARIO`):** 4 columnas (*Red y Seguridad*, *Servidores y Apps*, *Datos e IA*, *FinOps y Gobierno*) con definiciones de 1 línea y botón **`◂ Volver`** (*Last Slide Viewed*).
 
 ## 5. Contenido, UX y Orientación
 

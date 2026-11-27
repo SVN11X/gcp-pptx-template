@@ -44,8 +44,8 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 ### Prompt 3: Diseñar arquitectura técnica de referencia GCP 2026
 
 > Propón una diapositiva de arquitectura de referencia para **[caso de uso técnico en GCP]** siguiendo el **Cloud Architecture Center**:
-> - Flujo estricto de izquierda a derecha en 4 bloques (`Origen/Usuario -> Red VPC/Borde -> Cómputo -> Datos/IA y Seguridad`).
-> - Asigna a cada contenedor el código HEX oficial de zona de `brand-tokens.json` (Red `#F3E8FD`, Cómputo `#E8F0FE`, Datos `#E6F4EA`, Seguridad `#FCE8E6`).
+> - Flujo estricto de izquierda a derecha en 4 bloques (`Origen/Usuario -> Red VPC/Borde -> Servidores y Apps -> Datos/IA y Seguridad`).
+> - Asigna a cada contenedor el código HEX oficial de zona de `brand-tokens.json` (Red `#F3E8FD`, Servidores y Apps `#E8F0FE`, Datos `#E6F4EA`, Seguridad `#FCE8E6`).
 > - Lista la relación exacta `Componente -> Tipo de icono (Core o Category) -> Etiqueta oficial en inglés debajo del icono -> Micro-justificación en 1 línea`.
 > - Traslada subredes CIDR, puertos, políticas IAM y comandos `gcloud` a Notas del orador.
 

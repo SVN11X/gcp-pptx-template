@@ -231,7 +231,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     bt.set_slide_bg(sa, bt.COLORS["white"])
     bt.add_header(sa, arq["titular_hallazgo"], active_nav=1)
     bt.add_card(sa, 0.6, 1.24, 8.15, 5.26, fill_color=bt.COLORS["zone_project"], border_color=bt.COLORS["border"])
-    bt.add_textbox(sa, 0.80, 1.33, 7.8, 0.28, "Proyecto Google Cloud | Flujo de entrada, cómputo y datos", 10, True, bt.COLORS["gray_text"], bt.FONT_MONO)
+    bt.add_textbox(sa, 0.80, 1.33, 7.8, 0.28, "Proyecto Google Cloud | Flujo de entrada, ejecución y datos", 10, True, bt.COLORS["gray_text"], bt.FONT_MONO)
 
     zones_order: list[str] = []
     zones_map: dict[str, list[dict[str, Any]]] = {}

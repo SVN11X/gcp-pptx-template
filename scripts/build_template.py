@@ -676,7 +676,7 @@ def _fill_slide_04(slide, catalog: dict, glossary_slide) -> None:
     arr1.line.fill.background()
 
     add_card(slide, 3.48, 1.70, 2.30, 4.48, fill_color=COLORS["zone_group"], border_color=COLORS["border"])
-    add_textbox(slide, 3.58, 1.79, 2.10, 0.28, "2. Cómputo Elástico", 11, True, COLORS["dark"], align=PP_ALIGN.CENTER)
+    add_textbox(slide, 3.58, 1.79, 2.10, 0.28, "2. Ejecución Elástica", 11, True, COLORS["dark"], align=PP_ALIGN.CENTER)
     add_icon_tile(slide, icon_png(catalog, "core", "cloud-run"), 3.91, 2.18, 1.44, "Cloud Run", "APIs sin servidor")
     add_icon_tile(slide, icon_png(catalog, "core", "gke"), 3.91, 4.18, 1.44, "GKE", "Contenedores escalables")
 
@@ -784,7 +784,7 @@ def _fill_slide_07(slide, glossary_slide) -> None:
     add_header(slide, "Un ahorro neto de USD 4,350/mes recupera la inversión en menos de 9 meses", active_nav=3)
     add_card(slide, 0.6, 1.24, 7.20, 5.14, fill_color=COLORS["white"], border_color=COLORS["border"])
     chart_data = CategoryChartData()
-    chart_data.categories = ["Cómputo", "Bases\nde datos", "Storage", "Red y\nSeguridad"]
+    chart_data.categories = ["Servidores\ny Apps", "Bases\nde datos", "Storage", "Red y\nSeguridad"]
     chart_data.add_series("Actual (USD/mes)", (6200, 4100, 1900, 1400))
     chart_data.add_series("Google Cloud (USD/mes)", (4100, 2850, 1250, 1050))
     chart_frame = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.82), Inches(1.38), Inches(6.75), Inches(4.82), chart_data)
@@ -987,7 +987,7 @@ def _fill_slide_11_index(slide, closing_slide, glossary_slide, r_slides: list) -
         ("SEGURIDAD", COLORS["red"], [("R1: Defensa por capas", "Identidad federada (WIF/IAP), perímetro privado VPC y Cloud Armor, llaves propias CMEK y auditoría continua SCC.", r_slides[0])]),
         ("FINOPS", COLORS["green"], [("R2: Desglose y CUDs", "Aporte mensual por palanca de ahorro y comparativa entre uso bajo demanda, CUD 1 año y CUD 3 años.", r_slides[1])]),
         ("MIGRACIÓN", COLORS["yellow"], [("R3: Sin corte y Rollback", "Estrategia Blue/Green por oleadas, holgura operativa 3x ante picos y protocolo de reversa en menos de 15 min.", r_slides[2])]),
-        ("ALTERNATIVAS", COLORS["blue"], [("R4: Cómputo (1 vs. 2)", "Cloud Run y GKE frente a VMs dedicadas.", r_slides[3]), ("R5: Datos e Ingesta", "BigQuery vs. bodega en VMs + Transfer Appliance.", r_slides[4]), ("R6: Portabilidad", "Estándares OCI y PostgreSQL para evitar lock-in.", r_slides[5])]),
+        ("ALTERNATIVAS", COLORS["blue"], [("R4: Servidores (1 vs. 2)", "Cloud Run y GKE frente a VMs dedicadas.", r_slides[3]), ("R5: Datos e Ingesta", "BigQuery vs. bodega en VMs + Transfer Appliance.", r_slides[4]), ("R6: Portabilidad", "Estándares OCI y PostgreSQL para evitar lock-in.", r_slides[5])]),
     ]
     col_w = 2.90
     gap = 0.175
@@ -1162,7 +1162,7 @@ def build_r3_migration_rollback(slide, index_slide, glossary_slide) -> None:
 
 def build_r4_compute_alternatives(slide, index_slide, glossary_slide, catalog: dict) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R4: Cloud Run y GKE superan a máquinas virtuales dedicadas en agilidad operativa", nav_label="RESPALDO R4 | ALTERNATIVAS DE CÓMPUTO")
+    add_header(slide, "R4: Cloud Run y GKE superan a máquinas virtuales dedicadas en agilidad operativa", nav_label="RESPALDO R4 | SERVIDORES Y APPS")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     add_card(slide, 0.6, 1.28, 12.13, 0.62, fill_color=COLORS["surface"], border_color=COLORS["border"])
     add_textbox(slide, 0.85, 1.38, 11.65, 0.42, "Criterio decisivo: menor esfuerzo de administración de sistema operativo manteniendo portabilidad estándar de contenedores.", 13, True, COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
@@ -1186,7 +1186,7 @@ def build_r4_compute_alternatives(slide, index_slide, glossary_slide, catalog: d
         slide.shapes.add_picture(str(icon_p), Inches(x + 0.24), Inches(2.78), width=Inches(0.68))
         add_textbox(slide, x + 1.06, 2.90, 2.60, 0.44, title, 17, True, COLORS["dark"])
         add_paragraphs(slide, x + 0.24, 3.68, 3.40, 2.60, bullets, font_size=13, bold=False, color=COLORS["gray_text"], space_after_pt=8)
-    add_footer(slide, "R4", section_ctx="Anexo Técnico | Alternativas de Cómputo")
+    add_footer(slide, "R4", section_ctx="Anexo Técnico | Servidores y Apps")
     set_notes(slide, "RESPALDO R4: Comparativa enfocada Cloud Run + GKE vs. Compute Engine IaaS puro. Postura recomendada: usar VMs únicamente para software heredado sin contenedor.")
 
 
@@ -1195,8 +1195,8 @@ def build_r5_data_alternatives(slide, index_slide, glossary_slide, catalog: dict
     add_header(slide, "R5: BigQuery gestionado elimina mantenimiento de clústeres frente a bodegas en VMs", nav_label="RESPALDO R5 | ALTERNATIVAS DE DATOS")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     cards = [
-        ("ELEGIDO", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "bigquery"), "BigQuery + Cloud Storage (Serverless)", ["Separa cómputo y almacenamiento sin aprovisionar nodos.", "Particionamiento y clustering controlan el costo por consulta.", "Integración directa con analítica e IA en Vertex AI."]),
-        ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "category", "databases"), "Bodega analítica autoadministrada en VMs", ["Costo fijo 24/7 por discos y cómputo dimensionado al pico.", "Requiere afinación manual de índices, vacuum y respaldos.", "Mayor latencia en consultas concurrentes no planificadas."]),
+        ("ELEGIDO", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "bigquery"), "BigQuery + Cloud Storage (Serverless)", ["Separa procesamiento y almacenamiento sin aprovisionar nodos.", "Particionamiento y clustering controlan el costo por consulta.", "Integración directa con analítica e IA en Vertex AI."]),
+        ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "category", "databases"), "Bodega analítica autoadministrada en VMs", ["Costo fijo 24/7 por discos y servidores dimensionados al pico.", "Requiere afinación manual de índices, vacuum y respaldos.", "Mayor latencia en consultas concurrentes no planificadas."]),
     ]
     for idx, (badge_txt, accent, fill, icon_p, title, body_items) in enumerate(cards):
         x = 0.6 + idx * 6.23
@@ -1258,7 +1258,7 @@ def _fill_slide_18_glossary(slide, index_slide) -> None:
     add_pill_button(slide, left=10.70, top=0.11, width=2.03, height=0.29, label="Índice Q&A", fill_color=COLORS["surface"], text_color=COLORS["dark"], border_color=COLORS["border"], font_size=9.5, font_name=FONT_MONO, target_slide=index_slide)
     cats = [
         ("Red y Seguridad", COLORS["red"], [("IAM", "Controla quién accede a qué recurso y con qué permiso."), ("VPC", "Red privada aislada dentro de Google Cloud."), ("WAF / Cloud Armor", "Escudo que filtra ataques web y tráfico malicioso."), ("WIF / IAP", "Acceso sin contraseñas fijas ni VPN tradicional."), ("KMS / CMEK", "Servicio y llaves propias para cifrar información."), ("PSC", "Conexión privada interna sin pasar por Internet.")]),
-        ("Cómputo", COLORS["blue"], [("Cloud Run", "Ejecuta APIs bajo demanda escalando a cero."), ("GKE Autopilot", "Orquesta contenedores sin administrar servidores base."), ("OCI", "Formato estándar universal para empaquetar aplicaciones."), ("Blue / Green", "Publicar versión nueva en paralelo para corte seguro."), ("Rollback", "Retorno rápido a la versión estable anterior."), ("SLO / SLA", "Objetivo interno y compromiso formal de disponibilidad.")]),
+        ("Servidores y Apps", COLORS["blue"], [("Cloud Run", "Ejecuta APIs bajo demanda escalando a cero."), ("GKE Autopilot", "Orquesta contenedores sin administrar servidores base."), ("OCI", "Formato estándar universal para empaquetar aplicaciones."), ("Blue / Green", "Publicar versión nueva en paralelo para corte seguro."), ("Rollback", "Retorno rápido a la versión estable anterior."), ("SLO / SLA", "Objetivo interno y compromiso formal de disponibilidad.")]),
         ("Datos e IA", COLORS["green"], [("BigQuery", "Bodega analítica para consultar grandes volúmenes."), ("Vertex AI", "Plataforma para entrenar y operar modelos de IA."), ("TPU", "Hardware especializado de Google para cargas de IA."), ("p95", "Tiempo máximo que tarda el 95 % de las solicitudes."), ("Storage Transfer", "Servicio para mover archivos hacia la nube por red."), ("Transfer Appliance", "Equipo físico seguro para enviar terabytes sin saturar red.")]),
         ("FinOps y Gobierno", COLORS["dark"], [("FinOps", "Práctica para alinear gasto cloud con valor de negocio."), ("CUD", "Descuento por compromiso de uso estable a 1 o 3 años."), ("TCO", "Costo total sumando infraestructura, licencias y operación."), ("Landing Zone", "Estructura base inicial de cuentas, red y seguridad."), ("Right-sizing", "Ajustar capacidad contratada al consumo real medido."), ("Autoclass", "Mueve archivos poco usados a almacenamiento económico.")]),
     ]

@@ -58,7 +58,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Arquitectura, datos e IA | `api` | Interfaz REST/gRPC, webhooks o contratos de servicio | `assets/icons/material-symbols/svg/api.svg` |
 | Arquitectura, datos e IA | `code` | Código fuente, IaC Terraform o lógica de aplicación | `assets/icons/material-symbols/svg/code.svg` |
 | Arquitectura, datos e IA | `deployed_code` | Contenedor, artefacto empaquetado o despliegue | `assets/icons/material-symbols/svg/deployed_code.svg` |
-| Arquitectura, datos e IA | `layers` | Capas de arquitectura (red, cómputo, datos, seguridad) | `assets/icons/material-symbols/svg/layers.svg` |
+| Arquitectura, datos e IA | `layers` | Capas de arquitectura (red, servidores, datos, seguridad) | `assets/icons/material-symbols/svg/layers.svg` |
 | Arquitectura, datos e IA | `widgets` | Componentes modulares, microservicios o extensiones | `assets/icons/material-symbols/svg/widgets.svg` |
 | Arquitectura, datos e IA | `extension` | Conectores, plugins o capacidades extensibles | `assets/icons/material-symbols/svg/extension.svg` |
 | Arquitectura, datos e IA | `tune` | Ajuste de configuración, escalado o parámetros | `assets/icons/material-symbols/svg/tune.svg` |
@@ -67,7 +67,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Arquitectura, datos e IA | `smart_toy` | Agentes de IA, asistentes Copilot/Gemini o bots | `assets/icons/material-symbols/svg/smart_toy.svg` |
 | Arquitectura, datos e IA | `psychology` | Machine Learning, razonamiento o modelos analíticos | `assets/icons/material-symbols/svg/psychology.svg` |
 | Arquitectura, datos e IA | `model_training` | Entrenamiento de modelos, MLOps o Vertex AI | `assets/icons/material-symbols/svg/model_training.svg` |
-| Arquitectura, datos e IA | `memory` | Cómputo, GPU/TPU o procesamiento en memoria | `assets/icons/material-symbols/svg/memory.svg` |
+| Arquitectura, datos e IA | `memory` | Procesamiento, GPU/TPU o ejecución en memoria | `assets/icons/material-symbols/svg/memory.svg` |
 | Arquitectura, datos e IA | `schema` | Modelo de datos, pipeline o esquema analítico | `assets/icons/material-symbols/svg/schema.svg` |
 | Arquitectura, datos e IA | `account_tree` | Jerarquía Organización -> Carpeta -> Proyecto o DAG | `assets/icons/material-symbols/svg/account_tree.svg` |
 | Arquitectura, datos e IA | `backup` | Respaldos automáticos, snapshots y recuperación | `assets/icons/material-symbols/svg/backup.svg` |
@@ -129,7 +129,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Hardware y migración física | `local_shipping` | Envío físico de datos (Transfer Appliance) desde on-premises | `assets/icons/material-symbols/svg/local_shipping.svg` |
 | Hardware y migración física | `move_to_inbox` | Ingesta masiva hacia Cloud Storage o BigQuery | `assets/icons/material-symbols/svg/move_to_inbox.svg` |
 | Hardware y migración física | `drive_file_move` | Migración de archivos, volúmenes o Storage Transfer Service | `assets/icons/material-symbols/svg/drive_file_move.svg` |
-| Hardware y migración física | `memory_alt` | Memoria dedicada, hosts sole-tenant o cómputo intensivo | `assets/icons/material-symbols/svg/memory_alt.svg` |
+| Hardware y migración física | `memory_alt` | Memoria dedicada, hosts sole-tenant o procesamiento intensivo | `assets/icons/material-symbols/svg/memory_alt.svg` |
 | Hardware y migración física | `developer_board` | Aceleradores TPU/GPU, hardware especializado o Edge TPU | `assets/icons/material-symbols/svg/developer_board.svg` |
 | Hardware y migración física | `host` | Servidor bare-metal, hipervisor o host on-premises | `assets/icons/material-symbols/svg/host.svg` |
 | IA, TensorFlow y Gemini | `neurology` | Redes neuronales, TensorFlow y modelos de Deep Learning | `assets/icons/material-symbols/svg/neurology.svg` |

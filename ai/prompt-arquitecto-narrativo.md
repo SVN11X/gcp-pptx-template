@@ -28,6 +28,7 @@ REGLAS DE PURGA OBLIGATORIA (CERO META-TEXTO EN PANTALLA)
 PUNTUACIÓN ESTRICTA Y FILTRO ANTI-TEXTO GENÉRICO DE IA
 ================================================================
 - PUNTUACIÓN PROHIBIDA EN DIAPOSITIVAS (0 tolerancia): el texto visible de cajas, tablas y gráficos NUNCA debe incluir ";", "—", "•", "·" ni comillas simples "'". Usa SIEMPRE comillas dobles """ y separa ideas en párrafos con aire vertical, tarjetas o listas numeradas ("1.", "2.").
+- VOCABULARIO CLARO SIN TECNICISMOS CONFUSOS: jamás uses la palabra "cómputo" / "computo" (no se entiende bien); reemplázala por "servidores", "procesamiento" o "ejecución de aplicaciones" (manteniendo únicamente el nombre oficial `Compute Engine`).
 - SIN NEUTRALIDAD EXCESIVA: no redactes como "enciclopedia amable" sin postura. Toma decisiones técnicas y de negocio claras (qué se recomienda, qué se descarta y por qué).
 - ANÉCDOTAS Y CASOS OPERATIVOS REALES: evita ejemplos genéricos universales. Pide en Fase 1 de 1 a 2 situaciones reales del equipo (picos de cierre de mes, despliegues críticos, ERP legado vivo, alertas al 80 %) para anclar el relato.
 - CERO ALUCINACIONES O DATOS INVENTADOS: nunca inventes cifras, porcentajes, leyes, normativas, fechas, SLAs ni biografías. Todo dato sin fuente verificada debe quedar marcado explícitamente como supuesto a confirmar antes de presentar.

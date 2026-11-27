@@ -28,14 +28,14 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 > 2. **Cierre circular:** formula una pregunta/tesis central en la lámina 3 y respóndela explícitamente con evidencia en la lámina de cierre.
 > 3. **Regla de los 5 segundos:** deja abundante espacio en blanco sobre fondo `#FFFFFF` y usa máximo 3 a 5 viñetas de hasta 12 palabras por lámina.
 > 4. **Presupuesto de cifras y cero alucinaciones:** muestra máximo 1 a 3 números ancla reales del cliente comparados (*Antes vs. Después* o *Actual vs. Meta*). Nunca inventes cifras, fechas, leyes ni SLAs si no aparecen en las fuentes entregadas (márcalos como pendientes). Mueve tablas extensas, SKUs y parámetros crudos únicamente a las **Notas del orador**.
-> 5. **Puntuación estricta, criterio claro y marca:** en pantalla usa cero `;`, `—`, `•`, `·` y cero comillas simples `'` (usa siempre comillas dobles `"` y párrafos/tarjetas limpias). Evita el tono neutro de "enciclopedia amable", toma postura fundamentada y pide o usa casos operativos reales. Usa solo iconos 2026 (`core-*` / `category-*`) + función cotidiana debajo + nombres oficiales en inglés, reservando créditos oficiales al cierre (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
+> 5. **Puntuación estricta, criterio claro y marca:** en pantalla usa cero `;`, `—`, `•`, `·`, cero comillas simples `'` y **jamás uses la palabra "cómputo"** (usa "servidores", "procesamiento" o "ejecución de aplicaciones"). Emplea siempre comillas dobles `"` y párrafos/tarjetas limpias, evita el tono neutro de "enciclopedia amable", toma postura fundamentada y pide o usa casos operativos reales. Usa solo iconos 2026 (`core-*` / `category-*`) + función cotidiana debajo + nombres oficiales en inglés, reservando créditos oficiales al cierre (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
 
 ---
 
 ## Prompt 2: Diseñar láminas de arquitectura GCP y zonas oficiales (Skill: `gcp-architecture-review`)
 
 > Agrega **2 diapositivas técnicas** aplicando la Skill **`gcp-architecture-review`**:
-> - **Diapositiva A (Flujo de arquitectura):** organiza los componentes estrictamente de izquierda a derecha (`Usuarios / Origen -> Borde y Red VPC -> Cómputo Serverless/GKE -> Datos e IA -> Observabilidad`) usando contenedores suaves según zonas oficiales (Red `#F3E8FD`, Cómputo `#E8F0FE`, Datos `#E6F4EA`, Seguridad `#FCE8E6`), máximo 8 nodos y nombres oficiales exactos en inglés debajo de cada icono 2026.
+> - **Diapositiva A (Flujo de arquitectura):** organiza los componentes estrictamente de izquierda a derecha (`Usuarios / Origen -> Borde y Red VPC -> Ejecución Serverless/GKE -> Datos e IA -> Observabilidad`) usando contenedores suaves según zonas oficiales (Red `#F3E8FD`, Servidores y Apps `#E8F0FE`, Datos `#E6F4EA`, Seguridad `#FCE8E6`), máximo 8 nodos y nombres oficiales exactos en inglés debajo de cada icono 2026.
 > - **Diapositiva B (Trade-offs y Seguridad en 4 pilares):** incluye los 4 pilares (`Identidad/IAM`, `Perímetro/VPC`, `Cifrado KMS/Secret Manager` y `Observabilidad`) y una tabla breve comparando la arquitectura elegida frente a la alternativa descartada.
 >
 > Envía CIDR de subredes, regiones específicas, RPO/RTO y comandos `gcloud` únicamente a las **Notas del orador**.

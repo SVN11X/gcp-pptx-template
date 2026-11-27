@@ -13,8 +13,9 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
    - Marca como **FALLO CRÍTICO** cualquier frase que mencione reglas de presentación en diapositivas visibles (*"Título máximo 8 palabras"*, *"Impacto demostrado antes que teoría"*, *"Regla de 3 Números Ancla"*, *"Dato -> Significado -> Impacto"*, *"Stepper secuencial"*, *"CIERRE CIRCULAR"*, *"Tarjeta autocontenida"*).
    - Marca como **FALLO CRÍTICO** avisos tipo *"viven en Notas del orador"*, *"SKUs exactos en Notas"* o *"[Duplica slide...]"*.
    - Marca como **FALLO CRÍTICO** etiquetas de catálogo bajo iconos (*"Core (4 colores)"*, *"Categoría: Networking"*, *"Iconografía GCP 2026"*) o reglas de diseño en titulares (*"izquierda a derecha"*).
-2. **Puntuación estricta y comillas dobles en pantalla (15 pts — Bloqueante):**
+2. **Puntuación estricta, comillas dobles y vocabulario claro en pantalla (15 pts — Bloqueante):**
    - Marca como **FALLO CRÍTICO** cualquier ocurrencia de `;`, `—` (em-dash), `•` (bullet), `·` (punto medio) o comilla simple `'` (recta o tipográfica) dentro del texto visible de diapositivas, tablas o gráficos.
+   - Marca como **FALLO CRÍTICO** cualquier aparición de la palabra `"cómputo"` / `"computo"` en láminas o notas: reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (manteniendo únicamente `Compute Engine`).
    - Exige reemplazar **siempre** comillas simples `'` por **comillas dobles `"`**, `•` por párrafos separados/tarjetas/listas numeradas, `·` por `|` o `:`, `;` por punto seguido, y `—` por `:` o frases separadas.
 3. **Filtro anti-texto genérico de IA y cero alucinaciones (15 pts — Bloqueante):**
    - **Neutralidad excesiva:** marca si el texto suena a *"enciclopedia amable"* sin tomar postura. Exige veredictos claros (qué se elige, qué se descarta y por qué).

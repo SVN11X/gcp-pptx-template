@@ -274,7 +274,7 @@
     {
       "id": "layers",
       "domain": "Arquitectura, datos e IA",
-      "usage_es": "Capas de arquitectura (red, cómputo, datos, seguridad)",
+      "usage_es": "Capas de arquitectura (red, servidores, datos, seguridad)",
       "svg": "assets/icons/material-symbols/svg/layers.svg"
     },
     {
@@ -328,7 +328,7 @@
     {
       "id": "memory",
       "domain": "Arquitectura, datos e IA",
-      "usage_es": "Cómputo, GPU/TPU o procesamiento en memoria",
+      "usage_es": "Procesamiento, GPU/TPU o ejecución en memoria",
       "svg": "assets/icons/material-symbols/svg/memory.svg"
     },
     {
@@ -700,7 +700,7 @@
     {
       "id": "memory_alt",
       "domain": "Hardware y migración física",
-      "usage_es": "Memoria dedicada, hosts sole-tenant o cómputo intensivo",
+      "usage_es": "Memoria dedicada, hosts sole-tenant o procesamiento intensivo",
       "svg": "assets/icons/material-symbols/svg/memory_alt.svg"
     },
     {

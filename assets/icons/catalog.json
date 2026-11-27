@@ -174,10 +174,10 @@
     {"id": "web3", "name": "Web3", "png": "assets/icons/category/web3/web3.png", "svg": "assets/icons/category/web3/web3.svg"}
   ],
   "starter_pack": [
-    {"domain": "Cómputo y Contenedores", "service": "Compute Engine", "icon_type": "core", "icon_id": "compute-engine"},
-    {"domain": "Cómputo y Contenedores", "service": "Google Kubernetes Engine (GKE)", "icon_type": "core", "icon_id": "gke"},
-    {"domain": "Cómputo y Contenedores", "service": "Cloud Run", "icon_type": "core", "icon_id": "cloud-run"},
-    {"domain": "Cómputo y Contenedores", "service": "Cloud Functions", "icon_type": "category", "icon_id": "serverless-computing"},
+    {"domain": "Servidores y Contenedores", "service": "Compute Engine", "icon_type": "core", "icon_id": "compute-engine"},
+    {"domain": "Servidores y Contenedores", "service": "Google Kubernetes Engine (GKE)", "icon_type": "core", "icon_id": "gke"},
+    {"domain": "Servidores y Contenedores", "service": "Cloud Run", "icon_type": "core", "icon_id": "cloud-run"},
+    {"domain": "Servidores y Contenedores", "service": "Cloud Functions", "icon_type": "category", "icon_id": "serverless-computing"},
     {"domain": "Datos y Analítica", "service": "BigQuery", "icon_type": "core", "icon_id": "bigquery"},
     {"domain": "Datos y Analítica", "service": "Cloud Storage", "icon_type": "core", "icon_id": "cloud-storage"},
     {"domain": "Datos y Analítica", "service": "Cloud SQL", "icon_type": "core", "icon_id": "cloud-sql"},

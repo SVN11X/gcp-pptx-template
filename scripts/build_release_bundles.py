@@ -95,6 +95,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Organización opcional (preguntar primero): nunca agregues nombres de organización ni placeholders tipo "[Tu Organización]" sin confirmación previa del usuario.
 - Cero meta-texto en pantalla: nunca imprimas reglas internas de diseño ni etiquetas de librería ("Core 4 colores", "viven en Notas del orador") en las diapositivas visibles.
 - Puntuación estricta en diapositivas: nunca uses ";", "—", "•", "·" ni comillas simples (') en el contenido visible. Usa siempre comillas dobles (") y separa ideas con párrafos cortos, listas numeradas o tarjetas limpias.
+- Lenguaje claro sin tecnicismos confusos: jamás uses la palabra "cómputo"; reemplázala por "servidores", "procesamiento" o "ejecución de aplicaciones" (manteniendo el nombre oficial Compute Engine).
 - Criterio claro y casos reales: evita la neutralidad excesiva de "enciclopedia amable". Toma postura técnica y comercial fundamentada y usa ejemplos concretos de operación real en lugar de ejemplos genéricos.
 - Cero alucinaciones o datos inventados: nunca inventes cifras, fechas, leyes, normativas, SLAs ni biografías. Si falta un dato verificado, indícalo como pendiente de confirmar.
 - Titulares como hallazgos (Assertion-Evidence): cada título declara la conclusión o beneficio concreto en voz activa. Nunca uses títulos genéricos como "Resultados", "Arquitectura", "Costos" o "Agenda".
@@ -165,7 +166,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.0.1", help="Etiqueta de version (ej. v2.0.1).")
+    parser.add_argument("--version", default="v2.0.2", help="Etiqueta de version (ej. v2.0.2).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version

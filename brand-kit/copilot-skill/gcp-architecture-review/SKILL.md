@@ -16,13 +16,13 @@ Aplica esta guía siempre que diseñes o audites diagramas técnicos, capas de s
 
 ## 2. Colores oficiales de zonas (`Architecture Center`)
 
-Organiza el flujo visual de entrada -> cómputo -> datos e IA usando contenedores suaves sobre fondo `#FFFFFF`:
+Organiza el flujo visual de entrada -> ejecución -> datos e IA usando contenedores suaves sobre fondo `#FFFFFF`:
 
 | Zona / Agrupación lógica | Color HEX | Uso recomendado |
 | :--- | :---: | :--- |
 | **Organización / Proyecto / On-Premises** | `#F6F6F6` | Contenedor base de proyecto o infraestructura origen. |
 | **Región o Zona de disponibilidad GCP** | `#F3F6FA` | Límite regional o multi-zona. |
-| **Cómputo y Contenedores** | `#E8F0FE` | `Cloud Run`, `GKE`, `Compute Engine`. |
+| **Servidores y Contenedores** | `#E8F0FE` | `Cloud Run`, `GKE`, `Compute Engine`. |
 | **Datos, Analítica e IA** | `#E6F4EA` | `BigQuery`, `Cloud Storage`, `Cloud SQL`, `AlloyDB`, `Vertex AI`. |
 | **Mensajería y Eventos** | `#FEF7E0` | `Pub/Sub`, `Dataflow`, `Workflows`. |
 | **Seguridad e Identidad** | `#FCE8E6` | `Cloud IAM`, `Secret Manager`, `Cloud KMS`, `Cloud Armor`, `SCC`. |

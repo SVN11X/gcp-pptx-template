@@ -72,9 +72,9 @@
         {"criterio": "Disponibilidad del dato", "actual": "Corte nocturno batch con fallo frecuente a las 03:00.", "gcp": "Flujo continuo en 4 minutos con reintento automático.", "veredicto": "VEREDICTO: 210x más rápido"},
         {"criterio": "Elasticidad en campañas", "actual": "Aprovisionar clústeres manualmente 2 semanas antes.", "gcp": "Auto-escalado transparente en Pub/Sub, Dataflow y BigQuery.", "veredicto": "VEREDICTO: Sin espera"},
         {"criterio": "Gobierno del dato", "actual": "Copias CSV dispersas sin linaje unificado.", "gcp": "Catálogo central, políticas por columna y Cloud Audit Logs.", "veredicto": "VEREDICTO: Trazabilidad 100%"},
-        {"criterio": "Costo total mensual", "actual": "$14,800/mes entre cómputo fijo y licencias.", "gcp": "$9,620/mes con reservas CUD y archivado Cloud Storage.", "veredicto": "VEREDICTO: -35% mensual"}
+        {"criterio": "Costo total mensual", "actual": "$14,800/mes entre servidores fijos y licencias.", "gcp": "$9,620/mes con reservas CUD y archivado Cloud Storage.", "veredicto": "VEREDICTO: -35% mensual"}
       ],
-      "notas_diccionario": "Incluye licencias heredadas de orquestación y cómputo on-prem amortizado a 36 meses."
+      "notas_diccionario": "Incluye licencias heredadas de orquestación y servidores on-prem amortizados a 36 meses."
     },
     "seguridad": {
       "titular_hallazgo": "Identidad sin llaves estáticas, red privada y cifrado CMEK protegen los datos desde el día 1",
@@ -144,7 +144,7 @@
         "alternativas": [
           {"estado": "Actual", "titulo": "require_partition_filter + tope slots", "detalle": "Bloquea escaneos completos accidentales y fija techo mensual en BigQuery Editions."},
           {"estado": "Descartado", "titulo": "Pago on-demand sin cuotas", "detalle": "Expone el presupuesto a picos impredecibles ante consultas mal construidas."},
-          {"estado": "Mejora futura", "titulo": "Vistas materializadas automáticas", "detalle": "Acelera consultas frecuentes reduciendo aún más el consumo de cómputo."}
+          {"estado": "Mejora futura", "titulo": "Vistas materializadas automáticas", "detalle": "Acelera consultas frecuentes reduciendo aún más el consumo de procesamiento."}
         ]
       },
       {

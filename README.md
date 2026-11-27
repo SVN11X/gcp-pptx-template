@@ -64,6 +64,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Organización opcional (preguntar primero): nunca incluyas nombres de organización ni placeholders tipo "[Tu Organización]" sin confirmación previa del usuario.
 - Cero meta-texto en pantalla: nunca imprimas reglas de metodología ("Regla de 3 Números Ancla", "viven en Notas del orador") ni etiquetas de librería ("Core 4 colores") sobre las láminas.
 - Puntuación estricta en diapositivas: nunca uses ";", "—", "•", "·" ni comillas simples (') en el contenido visible. Usa siempre comillas dobles (") y separa ideas con párrafos cortos, listas numeradas o tarjetas limpias.
+- Lenguaje claro sin tecnicismos confusos: jamás uses la palabra "cómputo"; reemplázala por "servidores", "procesamiento" o "ejecución de aplicaciones" (manteniendo el nombre oficial Compute Engine).
 - Criterio claro y casos reales: evita la neutralidad excesiva de "enciclopedia amable". Toma postura técnica y comercial fundamentada y usa ejemplos concretos de operación real en lugar de ejemplos genéricos.
 - Cero alucinaciones o datos inventados: nunca inventes cifras, fechas, leyes, normativas, SLAs ni biografías. Si falta un dato verificado, indícalo como pendiente de confirmar.
 - Titulares como hallazgos (Assertion-Evidence): cada título declara la conclusión o beneficio concreto en voz activa. Nunca uses títulos genéricos como "Resultados", "Arquitectura", "Costos" o "Agenda".
@@ -133,7 +134,7 @@ python scripts/fetch_gcp_images.py --rebuild-docs-only
 python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v2.0.1
+python scripts/build_release_bundles.py --version v2.0.2
 ```
 
 **Lectura complementaria opcional:** [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

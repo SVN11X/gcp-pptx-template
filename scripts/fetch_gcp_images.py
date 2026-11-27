@@ -144,7 +144,7 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
 def infer_topic_and_usage(title: str, path_str: str) -> tuple[str, str]:
     low = f"{title} {path_str}".lower()
     if any(re.search(p, low) for p in (r"\btpu\b", r"tensor processing", r"\btensorflow\b")):
-        return "IA, TensorFlow y hardware TPU", "Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google."
+        return "IA, TensorFlow y hardware TPU", "Casos de IA a escala, Vertex AI, TensorFlow y procesamiento en Tensor Processing Units de Google."
     if any(k in low for k in ("service and deployment", "cloud computing service models")):
         return "Modelos Cloud (IaaS / PaaS / SaaS)", "Explicar diferencias de responsabilidad entre IaaS, PaaS, SaaS y nube privada/pública."
     if any(re.search(p, low) for p in (r"\bwind\b", r"windmills", r"\bsolar\b", r"renewable", r"eemshaven")):

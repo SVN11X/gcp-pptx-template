@@ -8,7 +8,7 @@ Basada en la referencia oficial **Google Cloud Official Icons and Solution Archi
 
 Organiza todo diagrama de arquitectura siguiendo un flujo lógico de **izquierda a derecha**:
 
-`Origen / Usuario  ->  Red y Seguridad (VPC / Borde)  ->  Cómputo / Integración  ->  Datos, Analítica e IA`
+`Origen / Usuario  ->  Red y Seguridad (VPC / Borde)  ->  Servidores y Apps / Integración  ->  Datos, Analítica e IA`
 
 ---
 

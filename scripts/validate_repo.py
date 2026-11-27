@@ -66,6 +66,7 @@ FORBIDDEN_VISIBLE_METATEXT = [
 ]
 
 FORBIDDEN_SLIDE_CHARS = [";", "\u2014", "\u2022", "\u00b7", "'", "\u2018", "\u2019"]
+FORBIDDEN_SLIDE_WORDS_RE = re.compile(r"\bc[oó]mputo\b", re.IGNORECASE)
 
 
 def is_static_ttf(path: Path) -> tuple[bool, str]:
@@ -360,7 +361,7 @@ def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: lis
 
 
 def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
-    """Verifica 0 ocurrencias de ';', '—', '•', '·' y comillas simples en contenido visible."""
+    """Verifica 0 ocurrencias de ';', '—', '•', '·', comillas simples y la palabra 'computo'."""
     for idx, slide in enumerate(prs.slides, 1):
         chunks = []
         for sh in slide.shapes:
@@ -379,6 +380,14 @@ def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]
                 snippet = joined[max(0, pos - 20) : min(len(joined), pos + 25)].replace("\n", " ")
                 errors.append(
                     f"{path.name} slide {idx}: contiene caracter prohibido {ch!r} en contenido visible ('{snippet}')"
+                )
+        notes = (slide.notes_slide.notes_text_frame.text or "") if slide.has_notes_slide else ""
+        for area, text_blob in (("contenido visible", joined), ("notas del orador", notes)):
+            m = FORBIDDEN_SLIDE_WORDS_RE.search(text_blob)
+            if m:
+                snippet = text_blob[max(0, m.start() - 20) : min(len(text_blob), m.end() + 25)].replace("\n", " ")
+                errors.append(
+                    f"{path.name} slide {idx}: contiene palabra prohibida '{m.group(0)}' en {area} ('{snippet}')"
                 )
 
 
@@ -591,7 +600,7 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
             errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
         if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa"):
             low = stext.lower()
-            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones"):
+            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo"):
                 if req_kw not in low:
                     errors.append(f"{s_md.relative_to(ROOT)} debe documentar la regla '{req_kw}'")
         szip = skills_dir / f"{sname}.zip"

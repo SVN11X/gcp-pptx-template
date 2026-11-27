@@ -35,7 +35,7 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
 1. Abre la diapositiva **13 (Kit de diagramación GCP 2026)** de `plantilla-gcp-2026.pptx`.
 2. Copia el bloque de zona oficial que necesites (por ejemplo, `Subred / VPC #EDE7F6` o `Clúster GKE #FCE4EC`) y pégalo en la diapositiva **3 (Arquitectura de referencia)**.
 3. Inserta los iconos `.png` (compatibilidad universal) o `.svg` (vectorial) manteniendo su proporción 1:1 y con su etiqueta oficial debajo.
-4. Dibuja el flujo de **izquierda a derecha** (Usuario -> Borde/Red -> Cómputo -> Datos/IA). Consulta todos los detalles visuales en [`docs/guia-diagramas-arquitectura.md`](guia-diagramas-arquitectura.md).
+4. Dibuja el flujo de **izquierda a derecha** (Usuario -> Borde/Red -> Servidores y Apps -> Datos/IA). Consulta todos los detalles visuales en [`docs/guia-diagramas-arquitectura.md`](guia-diagramas-arquitectura.md).
 5. En presentaciones extensas, mueve la diapositiva **9 (Mapa mental)** a la posición 3 y mantén el **Anexo Q&A (11 y 12)** al final; elimina la diapositiva auxiliar **13** antes de enviar al cliente.
 
 ---

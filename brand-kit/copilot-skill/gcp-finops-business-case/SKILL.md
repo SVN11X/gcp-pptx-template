@@ -22,14 +22,14 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 
 - **Lámina de Impacto (cuerpo):** máximo **3 cifras ancla** limpias con su comparativa; nunca mezcles 8–10 números entre párrafo introductorio, viñetas y tarjetas KPI.
 - **Lámina FinOps principal (cuerpo):**
-  - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Cómputo, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853`. **Prohibido** gráficos circulares (*pie/donut*) o 3D.
+  - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Servidores y Apps, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853`. **Prohibido** gráficos circulares (*pie/donut*) o 3D.
   - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas) resaltando el ahorro neto en `#34A853`.
   - **3 palancas claras** de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
 - **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable ~60 % y dejar holgura elástica con tope de cuota).
 
 ## 3. Palancas FinOps oficiales de Google Cloud a evaluar
 
-1. **Committed Use Discounts (CUDs 1 y 3 años):** base predecible de cómputo y bases gestionadas.
+1. **Committed Use Discounts (CUDs 1 y 3 años):** base predecible de servidores y bases gestionadas.
 2. **Escala a cero y Right-sizing:** `Cloud Run` fuera de horario, entornos no productivos programados y ajuste de vCPU/RAM subutilizada.
 3. **Spot VMs:** procesos batch, CI/CD y nodos secundarios tolerantes a interrupción.
 4. **BigQuery FinOps:** separación almacenamiento activo vs. largo plazo, particionamiento/clustering y límites por consulta.
