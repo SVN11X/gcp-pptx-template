@@ -6,7 +6,7 @@ Esta carpeta contiene la selección curada de **iconos oficiales de Google Cloud
 
 - `core-<servicio>.{png,svg}`: Iconos únicos de productos Core de Google Cloud (4 colores).
 - `category-<categoria>.{png,svg}`: Iconos de Categoría de Google Cloud (2 colores) para servicios generales.
-- `ms-<simbolo>.svg`: 12 iconos **Material Symbols Outlined (48px)** de uso frecuente (usuarios, dispositivos, seguridad, calendario, alertas y FinOps).
+- `ms-<simbolo>.svg`: 20 iconos **Material Symbols Outlined (48px)** de uso frecuente (usuarios, dispositivos, seguridad, arquitectura, FinOps, IA, calendario, alertas y navegación Q&A).
 
 > Recuerda acompañar siempre los iconos `category-*` con el nombre oficial del servicio en la diapositiva. Los iconos legacy de 2 tonos azul no se incluyen en esta carpeta porque están deprecados desde 2026.
 

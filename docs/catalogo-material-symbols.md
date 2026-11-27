@@ -9,64 +9,109 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (52 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (97 SVG Outlined 48px)
 
-> Usar exclusivamente para actores, dispositivos, seguridad genérica, alertas y flujos; nunca reemplaza un icono oficial de producto Google Cloud.
+> Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
 | Dominio | ID del símbolo | Uso recomendado en presentaciones GCP | Archivo SVG |
 | :--- | :--- | :--- | :--- |
-| Actores y usuarios | `person` | Usuario individual, cliente final o consumidor de aplicación | `assets/icons/material-symbols/svg/person.svg` |
-| Actores y usuarios | `group` | Equipo técnico, área de negocio o múltiples usuarios | `assets/icons/material-symbols/svg/group.svg` |
-| Actores y usuarios | `manage_accounts` | Administración de identidades, perfiles y permisos | `assets/icons/material-symbols/svg/manage_accounts.svg` |
-| Actores y usuarios | `admin_panel_settings` | Administrador de plataforma o gobierno de Organización | `assets/icons/material-symbols/svg/admin_panel_settings.svg` |
-| Actores y usuarios | `support_agent` | Mesa de ayuda, SRE o soporte operativo | `assets/icons/material-symbols/svg/support_agent.svg` |
-| Actores y usuarios | `engineering` | Equipo de ingeniería, DevOps o arquitectura | `assets/icons/material-symbols/svg/engineering.svg` |
+| Actores y negocio | `person` | Usuario individual, cliente final o consumidor de aplicación | `assets/icons/material-symbols/svg/person.svg` |
+| Actores y negocio | `group` | Equipo técnico, área de negocio o múltiples usuarios | `assets/icons/material-symbols/svg/group.svg` |
+| Actores y negocio | `manage_accounts` | Administración de identidades, perfiles y permisos | `assets/icons/material-symbols/svg/manage_accounts.svg` |
+| Actores y negocio | `admin_panel_settings` | Administrador de plataforma o gobierno de Organización | `assets/icons/material-symbols/svg/admin_panel_settings.svg` |
+| Actores y negocio | `support_agent` | Mesa de ayuda, SRE o soporte operativo | `assets/icons/material-symbols/svg/support_agent.svg` |
+| Actores y negocio | `engineering` | Equipo de ingeniería, DevOps o arquitectura | `assets/icons/material-symbols/svg/engineering.svg` |
+| Actores y negocio | `handshake` | Acuerdo ejecutivo, alianza comercial o cierre de proyecto | `assets/icons/material-symbols/svg/handshake.svg` |
+| Actores y negocio | `corporate_fare` | Organización, sede corporativa o unidad de negocio | `assets/icons/material-symbols/svg/corporate_fare.svg` |
+| Actores y negocio | `domain` | Dominio empresarial, sucursal o entorno corporativo | `assets/icons/material-symbols/svg/domain.svg` |
+| Actores y negocio | `workspace_premium` | SLA garantizado, certificación o estándar de calidad | `assets/icons/material-symbols/svg/workspace_premium.svg` |
 | Dispositivos y conectividad | `laptop_mac` | Estación de trabajo, navegador o desarrollador | `assets/icons/material-symbols/svg/laptop_mac.svg` |
 | Dispositivos y conectividad | `smartphone` | Aplicación móvil iOS/Android | `assets/icons/material-symbols/svg/smartphone.svg` |
 | Dispositivos y conectividad | `devices` | Clientes multidispositivo web y móviles | `assets/icons/material-symbols/svg/devices.svg` |
 | Dispositivos y conectividad | `dns` | Servidores físicos, on-premises o resolución DNS | `assets/icons/material-symbols/svg/dns.svg` |
 | Dispositivos y conectividad | `router` | Enrutamiento de red, Cloud Router o gateway | `assets/icons/material-symbols/svg/router.svg` |
 | Dispositivos y conectividad | `hub` | Topología hub-and-spoke, interconexión o malla | `assets/icons/material-symbols/svg/hub.svg` |
+| Dispositivos y conectividad | `lan` | Red local, subredes VPC o segmentación interna | `assets/icons/material-symbols/svg/lan.svg` |
+| Dispositivos y conectividad | `public` | Cobertura global, multi-región o usuarios en Internet | `assets/icons/material-symbols/svg/public.svg` |
 | Dispositivos y conectividad | `terminal` | CLI gcloud, Cloud Shell o automatización | `assets/icons/material-symbols/svg/terminal.svg` |
-| Dispositivos y conectividad | `language` | Tráfico público de Internet o alcance global | `assets/icons/material-symbols/svg/language.svg` |
+| Dispositivos y conectividad | `language` | Tráfico público HTTP(S) o alcance internacional | `assets/icons/material-symbols/svg/language.svg` |
+| Dispositivos y conectividad | `webhook` | Eventos en tiempo real, callbacks e integraciones | `assets/icons/material-symbols/svg/webhook.svg` |
+| Dispositivos y conectividad | `integration_instructions` | Documentación técnica, SDK o guías de integración | `assets/icons/material-symbols/svg/integration_instructions.svg` |
 | Seguridad y gobernanza | `lock` | Cifrado en tránsito/reposo, HTTPS o acceso restringido | `assets/icons/material-symbols/svg/lock.svg` |
 | Seguridad y gobernanza | `shield` | Protección perimetral, WAF o defensa de cargas | `assets/icons/material-symbols/svg/shield.svg` |
 | Seguridad y gobernanza | `verified_user` | Identidad verificada, cumplimiento y auditoría | `assets/icons/material-symbols/svg/verified_user.svg` |
+| Seguridad y gobernanza | `verified` | Control validado, requisito aprobado o verificación formal | `assets/icons/material-symbols/svg/verified.svg` |
 | Seguridad y gobernanza | `key` | Llaves de cifrado, CMEK o rotación de credenciales | `assets/icons/material-symbols/svg/key.svg` |
 | Seguridad y gobernanza | `vpn_key` | Túnel VPN, autenticación o credenciales de servicio | `assets/icons/material-symbols/svg/vpn_key.svg` |
+| Seguridad y gobernanza | `token` | Tokens OAuth/OIDC, Workload Identity o llaves API | `assets/icons/material-symbols/svg/token.svg` |
 | Seguridad y gobernanza | `security` | Postura general de seguridad y gobierno | `assets/icons/material-symbols/svg/security.svg` |
 | Seguridad y gobernanza | `policy` | Políticas organizacionales, cumplimiento y normativas | `assets/icons/material-symbols/svg/policy.svg` |
-| Infraestructura, datos e IA | `cloud` | Nube externa, entorno híbrido o SaaS de terceros | `assets/icons/material-symbols/svg/cloud.svg` |
-| Infraestructura, datos e IA | `cloud_upload` | Ingesta, carga de archivos o migración hacia la nube | `assets/icons/material-symbols/svg/cloud_upload.svg` |
-| Infraestructura, datos e IA | `cloud_download` | Descarga, distribución de contenido o respaldo | `assets/icons/material-symbols/svg/cloud_download.svg` |
-| Infraestructura, datos e IA | `storage` | Almacenamiento genérico, volúmenes o archivos locales | `assets/icons/material-symbols/svg/storage.svg` |
-| Infraestructura, datos e IA | `database` | Base de datos externa o origen transaccional | `assets/icons/material-symbols/svg/database.svg` |
-| Infraestructura, datos e IA | `api` | Interfaz REST/gRPC, webhooks o contratos de servicio | `assets/icons/material-symbols/svg/api.svg` |
-| Infraestructura, datos e IA | `code` | Código fuente, IaC Terraform o lógica de aplicación | `assets/icons/material-symbols/svg/code.svg` |
-| Infraestructura, datos e IA | `deployed_code` | Contenedor, artefacto empaquetado o despliegue | `assets/icons/material-symbols/svg/deployed_code.svg` |
-| Infraestructura, datos e IA | `auto_awesome` | Capacidades de IA generativa o automatización inteligente | `assets/icons/material-symbols/svg/auto_awesome.svg` |
-| Infraestructura, datos e IA | `memory` | Cómputo, GPU/TPU o procesamiento en memoria | `assets/icons/material-symbols/svg/memory.svg` |
-| Infraestructura, datos e IA | `schema` | Modelo de datos, pipeline o esquema analítico | `assets/icons/material-symbols/svg/schema.svg` |
-| Infraestructura, datos e IA | `account_tree` | Jerarquía Organización -> Carpeta -> Proyecto o DAG | `assets/icons/material-symbols/svg/account_tree.svg` |
+| Seguridad y gobernanza | `gavel` | Cumplimiento legal, auditoría regulatoria o gobernanza | `assets/icons/material-symbols/svg/gavel.svg` |
+| Seguridad y gobernanza | `rule` | Reglas de firewall, políticas IAM o validaciones | `assets/icons/material-symbols/svg/rule.svg` |
+| Arquitectura, datos e IA | `architecture` | Diseño de arquitectura de solución y planos técnicos | `assets/icons/material-symbols/svg/architecture.svg` |
+| Arquitectura, datos e IA | `cloud` | Nube externa, entorno híbrido o SaaS de terceros | `assets/icons/material-symbols/svg/cloud.svg` |
+| Arquitectura, datos e IA | `cloud_upload` | Ingesta, carga de archivos o migración hacia la nube | `assets/icons/material-symbols/svg/cloud_upload.svg` |
+| Arquitectura, datos e IA | `cloud_download` | Descarga, distribución de contenido o respaldo | `assets/icons/material-symbols/svg/cloud_download.svg` |
+| Arquitectura, datos e IA | `storage` | Almacenamiento genérico, volúmenes o archivos locales | `assets/icons/material-symbols/svg/storage.svg` |
+| Arquitectura, datos e IA | `database` | Base de datos externa o origen transaccional | `assets/icons/material-symbols/svg/database.svg` |
+| Arquitectura, datos e IA | `dataset` | Conjunto de datos, tablas en BigQuery o lotes | `assets/icons/material-symbols/svg/dataset.svg` |
+| Arquitectura, datos e IA | `api` | Interfaz REST/gRPC, webhooks o contratos de servicio | `assets/icons/material-symbols/svg/api.svg` |
+| Arquitectura, datos e IA | `code` | Código fuente, IaC Terraform o lógica de aplicación | `assets/icons/material-symbols/svg/code.svg` |
+| Arquitectura, datos e IA | `deployed_code` | Contenedor, artefacto empaquetado o despliegue | `assets/icons/material-symbols/svg/deployed_code.svg` |
+| Arquitectura, datos e IA | `layers` | Capas de arquitectura (red, cómputo, datos, seguridad) | `assets/icons/material-symbols/svg/layers.svg` |
+| Arquitectura, datos e IA | `widgets` | Componentes modulares, microservicios o extensiones | `assets/icons/material-symbols/svg/widgets.svg` |
+| Arquitectura, datos e IA | `extension` | Conectores, plugins o capacidades extensibles | `assets/icons/material-symbols/svg/extension.svg` |
+| Arquitectura, datos e IA | `tune` | Ajuste de configuración, escalado o parámetros | `assets/icons/material-symbols/svg/tune.svg` |
+| Arquitectura, datos e IA | `build` | Construcción CI/CD, automatización o mantenimiento | `assets/icons/material-symbols/svg/build.svg` |
+| Arquitectura, datos e IA | `auto_awesome` | Capacidades de IA generativa o automatización inteligente | `assets/icons/material-symbols/svg/auto_awesome.svg` |
+| Arquitectura, datos e IA | `smart_toy` | Agentes de IA, asistentes Copilot/Gemini o bots | `assets/icons/material-symbols/svg/smart_toy.svg` |
+| Arquitectura, datos e IA | `psychology` | Machine Learning, razonamiento o modelos analíticos | `assets/icons/material-symbols/svg/psychology.svg` |
+| Arquitectura, datos e IA | `model_training` | Entrenamiento de modelos, MLOps o Vertex AI | `assets/icons/material-symbols/svg/model_training.svg` |
+| Arquitectura, datos e IA | `memory` | Cómputo, GPU/TPU o procesamiento en memoria | `assets/icons/material-symbols/svg/memory.svg` |
+| Arquitectura, datos e IA | `schema` | Modelo de datos, pipeline o esquema analítico | `assets/icons/material-symbols/svg/schema.svg` |
+| Arquitectura, datos e IA | `account_tree` | Jerarquía Organización -> Carpeta -> Proyecto o DAG | `assets/icons/material-symbols/svg/account_tree.svg` |
+| Arquitectura, datos e IA | `backup` | Respaldos automáticos, snapshots y recuperación | `assets/icons/material-symbols/svg/backup.svg` |
 | Métricas, FinOps y planificación | `monitoring` | Telemetría, métricas operativas o paneles | `assets/icons/material-symbols/svg/monitoring.svg` |
 | Métricas, FinOps y planificación | `analytics` | Indicadores de negocio, KPIs o reportes ejecutivos | `assets/icons/material-symbols/svg/analytics.svg` |
+| Métricas, FinOps y planificación | `query_stats` | Análisis de consultas, rendimiento o métricas FinOps | `assets/icons/material-symbols/svg/query_stats.svg` |
+| Métricas, FinOps y planificación | `bar_chart` | Comparativa financiera o gráfico de barras | `assets/icons/material-symbols/svg/bar_chart.svg` |
+| Métricas, FinOps y planificación | `insights` | Hallazgos clave, conclusiones o impacto ejecutivo | `assets/icons/material-symbols/svg/insights.svg` |
+| Métricas, FinOps y planificación | `dashboard` | Vista consolidada ejecutiva o tablero de control | `assets/icons/material-symbols/svg/dashboard.svg` |
 | Métricas, FinOps y planificación | `attach_money` | Costos mensuales, presupuesto o facturación | `assets/icons/material-symbols/svg/attach_money.svg` |
+| Métricas, FinOps y planificación | `payments` | Flujo de pago, inversión inicial o ahorro monetario | `assets/icons/material-symbols/svg/payments.svg` |
+| Métricas, FinOps y planificación | `receipt_long` | Detalle de consumo, factura cloud o desglose FinOps | `assets/icons/material-symbols/svg/receipt_long.svg` |
 | Métricas, FinOps y planificación | `savings` | Ahorro FinOps, CUDs y optimización de gasto | `assets/icons/material-symbols/svg/savings.svg` |
+| Métricas, FinOps y planificación | `balance` | Equilibrio costo-rendimiento o comparativa de opciones | `assets/icons/material-symbols/svg/balance.svg` |
 | Métricas, FinOps y planificación | `schedule` | Latencia, tiempos de ejecución o ventanas de mantenimiento | `assets/icons/material-symbols/svg/schedule.svg` |
 | Métricas, FinOps y planificación | `speed` | Rendimiento, SLA o capacidad de respuesta | `assets/icons/material-symbols/svg/speed.svg` |
 | Métricas, FinOps y planificación | `trending_up` | Crecimiento, escalabilidad o mejora de métricas | `assets/icons/material-symbols/svg/trending_up.svg` |
 | Métricas, FinOps y planificación | `timeline` | Hoja de ruta, hitos secuenciales o fases | `assets/icons/material-symbols/svg/timeline.svg` |
 | Métricas, FinOps y planificación | `checklist` | Entregables, criterios de aceptación o próximos pasos | `assets/icons/material-symbols/svg/checklist.svg` |
-| Alertas, estados y conectores | `warning` | Advertencia técnica, riesgo medio o punto de atención | `assets/icons/material-symbols/svg/warning.svg` |
-| Alertas, estados y conectores | `error` | Fallo, cuello de botella o bloqueo crítico | `assets/icons/material-symbols/svg/error.svg` |
-| Alertas, estados y conectores | `check_circle` | Control cumplido, validación exitosa o estado saludable | `assets/icons/material-symbols/svg/check_circle.svg` |
-| Alertas, estados y conectores | `info` | Nota aclaratoria o metadato informativo | `assets/icons/material-symbols/svg/info.svg` |
-| Alertas, estados y conectores | `notifications` | Alertas, incidentes o eventos operativos | `assets/icons/material-symbols/svg/notifications.svg` |
-| Alertas, estados y conectores | `arrow_forward` | Dirección principal de flujo izquierda a derecha | `assets/icons/material-symbols/svg/arrow_forward.svg` |
-| Alertas, estados y conectores | `sync` | Replicación continua o sincronización bidireccional | `assets/icons/material-symbols/svg/sync.svg` |
-| Alertas, estados y conectores | `swap_horiz` | Integración o intercambio de datos entre sistemas | `assets/icons/material-symbols/svg/swap_horiz.svg` |
-| Alertas, estados y conectores | `bolt` | Procesamiento en tiempo real o baja latencia | `assets/icons/material-symbols/svg/bolt.svg` |
-| Alertas, estados y conectores | `rocket_launch` | Paso a producción, lanzamiento o fase de adopción | `assets/icons/material-symbols/svg/rocket_launch.svg` |
+| Métricas, FinOps y planificación | `fact_check` | Auditoría QA, verificación de criterios y cumplimiento | `assets/icons/material-symbols/svg/fact_check.svg` |
+| Alertas, operación y Q&A | `warning` | Advertencia técnica, riesgo medio o punto de atención | `assets/icons/material-symbols/svg/warning.svg` |
+| Alertas, operación y Q&A | `error` | Fallo, cuello de botella o bloqueo crítico | `assets/icons/material-symbols/svg/error.svg` |
+| Alertas, operación y Q&A | `bug_report` | Incidencia técnica, diagnóstico o remediación | `assets/icons/material-symbols/svg/bug_report.svg` |
+| Alertas, operación y Q&A | `check_circle` | Control cumplido, validación exitosa o estado saludable | `assets/icons/material-symbols/svg/check_circle.svg` |
+| Alertas, operación y Q&A | `info` | Nota aclaratoria, glosario o metadato informativo | `assets/icons/material-symbols/svg/info.svg` |
+| Alertas, operación y Q&A | `notifications` | Alertas, incidentes o eventos operativos | `assets/icons/material-symbols/svg/notifications.svg` |
+| Alertas, operación y Q&A | `settings_backup_restore` | Recuperación ante fallos (DRP) o rollback controlado | `assets/icons/material-symbols/svg/settings_backup_restore.svg` |
+| Alertas, operación y Q&A | `history` | Trazabilidad histórica, auditoría o versión previa | `assets/icons/material-symbols/svg/history.svg` |
+| Alertas, operación y Q&A | `update` | Actualización continua, parches o modernización | `assets/icons/material-symbols/svg/update.svg` |
+| Alertas, operación y Q&A | `arrow_forward` | Dirección principal de flujo izquierda a derecha | `assets/icons/material-symbols/svg/arrow_forward.svg` |
+| Alertas, operación y Q&A | `arrow_back` | Botón 'Volver al índice Q&A' en tarjetas de respaldo | `assets/icons/material-symbols/svg/arrow_back.svg` |
+| Alertas, operación y Q&A | `home` | Retorno al índice principal o portada | `assets/icons/material-symbols/svg/home.svg` |
+| Alertas, operación y Q&A | `compare_arrows` | Comparativa Antes vs. Después o migración | `assets/icons/material-symbols/svg/compare_arrows.svg` |
+| Alertas, operación y Q&A | `alt_route` | Rutas alternativas, failover o plan de contingencia | `assets/icons/material-symbols/svg/alt_route.svg` |
+| Alertas, operación y Q&A | `sync` | Replicación continua o sincronización bidireccional | `assets/icons/material-symbols/svg/sync.svg` |
+| Alertas, operación y Q&A | `swap_horiz` | Integración o intercambio de datos entre sistemas | `assets/icons/material-symbols/svg/swap_horiz.svg` |
+| Alertas, operación y Q&A | `bolt` | Procesamiento en tiempo real o baja latencia | `assets/icons/material-symbols/svg/bolt.svg` |
+| Alertas, operación y Q&A | `rocket_launch` | Paso a producción, lanzamiento o fase de adopción | `assets/icons/material-symbols/svg/rocket_launch.svg` |
+| Alertas, operación y Q&A | `target` | Objetivo de negocio, meta KPI o tesis central | `assets/icons/material-symbols/svg/target.svg` |
+| Alertas, operación y Q&A | `flag` | Hito de fase, meta alcanzada o cierre de etapa | `assets/icons/material-symbols/svg/flag.svg` |
+| Alertas, operación y Q&A | `lightbulb` | Recomendación clave, idea diferencial o micro-justificación | `assets/icons/material-symbols/svg/lightbulb.svg` |
+| Alertas, operación y Q&A | `menu_book` | Manual, glosario de siglas o documentación de apoyo | `assets/icons/material-symbols/svg/menu_book.svg` |
+| Alertas, operación y Q&A | `help` | Pregunta frecuente o duda de comité | `assets/icons/material-symbols/svg/help.svg` |
+| Alertas, operación y Q&A | `quiz` | Anexo Q&A, ronda de preguntas y respuestas | `assets/icons/material-symbols/svg/quiz.svg` |
 
 ---
 

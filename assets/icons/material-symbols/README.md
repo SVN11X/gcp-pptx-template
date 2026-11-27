@@ -9,7 +9,7 @@ Para representar **actores, dispositivos, seguridad genérica, alertas y concept
 
 ## Qué incluye esta carpeta
 
-- `svg/`: **52 iconos SVG Outlined (48px)** listos para insertar en PowerPoint o herramientas de diagramación, cubriendo 6 dominios (actores, dispositivos/red, seguridad, infraestructura/IA, FinOps/métricas y alertas/conectores).
+- `svg/`: **97 iconos SVG Outlined (48px)** listos para insertar en PowerPoint o herramientas de diagramación, cubriendo 6 dominios (actores y negocio, dispositivos y conectividad, seguridad y gobernanza, arquitectura/datos/IA, métricas/FinOps y alertas/operación/Q&A).
 - [`catalog.json`](catalog.json): Metadatos y descripción en español de los 52 iconos incluidos.
 - `material-symbols-outlined.codepoints`: Índice completo oficial de **4,304 entradas** disponibles en Material Symbols Outlined.
 - `LICENSE-APACHE-2.0.txt`: Copia íntegra de la licencia oficial **Apache License 2.0** extraída del paquete original.

@@ -14,13 +14,28 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 3. Consulta [`docs/guia-usuario.md`](docs/guia-usuario.md), [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) y [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md).
 
 ### 2. Si configuras Microsoft Copilot Brand Kit
-1. Exporta a PDF [`brand-kit/manual-de-marca-gcp.html`](brand-kit/manual-de-marca-gcp.html) desde tu navegador (*Brand Guidelines PDF*).
-2. Sube [`templates/plantilla-gcp-copilot.pptx`](templates/plantilla-gcp-copilot.pptx) (8 diapositivas con *Note steering* integrado).
-3. Carga los tokens, logotipos, voz y el paquete curado de [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos) siguiendo [`brand-kit/README.md`](brand-kit/README.md).
+1. Lee [`brand-kit/guia-integracion-copilot-brand-kit.md`](brand-kit/guia-integracion-copilot-brand-kit.md) (explica cómo cargar cada pieza vía SharePoint OAL o paquete de Release).
+2. Exporta a PDF [`brand-kit/manual-de-marca-gcp.html`](brand-kit/manual-de-marca-gcp.html) desde tu navegador (*Brand Guidelines PDF*).
+3. Sube [`templates/plantilla-gcp-copilot.pptx`](templates/plantilla-gcp-copilot.pptx), los tokens y el paquete [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos).
 
-### 3. Si trabajas con Gemini, Claude o agentes de IA
+### 3. Si trabajas con Gemini, Claude, ChatGPT o servidores MCP
 1. Usa [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (flujo guiado en 4 fases) o [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md) junto con [`assets/icons/catalog.json`](assets/icons/catalog.json), [`assets/icons/material-symbols/catalog.json`](assets/icons/material-symbols/catalog.json) y [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
-2. Revisa las guías específicas en [`ai/prompts/gemini.md`](ai/prompts/gemini.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json).
+2. Para conectar herramientas por **MCP**, usa [`mcp/server.py`](mcp/server.py) y revisa [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md).
+3. Revisa las guías específicas en [`ai/prompts/gemini.md`](ai/prompts/gemini.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json).
+
+---
+
+## Descarga directa por perfil (GitHub Releases)
+
+En lugar de clonar todo el repositorio, descarga el ZIP específico para tu perfil en [**Releases**](https://github.com/SVN11X/gcp-pptx-template/releases):
+
+| Paquete en Releases | Dirigido a | Qué incluye |
+| :--- | :--- | :--- |
+| `gcp-pptx-humano-<ver>.zip` | Editores en PowerPoint | `plantilla-gcp-2026.pptx` (14 láminas), manual HTML->PDF, guías, iconos 2026, 97 Material Symbols y fondos limpios. |
+| `gcp-copilot-brand-kit-<ver>.zip` | Administradores Microsoft 365 | `plantilla-gcp-copilot.pptx` (8 láminas), guía SharePoint OAL + Brand Kit, manual, tokens y activos listos para subir. |
+| `gcp-ia-pack-gemini-claude-<ver>.zip` | Usuarios de Gemini, Claude y ChatGPT | Prompt de 4 fases, instrucciones de sistema, esquema JSON, tokens y catálogos 2026 listos para adjuntar. |
+| `gcp-mcp-server-<ver>.zip` | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python (`mcp/server.py`), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
+| `gcp-icons-legacy-opcional-<ver>.zip` | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**). |
 
 ---
 
@@ -30,7 +45,7 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 | :--- | :--- | :--- | :--- |
 | **Core Product Icons (19 a 4 colores)** | [`assets/icons/core/`](assets/icons/core) | **Vigente (Predeterminado)** | Usar siempre para productos clave (`BigQuery`, `Cloud Run`, `GKE`, `Compute Engine`, `Vertex AI`, etc.). |
 | **Category Icons (26 a 2 colores)** | [`assets/icons/category/`](assets/icons/category) | **Vigente (Predeterminado)** | Usar para productos generales (`Pub/Sub`, `Cloud Functions`, `VPC`, `Cloud IAM`, etc.) acompañado del nombre exacto del servicio. |
-| **Material Symbols (52 SVG + índice 4,304)** | [`assets/icons/material-symbols/`](assets/icons/material-symbols/README.md) | **Complementario vigente** | Usuarios, candados, alertas, dispositivos y flechas ([`catalogo-material-symbols.md`](docs/catalogo-material-symbols.md), [`google/material-design-icons`](https://github.com/google/material-design-icons)). |
+| **Material Symbols (97 SVG + índice 4,304)** | [`assets/icons/material-symbols/`](assets/icons/material-symbols/README.md) | **Complementario vigente** | Usuarios, candados, alertas, FinOps, dispositivos y navegación Q&A ([`catalogo-material-symbols.md`](docs/catalogo-material-symbols.md), [`google/material-design-icons`](https://github.com/google/material-design-icons)). |
 | **Legacy Console Icons (216 azules)** | [`assets/icons/legacy/`](assets/icons/legacy/README.md) | **Deprecado desde 2026 (Opcional)** | No usar en presentaciones nuevas; conservado solo para mantenimiento de diagramas heredados. |
 
 ---
@@ -46,12 +61,13 @@ gcp-pptx-template/
 ├── templates/                    <- Plantillas .pptx generadas (humana 10 slides y Copilot 8 slides)
 ├── brand-kit/                    <- Tokens JSON, 6 ámbitos de Copilot, manual HTML->PDF e iconos curados
 ├── assets/
-│   ├── icons/                    <- core/ (19), category/ (26), legacy/ (216 deprecados) y catalog.json
+│   ├── icons/                    <- core/ (19), category/ (26), material-symbols/ (97), legacy/ (216 deprecados) y catálogos JSON
 │   ├── fonts/                    <- Guía de instalación Roboto y Roboto Mono
-│   └── photos/                   <- 3 fotos de referencia (completar autor/licencia antes de publicar)
-├── ai/                           <- Instrucciones de sistema, esquema JSON y prompts por plataforma
-├── docs/                         <- Guía de usuario, anatomía de diagramas, catálogo 2026 y enlaces
-└── scripts/                      <- Importación, generación de catálogo, build .pptx y validación
+│   └── photos/                   <- 4 fondos 16:9 limpios libres de marcas + 3 fotos de referencia Unsplash
+├── ai/                           <- Prompt de 4 fases, instrucciones, esquema JSON y guías Gemini/Claude/Copilot
+├── mcp/                          <- Servidor MCP Python stdio y configuración de ejemplo (.mcp.json)
+├── docs/                         <- Metodología ejecutiva, guía usuario, diagramas, MCP y catálogos
+└── scripts/                      <- Importación, generación de catálogos, build .pptx, bundles Release y validación
 ```
 
 ---

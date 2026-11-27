@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "source": "google/material-design-icons (Material Symbols Outlined 48px)",
   "source_url": "https://github.com/google/material-design-icons",
   "browse_url": "https://fonts.google.com/icons",
@@ -10,44 +10,68 @@
   "policy": {
     "current_set": "Material Symbols Outlined (vigente, abril 2022+)",
     "legacy_set": "Material Icons clásico (deprecado / sin actualizaciones nuevas)",
-    "usage_rule": "Usar exclusivamente para actores, dispositivos, seguridad genérica, alertas y flujos; nunca reemplaza un icono oficial de producto Google Cloud."
+    "usage_rule": "Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud."
   },
   "bundled_icons": [
     {
       "id": "person",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Usuario individual, cliente final o consumidor de aplicación",
       "svg": "assets/icons/material-symbols/svg/person.svg"
     },
     {
       "id": "group",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Equipo técnico, área de negocio o múltiples usuarios",
       "svg": "assets/icons/material-symbols/svg/group.svg"
     },
     {
       "id": "manage_accounts",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Administración de identidades, perfiles y permisos",
       "svg": "assets/icons/material-symbols/svg/manage_accounts.svg"
     },
     {
       "id": "admin_panel_settings",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Administrador de plataforma o gobierno de Organización",
       "svg": "assets/icons/material-symbols/svg/admin_panel_settings.svg"
     },
     {
       "id": "support_agent",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Mesa de ayuda, SRE o soporte operativo",
       "svg": "assets/icons/material-symbols/svg/support_agent.svg"
     },
     {
       "id": "engineering",
-      "domain": "Actores y usuarios",
+      "domain": "Actores y negocio",
       "usage_es": "Equipo de ingeniería, DevOps o arquitectura",
       "svg": "assets/icons/material-symbols/svg/engineering.svg"
+    },
+    {
+      "id": "handshake",
+      "domain": "Actores y negocio",
+      "usage_es": "Acuerdo ejecutivo, alianza comercial o cierre de proyecto",
+      "svg": "assets/icons/material-symbols/svg/handshake.svg"
+    },
+    {
+      "id": "corporate_fare",
+      "domain": "Actores y negocio",
+      "usage_es": "Organización, sede corporativa o unidad de negocio",
+      "svg": "assets/icons/material-symbols/svg/corporate_fare.svg"
+    },
+    {
+      "id": "domain",
+      "domain": "Actores y negocio",
+      "usage_es": "Dominio empresarial, sucursal o entorno corporativo",
+      "svg": "assets/icons/material-symbols/svg/domain.svg"
+    },
+    {
+      "id": "workspace_premium",
+      "domain": "Actores y negocio",
+      "usage_es": "SLA garantizado, certificación o estándar de calidad",
+      "svg": "assets/icons/material-symbols/svg/workspace_premium.svg"
     },
     {
       "id": "laptop_mac",
@@ -86,6 +110,18 @@
       "svg": "assets/icons/material-symbols/svg/hub.svg"
     },
     {
+      "id": "lan",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Red local, subredes VPC o segmentación interna",
+      "svg": "assets/icons/material-symbols/svg/lan.svg"
+    },
+    {
+      "id": "public",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Cobertura global, multi-región o usuarios en Internet",
+      "svg": "assets/icons/material-symbols/svg/public.svg"
+    },
+    {
       "id": "terminal",
       "domain": "Dispositivos y conectividad",
       "usage_es": "CLI gcloud, Cloud Shell o automatización",
@@ -94,8 +130,20 @@
     {
       "id": "language",
       "domain": "Dispositivos y conectividad",
-      "usage_es": "Tráfico público de Internet o alcance global",
+      "usage_es": "Tráfico público HTTP(S) o alcance internacional",
       "svg": "assets/icons/material-symbols/svg/language.svg"
+    },
+    {
+      "id": "webhook",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Eventos en tiempo real, callbacks e integraciones",
+      "svg": "assets/icons/material-symbols/svg/webhook.svg"
+    },
+    {
+      "id": "integration_instructions",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Documentación técnica, SDK o guías de integración",
+      "svg": "assets/icons/material-symbols/svg/integration_instructions.svg"
     },
     {
       "id": "lock",
@@ -116,6 +164,12 @@
       "svg": "assets/icons/material-symbols/svg/verified_user.svg"
     },
     {
+      "id": "verified",
+      "domain": "Seguridad y gobernanza",
+      "usage_es": "Control validado, requisito aprobado o verificación formal",
+      "svg": "assets/icons/material-symbols/svg/verified.svg"
+    },
+    {
       "id": "key",
       "domain": "Seguridad y gobernanza",
       "usage_es": "Llaves de cifrado, CMEK o rotación de credenciales",
@@ -126,6 +180,12 @@
       "domain": "Seguridad y gobernanza",
       "usage_es": "Túnel VPN, autenticación o credenciales de servicio",
       "svg": "assets/icons/material-symbols/svg/vpn_key.svg"
+    },
+    {
+      "id": "token",
+      "domain": "Seguridad y gobernanza",
+      "usage_es": "Tokens OAuth/OIDC, Workload Identity o llaves API",
+      "svg": "assets/icons/material-symbols/svg/token.svg"
     },
     {
       "id": "security",
@@ -140,76 +200,154 @@
       "svg": "assets/icons/material-symbols/svg/policy.svg"
     },
     {
+      "id": "gavel",
+      "domain": "Seguridad y gobernanza",
+      "usage_es": "Cumplimiento legal, auditoría regulatoria o gobernanza",
+      "svg": "assets/icons/material-symbols/svg/gavel.svg"
+    },
+    {
+      "id": "rule",
+      "domain": "Seguridad y gobernanza",
+      "usage_es": "Reglas de firewall, políticas IAM o validaciones",
+      "svg": "assets/icons/material-symbols/svg/rule.svg"
+    },
+    {
+      "id": "architecture",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Diseño de arquitectura de solución y planos técnicos",
+      "svg": "assets/icons/material-symbols/svg/architecture.svg"
+    },
+    {
       "id": "cloud",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Nube externa, entorno híbrido o SaaS de terceros",
       "svg": "assets/icons/material-symbols/svg/cloud.svg"
     },
     {
       "id": "cloud_upload",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Ingesta, carga de archivos o migración hacia la nube",
       "svg": "assets/icons/material-symbols/svg/cloud_upload.svg"
     },
     {
       "id": "cloud_download",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Descarga, distribución de contenido o respaldo",
       "svg": "assets/icons/material-symbols/svg/cloud_download.svg"
     },
     {
       "id": "storage",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Almacenamiento genérico, volúmenes o archivos locales",
       "svg": "assets/icons/material-symbols/svg/storage.svg"
     },
     {
       "id": "database",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Base de datos externa o origen transaccional",
       "svg": "assets/icons/material-symbols/svg/database.svg"
     },
     {
+      "id": "dataset",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Conjunto de datos, tablas en BigQuery o lotes",
+      "svg": "assets/icons/material-symbols/svg/dataset.svg"
+    },
+    {
       "id": "api",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Interfaz REST/gRPC, webhooks o contratos de servicio",
       "svg": "assets/icons/material-symbols/svg/api.svg"
     },
     {
       "id": "code",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Código fuente, IaC Terraform o lógica de aplicación",
       "svg": "assets/icons/material-symbols/svg/code.svg"
     },
     {
       "id": "deployed_code",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Contenedor, artefacto empaquetado o despliegue",
       "svg": "assets/icons/material-symbols/svg/deployed_code.svg"
     },
     {
+      "id": "layers",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Capas de arquitectura (red, cómputo, datos, seguridad)",
+      "svg": "assets/icons/material-symbols/svg/layers.svg"
+    },
+    {
+      "id": "widgets",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Componentes modulares, microservicios o extensiones",
+      "svg": "assets/icons/material-symbols/svg/widgets.svg"
+    },
+    {
+      "id": "extension",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Conectores, plugins o capacidades extensibles",
+      "svg": "assets/icons/material-symbols/svg/extension.svg"
+    },
+    {
+      "id": "tune",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Ajuste de configuración, escalado o parámetros",
+      "svg": "assets/icons/material-symbols/svg/tune.svg"
+    },
+    {
+      "id": "build",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Construcción CI/CD, automatización o mantenimiento",
+      "svg": "assets/icons/material-symbols/svg/build.svg"
+    },
+    {
       "id": "auto_awesome",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Capacidades de IA generativa o automatización inteligente",
       "svg": "assets/icons/material-symbols/svg/auto_awesome.svg"
     },
     {
+      "id": "smart_toy",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Agentes de IA, asistentes Copilot/Gemini o bots",
+      "svg": "assets/icons/material-symbols/svg/smart_toy.svg"
+    },
+    {
+      "id": "psychology",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Machine Learning, razonamiento o modelos analíticos",
+      "svg": "assets/icons/material-symbols/svg/psychology.svg"
+    },
+    {
+      "id": "model_training",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Entrenamiento de modelos, MLOps o Vertex AI",
+      "svg": "assets/icons/material-symbols/svg/model_training.svg"
+    },
+    {
       "id": "memory",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Cómputo, GPU/TPU o procesamiento en memoria",
       "svg": "assets/icons/material-symbols/svg/memory.svg"
     },
     {
       "id": "schema",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Modelo de datos, pipeline o esquema analítico",
       "svg": "assets/icons/material-symbols/svg/schema.svg"
     },
     {
       "id": "account_tree",
-      "domain": "Infraestructura, datos e IA",
+      "domain": "Arquitectura, datos e IA",
       "usage_es": "Jerarquía Organización -> Carpeta -> Proyecto o DAG",
       "svg": "assets/icons/material-symbols/svg/account_tree.svg"
+    },
+    {
+      "id": "backup",
+      "domain": "Arquitectura, datos e IA",
+      "usage_es": "Respaldos automáticos, snapshots y recuperación",
+      "svg": "assets/icons/material-symbols/svg/backup.svg"
     },
     {
       "id": "monitoring",
@@ -224,16 +362,58 @@
       "svg": "assets/icons/material-symbols/svg/analytics.svg"
     },
     {
+      "id": "query_stats",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Análisis de consultas, rendimiento o métricas FinOps",
+      "svg": "assets/icons/material-symbols/svg/query_stats.svg"
+    },
+    {
+      "id": "bar_chart",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Comparativa financiera o gráfico de barras",
+      "svg": "assets/icons/material-symbols/svg/bar_chart.svg"
+    },
+    {
+      "id": "insights",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Hallazgos clave, conclusiones o impacto ejecutivo",
+      "svg": "assets/icons/material-symbols/svg/insights.svg"
+    },
+    {
+      "id": "dashboard",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Vista consolidada ejecutiva o tablero de control",
+      "svg": "assets/icons/material-symbols/svg/dashboard.svg"
+    },
+    {
       "id": "attach_money",
       "domain": "Métricas, FinOps y planificación",
       "usage_es": "Costos mensuales, presupuesto o facturación",
       "svg": "assets/icons/material-symbols/svg/attach_money.svg"
     },
     {
+      "id": "payments",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Flujo de pago, inversión inicial o ahorro monetario",
+      "svg": "assets/icons/material-symbols/svg/payments.svg"
+    },
+    {
+      "id": "receipt_long",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Detalle de consumo, factura cloud o desglose FinOps",
+      "svg": "assets/icons/material-symbols/svg/receipt_long.svg"
+    },
+    {
       "id": "savings",
       "domain": "Métricas, FinOps y planificación",
       "usage_es": "Ahorro FinOps, CUDs y optimización de gasto",
       "svg": "assets/icons/material-symbols/svg/savings.svg"
+    },
+    {
+      "id": "balance",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Equilibrio costo-rendimiento o comparativa de opciones",
+      "svg": "assets/icons/material-symbols/svg/balance.svg"
     },
     {
       "id": "schedule",
@@ -266,64 +446,154 @@
       "svg": "assets/icons/material-symbols/svg/checklist.svg"
     },
     {
+      "id": "fact_check",
+      "domain": "Métricas, FinOps y planificación",
+      "usage_es": "Auditoría QA, verificación de criterios y cumplimiento",
+      "svg": "assets/icons/material-symbols/svg/fact_check.svg"
+    },
+    {
       "id": "warning",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Advertencia técnica, riesgo medio o punto de atención",
       "svg": "assets/icons/material-symbols/svg/warning.svg"
     },
     {
       "id": "error",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Fallo, cuello de botella o bloqueo crítico",
       "svg": "assets/icons/material-symbols/svg/error.svg"
     },
     {
+      "id": "bug_report",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Incidencia técnica, diagnóstico o remediación",
+      "svg": "assets/icons/material-symbols/svg/bug_report.svg"
+    },
+    {
       "id": "check_circle",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Control cumplido, validación exitosa o estado saludable",
       "svg": "assets/icons/material-symbols/svg/check_circle.svg"
     },
     {
       "id": "info",
-      "domain": "Alertas, estados y conectores",
-      "usage_es": "Nota aclaratoria o metadato informativo",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Nota aclaratoria, glosario o metadato informativo",
       "svg": "assets/icons/material-symbols/svg/info.svg"
     },
     {
       "id": "notifications",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Alertas, incidentes o eventos operativos",
       "svg": "assets/icons/material-symbols/svg/notifications.svg"
     },
     {
+      "id": "settings_backup_restore",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Recuperación ante fallos (DRP) o rollback controlado",
+      "svg": "assets/icons/material-symbols/svg/settings_backup_restore.svg"
+    },
+    {
+      "id": "history",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Trazabilidad histórica, auditoría o versión previa",
+      "svg": "assets/icons/material-symbols/svg/history.svg"
+    },
+    {
+      "id": "update",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Actualización continua, parches o modernización",
+      "svg": "assets/icons/material-symbols/svg/update.svg"
+    },
+    {
       "id": "arrow_forward",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Dirección principal de flujo izquierda a derecha",
       "svg": "assets/icons/material-symbols/svg/arrow_forward.svg"
     },
     {
+      "id": "arrow_back",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Botón 'Volver al índice Q&A' en tarjetas de respaldo",
+      "svg": "assets/icons/material-symbols/svg/arrow_back.svg"
+    },
+    {
+      "id": "home",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Retorno al índice principal o portada",
+      "svg": "assets/icons/material-symbols/svg/home.svg"
+    },
+    {
+      "id": "compare_arrows",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Comparativa Antes vs. Después o migración",
+      "svg": "assets/icons/material-symbols/svg/compare_arrows.svg"
+    },
+    {
+      "id": "alt_route",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Rutas alternativas, failover o plan de contingencia",
+      "svg": "assets/icons/material-symbols/svg/alt_route.svg"
+    },
+    {
       "id": "sync",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Replicación continua o sincronización bidireccional",
       "svg": "assets/icons/material-symbols/svg/sync.svg"
     },
     {
       "id": "swap_horiz",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Integración o intercambio de datos entre sistemas",
       "svg": "assets/icons/material-symbols/svg/swap_horiz.svg"
     },
     {
       "id": "bolt",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Procesamiento en tiempo real o baja latencia",
       "svg": "assets/icons/material-symbols/svg/bolt.svg"
     },
     {
       "id": "rocket_launch",
-      "domain": "Alertas, estados y conectores",
+      "domain": "Alertas, operación y Q&A",
       "usage_es": "Paso a producción, lanzamiento o fase de adopción",
       "svg": "assets/icons/material-symbols/svg/rocket_launch.svg"
+    },
+    {
+      "id": "target",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Objetivo de negocio, meta KPI o tesis central",
+      "svg": "assets/icons/material-symbols/svg/target.svg"
+    },
+    {
+      "id": "flag",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Hito de fase, meta alcanzada o cierre de etapa",
+      "svg": "assets/icons/material-symbols/svg/flag.svg"
+    },
+    {
+      "id": "lightbulb",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Recomendación clave, idea diferencial o micro-justificación",
+      "svg": "assets/icons/material-symbols/svg/lightbulb.svg"
+    },
+    {
+      "id": "menu_book",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Manual, glosario de siglas o documentación de apoyo",
+      "svg": "assets/icons/material-symbols/svg/menu_book.svg"
+    },
+    {
+      "id": "help",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Pregunta frecuente o duda de comité",
+      "svg": "assets/icons/material-symbols/svg/help.svg"
+    },
+    {
+      "id": "quiz",
+      "domain": "Alertas, operación y Q&A",
+      "usage_es": "Anexo Q&A, ronda de preguntas y respuestas",
+      "svg": "assets/icons/material-symbols/svg/quiz.svg"
     }
   ]
 }

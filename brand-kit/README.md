@@ -4,6 +4,7 @@ Esta carpeta reúne todos los insumos para configurar un **Kit de marcas de Micr
 
 ## Archivos incluidos
 
+- [`guia-integracion-copilot-brand-kit.md`](guia-integracion-copilot-brand-kit.md): Confirmación de alcance, SharePoint OAL, dónde vive cada instrucción y creación opcional de Agente en Copilot Studio.
 - [`brand-tokens.json`](brand-tokens.json): Tokens estructurados (12 colores de tema, tintes de zonas de arquitectura, tipografías, reglas de marca y *Note steering*).
 - [`01-colores.md`](01-colores.md) a [`06-notas-del-orador.md`](06-notas-del-orador.md): Contenidos listos para copiar y pegar en cada ámbito del Kit de marcas.
 - [`copilot-upload/`](copilot-upload/README.md): Paquete de iconos 2026 (`04_Iconos/`) listo para subir a Copilot.

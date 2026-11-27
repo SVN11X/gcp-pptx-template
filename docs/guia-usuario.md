@@ -25,7 +25,7 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
    - Si aparece como **Core (4 colores)** (ej. `BigQuery`, `Cloud Run`, `GKE`, `Compute Engine`, `AlloyDB`, `Cloud SQL`, `Cloud Storage`, `Looker`, `Vertex AI`), usa el archivo de `assets/icons/core/<servicio>/`.
    - Si aparece como **Categoría (2 colores)** (ej. `Pub/Sub`, `Dataflow`, `Cloud Functions`, `Firestore`, `VPC`, `Cloud Armor`, `Cloud IAM`, `Secret Manager`, `Cloud Monitoring`), usa el icono de `assets/icons/category/<categoria>/` **y escribe siempre el nombre oficial del servicio debajo o al lado**.
 2. **Conceptos genéricos (usuario, candado, alerta, reloj, servidor on-prem):**
-   - Ya cuentas con **52 iconos SVG de Material Symbols Outlined** listos en [`assets/icons/material-symbols/svg/`](../assets/icons/material-symbols/svg) (ver guía en [`catalogo-material-symbols.md`](catalogo-material-symbols.md)).
+   - Ya cuentas con **97 iconos SVG de Material Symbols Outlined** listos en [`assets/icons/material-symbols/svg/`](../assets/icons/material-symbols/svg) (ver guía en [`catalogo-material-symbols.md`](catalogo-material-symbols.md)).
    - Si necesitas más símbolos del índice completo de 4,304 entradas disponibles, consulta [fonts.google.com/icons](https://fonts.google.com/icons) o extráelos con `scripts/import_material_symbols.py`.
 3. **Qué evitar:**
    - No uses los iconos azules de 2 tonos de `assets/icons/legacy/` en presentaciones nuevas (Google los marcó como deprecados desde 2026).

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Valida integridad del repositorio: JSON, iconos, enlaces Markdown y archivos .pptx."""
+"""Valida integridad del repositorio: JSON, iconos, fotos, MCP stdio, enlaces Markdown y PPTX."""
 
 from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from lxml import etree
@@ -19,8 +21,9 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
     tokens_path = ROOT / "brand-kit" / "brand-tokens.json"
     catalog_path = ROOT / "assets" / "icons" / "catalog.json"
     schema_path = ROOT / "ai" / "esquema-presentacion.json"
+    mcp_cfg_path = ROOT / "mcp" / "mcp-config.example.json"
 
-    for p in (tokens_path, catalog_path, schema_path):
+    for p in (tokens_path, catalog_path, schema_path, mcp_cfg_path):
         try:
             json.loads(p.read_text(encoding="utf-8"))
         except Exception as exc:
@@ -42,7 +45,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     core_icons = [f for f in core_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     cat_icons = [f for f in cat_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     legacy_icons = [f for f in legacy_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
-    photos = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
+    jpgs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
+    pngs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".png"]
     copilot_icons = [f for f in copilot_dir.iterdir() if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
 
     if len(core_icons) != 38:
@@ -51,8 +55,10 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
         errors.append(f"Se esperaban 52 archivos Category (26 PNG + 26 SVG), encontrados: {len(cat_icons)}")
     if len(legacy_icons) != 432:
         errors.append(f"Se esperaban 432 archivos Legacy (216 PNG + 216 SVG), encontrados: {len(legacy_icons)}")
-    if len(photos) != 3:
-        errors.append(f"Se esperaban 3 fotos JPG de referencia, encontradas: {len(photos)}")
+    if len(jpgs) != 3:
+        errors.append(f"Se esperaban 3 fotos JPG de Unsplash, encontradas: {len(jpgs)}")
+    if len(pngs) != 4:
+        errors.append(f"Se esperaban 4 fondos PNG limpios en assets/photos/, encontrados: {len(pngs)}")
     if not copilot_icons:
         errors.append("brand-kit/copilot-upload/04_Iconos/ esta vacia")
 
@@ -66,8 +72,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
         ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
-        if len(ms_svgs) < 52:
-            errors.append(f"Se esperaban al menos 52 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        if len(ms_svgs) < 97:
+            errors.append(f"Se esperaban al menos 97 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
         for item in ms_catalog.get("bundled_icons", []):
             p = ROOT / item["svg"]
             if not p.exists():
@@ -84,8 +90,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
         errors.append("Falta licencia Apache 2.0 local: assets/icons/material-symbols/LICENSE-APACHE-2.0.txt")
 
     copilot_ms = list(copilot_dir.glob("ms-*.svg"))
-    if len(copilot_ms) < 12:
-        errors.append(f"Se esperaban al menos 12 archivos ms-*.svg en copilot-upload/04_Iconos/, encontrados: {len(copilot_ms)}")
+    if len(copilot_ms) < 20:
+        errors.append(f"Se esperaban al menos 20 archivos ms-*.svg en copilot-upload/04_Iconos/, encontrados: {len(copilot_ms)}")
 
     core_ids = {item["id"] for item in catalog["core_icons"]}
     cat_ids = {item["id"] for item in catalog["category_icons"]}
@@ -103,6 +109,63 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
                 errors.append(
                     f"Referencia invalida en catalog.json[{section}]: {entry['icon_type']}/{entry['icon_id']}"
                 )
+
+
+def check_mcp_server(errors: list[str]) -> None:
+    server_path = ROOT / "mcp" / "server.py"
+    if not server_path.exists():
+        errors.append("Falta servidor MCP: mcp/server.py")
+        return
+
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "lookup_gcp_icon", "arguments": {"query": "BigQuery"}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "search_material_symbols", "arguments": {"query": "shield"}},
+        },
+    ]
+    stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+    proc = subprocess.run(
+        [sys.executable, str(server_path)],
+        input=stdin_payload,
+        text=True,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=15,
+        check=False,
+    )
+    if proc.returncode != 0:
+        errors.append(f"mcp/server.py devolvio codigo {proc.returncode}: {proc.stderr.strip()}")
+        return
+
+    lines = [l for l in proc.stdout.splitlines() if l.strip()]
+    if len(lines) != 4:
+        errors.append(f"mcp/server.py debia devolver 4 respuestas JSON-RPC, devolvio {len(lines)}")
+        return
+
+    try:
+        resps = [json.loads(l) for l in lines]
+        tools = [t["name"] for t in resps[1]["result"]["tools"]]
+        if len(tools) != 5:
+            errors.append(f"mcp/server.py debia exponer 5 tools, expuso {tools}")
+        bq_text = resps[2]["result"]["content"][0]["text"]
+        sh_text = resps[3]["result"]["content"][0]["text"]
+        if "bigquery" not in bq_text.lower():
+            errors.append("mcp/server.py lookup_gcp_icon('BigQuery') no devolvio BigQuery")
+        if "shield" not in sh_text.lower():
+            errors.append("mcp/server.py search_material_symbols('shield') no devolvio shield")
+    except Exception as exc:
+        errors.append(f"Respuesta MCP invalida: {exc}")
 
 
 def check_pptx(
@@ -125,7 +188,6 @@ def check_pptx(
     if len(prs.slides) != expected_slides:
         errors.append(f"{path.name}: esperadas {expected_slides} diapositivas, encontradas {len(prs.slides)}")
 
-    # Verificar theme1.xml
     master = prs.slide_masters[0]
     theme_part = next((rel.target_part for rel in master.part.rels.values() if "theme" in rel.reltype), None)
     if theme_part is None:
@@ -145,7 +207,6 @@ def check_pptx(
             if latin is None or latin.get("typeface") != "Roboto":
                 errors.append(f"{path.name}: fuente {tag} esperada 'Roboto'")
 
-    # Verificar notas del orador y límites de geometría
     for idx, slide in enumerate(prs.slides, 1):
         notes = (slide.notes_slide.notes_text_frame.text or "").strip() if slide.has_notes_slide else ""
         if not notes:
@@ -183,7 +244,6 @@ def check_pptx(
 def check_markdown_links(errors: list[str]) -> None:
     for md_file in ROOT.rglob("*.md"):
         text = md_file.read_text(encoding="utf-8")
-        # Ignorar bloques de codigo cercados
         cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         for match in LINK_RE.finditer(cleaned):
             target = match.group(1).strip()
@@ -201,7 +261,7 @@ def check_markdown_links(errors: list[str]) -> None:
 
 def check_junk_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts:
+        if ".git" in path.parts or "dist" in path.parts:
             continue
         if path.name == ".DS_Store" or "__MACOSX" in path.parts or path.name.startswith("~$"):
             errors.append(f"Archivo temporal o no deseado encontrado: {path.relative_to(ROOT)}")
@@ -211,6 +271,7 @@ def main() -> int:
     errors: list[str] = []
     tokens, catalog = check_json_files(errors)
     check_assets(catalog, errors)
+    check_mcp_server(errors)
     check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True)
     check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors, verify_qa_links=False)
     check_markdown_links(errors)
@@ -222,7 +283,7 @@ def main() -> int:
             print(f" - {err}")
         return 1
 
-    print("VALIDACION EXITOSA: JSON, 522 iconos, 3 fotos, enlaces Markdown y ambos PPTX verificados sin errores.")
+    print("VALIDACION EXITOSA: JSON, 567 iconos/SVG, 7 fondos/fotos, MCP stdio, enlaces Markdown y ambos PPTX verificados sin errores.")
     return 0
 
 

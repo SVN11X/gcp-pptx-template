@@ -1,25 +1,33 @@
-# Fotografías y fondos (`assets/photos/`)
+# Fotografías y fondos editoriales (`assets/photos/`)
 
 La estética visual de Google Cloud prioriza composiciones **luminosas, limpias, geométricas y centradas en las personas**, evitando fondos oscuros saturados o clichés estilo "Matrix".
 
-## Fotografías de referencia incluidas
+## 1. Fondos editoriales 16:9 libres de marcas (`bg-*.png`)
 
-| Archivo | Uso sugerido | Estado de crédito y licencia |
+Listos para portadas, separadores de sección y fondos de Copilot Brand Kit sin restricciones de marcas comerciales de terceros (licencia [MIT](../../LICENSE)):
+
+| Archivo | Uso recomendado | Estilo cromático |
 | :--- | :--- | :--- |
-| `ref-pizarra-arquitectura-gcp.jpg` | Referencia histórica de taller en pizarra (contiene imanes con iconos legacy) | `TODO(autor/licencia)` en [CREDITS.md](../../CREDITS.md) |
-| `ref-logo-gcp-oscuro.jpg` | Referencia para portadas oscuras (`#1F1F1F`); sujeta a reglas estrictas de marca de Google | `TODO(autor/licencia)` en [CREDITS.md](../../CREDITS.md) |
-| `ref-movil-logo-gcp.jpg` | Referencia fotográfica corporativa; contiene logotipos de Google Cloud y Google | `TODO(autor/licencia)` en [CREDITS.md](../../CREDITS.md) |
+| `bg-portada-clara-arquitectura.png` | Portadas corporativas claras con texto `#1F1F1F` a la izquierda | Arquitectura minimalista blanca y vidrio con luz natural |
+| `bg-gradiente-azul-material.png` | Portadas de producto, resúmenes ejecutivos o secciones de arquitectura | Base `#FFFFFF` con curvas sutiles `#4285F4` y `#34A853` a la derecha |
+| `bg-infraestructura-cloud-limpia.png` | Láminas de modernización de infraestructura o migración | Centro de datos luminoso limpio con iluminación azul suave |
+| `bg-portada-oscura-geometrica.png` | Portadas oscuras (`#1F1F1F`) usando logotipos invertidos en blanco | Geometría mate carbón con acentos sutiles `#4285F4` y `#34A853` |
 
-> **Importante antes de publicar:**
-> 1. Completa autor, fuente y licencia de estas tres imágenes en [CREDITS.md](../../CREDITS.md) antes de distribuirlas fuera de tu equipo.
-> 2. Las imágenes con el logotipo de Google Cloud protagónico (`ref-logo-gcp-oscuro.jpg` y `ref-movil-logo-gcp.jpg`) no deben sugerir respaldo oficial de Google hacia tu empresa ni reemplazar el co-branding donde tu marca va primero.
+## 2. Fotografías de referencia de Unsplash (`ref-*.jpg`)
 
-## Consultas recomendadas en Unsplash y Pexels
+| Archivo | Uso sugerido | Fuente y aviso de marca |
+| :--- | :--- | :--- |
+| `ref-pizarra-arquitectura-gcp.jpg` | Referencia visual de taller en pizarra (muestra nombres e iconos legacy) | [Unsplash](https://unsplash.com/) — Licencia Unsplash |
+| `ref-logo-gcp-oscuro.jpg` | Referencia visual de portada oscura; respetar reglas de co-branding | [Unsplash](https://unsplash.com/) — Licencia Unsplash (contiene logotipo Google Cloud) |
+| `ref-movil-logo-gcp.jpg` | Referencia fotográfica corporativa; respetar reglas de co-branding | [Unsplash](https://unsplash.com/) — Licencia Unsplash (contiene logotipos Google Cloud y Google) |
 
-Para obtener fotografías libres adicionales coherentes con la estética de Google Cloud en [unsplash.com](https://unsplash.com) o [pexels.com](https://pexels.com):
+> **Regla de marca:** Las imágenes con el logotipo de Google Cloud protagónico (`ref-logo-gcp-oscuro.jpg` y `ref-movil-logo-gcp.jpg`) no deben sugerir respaldo oficial de Google hacia tu empresa ni reemplazar el co-branding donde tu marca va primero. Para uso externo sin restricciones, prefiere los fondos `bg-*.png` o colecciones verificadas de Unsplash sin logotipos.
 
-- **Portadas y fondos limpios:** `"minimalist white geometric architecture"`, `"clean blue abstract gradient"`, `"modern glass building daylight"`, `"minimalist white tech workspace"`
-- **Infraestructura y datos:** `"modern data center clean lighting"`, `"cloud computing abstract minimal"`, `"server rack blue light clean"`
-- **Equipos y negocio:** `"software engineers collaborating bright office"`, `"modern tech team whiteboard"`, `"developer laptop clean desk"`
+## 3. Colecciones verificadas en Unsplash y consultas recomendadas
 
-Cuando descargues una imagen de Unsplash o Pexels para incorporarla a una presentación o al Kit de marcas, registra su enlace y autor en [CREDITS.md](../../CREDITS.md).
+- **Arquitectura minimalista blanca:** [unsplash.com/s/photos/minimalist-architecture](https://unsplash.com/s/photos/minimalist-architecture) (`"minimalist white geometric architecture"`, `"modern glass building daylight"`)
+- **Centros de datos limpios:** [unsplash.com/s/photos/data-center](https://unsplash.com/s/photos/data-center) (`"modern data center clean lighting"`, `"server rack blue light clean"`)
+- **Oficinas y escritorios limpios:** [unsplash.com/s/photos/office](https://unsplash.com/s/photos/office) y [unsplash.com/s/photos/minimal-desk-setup](https://unsplash.com/s/photos/minimal-desk-setup) (`"software engineers collaborating bright office"`)
+- **Gradientes abstractos azules:** [unsplash.com/s/photos/gradient-background](https://unsplash.com/s/photos/gradient-background) (`"clean blue abstract gradient"`)
+
+Consulta las atribuciones completas en [CREDITS.md](../../CREDITS.md).

@@ -28,7 +28,7 @@ Este repositorio combina plantillas propias, scripts de automatización y recurs
 
 | Recurso | Autor / Titular | Fuente oficial | Licencia |
 | :--- | :--- | :--- | :--- |
-| **Material Design Icons / Material Symbols** | Google LLC (`google/material-design-icons`) | [github.com/google/material-design-icons](https://github.com/google/material-design-icons) y [fonts.google.com/icons](https://fonts.google.com/icons) | Apache License 2.0 ([copia local](assets/icons/material-symbols/LICENSE-APACHE-2.0.txt)). Se incluyen 52 SVG Outlined (48px) en `assets/icons/material-symbols/svg/`, 12 copias UI en `brand-kit/copilot-upload/04_Iconos/ms-*.svg` y el índice oficial `material-symbols-outlined.codepoints`. |
+| **Material Design Icons / Material Symbols** | Google LLC (`google/material-design-icons`) | [github.com/google/material-design-icons](https://github.com/google/material-design-icons) y [fonts.google.com/icons](https://fonts.google.com/icons) | Apache License 2.0 ([copia local](assets/icons/material-symbols/LICENSE-APACHE-2.0.txt)). Se incluyen 97 SVG Outlined (48px) en `assets/icons/material-symbols/svg/`, 20 copias UI en `brand-kit/copilot-upload/04_Iconos/ms-*.svg` y el índice oficial `material-symbols-outlined.codepoints`. |
 | **Roboto** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto](https://fonts.google.com/specimen/Roboto) | Apache License 2.0 / SIL OFL 1.1 (según paquete) |
 | **Roboto Mono** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto+Mono](https://fonts.google.com/specimen/Roboto+Mono) | Apache License 2.0 |
 
@@ -44,15 +44,26 @@ Este repositorio combina plantillas propias, scripts de automatización y recurs
 
 ---
 
-## 4. Fotografías de referencia incluidas (`assets/photos/`)
+## 4. Fotografías y fondos incluidos (`assets/photos/`)
 
-Las siguientes tres fotografías fueron proporcionadas por el propietario del repositorio como material de referencia o portada. Antes de publicar o distribuir presentaciones externas con estas imágenes, completa los campos `TODO(autor/licencia)` y verifica el cumplimiento de marca:
+### A. Fotografías de referencia proporcionadas (`ref-*.jpg`)
 
-| Archivo en el repositorio | Descripción | Autor / Fuente | Licencia y aviso de marca |
+Las siguientes tres fotografías fueron proporcionadas desde **Unsplash** ([unsplash.com](https://unsplash.com/)) bajo la **Licencia Unsplash** (uso gratuito comercial y no comercial; consulta los términos en [unsplash.com/license](https://unsplash.com/license)). Conservan el aviso de marca de Google LLC cuando muestran logotipos de Google Cloud:
+
+| Archivo en el repositorio | Descripción | Fuente y Licencia | Aviso de marca |
 | :--- | :--- | :--- | :--- |
-| `assets/photos/ref-pizarra-arquitectura-gcp.jpg` | Pizarra con imanes de arquitectura legacy de GCP (material visual ilustrativo) | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — Muestra nombres e iconos legacy de GCP. |
-| `assets/photos/ref-logo-gcp-oscuro.jpg` | Logotipo tridimensional de Google Cloud sobre superficie gris carbón | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — **Uso restringido por marca:** muestra el logotipo de Google Cloud de forma protagónica; respetar reglas de co-branding. |
-| `assets/photos/ref-movil-logo-gcp.jpg` | Teléfono sobre escritorio de madera mostrando la aplicación/logo de Google Cloud | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — **Uso restringido por marca:** muestra los logotipos de Google Cloud y Google. |
+| `assets/photos/ref-pizarra-arquitectura-gcp.jpg` | Pizarra con imanes de arquitectura legacy de GCP (referencia visual) | [Unsplash](https://unsplash.com/) — Licencia Unsplash (autor no especificado; puedes añadir `@usuario` si lo conservas) | Muestra nombres e iconos legacy de GCP. |
+| `assets/photos/ref-logo-gcp-oscuro.jpg` | Logotipo tridimensional de Google Cloud sobre superficie gris carbón | [Unsplash](https://unsplash.com/) — Licencia Unsplash | **Uso restringido por marca:** muestra el logotipo de Google Cloud de forma protagónica; respetar reglas de co-branding. |
+| `assets/photos/ref-movil-logo-gcp.jpg` | Teléfono sobre escritorio de madera mostrando el logotipo de Google Cloud | [Unsplash](https://unsplash.com/) — Licencia Unsplash | **Uso restringido por marca:** muestra los logotipos de Google Cloud y Google. |
+
+### B. Fondos editoriales 16:9 limpios sin marcas de terceros (`bg-*.png`)
+
+Generados específicamente para este repositorio como fondos libres de marcas comerciales externas y listos para presentaciones con clientes bajo licencia [MIT](LICENSE):
+
+- `assets/photos/bg-portada-clara-arquitectura.png` (arquitectura minimalista luminosa)
+- `assets/photos/bg-gradiente-azul-material.png` (curvas Material Design en azul `#4285F4` y verde `#34A853` sobre blanco)
+- `assets/photos/bg-infraestructura-cloud-limpia.png` (centro de datos moderno luminoso)
+- `assets/photos/bg-portada-oscura-geometrica.png` (fondo oscuro `#1F1F1F` con acentos geométricos sutiles)
 
 ---
 

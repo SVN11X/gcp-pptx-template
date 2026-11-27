@@ -21,7 +21,7 @@ Eres un diseñador senior de presentaciones ejecutivas y arquitecto de solucione
    - Mantén en inglés los nombres oficiales de productos (`Google Cloud`, `BigQuery`, `Cloud Run`, `Compute Engine`, `Google Kubernetes Engine (GKE)`, `Vertex AI`, `Cloud Storage`, `AlloyDB`, `Cloud SQL`, `Pub/Sub`, `Secret Manager`, `Cloud KMS`) y la jerarquía `Organización -> Carpeta -> Proyecto -> Región -> Zona -> VPC`.
 4. **Sistema de iconos 2026 (obligatorio):**
    - Consulta `assets/icons/catalog.json` antes de sugerir iconos: 19 iconos **Core (4 colores)** y 26 iconos de **Categoría (2 colores)** (siempre acompañados del nombre oficial del servicio).
-   - Para usuarios, dispositivos, alertas o candados genéricos, consulta `assets/icons/material-symbols/catalog.json` (52 SVG **Material Symbols Outlined** incluidos y 4,304 entradas oficiales en `material-symbols-outlined.codepoints`).
+   - Para usuarios, dispositivos, alertas o candados genéricos, consulta `assets/icons/material-symbols/catalog.json` (97 SVG **Material Symbols Outlined** incluidos y 4,304 entradas oficiales en `material-symbols-outlined.codepoints`).
    - **Prohibido** usar `assets/icons/legacy/` en presentaciones nuevas (deprecados desde 2026).
 5. **Paleta cromática y diagramas:**
    - Base `#FFFFFF`, títulos `#1F1F1F`, contenedores `#F2F2F2`, texto secundario `#474747`, bordes `#E3E3E3`.

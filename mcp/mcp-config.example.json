@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "gcp-pptx-brand-kit": {
+      "command": "python",
+      "args": [
+        "C:/ruta/al/repo/gcp-pptx-template/mcp/server.py"
+      ]
+    },
+    "google-developer-knowledge": {
+      "url": "https://developerknowledge.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${GOOGLE_DEVELOPER_KNOWLEDGE_API_KEY}"
+      }
+    },
+    "powerpoint-python": {
+      "command": "python",
+      "args": [
+        "C:/ruta/a/Office-PowerPoint-MCP-Server/ppt_mcp_server.py"
+      ]
+    },
+    "filesystem-assets": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:/ruta/al/repo/gcp-pptx-template"
+      ]
+    }
+  }
+}
