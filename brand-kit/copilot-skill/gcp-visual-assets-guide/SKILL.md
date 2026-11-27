@@ -93,3 +93,8 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
   - *IA, TPU y TensorFlow:* `wikimedia-tensor-processing-unit-3-0.jpg`, `wikimedia-tpu-v4.jpg`, `unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg`, `unsplash-an-abstract-image-of-a-sphere-with-dots-and-lines.jpg`.
   - *Hardware, racks y conectividad:* `unsplash-server-rack-with-blinking-green-lights.jpg`, `unsplash-a-close-up-of-a-network-switch-box.jpg`, `wikimedia-nbn-co-fibre-optic-cable.jpg`, `nasa-discover-supercomputer-4.jpg`.
   - *Mapas globales, modelos cloud y equipos:* `unsplash-a-map-of-the-world-with-pins-on-it.jpg`, `wikimedia-cloud-service-and-deployment-models.jpg`, `unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg`.
+
+## 5. Etiquetas visibles sobre iconos e imágenes
+
+- En cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·` y comillas simples `'`**: usa siempre comillas dobles `"` y separadores limpios (`|` o `:`).
+- Prefiere fotos reales de centros de datos, hardware o escenas operativas concretas del caso antes que imágenes decorativas genéricas, y nunca inventes ubicaciones o especificaciones técnicas no verificadas en `assets/photos/manifest.json`.

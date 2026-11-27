@@ -1,6 +1,6 @@
 # Flujo y prompts listos para Microsoft Copilot en PowerPoint
 
-Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **4 Skills nativas** (`07_Skills/`) dentro de **Copilot en PowerPoint** para generar, refinar y auditar presentaciones de nivel ejecutivo.
+Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **5 Skills nativas** (`07_Skills/`) dentro de **Copilot en PowerPoint** para generar, refinar y auditar presentaciones de nivel ejecutivo.
 
 ---
 
@@ -27,8 +27,8 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 > 1. **Titulares Assertion-Evidence:** cada título debe expresar una conclusión concreta en voz activa (nunca títulos genéricos como "Agenda", "Arquitectura", "Costos" o "Conclusiones").
 > 2. **Cierre circular:** formula una pregunta/tesis central en la lámina 3 y respóndela explícitamente con evidencia en la lámina de cierre.
 > 3. **Regla de los 5 segundos:** deja abundante espacio en blanco sobre fondo `#FFFFFF` y usa máximo 3 a 5 viñetas de hasta 12 palabras por lámina.
-> 4. **Presupuesto de cifras:** muestra máximo 1 a 3 números ancla por lámina siempre comparados (*Antes vs. Después* o *Actual vs. Meta*). Mueve tablas extensas, SKUs y parámetros crudos únicamente a las **Notas del orador**.
-> 5. **Didáctica y marca:** agrega al pie una línea corta con *¿Por qué elegimos esta opción?* y definición breve de siglas si aparecen en la lámina. Usa solo iconos 2026 (`core-*` / `category-*`) + nombres oficiales en inglés y reserva créditos oficiales al cierre (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
+> 4. **Presupuesto de cifras y cero alucinaciones:** muestra máximo 1 a 3 números ancla reales del cliente comparados (*Antes vs. Después* o *Actual vs. Meta*). Nunca inventes cifras, fechas, leyes ni SLAs si no aparecen en las fuentes entregadas (márcalos como pendientes). Mueve tablas extensas, SKUs y parámetros crudos únicamente a las **Notas del orador**.
+> 5. **Puntuación estricta, criterio claro y marca:** en pantalla usa cero `;`, `—`, `•`, `·` y cero comillas simples `'` (usa siempre comillas dobles `"` y párrafos/tarjetas limpias). Evita el tono neutro de "enciclopedia amable", toma postura fundamentada y pide o usa casos operativos reales. Usa solo iconos 2026 (`core-*` / `category-*`) + función cotidiana debajo + nombres oficiales en inglés, reservando créditos oficiales al cierre (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
 
 ---
 

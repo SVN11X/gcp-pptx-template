@@ -46,6 +46,10 @@ Adapta la cantidad de diapositivas según la duración de la reunión, conservan
 5. **Separación Escenario vs. Diccionario:**
    - **Escenario (lámina):** titular, visual principal, máximo 3 números ancla, micro-franja.
    - **Diccionario (Notas del orador):** supuestos de cálculo, fórmulas, SKUs, regiones detalladas y tablas completas.
+6. **Puntuación limpia y estilo editorial anti-texto genérico de IA:**
+   - **Caracteres prohibidos en diapositivas visibles:** cero `;`, `—`, `•`, `·` y cero comillas simples `'` (usar siempre comillas dobles `"` y separar elementos mediante párrafos limpios, tarjetas o numeración).
+   - **Criterio claro (sin neutralidad excesiva):** evitar el tono tibio de *"enciclopedia amable"* y fundamentar abiertamente por qué se elige una arquitectura y se descarta otra.
+   - **Casos reales y cero alucinaciones:** aterrizar el relato en incidentes o hitos operativos reales y prohibir cifras, fechas, leyes, normativas o biografías inventadas.
 
 ---
 

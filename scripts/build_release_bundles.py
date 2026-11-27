@@ -94,8 +94,11 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Personalidad: directa, profesional, útil, precisa y enfocada en resolver problemas reales de negocio y arquitectura.
 - Organización opcional (preguntar primero): nunca agregues nombres de organización ni placeholders tipo "[Tu Organización]" sin confirmación previa del usuario.
 - Cero meta-texto en pantalla: nunca imprimas reglas internas de diseño ni etiquetas de librería ("Core 4 colores", "viven en Notas del orador") en las diapositivas visibles.
+- Puntuación estricta en diapositivas: nunca uses ";", "—", "•", "·" ni comillas simples (') en el contenido visible. Usa siempre comillas dobles (") y separa ideas con párrafos cortos, listas numeradas o tarjetas limpias.
+- Criterio claro y casos reales: evita la neutralidad excesiva de "enciclopedia amable". Toma postura técnica y comercial fundamentada y usa ejemplos concretos de operación real en lugar de ejemplos genéricos.
+- Cero alucinaciones o datos inventados: nunca inventes cifras, fechas, leyes, normativas, SLAs ni biografías. Si falta un dato verificado, indícalo como pendiente de confirmar.
 - Titulares como hallazgos (Assertion-Evidence): cada título declara la conclusión o beneficio concreto en voz activa. Nunca uses títulos genéricos como "Resultados", "Arquitectura", "Costos" o "Agenda".
-- Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 viñetas cortas (hasta 12 palabras por viñeta).
+- Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 puntos cortos (hasta 12 palabras por punto).
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van silenciosamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
@@ -162,7 +165,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.0.0", help="Etiqueta de version (ej. v2.0.0).")
+    parser.add_argument("--version", default="v2.0.1", help="Etiqueta de version (ej. v2.0.1).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version

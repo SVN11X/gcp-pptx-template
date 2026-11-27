@@ -65,6 +65,8 @@ FORBIDDEN_VISIBLE_METATEXT = [
     "Iconografía GCP 2026",
 ]
 
+FORBIDDEN_SLIDE_CHARS = [";", "\u2014", "\u2022", "\u00b7", "'", "\u2018", "\u2019"]
+
 
 def is_static_ttf(path: Path) -> tuple[bool, str]:
     data = path.read_bytes()
@@ -357,6 +359,29 @@ def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: lis
         errors.append(f"{path.name}: Glosario (slide 18) debe incluir boton 'Volver' con accion LAST_SLIDE_VIEWED")
 
 
+def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
+    """Verifica 0 ocurrencias de ';', '—', '•', '·' y comillas simples en contenido visible."""
+    for idx, slide in enumerate(prs.slides, 1):
+        chunks = []
+        for sh in slide.shapes:
+            if sh.has_text_frame:
+                chunks.append(sh.text_frame.text)
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for cell in row.cells:
+                        chunks.append(cell.text)
+            if sh.has_chart and sh.chart.has_title:
+                chunks.append(sh.chart.chart_title.text_frame.text)
+        joined = "\n".join(chunks)
+        for ch in FORBIDDEN_SLIDE_CHARS:
+            if ch in joined:
+                pos = joined.index(ch)
+                snippet = joined[max(0, pos - 20) : min(len(joined), pos + 25)].replace("\n", " ")
+                errors.append(
+                    f"{path.name} slide {idx}: contiene caracter prohibido {ch!r} en contenido visible ('{snippet}')"
+                )
+
+
 def check_pptx(
     path: Path,
     expected_slides: int,
@@ -414,6 +439,8 @@ def check_pptx(
                     f"{path.name} slide {idx} shape {s_idx}: fuera de limites "
                     f"({left:.2f}, {top:.2f}, {right:.2f}, {bottom:.2f})"
                 )
+
+    check_forbidden_slide_chars(prs, path, errors)
 
     if verify_unified_master:
         check_slide_links_and_cleanliness(prs, path, errors)
@@ -562,6 +589,11 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         stext = s_md.read_text(encoding="utf-8")
         if not stext.startswith("---") or f"name: {sname}" not in stext or "description:" not in stext:
             errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
+        if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa"):
+            low = stext.lower()
+            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones"):
+                if req_kw not in low:
+                    errors.append(f"{s_md.relative_to(ROOT)} debe documentar la regla '{req_kw}'")
         szip = skills_dir / f"{sname}.zip"
         if szip.exists():
             with zipfile.ZipFile(szip, "r") as zf:

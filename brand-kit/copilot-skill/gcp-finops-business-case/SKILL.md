@@ -39,4 +39,6 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 ## 4. Organización opcional y Notas del orador (*Diccionario*)
 
 - Respeta la regla crítica de no inventar nombres de empresa ni fechas en corchetes (`[DD/MM/2026]`) si el usuario pidió versión neutra.
-- En **Notas del orador** documenta SIEMPRE: región GCP, supuestos de horas/mes, instancias, egresos estimados y sensibilidad `±15 %` del *Google Cloud Pricing Calculator*.
+- **Puntuación estricta en diapositivas:** prohibido incluir `;`, `—`, `•`, `·` o comillas simples `'` en texto visible (usa siempre comillas dobles `"` y separa puntos en párrafos cortos sin `•`).
+- **Postura FinOps decidida y cero cifras inventadas:** evita frases tibias sin recomendación; explica con casos reales (alertas al 80 %, apagado nocturno en desarrollo, CUD 1 año antes de comprometer a 3 años) por qué conviene cada palanca. Prohibido inventar precios, descuentos CUD exactos o fechas sin respaldo del *Google Cloud Pricing Calculator* o factura real del cliente.
+- En **Notas del orador** documenta SIEMPRE: fuente verificada del costo actual, región GCP, supuestos de horas/mes, instancias, egresos estimados y sensibilidad `±15 %` del *Google Cloud Pricing Calculator*.

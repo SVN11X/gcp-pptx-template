@@ -36,6 +36,16 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 - Nunca pongas etiquetas de catálogo debajo de los iconos (*"Core (4 colores)"*, *"Categoría: Networking"*); debajo de cada servicio escribe su **función real en 3 a 5 palabras cotidianas** (ej. `"APIs sin servidor"`, `"Bodega analítica"`, `"Escudo web"`).
 - Nunca pongas `"izquierda a derecha"` dentro de un titular.
 
+## 2B. Puntuación estricta y estilo editorial (Anti-texto genérico de IA)
+
+1. **Caracteres prohibidos en texto visible de diapositivas (0 tolerancia):**
+   - Nunca incluyas `;`, `—` (raya larga), `•` (viñeta), `·` (punto medio) ni comillas simples `'` en cajas de texto, tablas, tarjetas o gráficos.
+   - Usa **siempre comillas dobles `"`** en lugar de comillas simples `'`.
+   - Reemplaza `•` por párrafos separados con aire vertical, tarjetas limpias o numeración (`1.`, `2.`, `3.`); reemplaza `·` por `|` o `:`; reemplaza `;` por punto seguido o coma.
+2. **Prohibida la neutralidad excesiva:** no escribas en tono tibio de *"enciclopedia amable"*. Asume postura técnica y comercial clara (qué conviene elegir, qué se descarta y por qué).
+3. **Casos y anécdotas reales de operación:** evita ejemplos genéricos universales. Ancla las láminas a momentos reales (picos de cierre de mes, campañas comerciales, despliegues sin ventanas de madrugada, alertas al 80 % del presupuesto, convivencia con ERP legado) y pide 1 o 2 casos reales del usuario en Fase 1.
+4. **Cero alucinaciones o datos inventados:** prohibido inventar cifras, porcentajes, leyes, normativas, fechas, SLAs o biografías con tono seguro. Todo número debe venir de fuentes reales del usuario o marcarse explícitamente como supuesto pendiente de validar en Notas del orador.
+
 ## 3. Arquitectura narrativa reutilizable (Arco A–E sobre `plantilla-gcp-2026.pptx`)
 
 Respeta el orden natural sobre la plantilla maestra unificada (**numeración `01 / 10`..`10 / 10` solo en el cuerpo principal**):
@@ -67,7 +77,7 @@ Respeta el orden natural sobre la plantilla maestra unificada (**numeración `01
 
 ## 6. Protocolo obligatorio en 4 fases (PAUSAR EN FASE 1 Y FASE 2)
 
-1. **FASE 1 — Preguntas iniciales y diagnóstico (DETENTE):** formula las preguntas de configuración (organización opcional, título/audiencia/fecha) y resume cifras ancla vs. ruido técnico y objeciones clave. Espera respuesta antes de diseñar.
+1. **FASE 1 — Preguntas iniciales y diagnóstico (DETENTE):** formula las preguntas de configuración (organización opcional, título/audiencia/fecha real y **1 o 2 casos o incidentes operativos reales** de su entorno) y resume cifras verificadas ancla vs. ruido técnico y datos pendientes por confirmar (nunca inventes datos faltantes). Espera respuesta antes de diseñar.
 2. **FASE 2 — Plano narrativo completo (DETENTE Y ESPERA APROBACIÓN):** entrega tabla `N° | Sección | Titular hallazgo | Visual e iconos 2026 | Números ancla (máx. 3) | Qué pasa a Notas` más lista de respaldos `R1..Rn` y Glosario. Detente hasta aprobación.
-3. **FASE 3 — Construcción completa:** genera todo sobre `plantilla-gcp-2026.pptx` (cuerpo + Notas + Índice + `R1..Rn` + Glosario).
-4. **FASE 4 — Auditoría QA obligatoria:** valida cero meta-texto, organización según respuesta, máx. 3 cifras ancla, botones e hipervínculos funcionales y numeración `XX / YY` limpia.
+3. **FASE 3 — Construcción completa:** genera todo sobre `plantilla-gcp-2026.pptx` (cuerpo + Notas + Índice + `R1..Rn` + Glosario) cumpliendo cero `;`, `—`, `•`, `·`, `'` (solo comillas dobles `"`).
+4. **FASE 4 — Auditoría QA obligatoria:** valida cero meta-texto, cero puntuación prohibida (`;`, `—`, `•`, `·`, `'`), postura decidida sin neutralidad tibia ni datos inventados, organización según respuesta, máx. 3 cifras ancla, botones e hipervínculos funcionales y numeración `XX / YY` limpia.

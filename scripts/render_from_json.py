@@ -85,7 +85,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     validate_spec(spec, gcp_catalog, ms_catalog)
 
     slides_data = spec["diapositivas"]
-    org = spec["organizacion_autora"]
+    org = (spec.get("organizacion_autora") or "").strip()
     qa_items = slides_data.get("anexo_qa", [])
     has_mental = bool(slides_data.get("mapa_mental"))
     has_honesty = bool(slides_data.get("alcance_y_objeciones"))
@@ -111,25 +111,26 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     bt.add_top_accent_bar(s1, height=0.10)
     bt.prune_unused_placeholders(s1, {0, 1})
 
-    slot_a = bt.add_card(
-        s1, 0.7, 0.55, 2.8, 0.62,
-        fill_color=bt.COLORS["surface"] if not dark_cover else bt.COLORS["white"],
-        border_color=bt.COLORS["border"],
-    )
-    slot_a.text_frame.paragraphs[0].text = org
-    slot_a.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
-    slot_a.text_frame.paragraphs[0].font.size = Pt(11)
-    slot_a.text_frame.paragraphs[0].font.bold = True
-    slot_a.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["dark"]
-    slot_a.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+    if org:
+        slot_a = bt.add_card(
+            s1, 0.7, 0.55, 2.8, 0.62,
+            fill_color=bt.COLORS["surface"] if not dark_cover else bt.COLORS["white"],
+            border_color=bt.COLORS["border"],
+        )
+        slot_a.text_frame.paragraphs[0].text = org
+        slot_a.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
+        slot_a.text_frame.paragraphs[0].font.size = Pt(11)
+        slot_a.text_frame.paragraphs[0].font.bold = True
+        slot_a.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["dark"]
+        slot_a.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
 
-    slot_b = bt.add_card(s1, 3.7, 0.55, 2.4, 0.62, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
-    slot_b.text_frame.paragraphs[0].text = "Google Cloud"
-    slot_b.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
-    slot_b.text_frame.paragraphs[0].font.size = Pt(11)
-    slot_b.text_frame.paragraphs[0].font.bold = True
-    slot_b.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["gray_text"]
-    slot_b.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+        slot_b = bt.add_card(s1, 3.7, 0.55, 2.4, 0.62, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+        slot_b.text_frame.paragraphs[0].text = "Google Cloud"
+        slot_b.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
+        slot_b.text_frame.paragraphs[0].font.size = Pt(11)
+        slot_b.text_frame.paragraphs[0].font.bold = True
+        slot_b.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["gray_text"]
+        slot_b.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
 
     bt.add_textbox(
         s1, 0.7, 1.80, 9.5, 0.35, "PROPUESTA EJECUTIVA Y ARQUITECTURA CLOUD",
@@ -148,13 +149,14 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         fill_color=RGBColor(0x2B, 0x2B, 0x2B) if dark_cover else bt.COLORS["surface"],
         border_color=bt.COLORS["border"],
     )
+    cover_meta = f"{org} | {spec['fecha_estimacion']}" if org else f"Google Cloud | {spec['fecha_estimacion']}"
     bt.add_textbox(
         s1, 0.95, 5.55, 11.4, 0.65,
-        f"{org}   •   {spec['fecha_estimacion']}   •   Iconografía Google Cloud 2026",
+        cover_meta,
         13, False, bt.COLORS["border"] if dark_cover else bt.COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE,
     )
-    bt.add_footer(s1, f"{page_num} / {total_pages}", dark_mode=dark_cover, author_org=org)
-    bt.set_notes(s1, f"Portada generada desde JSON. Co-branding: {org} primero.")
+    bt.add_footer(s1, f"{page_num:02d} / {total_pages}", dark_mode=dark_cover, author_org=org or None)
+    bt.set_notes(s1, f"Portada generada desde JSON. Co-branding: {org or 'neutro sin organización'}.")
     page_num += 1
 
     # 2. Gancho inmediato + Tesis central
@@ -189,8 +191,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             f"{met['referencia_comparativa']} ({met['veredicto']})", 11, False, bt.COLORS["gray_text"],
         )
 
-    bt.add_micro_bar(s2, "Máximo 3 cifras ancla en pantalla; detalle de medición y parámetros en Notas del orador.")
-    bt.add_footer(s2, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(s2, "Cifras comparadas frente a la línea base actual. Detalle de medición en Notas del orador.")
+    bt.add_footer(s2, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(s2, f"DICCIONARIO TÉCNICO: {res.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -199,7 +201,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         blocks = slides_data["mapa_mental"][:6]
         sm = bt.new_content_slide(prs)
         bt.set_slide_bg(sm, bt.COLORS["white"])
-        bt.add_header(sm, f"{len(blocks)} preguntas clave guían esta presentación de principio a fin", nav_label="MAPA MENTAL EN LENGUAJE HUMANO")
+        bt.add_header(sm, f"{len(blocks)} preguntas clave guían esta presentación de principio a fin", nav_label="RECORRIDO EJECUTIVO")
         n = len(blocks)
         gap = 0.16
         w = (12.13 - gap * (n - 1)) / n
@@ -218,8 +220,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             bp.alignment = PP_ALIGN.CENTER
             bt.add_textbox(sm, x + 0.16, 2.42, w - 0.32, 0.48, blk["titulo_corto"], 15, True, bt.COLORS["dark"])
             bt.add_textbox(sm, x + 0.16, 2.98, w - 0.32, 2.80, blk["subtitulo_cotidiano"], 13, False, bt.COLORS["gray_text"])
-        bt.add_micro_bar(sm, "Mapa de navegación para audiencias mixtas.")
-        bt.add_footer(sm, f"{page_num} / {total_pages}", author_org=org)
+        bt.add_micro_bar(sm, "Estructura pensada para alinear decisiones de negocio e ingeniería.")
+        bt.add_footer(sm, f"{page_num} / {total_pages}", author_org=org or None)
         bt.set_notes(sm, "Mapa mental generado desde JSON.")
         page_num += 1
 
@@ -229,7 +231,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     bt.set_slide_bg(sa, bt.COLORS["white"])
     bt.add_header(sa, arq["titular_hallazgo"], active_nav=1)
     bt.add_card(sa, 0.6, 1.24, 8.15, 5.26, fill_color=bt.COLORS["zone_project"], border_color=bt.COLORS["border"])
-    bt.add_textbox(sa, 0.80, 1.33, 7.8, 0.28, "Arquitectura Google Cloud — Flujo izquierda a derecha (Iconos 2026)", 10, True, bt.COLORS["gray_text"], bt.FONT_MONO)
+    bt.add_textbox(sa, 0.80, 1.33, 7.8, 0.28, "Proyecto Google Cloud | Flujo de entrada, cómputo y datos", 10, True, bt.COLORS["gray_text"], bt.FONT_MONO)
 
     zones_order: list[str] = []
     zones_map: dict[str, list[dict[str, Any]]] = {}
@@ -255,7 +257,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             itype = svc["icon_type"]
             iid = svc["icon_id"]
             if itype in ("core", "category"):
-                bt.add_icon_tile(sa, bt.icon_png(gcp_catalog, itype, iid), tile_x, sy, 1.44, svc["servicio"], "Core 2026" if itype == "core" else "Cat. 2026")
+                bt.add_icon_tile(sa, bt.icon_png(gcp_catalog, itype, iid), tile_x, sy, 1.44, svc["servicio"], svc.get("rol_corto") or "Servicio gestionado")
             else:
                 bt.add_card(sa, tile_x, sy, 1.44, 1.78, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
                 bt.add_textbox(sa, tile_x + 0.08, sy + 0.55, 1.28, 0.45, svc["servicio"], 11, True, bt.COLORS["dark"], align=PP_ALIGN.CENTER)
@@ -273,12 +275,12 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         bt.add_card(sa, 9.22, y, 3.28, 1.28, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["border"])
         bt.add_textbox(sa, 9.36, y + 0.12, 3.00, 1.04, pt_txt, 11, False, bt.COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
 
-    siglas = " · ".join(arq.get("glosario_siglas", []))
+    siglas = " | ".join(arq.get("glosario_siglas", []))
     micro_arq = arq.get("micro_justificacion", "")
     if siglas:
-        micro_arq = f"{micro_arq}  |  Siglas: {siglas}"
+        micro_arq = f"{micro_arq} | Siglas: {siglas}"
     bt.add_micro_bar(sa, micro_arq, kind="why")
-    bt.add_footer(sa, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_footer(sa, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(sa, f"DICCIONARIO ARQUITECTURA: {arq.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -310,8 +312,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         bp.alignment = PP_ALIGN.CENTER
         bt.add_textbox(sc, 7.05, y + 0.42, 5.45, 0.46, row["gcp"], 12, False, bt.COLORS["dark"])
 
-    bt.add_micro_bar(sc, "Regla Dato -> Significado -> Impacto: cada fila incluye un veredicto explícito.")
-    bt.add_footer(sc, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(sc, "Cada criterio compara la operación actual frente al objetivo en Google Cloud.")
+    bt.add_footer(sc, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(sc, f"DICCIONARIO COMPARATIVA: {comp.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -338,10 +340,10 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         bar.line.fill.background()
         ss.shapes.add_picture(str(sec_icons[idx]), Inches(x + 0.24), Inches(y + 0.24), width=Inches(0.60))
         bt.add_textbox(ss, x + 1.00, y + 0.30, 4.65, 0.40, blk["pilar"], 16, True, bt.COLORS["dark"])
-        bt.add_textbox(ss, x + 0.28, y + 0.98, 5.38, 1.38, "\n".join(f"• {b}" for b in blk["vinetas"][:4]), 13, False, bt.COLORS["gray_text"])
+        bt.add_paragraphs(ss, x + 0.28, y + 0.98, 5.38, 1.38, blk["vinetas"][:4], font_size=12.5, bold=False, color=bt.COLORS["gray_text"], space_after_pt=6)
 
-    bt.add_micro_bar(ss, "Siglas: " + " · ".join(seg.get("glosario_siglas", ["IAM", "VPC", "KMS"])))
-    bt.add_footer(ss, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(ss, "Siglas: " + " | ".join(seg.get("glosario_siglas", ["IAM", "VPC", "KMS"])))
+    bt.add_footer(ss, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(ss, f"DICCIONARIO SEGURIDAD: {seg.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -415,8 +417,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     bt.add_textbox(sf, 8.32, 3.92, 4.2, 0.34, "Decisión financiera", 15, True, bt.COLORS["green"])
     bt.add_textbox(sf, 8.32, 4.34, 4.2, 1.68, fin.get("micro_justificacion", ""), 12, False, bt.COLORS["gray_text"])
     bt.add_textbox(sf, 0.6, 6.22, 12.13, 0.30, f"Fecha de estimación: {fin['fecha']}", 10, False, bt.COLORS["tech_gray"], bt.FONT_MONO)
-    bt.add_micro_bar(sf, fin.get("micro_justificacion", "Supuestos y SKUs detallados en Notas del orador."), kind="why")
-    bt.add_footer(sf, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(sf, "CUDs y auto-escalado fijan tarifa reducida en la base estable y protegen el presupuesto.", kind="why")
+    bt.add_footer(sf, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(sf, f"DICCIONARIO FINOPS: {fin.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -438,7 +440,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         hdr.fill.solid()
         hdr.fill.fore_color.rgb = acc
         hdr.line.fill.background()
-        bt.add_textbox(sr, x + 0.12, 1.46, fw - 0.24, 0.30, f"FASE {idx + 1} · {f['horizonte']}", 10, True, bt.COLORS["white"] if acc != bt.COLORS["yellow"] else bt.COLORS["dark"], bt.FONT_MONO)
+        bt.add_textbox(sr, x + 0.12, 1.46, fw - 0.24, 0.30, f"FASE {idx + 1} | {f['horizonte']}", 10, True, bt.COLORS["white"] if acc != bt.COLORS["yellow"] else bt.COLORS["dark"], bt.FONT_MONO)
         bt.add_textbox(sr, x + 0.16, 2.02, fw - 0.32, 0.45, f["fase"], 17, True, bt.COLORS["dark"])
         bt.add_textbox(sr, x + 0.16, 2.60, fw - 0.32, 3.20, f["entregable"], 13, False, bt.COLORS["gray_text"])
         if idx < nf - 1:
@@ -446,8 +448,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             arr.fill.solid()
             arr.fill.fore_color.rgb = bt.COLORS["blue"]
             arr.line.fill.background()
-    bt.add_micro_bar(sr, "Stepper secuencial: cada etapa valida seguridad y costos antes de liberar la siguiente.")
-    bt.add_footer(sr, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(sr, "Cada etapa valida seguridad y consumo real antes de liberar la siguiente.")
+    bt.add_footer(sr, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(sr, f"DICCIONARIO HOJA DE RUTA: {hr.get('notas_diccionario', '')}")
     page_num += 1
 
@@ -472,8 +474,8 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             bt.add_textbox(sh, 7.04, y + 0.22, 5.45, 0.64, obj["pregunta_probable"], 14, True, bt.COLORS["blue"])
             bt.add_textbox(sh, 7.04, y + 0.96, 5.45, 1.08, obj["respuesta_directa"], 13, False, bt.COLORS["gray_text"])
 
-        bt.add_micro_bar(sh, "Honestidad estratégica: alcance acotado con madurez progresiva.")
-        bt.add_footer(sh, f"{page_num} / {total_pages}", author_org=org)
+        bt.add_micro_bar(sh, "Alcance inicial acotado para controlar riesgo y acelerar madurez operativa.")
+        bt.add_footer(sh, f"{page_num} / {total_pages}", author_org=org or None)
         bt.set_notes(sh, "Alcance y defensa proactiva generados desde JSON.")
         page_num += 1
 
@@ -483,7 +485,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     bt.set_slide_bg(sp, bt.COLORS["white"])
     bt.add_header(sp, prox["titular_hallazgo"], active_nav=3)
     bt.add_card(sp, 0.6, 1.24, 12.13, 1.06, fill_color=bt.COLORS["zone_pod"], border_color=bt.COLORS["green"], border_pt=1.5)
-    bt.add_textbox(sp, 0.84, 1.32, 4.5, 0.26, "CIERRE CIRCULAR · RESPUESTA A LA TESIS", 10, True, bt.COLORS["green"], bt.FONT_MONO)
+    bt.add_textbox(sp, 0.84, 1.32, 4.5, 0.26, "CONCLUSIÓN EJECUTIVA", 10, True, bt.COLORS["green"], bt.FONT_MONO)
     bt.add_textbox(sp, 0.84, 1.60, 11.65, 0.60, prox["cierre_circular"], 13, True, bt.COLORS["dark"])
 
     tbl = sp.shapes.add_table(len(prox["acciones"]) + 1, 3, Inches(0.6), Inches(2.48), Inches(12.13), Inches(2.90)).table
@@ -512,13 +514,14 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
                 p.font.color.rgb = bt.COLORS["dark"]
 
     bt.add_card(sp, 0.6, 5.54, 12.13, 0.94, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["border"])
+    credits_prefix = f"Co-branding: {org} primero | " if org else ""
     bt.add_textbox(
         sp, 0.84, 5.62, 11.65, 0.78,
-        f"Co-branding: {org} primero · Créditos: Iconos Google Cloud 2026 (cloud.google.com/icons), Material Symbols (Apache 2.0), Roboto.",
+        f"{credits_prefix}Créditos: Iconos Google Cloud 2026 (cloud.google.com/icons), Material Symbols (Apache 2.0), Roboto.",
         11, False, bt.COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE,
     )
-    bt.add_micro_bar(sp, "Cierre circular completado.")
-    bt.add_footer(sp, f"{page_num} / {total_pages}", author_org=org)
+    bt.add_micro_bar(sp, "Acuerdos inmediatos para iniciar el piloto con métricas verificadas.")
+    bt.add_footer(sp, f"{page_num} / {total_pages}", author_org=org or None)
     bt.set_notes(sp, "Cierre circular y acuerdos de próximos pasos.")
     page_num += 1
 
@@ -526,7 +529,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     if qa_items:
         idx_slide = bt.new_content_slide(prs)
         bt.set_slide_bg(idx_slide, bt.COLORS["white"])
-        bt.add_header(idx_slide, "Índice de respaldos Q&A para responder preguntas técnicas en profundidad", nav_label="ANEXO Q&A · ÍNDICE INTERACTIVO")
+        bt.add_header(idx_slide, "Índice de respaldos Q&A para responder preguntas técnicas en profundidad", nav_label="ANEXO Q&A | ÍNDICE INTERACTIVO")
         idx_page_num = page_num
         page_num += 1
 
@@ -559,7 +562,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
             # Crear lámina de tarjeta ejecutiva Q&A
             qs = bt.new_content_slide(prs)
             bt.set_slide_bg(qs, bt.COLORS["white"])
-            bt.add_header(qs, f"R{q_idx + 1}: {item['pregunta']}", nav_label=f"RESPALDO Q&A · {item['categoria'].upper()}")
+            bt.add_header(qs, f"R{q_idx + 1}: {item['pregunta']}", nav_label=f"RESPALDO Q&A | {item['categoria'].upper()}")
             back_btn = bt.add_card(qs, 9.75, 0.13, 2.98, 0.28, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["blue"])
             bbp = back_btn.text_frame.paragraphs[0]
             bbp.text = "<- Volver al índice Q&A"
@@ -608,15 +611,15 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
                 bt.add_textbox(qs, ax + 0.20, 3.44, aw - 0.40, 0.56, alt["titulo"], 15, True, bt.COLORS["dark"])
                 bt.add_textbox(qs, ax + 0.20, 4.10, aw - 0.40, 1.95, alt["detalle"], 13, False, bt.COLORS["gray_text"])
 
-            bt.add_micro_bar(qs, "Tarjeta autocontenida: usa '<- Volver al índice Q&A' arriba a la derecha.")
-            bt.add_footer(qs, f"{page_num} / {total_pages}", author_org=org)
+            bt.add_micro_bar(qs, "Usa el botón \"<- Volver al índice Q&A\" en la esquina superior derecha para regresar.")
+            bt.add_footer(qs, f"{page_num} / {total_pages}", author_org=org or None)
             bt.set_notes(qs, f"Respaldo Q&A {item['categoria']}.")
             btn.click_action.target_slide = qs
             qa_slides_and_btns.append(qs)
             page_num += 1
 
-        bt.add_micro_bar(idx_slide, "Navegación directa desde cada categoría hacia su Tarjeta Ejecutiva Q&A.")
-        bt.add_footer(idx_slide, f"{idx_page_num} / {total_pages}", author_org=org)
+        bt.add_micro_bar(idx_slide, "Navegación directa desde cada categoría hacia su respaldo Q&A.")
+        bt.add_footer(idx_slide, f"{idx_page_num} / {total_pages}", author_org=org or None)
         bt.set_notes(idx_slide, "Índice Q&A generado desde JSON.")
 
     return prs

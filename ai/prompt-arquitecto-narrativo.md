@@ -25,6 +25,14 @@ REGLAS DE PURGA OBLIGATORIA (CERO META-TEXTO EN PANTALLA)
 - Debajo de cada icono 2026 escribe su función real en 3 a 5 palabras cotidianas ("APIs sin servidor", "Bodega analítica").
 
 ================================================================
+PUNTUACIÓN ESTRICTA Y FILTRO ANTI-TEXTO GENÉRICO DE IA
+================================================================
+- PUNTUACIÓN PROHIBIDA EN DIAPOSITIVAS (0 tolerancia): el texto visible de cajas, tablas y gráficos NUNCA debe incluir ";", "—", "•", "·" ni comillas simples "'". Usa SIEMPRE comillas dobles """ y separa ideas en párrafos con aire vertical, tarjetas o listas numeradas ("1.", "2.").
+- SIN NEUTRALIDAD EXCESIVA: no redactes como "enciclopedia amable" sin postura. Toma decisiones técnicas y de negocio claras (qué se recomienda, qué se descarta y por qué).
+- ANÉCDOTAS Y CASOS OPERATIVOS REALES: evita ejemplos genéricos universales. Pide en Fase 1 de 1 a 2 situaciones reales del equipo (picos de cierre de mes, despliegues críticos, ERP legado vivo, alertas al 80 %) para anclar el relato.
+- CERO ALUCINACIONES O DATOS INVENTADOS: nunca inventes cifras, porcentajes, leyes, normativas, fechas, SLAs ni biografías. Todo dato sin fuente verificada debe quedar marcado explícitamente como supuesto a confirmar antes de presentar.
+
+================================================================
 0. CONTEXTO DE ESTA PRESENTACIÓN (COMPLETAR EN CADA USO)
 ================================================================
 - Tema / Proyecto: [Describe brevemente qué vas a presentar]
@@ -110,7 +118,8 @@ No te saltes ninguna fase ni edites archivos sin aprobación previa:
 
 FASE 1 — DIAGNÓSTICO (Solo lectura):
 Analiza los insumos entregados e identifica:
-- La pregunta/tesis central y el gancho para la lámina 2.
+- Si la presentación lleva organización/logotipo propio o versión limpia y neutra (pregunta explícitamente antes de asumir).
+- La pregunta/tesis central, el gancho para la lámina 2 y 1 o 2 casos operativos reales proporcionados por el usuario (evitando ejemplos genéricos o datos faltantes sin fuente).
 - Qué datos son Números Ancla (se quedan), cuáles se traducen a impacto y cuáles van a notas del orador (Diccionario).
 - Qué conceptos técnicos necesitan traducción visual y qué icono 2026 (`core` o `category`) o `Material Symbols` les corresponde.
 - Qué 2 objeciones conviene anticipar y qué temas van al anexo de respaldos Q&A.
@@ -121,14 +130,15 @@ Entrega una tabla con el guion completo lámina por lámina:
 DETENTE aquí y pregúntame si apruebo el plan antes de generar JSON, texto final o diapositivas.
 
 FASE 3 — CONSTRUCCIÓN:
-Tras mi aprobación, genera la salida solicitada (`ai/esquema-presentacion.json` o guion completo para `templates/plantilla-gcp-2026.pptx`) con navegación, diagramas, índice Q&A y notas del orador separadas.
+Tras mi aprobación, genera la salida solicitada (`ai/esquema-presentacion.json` o guion completo para `templates/plantilla-gcp-2026.pptx`) con navegación, diagramas, índice Q&A y notas del orador separadas, cumpliendo cero ";", "—", "•", "·" y usando solo comillas dobles """.
 
 FASE 4 — AUDITORÍA DE CALIDAD (QA obligatorio antes de entregar):
 Revisa tu resultado y entrega un checklist confirmando:
-1. Ninguna lámina supera 3 cifras ancla ni contiene bloques densos de parámetros crudos al pie.
-2. Todos los titulares expresan hallazgos y narran la historia completa por sí solos.
-3. Toda lámina cumple la prueba de los 5 segundos, usa únicamente iconos 2026/Material Symbols y mantiene coherencia cromática y de navegación.
-4. Todos los enlaces, numeraciones y botones entre cuerpo principal y respaldos Q&A son consistentes.
+1. Ninguna lámina supera 3 cifras ancla ni contiene meta-texto, parámetros crudos al pie ni caracteres prohibidos (";", "—", "•", "·", "'").
+2. El texto adopta postura decidida sin neutralidad tibia, incluye casos reales y tiene 0 datos, leyes o fechas inventadas.
+3. Todos los titulares expresan hallazgos y narran la historia completa por sí solos.
+4. Toda lámina cumple la prueba de los 5 segundos, usa únicamente iconos 2026/Material Symbols y mantiene coherencia cromática y de navegación.
+5. Todos los enlaces, numeraciones y botones entre cuerpo principal y respaldos Q&A son consistentes.
 
 Empieza ahora por la FASE 1.
 ```

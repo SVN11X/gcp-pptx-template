@@ -45,3 +45,9 @@ Organiza el flujo visual de entrada -> cómputo -> datos e IA usando contenedore
   - **Gemini en GCP:** `core/vertex-ai` o `category/agents` + símbolos UI `cognition` / `auto_awesome`, con etiqueta `"Gemini en Vertex AI"`.
   - **IaaS / PaaS / SaaS:** símbolos UI `dns` / `host` (IaaS), `layers` / `cloud_queue` (PaaS), `apps` / `web` (SaaS) o `stacks`.
   - **GCP ecológico:** símbolos `eco`, `energy_savings_leaf`, `solar_power`, `wind_power`.
+
+## 5. Puntuación limpia y postura técnica (Anti-texto genérico de IA)
+
+- **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·` ni comillas simples `'` en textos visibles (usa siempre comillas dobles `"` y párrafos o tarjetas limpias).
+- **Postura clara y casos reales:** justifica abiertamente qué arquitectura se elige y qué se descarta frente a fallos reales (ej. picos de cierre de mes o convivencia con ERP legado), evitando la neutralidad tibia de "enciclopedia amable".
+- **Cero datos inventados:** nunca inventes latencias, SLAs ni normas de cumplimiento; marca en Notas del orador cualquier supuesto pendiente de medir.

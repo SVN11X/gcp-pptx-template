@@ -211,6 +211,42 @@ def add_textbox(
     return box
 
 
+def add_paragraphs(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    items: list[str],
+    font_size: int = 13,
+    bold: bool = False,
+    color: RGBColor = COLORS["dark"],
+    font_name: str = FONT_MAIN,
+    align: PP_ALIGN = PP_ALIGN.LEFT,
+    anchor: MSO_ANCHOR = MSO_ANCHOR.TOP,
+    space_after_pt: float = 8.0,
+):
+    box = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    tf.margin_left = Inches(0.05)
+    tf.margin_right = Inches(0.05)
+    tf.margin_top = Inches(0.02)
+    tf.margin_bottom = Inches(0.02)
+    for idx, item in enumerate(items):
+        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+        p.alignment = align
+        p.space_after = Pt(space_after_pt if idx < len(items) - 1 else 0)
+        run = p.add_run()
+        run.text = item
+        run.font.name = font_name
+        run.font.size = Pt(font_size)
+        run.font.bold = bold
+        run.font.color.rgb = color
+    return box
+
+
 def add_card(
     slide,
     left: float,
@@ -353,7 +389,7 @@ def add_footer(
     page_label: str,
     dark_mode: bool = False,
     author_org: str | None = None,
-    section_ctx: str = "Propuesta de Arquitectura · Google Cloud",
+    section_ctx: str = "Propuesta de Arquitectura | Google Cloud",
 ) -> None:
     text_col = COLORS["white"] if dark_mode else COLORS["tech_gray"]
     left_txt = f"{author_org}  |  {section_ctx}" if author_org else section_ctx
@@ -454,7 +490,7 @@ def build_slide_01_cover(prs: Presentation) -> None:
         top=1.05,
         width=7.7,
         height=0.34,
-        text="ARQUITECTURA Y CASO DE NEGOCIO · GOOGLE CLOUD",
+        text="ARQUITECTURA Y CASO DE NEGOCIO | GOOGLE CLOUD",
         font_size=11,
         bold=True,
         color=COLORS["blue"],
@@ -490,18 +526,18 @@ def build_slide_01_cover(prs: Presentation) -> None:
         top=5.55,
         width=7.15,
         height=0.62,
-        text="Evaluación Ejecutiva y Técnica   ·   Edición 2026",
+        text="Evaluación Ejecutiva y Técnica | Edición 2026",
         font_size=13,
         bold=True,
         color=COLORS["gray_text"],
         anchor=MSO_ANCHOR.MIDDLE,
     )
-    add_footer(slide, f"01 / {BODY_TOTAL}", section_ctx="Portada · Google Cloud")
+    add_footer(slide, f"01 / {BODY_TOTAL}", section_ctx="Portada | Google Cloud")
     set_notes(
         slide,
-        "APERTURA (20-30 s): Presenta el propósito de la reunión enfocándote en el equilibrio entre velocidad de negocio, "
+        "APERTURA (20-30 s): Presenta el propósito de la reunión enfocándote en tres decisiones concretas: velocidad de entrega, "
         "seguridad operativa y ahorro mensual verificable. Nota de configuración: si el comité requiere co-branding con logotipo propio, "
-        "agrégalo en la zona superior izquierda antes del bloque de Google Cloud; si prefieres versión neutra, conserva este diseño limpio.",
+        "agrégalo en la zona superior izquierda antes del bloque de Google Cloud. Si prefieres versión neutra, conserva este diseño limpio.",
     )
 
 
@@ -526,18 +562,21 @@ def build_slide_02_impact(prs: Presentation) -> None:
 
     add_card(slide, 0.6, 2.38, 5.80, 4.18, fill_color=COLORS["surface"], border_color=COLORS["border"])
     add_textbox(slide, 0.86, 2.58, 5.28, 0.36, "Resultado validado en entorno piloto", 16, True, COLORS["blue"])
-    add_textbox(
+    add_paragraphs(
         slide,
         0.86,
-        3.08,
+        3.12,
         5.28,
         3.15,
-        "• Elimina saturaciones en picos de demanda comercial.\n\n"
-        "• Automatiza parches, respaldos y balanceo entre zonas.\n\n"
-        "• Entrega visibilidad unificada de consumo y cumplimiento por proyecto.",
-        13.5,
-        False,
-        COLORS["dark"],
+        [
+            "Absorbe picos de cierre de mes y campañas sin filas de espera.",
+            "Automatiza parches y balanceo entre zonas sin guardias de madrugada.",
+            "Asigna consumo por proyecto para frenar desvíos antes del cierre contable.",
+        ],
+        font_size=13.5,
+        bold=False,
+        color=COLORS["dark"],
+        space_after_pt=16,
     )
 
     kpis = [
@@ -556,13 +595,15 @@ def build_slide_02_impact(prs: Presentation) -> None:
         add_textbox(slide, 9.02, y + 0.18, 3.55, 0.36, title, 14, True, COLORS["dark"])
         add_textbox(slide, 9.02, y + 0.58, 3.55, 0.56, comp, 11.5, False, COLORS["gray_text"])
 
-    add_footer(slide, f"02 / {BODY_TOTAL}", section_ctx="1. Impacto · Resumen Ejecutivo")
+    add_footer(slide, f"02 / {BODY_TOTAL}", section_ctx="1. Impacto | Resumen Ejecutivo")
     set_notes(
         slide,
-        "GUION (30 s): Abrimos con el resultado del piloto antes de entrar al detalle técnico.\n"
-        "DATOS BASE (FUERA DE PANTALLA): Línea base actual USD 13,600/mes vs. proyección optimizada USD 9,250/mes "
-        "(ahorro neto USD 4,350/mes); latencia medida p95 bajó de 310 ms a < 120 ms durante pruebas sintéticas de 14 días; "
-        "plazo proyectado de migración 14 semanas; horas operativas liberadas ~6 h/semana en tareas de mantenimiento base.",
+        "GUION (30 s): Abrimos con el impacto del piloto antes de entrar al detalle técnico y anclamos un caso operativo real "
+        "(por ejemplo, cómo respondió el sistema durante un cierre de mes o campaña comercial crítica).\n"
+        "DATOS DE REFERENCIA DE PLANTILLA: reemplaza cada cifra por mediciones verificadas del cliente y exportación del Pricing Calculator. "
+        "Prohibido inventar montos, fechas o normativas.\n"
+        "EJEMPLO BASELINE A PERSONALIZAR: Línea base actual USD 13,600/mes vs. proyección optimizada USD 9,250/mes "
+        "(ahorro neto USD 4,350/mes), latencia p95 de 310 ms a < 120 ms en prueba controlada y plazo proyectado de 14 semanas.",
     )
 
 
@@ -610,11 +651,11 @@ def build_slide_03_roadmap_human(prs: Presentation) -> None:
         COLORS["gray_text"],
         anchor=MSO_ANCHOR.MIDDLE,
     )
-    add_footer(slide, f"03 / {BODY_TOTAL}", section_ctx="1. Impacto · Recorrido")
+    add_footer(slide, f"03 / {BODY_TOTAL}", section_ctx="1. Impacto | Recorrido")
     set_notes(
         slide,
         "MAPA DE ORIENTACIÓN: Ubica a perfiles ejecutivos y técnicos dentro de una narrativa común sin jerga. "
-        "Si un comité ya conoce la arquitectura, puedes saltar del punto 1 al 4.",
+        "Si el comité ya conoce la arquitectura base, conviene saltar directo de la lámina 2 al caso financiero y plan de mitigación.",
     )
 
 
@@ -622,7 +663,7 @@ def _fill_slide_04(slide, catalog: dict, glossary_slide) -> None:
     set_slide_bg(slide, COLORS["white"])
     add_header(slide, "Una plataforma gestionada reduce 70 % la carga operativa de infraestructura", active_nav=1)
     add_card(slide, 0.6, 1.24, 8.20, 5.14, fill_color=COLORS["zone_project"], border_color=COLORS["border"])
-    add_textbox(slide, 0.82, 1.33, 7.76, 0.26, "Proyecto Google Cloud · Flujo de entrada, ejecución y datos en zonas aisladas", 10, True, COLORS["gray_text"], FONT_MONO)
+    add_textbox(slide, 0.82, 1.33, 7.76, 0.26, "Proyecto Google Cloud | Flujo de entrada, ejecución y datos en zonas aisladas", 10, True, COLORS["gray_text"], FONT_MONO)
 
     add_card(slide, 0.80, 1.70, 2.24, 4.48, fill_color=COLORS["zone_vpc"], border_color=COLORS["border"])
     add_textbox(slide, 0.90, 1.79, 2.04, 0.28, "1. Borde y Acceso", 11, True, COLORS["dark"], align=PP_ALIGN.CENTER)
@@ -664,17 +705,22 @@ def _fill_slide_04(slide, catalog: dict, glossary_slide) -> None:
 
     add_micro_bar(slide, "¿Por qué esta combinación?: Cloud Run evita administrar servidores en APIs y GKE aporta portabilidad para procesos núcleo.", kind="why", max_w=10.55)
     add_pill_button(slide, left=11.30, top=6.56, width=1.43, height=0.36, label="Glosario", fill_color=COLORS["surface"], text_color=COLORS["blue"], border_color=COLORS["blue"], font_size=10, font_name=FONT_MONO, target_slide=glossary_slide)
-    add_footer(slide, f"04 / {BODY_TOTAL}", section_ctx="2. Arquitectura · Vista Lógica")
-    set_notes(slide, "DETALLE TÉCNICO DE ARQUITECTURA: Subredes privadas /24 en región primaria; Cloud Load Balancing + Cloud Armor; Private Service Connect hacia bases gestionadas y BigQuery.")
+    add_footer(slide, f"04 / {BODY_TOTAL}", section_ctx="2. Arquitectura | Vista Lógica")
+    set_notes(
+        slide,
+        "POSTURA TÉCNICA Y DETALLE DE ARQUITECTURA: Elegimos Cloud Run sobre máquinas virtuales para APIs sin estado porque elimina el parcheo de sistema operativo y escala a cero de noche. "
+        "Configuración de referencia: subredes privadas /24 en región primaria, Cloud Load Balancing + Cloud Armor y Private Service Connect hacia BigQuery. "
+        "DATOS DE REFERENCIA DE PLANTILLA: ajusta servicios y porcentajes según el inventario real de cargas del cliente.",
+    )
 
 
 def _fill_slide_05(slide) -> None:
     set_slide_bg(slide, COLORS["white"])
     add_header(slide, "Servicios administrados reemplazan capacidad fija por escalado automático y gasto variable", active_nav=2)
     add_card(slide, 0.6, 1.30, 5.9, 0.54, fill_color=COLORS["surface"], border_color=COLORS["border"])
-    add_textbox(slide, 0.85, 1.38, 5.4, 0.36, "Situación actual · Capacidad fija", 14, True, COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 0.85, 1.38, 5.4, 0.36, "Situación actual: Capacidad fija", 14, True, COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE)
     add_card(slide, 6.83, 1.30, 5.9, 0.54, fill_color=COLORS["zone_group"], border_color=COLORS["blue"])
-    add_textbox(slide, 7.08, 1.38, 5.4, 0.36, "Propuesta Google Cloud · Elástica y gestionada", 14, True, COLORS["blue"], anchor=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 7.08, 1.38, 5.4, 0.36, "Propuesta Google Cloud: Elástica y gestionada", 14, True, COLORS["blue"], anchor=MSO_ANCHOR.MIDDLE)
     rows = [
         ("Escalabilidad", "Capacidad fija dimensionada para el pico anual.", "Ajuste automático según demanda real por segundo.", "4x más ágil"),
         ("Operación diaria", "Parches, respaldos y balanceadores manuales.", "Plataforma gestionada libera horas de mantenimiento.", "-6 h / semana"),
@@ -698,8 +744,12 @@ def _fill_slide_05(slide) -> None:
         bp.font.color.rgb = COLORS["green"]
         bp.alignment = PP_ALIGN.CENTER
         add_textbox(slide, 7.08, y + 0.45, 5.45, 0.46, gcp_txt, 12, False, COLORS["dark"])
-    add_footer(slide, f"05 / {BODY_TOTAL}", section_ctx="3. Valor y Seguridad · Comparativa")
-    set_notes(slide, "COMPARATIVA EJECUTIVA: Destaca el paso de capacidad sobredimensionada a elasticidad gestionada con menor carga operativa.")
+    add_footer(slide, f"05 / {BODY_TOTAL}", section_ctx="3. Valor y Seguridad | Comparativa")
+    set_notes(
+        slide,
+        "COMPARATIVA EJECUTIVA: Defiende con claridad por qué abandonar capacidad fija sobredimensionada para campañas estacionales. "
+        "Conecta cada fila con un incidente o costo real vivido por el equipo actual. Sustituye cifras de referencia por mediciones verificadas.",
+    )
 
 
 def _fill_slide_06(slide, catalog: dict, r1_slide, glossary_slide) -> None:
@@ -722,11 +772,11 @@ def _fill_slide_06(slide, catalog: dict, r1_slide, glossary_slide) -> None:
         add_textbox(slide, x + 1.08, y + 0.38, 4.55, 0.42, title, 16, True, COLORS["dark"])
         add_textbox(slide, x + 0.30, y + 1.12, 5.30, 1.05, desc, 13.5, False, COLORS["gray_text"])
     add_card(slide, 0.6, 6.56, 8.95, 0.36, fill_color=COLORS["surface"], border_color=COLORS["border"])
-    add_textbox(slide, 0.78, 6.58, 8.60, 0.32, "Controles diseñados por capas desde el inicio; la matriz de servicios técnicos se detalla en R1.", 10, False, COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 0.78, 6.58, 8.60, 0.32, "Controles diseñados por capas desde el inicio. La matriz de servicios técnicos se detalla en R1.", 10, False, COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE)
     add_pill_button(slide, left=9.68, top=6.56, width=1.48, height=0.36, label="Ver R1 ▸", fill_color=COLORS["blue"], text_color=COLORS["white"], font_size=10, font_name=FONT_MONO, target_slide=r1_slide)
     add_pill_button(slide, left=11.30, top=6.56, width=1.43, height=0.36, label="Glosario", fill_color=COLORS["surface"], text_color=COLORS["blue"], border_color=COLORS["blue"], font_size=10, font_name=FONT_MONO, target_slide=glossary_slide)
-    add_footer(slide, f"06 / {BODY_TOTAL}", section_ctx="3. Valor y Seguridad · Seguridad")
-    set_notes(slide, "CONTROLES TÉCNICOS (PARA PREGUNTAS DE SEGURIDAD): Cloud IAM, WIF, IAP, Cloud Armor, VPC Service Controls, PSC, CMEK en Cloud KMS, Secret Manager, SCC y Audit Logs. Ver respaldo R1.")
+    add_footer(slide, f"06 / {BODY_TOTAL}", section_ctx="3. Valor y Seguridad | Seguridad")
+    set_notes(slide, "CONTROLES TÉCNICOS (PARA PREGUNTAS DE SEGURIDAD): Cloud IAM, WIF, IAP, Cloud Armor, VPC Service Controls, PSC, CMEK en Cloud KMS, Secret Manager, SCC y Audit Logs. Ver respaldo R1. Nota: no cites normativas de cumplimiento salvo que el usuario confirme exactamente cuáles aplican a su industria.")
 
 
 def _fill_slide_07(slide, glossary_slide) -> None:
@@ -787,11 +837,30 @@ def _fill_slide_07(slide, glossary_slide) -> None:
                 p.font.color.rgb = COLORS["dark"]
     add_card(slide, 8.08, 3.88, 4.65, 2.50, fill_color=COLORS["white"], border_color=COLORS["border"])
     add_textbox(slide, 8.32, 4.04, 4.2, 0.34, "Palancas de control presupuestario", 15, True, COLORS["green"])
-    add_textbox(slide, 8.32, 4.48, 4.2, 1.70, "• Compromisos de uso (CUD) en cargas estables.\n• Ciclo de vida automático hacia capas frías en Storage.\n• Alertas tempranas de consumo al 50 %, 80 % y 100 %.", 13, False, COLORS["gray_text"])
+    add_paragraphs(
+        slide,
+        8.32,
+        4.48,
+        4.2,
+        1.75,
+        [
+            "Compromisos de uso (CUD) de 1 año en cargas estables.",
+            "Ciclo de vida automático hacia capas frías en Storage.",
+            "Alertas presupuestarias al 50 %, 80 % y 100 %.",
+        ],
+        font_size=12.5,
+        bold=False,
+        color=COLORS["gray_text"],
+        space_after_pt=8,
+    )
     add_micro_bar(slide, "¿Por qué CUDs + auto-escalado?: aseguran tarifa reducida en la base fija y gasto cero fuera de horario.", kind="why", max_w=10.55)
     add_pill_button(slide, left=11.30, top=6.56, width=1.43, height=0.36, label="Glosario", fill_color=COLORS["surface"], text_color=COLORS["blue"], border_color=COLORS["blue"], font_size=10, font_name=FONT_MONO, target_slide=glossary_slide)
-    add_footer(slide, f"07 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan · Caso Financiero")
-    set_notes(slide, "DESGLOSE FINOPS Y SKUS: Modelado con Pricing Calculator sobre capacidad base CUD 1 año (60 %), auto-escalado a cero en APIs y Cloud Storage Autoclass.")
+    add_footer(slide, f"07 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan | Caso Financiero")
+    set_notes(
+        slide,
+        "DESGLOSE FINOPS Y SKUS: Modelado referencial con Pricing Calculator sobre capacidad base CUD 1 año (60 %), auto-escalado a cero en APIs y Cloud Storage Autoclass.\n"
+        "DATOS DE REFERENCIA DE PLANTILLA: reemplaza cada monto por la factura actual real del cliente y la exportación verificada de Google Cloud Pricing Calculator.",
+    )
 
 
 def _fill_slide_08(slide, glossary_slide) -> None:
@@ -799,9 +868,9 @@ def _fill_slide_08(slide, glossary_slide) -> None:
     add_header(slide, "El alcance por etapas acota la exposición inicial y mitiga cuatro riesgos clave", active_nav=3)
     add_textbox(slide, 0.6, 1.24, 5.5, 0.34, "Alcance por etapas", 15, True, COLORS["dark"])
     stages = [
-        ("HOY · Etapa inicial", "Portales web, APIs sin estado y analítica prioritaria. El ERP legado central permanece intacto.", COLORS["zone_pod"], COLORS["green"]),
-        ("ESCALAMIENTO · Olas siguientes", "Bases transaccionales críticas tras validar latencia p95, replicación y ensayos de contingencia.", COLORS["zone_group"], COLORS["blue"]),
-        ("EVOLUCIÓN · Mediano plazo", "Automatización multi-región y asistentes de IA generativa sobre datos ya gobernados.", COLORS["surface"], COLORS["dark"]),
+        ("HOY | Etapa inicial", "Portales web, APIs sin estado y analítica prioritaria. El ERP legado central permanece intacto.", COLORS["zone_pod"], COLORS["green"]),
+        ("ESCALAMIENTO | Olas siguientes", "Bases transaccionales críticas tras validar latencia p95, replicación y ensayos de contingencia.", COLORS["zone_group"], COLORS["blue"]),
+        ("EVOLUCIÓN | Mediano plazo", "Automatización multi-región y asistentes de IA generativa sobre datos ya gobernados.", COLORS["surface"], COLORS["dark"]),
     ]
     for idx, (head, desc, fill, accent) in enumerate(stages):
         y = 1.66 + idx * 1.62
@@ -825,18 +894,18 @@ def _fill_slide_08(slide, glossary_slide) -> None:
         add_textbox(slide, 6.56, y + 0.12, 6.00, 0.30, rtitle, 13, True, COLORS["dark"])
         add_textbox(slide, 6.56, y + 0.46, 6.00, 0.50, rmit, 12, False, COLORS["gray_text"])
     add_pill_button(slide, left=11.30, top=6.56, width=1.43, height=0.36, label="Glosario", fill_color=COLORS["surface"], text_color=COLORS["blue"], border_color=COLORS["blue"], font_size=10, font_name=FONT_MONO, target_slide=glossary_slide)
-    add_footer(slide, f"08 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan · Alcance y Riesgos")
-    set_notes(slide, "ALCANCE Y RIESGOS: Enmarca los límites iniciales como rigor profesional y anticipa cuatro preguntas frecuentes de comité.")
+    add_footer(slide, f"08 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan | Alcance y Riesgos")
+    set_notes(slide, "ALCANCE Y RIESGOS: Enmarca los límites iniciales como rigor profesional y anticipa cuatro objeciones reales de comité (latencia híbrida con ERP vivo, picos de factura, adopción operativa y convivencia sin reescritura).")
 
 
 def _fill_slide_09(slide) -> None:
     set_slide_bg(slide, COLORS["white"])
     add_header(slide, "Cuatro fases en 14 semanas migran cargas críticas sin corte operativo", active_nav=3)
     phases = [
-        ("FASE 1 · Semanas 1-3", "Descubrimiento", COLORS["blue"], "Inventario de aplicaciones, estructura base de cuentas y línea base de costos actuales.", "Inventario y línea base FinOps cerrados."),
-        ("FASE 2 · Semanas 4-7", "Piloto", COLORS["green"], "Despliegue no productivo en Cloud Run/GKE con tráfico controlado y pruebas de carga.", "Latencia p95 < 120 ms e IAM validados."),
-        ("FASE 3 · Semanas 8-14", "Migración", COLORS["yellow"], "Corte progresivo por oleadas con replicación continua de datos y ensayos de reversa.", "Rollback probado y corte sin interrupción."),
-        ("FASE 4 · Continuo", "Operación", COLORS["dark"], "Monitoreo 24/7 por objetivos de servicio, optimización de CUDs y casos de IA.", "Gobierno FinOps mensual y SLO activos."),
+        ("FASE 1 | Semanas 1-3", "Descubrimiento", COLORS["blue"], "Inventario de aplicaciones, estructura base de cuentas y línea base de costos actuales.", "Inventario y línea base FinOps cerrados."),
+        ("FASE 2 | Semanas 4-7", "Piloto", COLORS["green"], "Despliegue no productivo en Cloud Run/GKE con tráfico controlado y pruebas de carga.", "Latencia p95 < 120 ms e IAM validados."),
+        ("FASE 3 | Semanas 8-14", "Migración", COLORS["yellow"], "Corte progresivo por oleadas con replicación continua de datos y ensayos de reversa.", "Rollback probado y corte sin interrupción."),
+        ("FASE 4 | Continuo", "Operación", COLORS["dark"], "Monitoreo 24/7 por objetivos de servicio, optimización de CUDs y casos de IA.", "Gobierno FinOps mensual y SLO activos."),
     ]
     for idx, (tag, title, accent, desc, deliverable) in enumerate(phases):
         x = 0.6 + idx * 3.12
@@ -856,8 +925,8 @@ def _fill_slide_09(slide) -> None:
             arrow.fill.solid()
             arrow.fill.fore_color.rgb = COLORS["blue"]
             arrow.line.fill.background()
-    add_footer(slide, f"09 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan · Hoja de Ruta")
-    set_notes(slide, "HOJA DE RUTA: Cada fase concluye con un entregable medible antes de habilitar la etapa siguiente.")
+    add_footer(slide, f"09 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan | Hoja de Ruta")
+    set_notes(slide, "HOJA DE RUTA: Cada fase concluye con un entregable medible antes de habilitar la etapa siguiente. DATOS DE REFERENCIA DE PLANTILLA: ajusta semanas y hitos al calendario real aprobado con el cliente.")
 
 
 def _fill_slide_10(slide, qa_index_slide, glossary_slide) -> None:
@@ -897,8 +966,8 @@ def _fill_slide_10(slide, qa_index_slide, glossary_slide) -> None:
     add_textbox(slide, 0.84, 5.70, 7.82, 0.72, "Créditos de referencia: Iconos Google Cloud 2026 (cloud.google.com/icons), Material Symbols (Apache 2.0) y tipografía Roboto.", 11, False, COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE)
     add_pill_button(slide, left=9.12, top=5.76, width=2.05, height=0.58, label="Respaldo ▸", fill_color=COLORS["blue"], text_color=COLORS["white"], font_size=12, target_slide=qa_index_slide)
     add_pill_button(slide, left=11.30, top=5.76, width=1.43, height=0.58, label="Glosario", fill_color=COLORS["surface"], text_color=COLORS["blue"], border_color=COLORS["blue"], font_size=11, font_name=FONT_MONO, target_slide=glossary_slide)
-    add_footer(slide, f"10 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan · Decisiones y Cierre")
-    set_notes(slide, "CIERRE Y TRANSICIÓN A Q&A: Responde directamente la pregunta central y abre el salto interactivo al Índice de Respaldos.")
+    add_footer(slide, f"10 / {BODY_TOTAL}", section_ctx="4. FinOps y Plan | Decisiones y Cierre")
+    set_notes(slide, "CIERRE Y TRANSICIÓN A Q&A: Responde con postura clara la pregunta central de la lámina 2 y solicita fechas concretas de aprobación. DATOS DE REFERENCIA DE PLANTILLA: actualiza cifras y plazos con los datos aprobados antes de enviar al comité.")
 
 
 # ---------------------------------------------------------------------------
@@ -912,13 +981,13 @@ def add_annex_header_buttons(slide, back_target, glossary_slide, back_label: str
 
 def _fill_slide_11_index(slide, closing_slide, glossary_slide, r_slides: list) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "Láminas de respaldo para responder preguntas de comité en detalle", nav_label="ANEXO Q&A · LÁMINAS DE RESPALDO")
+    add_header(slide, "Láminas de respaldo para responder preguntas de comité en detalle", nav_label="ANEXO Q&A | LÁMINAS DE RESPALDO")
     add_annex_header_buttons(slide, closing_slide, glossary_slide, back_label="◂ Volver al cierre")
     cols = [
-        ("SEGURIDAD", COLORS["red"], [("R1 · Defensa por capas", "Identidad federada (WIF/IAP), perímetro privado VPC y Cloud Armor, llaves propias CMEK y auditoría continua SCC.", r_slides[0])]),
-        ("FINOPS", COLORS["green"], [("R2 · Desglose y CUDs", "Aporte mensual por palanca de ahorro y comparativa entre uso bajo demanda, CUD 1 año y CUD 3 años.", r_slides[1])]),
-        ("MIGRACIÓN", COLORS["yellow"], [("R3 · Sin corte y Rollback", "Estrategia Blue/Green por oleadas, holgura operativa 3x ante picos y protocolo de reversa en menos de 15 min.", r_slides[2])]),
-        ("ALTERNATIVAS", COLORS["blue"], [("R4 · Cómputo (1 vs. 2)", "Cloud Run y GKE frente a VMs dedicadas.", r_slides[3]), ("R5 · Datos e Ingesta", "BigQuery vs. bodega en VMs + Transfer Appliance.", r_slides[4]), ("R6 · Portabilidad", "Estándares OCI y PostgreSQL para evitar lock-in.", r_slides[5])]),
+        ("SEGURIDAD", COLORS["red"], [("R1: Defensa por capas", "Identidad federada (WIF/IAP), perímetro privado VPC y Cloud Armor, llaves propias CMEK y auditoría continua SCC.", r_slides[0])]),
+        ("FINOPS", COLORS["green"], [("R2: Desglose y CUDs", "Aporte mensual por palanca de ahorro y comparativa entre uso bajo demanda, CUD 1 año y CUD 3 años.", r_slides[1])]),
+        ("MIGRACIÓN", COLORS["yellow"], [("R3: Sin corte y Rollback", "Estrategia Blue/Green por oleadas, holgura operativa 3x ante picos y protocolo de reversa en menos de 15 min.", r_slides[2])]),
+        ("ALTERNATIVAS", COLORS["blue"], [("R4: Cómputo (1 vs. 2)", "Cloud Run y GKE frente a VMs dedicadas.", r_slides[3]), ("R5: Datos e Ingesta", "BigQuery vs. bodega en VMs + Transfer Appliance.", r_slides[4]), ("R6: Portabilidad", "Estándares OCI y PostgreSQL para evitar lock-in.", r_slides[5])]),
     ]
     col_w = 2.90
     gap = 0.175
@@ -937,22 +1006,22 @@ def _fill_slide_11_index(slide, closing_slide, glossary_slide, r_slides: list) -
             add_card(slide, x + 0.16, y, col_w - 0.32, card_h, fill_color=COLORS["surface"], border_color=COLORS["border"])
             add_textbox(slide, x + 0.28, y + 0.14, col_w - 0.56, 0.50 if len(items) == 3 else 1.45, desc, 11.5, False, COLORS["gray_text"])
             add_pill_button(slide, left=x + 0.28, top=y + card_h - 0.52, width=col_w - 0.56, height=0.40, label=f"{btn_title} ▸", fill_color=COLORS["blue"], text_color=COLORS["white"], font_size=10, target_slide=target)
-    add_footer(slide, "ÍNDICE", section_ctx="Anexo Técnico · Índice de Respaldos")
-    set_notes(slide, "ÍNDICE Q&A: Selecciona cualquier respaldo para saltar directamente y regresa arriba con '◂ Volver al índice'.")
+    add_footer(slide, "ÍNDICE", section_ctx="Anexo Técnico | Índice de Respaldos")
+    set_notes(slide, "ÍNDICE Q&A: Selecciona cualquier respaldo para saltar directamente y regresa arriba con \"◂ Volver al índice\".")
 
 
 def build_r1_security_layers(slide, index_slide, glossary_slide, catalog: dict) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R1: Identidad federada, perímetro privado y llaves propias blindan cada capa", nav_label="RESPALDO R1 · SEGURIDAD POR CAPAS")
+    add_header(slide, "R1: Identidad federada, perímetro privado y llaves propias blindan cada capa", nav_label="RESPALDO R1 | SEGURIDAD POR CAPAS")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     layers = [
-        ("Identidad", COLORS["blue"], icon_png(catalog, "category", "security-identity"), "• Cloud IAM por Organización y Proyecto.\n• Workload Identity Federation (WIF) sin llaves estáticas.\n• Identity-Aware Proxy (IAP) para accesos internos."),
-        ("Red y Borde", COLORS["green"], icon_png(catalog, "category", "networking"), "• Subredes VPC segmentadas sin IP pública en backends.\n• Cloud Armor (WAF y mitigación DDoS).\n• Private Service Connect (PSC) y VPC Service Controls."),
-        ("Datos y Llaves", COLORS["yellow"], icon_png(catalog, "core", "security-command-center"), "• Cifrado en reposo y tránsito obligatorio.\n• Llaves administradas por el cliente (CMEK) en Cloud KMS.\n• Secret Manager con rotación automática de credenciales."),
-        ("Detección y Auditoría", COLORS["red"], icon_png(catalog, "category", "observability"), "• Security Command Center (SCC) para postura continua.\n• Cloud Audit Logs inmutables por cuenta y recurso.\n• Alertas en Cloud Monitoring ante cambios sensibles."),
+        ("Identidad", COLORS["blue"], icon_png(catalog, "category", "security-identity"), ["Cloud IAM por Organización y Proyecto.", "Workload Identity Federation (WIF) sin llaves estáticas.", "Identity-Aware Proxy (IAP) para accesos internos."]),
+        ("Red y Borde", COLORS["green"], icon_png(catalog, "category", "networking"), ["Subredes VPC segmentadas sin IP pública en backends.", "Cloud Armor (WAF y mitigación DDoS).", "Private Service Connect (PSC) y VPC Service Controls."]),
+        ("Datos y Llaves", COLORS["yellow"], icon_png(catalog, "core", "security-command-center"), ["Cifrado en reposo y tránsito obligatorio.", "Llaves administradas por el cliente (CMEK) en Cloud KMS.", "Secret Manager con rotación automática de credenciales."]),
+        ("Detección y Auditoría", COLORS["red"], icon_png(catalog, "category", "observability"), ["Security Command Center (SCC) para postura continua.", "Cloud Audit Logs inmutables por cuenta y recurso.", "Alertas en Cloud Monitoring ante cambios sensibles."]),
     ]
     coords = [(0.6, 1.32), (6.83, 1.32), (0.6, 4.02), (6.83, 4.02)]
-    for (title, accent, icon_p, body), (x, y) in zip(layers, coords):
+    for (title, accent, icon_p, body_items), (x, y) in zip(layers, coords):
         add_card(slide, x, y, 5.9, 2.52, fill_color=COLORS["white"], border_color=COLORS["border"])
         strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(5.9), Inches(0.08))
         strip.fill.solid()
@@ -960,14 +1029,14 @@ def build_r1_security_layers(slide, index_slide, glossary_slide, catalog: dict) 
         strip.line.fill.background()
         slide.shapes.add_picture(str(icon_p), Inches(x + 0.24), Inches(y + 0.24), width=Inches(0.56))
         add_textbox(slide, x + 0.94, y + 0.30, 4.70, 0.38, title, 16, True, COLORS["dark"])
-        add_textbox(slide, x + 0.26, y + 0.96, 5.38, 1.40, body, 12.5, False, COLORS["gray_text"])
-    add_footer(slide, "R1", section_ctx="Anexo Técnico · Seguridad")
+        add_paragraphs(slide, x + 0.26, y + 0.96, 5.38, 1.44, body_items, font_size=12.5, bold=False, color=COLORS["gray_text"], space_after_pt=6)
+    add_footer(slide, "R1", section_ctx="Anexo Técnico | Seguridad")
     set_notes(slide, "RESPALDO R1: Responde preguntas de CISO sobre federación de identidad (OIDC/SAML), aislamiento de red y custodia de llaves CMEK.")
 
 
 def build_r2_finops_cuds(slide, index_slide, glossary_slide) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R2: Compromisos CUD y apagado automático explican el 80 % del ahorro", nav_label="RESPALDO R2 · FINOPS Y CUD")
+    add_header(slide, "R2: Compromisos CUD y apagado automático explican el 80 % del ahorro", nav_label="RESPALDO R2 | FINOPS Y CUD")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     add_card(slide, 0.6, 1.32, 6.45, 5.24, fill_color=COLORS["white"], border_color=COLORS["border"])
     chart_data = CategoryChartData()
@@ -1015,14 +1084,29 @@ def build_r2_finops_cuds(slide, index_slide, glossary_slide) -> None:
 
     add_card(slide, 7.30, 4.24, 5.43, 2.32, fill_color=COLORS["white"], border_color=COLORS["border"])
     add_textbox(slide, 7.54, 4.40, 4.95, 0.34, "Regla de protección contra sobrecompromiso", 14, True, COLORS["blue"])
-    add_textbox(slide, 7.54, 4.84, 4.95, 1.52, "• Cubrimos solo el 60 % del piso estable medido en Fase 1.\n• El 40 % restante escala elásticamente con topes máximos de cuota.\n• Etiquetado obligatorio (app, entorno, centro de costo) en el 100 % de recursos.", 12, False, COLORS["gray_text"])
-    add_footer(slide, "R2", section_ctx="Anexo Técnico · FinOps y CUDs")
-    set_notes(slide, "RESPALDO R2: Detalla por qué se inicia con CUD a 1 año tras validar piso real y cuándo conviene pasar parte de la carga a CUD 3 años.")
+    add_paragraphs(
+        slide,
+        7.54,
+        4.84,
+        4.95,
+        1.56,
+        [
+            "Cubrimos solo el 60 % del piso estable medido en Fase 1.",
+            "El 40 % restante escala elásticamente con topes máximos de cuota.",
+            "Etiquetado obligatorio (app, entorno, centro de costo) en el 100 % de recursos.",
+        ],
+        font_size=12,
+        bold=False,
+        color=COLORS["gray_text"],
+        space_after_pt=6,
+    )
+    add_footer(slide, "R2", section_ctx="Anexo Técnico | FinOps y CUDs")
+    set_notes(slide, "RESPALDO R2: Detalla por qué conviene iniciar con CUD a 1 año tras medir el piso real en Fase 1 y evitar compromisos rígidos a 3 años desde el día uno. DATOS DE REFERENCIA DE PLANTILLA: reemplaza montos con la exportación real del Google Cloud Pricing Calculator.")
 
 
 def build_r3_migration_rollback(slide, index_slide, glossary_slide) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R3: Balanceo Blue/Green y replicación continua permiten reversa en menos de 15 minutos", nav_label="RESPALDO R3 · MIGRACIÓN Y ROLLBACK")
+    add_header(slide, "R3: Balanceo Blue/Green y replicación continua permiten reversa en menos de 15 minutos", nav_label="RESPALDO R3 | MIGRACIÓN Y ROLLBACK")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     add_card(slide, 0.6, 1.28, 12.13, 1.12, fill_color=COLORS["zone_pod"], border_color=COLORS["green"])
     add_textbox(slide, 0.85, 1.38, 8.2, 0.34, "Pregunta: ¿Qué ocurre si cae una zona, sube 3x la demanda o falla un corte?", 14, True, COLORS["dark"])
@@ -1054,14 +1138,14 @@ def build_r3_migration_rollback(slide, index_slide, glossary_slide) -> None:
         p.alignment = PP_ALIGN.CENTER
         cur_x += w
     cards = [
-        ("ACTUAL · ELEGIDO", COLORS["green"], COLORS["zone_pod"], "Blue/Green + Multi-zona", "Redirección gradual de tráfico en balanceador; reversa completa en < 15 min si falla una métrica SLO."),
+        ("ACTUAL (ELEGIDO)", COLORS["green"], COLORS["zone_pod"], "Blue/Green + Multi-zona", "Redirección gradual de tráfico en balanceador. Reversa completa en < 15 min si falla una métrica SLO."),
         ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], "Corte Big-Bang en ventana nocturna", "Mayor riesgo de indisponibilidad prolongada si aparecen incompatibilidades en producción."),
         ("MEJORA FUTURA", COLORS["blue"], COLORS["zone_group"], "Activo-Activo Multi-Región", "Activable en evolución posterior si el negocio exige RPO < 5 s ante caída regional completa."),
     ]
     for idx, (st, accent, fill, title, desc) in enumerate(cards):
         x = 0.6 + idx * 4.12
         add_card(slide, x, 4.18, 3.88, 2.40, fill_color=COLORS["white"], border_color=COLORS["border"])
-        b = add_card(slide, x + 0.20, 4.36, 2.15, 0.30, fill_color=fill, border_color=accent)
+        b = add_card(slide, x + 0.20, 4.36, 2.25, 0.30, fill_color=fill, border_color=accent)
         b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
         bp = b.text_frame.paragraphs[0]
         bp.text = st
@@ -1072,25 +1156,25 @@ def build_r3_migration_rollback(slide, index_slide, glossary_slide) -> None:
         bp.alignment = PP_ALIGN.CENTER
         add_textbox(slide, x + 0.20, 4.82, 3.48, 0.42, title, 14, True, COLORS["dark"])
         add_textbox(slide, x + 0.20, 5.30, 3.48, 1.05, desc, 12, False, COLORS["gray_text"])
-    add_footer(slide, "R3", section_ctx="Anexo Técnico · Migración y Rollback")
+    add_footer(slide, "R3", section_ctx="Anexo Técnico | Migración y Rollback")
     set_notes(slide, "RESPALDO R3: Explicar estrategia de doble escritura temporal o CDC durante la ventana de transición antes de apagar el origen.")
 
 
 def build_r4_compute_alternatives(slide, index_slide, glossary_slide, catalog: dict) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R4: Cloud Run y GKE superan a máquinas virtuales dedicadas en agilidad operativa", nav_label="RESPALDO R4 · ALTERNATIVAS DE CÓMPUTO")
+    add_header(slide, "R4: Cloud Run y GKE superan a máquinas virtuales dedicadas en agilidad operativa", nav_label="RESPALDO R4 | ALTERNATIVAS DE CÓMPUTO")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     add_card(slide, 0.6, 1.28, 12.13, 0.62, fill_color=COLORS["surface"], border_color=COLORS["border"])
     add_textbox(slide, 0.85, 1.38, 11.65, 0.42, "Criterio decisivo: menor esfuerzo de administración de sistema operativo manteniendo portabilidad estándar de contenedores.", 13, True, COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
     options = [
-        ("ELEGIDO · APIs y Eventos", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "cloud-run"), "Cloud Run", "• Escala a cero sin tráfico.\n• Despliegue directo desde contenedor OCI.\n• Sin clústeres ni nodos por parchar."),
-        ("ELEGIDO · Cargas Núcleo", COLORS["blue"], COLORS["zone_group"], icon_png(catalog, "core", "gke"), "GKE Autopilot", "• Orquestación Kubernetes administrada por Google.\n• Afinidad avanzada de red y volúmenes.\n• Portabilidad multi-nube real."),
-        ("DESCARTADO · Uso Base", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "core", "compute-engine"), "Compute Engine (VMs)", "• Exige parcheo de SO y manejo de discos.\n• Sobrecarga fija en horarios valle.\n• Solo reservado para software legado incompatible."),
+        ("ELEGIDO | APIs y Eventos", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "cloud-run"), "Cloud Run", ["Escala a cero sin tráfico.", "Despliegue directo desde contenedor OCI.", "Sin clústeres ni nodos por parchar."]),
+        ("ELEGIDO | Cargas Núcleo", COLORS["blue"], COLORS["zone_group"], icon_png(catalog, "core", "gke"), "GKE Autopilot", ["Orquestación Kubernetes administrada por Google.", "Afinidad avanzada de red y volúmenes.", "Portabilidad multi-nube real."]),
+        ("DESCARTADO | Uso Base", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "core", "compute-engine"), "Compute Engine (VMs)", ["Exige parcheo de SO y manejo de discos.", "Sobrecarga fija en horarios valle.", "Solo reservado para software legado incompatible."]),
     ]
     for idx, (badge_txt, accent, fill, icon_p, title, bullets) in enumerate(options):
         x = 0.6 + idx * 4.12
         add_card(slide, x, 2.08, 3.88, 4.48, fill_color=COLORS["white"], border_color=accent if idx < 2 else COLORS["border"])
-        b = add_card(slide, x + 0.22, 2.28, 2.45, 0.30, fill_color=fill, border_color=accent)
+        b = add_card(slide, x + 0.22, 2.28, 2.55, 0.30, fill_color=fill, border_color=accent)
         b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
         bp = b.text_frame.paragraphs[0]
         bp.text = badge_txt
@@ -1101,20 +1185,20 @@ def build_r4_compute_alternatives(slide, index_slide, glossary_slide, catalog: d
         bp.alignment = PP_ALIGN.CENTER
         slide.shapes.add_picture(str(icon_p), Inches(x + 0.24), Inches(2.78), width=Inches(0.68))
         add_textbox(slide, x + 1.06, 2.90, 2.60, 0.44, title, 17, True, COLORS["dark"])
-        add_textbox(slide, x + 0.24, 3.68, 3.40, 2.60, bullets, 13, False, COLORS["gray_text"])
-    add_footer(slide, "R4", section_ctx="Anexo Técnico · Alternativas de Cómputo")
-    set_notes(slide, "RESPALDO R4: Comparativa enfocada Cloud Run + GKE vs. Compute Engine IaaS puro.")
+        add_paragraphs(slide, x + 0.24, 3.68, 3.40, 2.60, bullets, font_size=13, bold=False, color=COLORS["gray_text"], space_after_pt=8)
+    add_footer(slide, "R4", section_ctx="Anexo Técnico | Alternativas de Cómputo")
+    set_notes(slide, "RESPALDO R4: Comparativa enfocada Cloud Run + GKE vs. Compute Engine IaaS puro. Postura recomendada: usar VMs únicamente para software heredado sin contenedor.")
 
 
 def build_r5_data_alternatives(slide, index_slide, glossary_slide, catalog: dict) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R5: BigQuery gestionado elimina mantenimiento de clústeres frente a bodegas en VMs", nav_label="RESPALDO R5 · ALTERNATIVAS DE DATOS")
+    add_header(slide, "R5: BigQuery gestionado elimina mantenimiento de clústeres frente a bodegas en VMs", nav_label="RESPALDO R5 | ALTERNATIVAS DE DATOS")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     cards = [
-        ("ELEGIDO", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "bigquery"), "BigQuery + Cloud Storage (Serverless)", "• Separa cómputo y almacenamiento sin aprovisionar nodos.\n• Particionamiento y clustering controlan el costo por consulta.\n• Integración directa con analítica e IA en Vertex AI."),
-        ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "category", "databases"), "Bodega analítica autoadministrada en VMs", "• Costo fijo 24/7 por discos y cómputo dimensionado al pico.\n• Requiere afinación manual de índices, vacuum y respaldos.\n• Mayor latencia en consultas concurrentes no planificadas."),
+        ("ELEGIDO", COLORS["green"], COLORS["zone_pod"], icon_png(catalog, "core", "bigquery"), "BigQuery + Cloud Storage (Serverless)", ["Separa cómputo y almacenamiento sin aprovisionar nodos.", "Particionamiento y clustering controlan el costo por consulta.", "Integración directa con analítica e IA en Vertex AI."]),
+        ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], icon_png(catalog, "category", "databases"), "Bodega analítica autoadministrada en VMs", ["Costo fijo 24/7 por discos y cómputo dimensionado al pico.", "Requiere afinación manual de índices, vacuum y respaldos.", "Mayor latencia en consultas concurrentes no planificadas."]),
     ]
-    for idx, (badge_txt, accent, fill, icon_p, title, body) in enumerate(cards):
+    for idx, (badge_txt, accent, fill, icon_p, title, body_items) in enumerate(cards):
         x = 0.6 + idx * 6.23
         add_card(slide, x, 1.38, 5.90, 3.70, fill_color=COLORS["white"], border_color=accent if idx == 0 else COLORS["border"])
         b = add_card(slide, x + 0.24, 1.58, 1.55, 0.30, fill_color=fill, border_color=accent)
@@ -1128,23 +1212,23 @@ def build_r5_data_alternatives(slide, index_slide, glossary_slide, catalog: dict
         bp.alignment = PP_ALIGN.CENTER
         slide.shapes.add_picture(str(icon_p), Inches(x + 0.24), Inches(2.08), width=Inches(0.68))
         add_textbox(slide, x + 1.08, 2.20, 4.55, 0.44, title, 16, True, COLORS["dark"])
-        add_textbox(slide, x + 0.24, 2.98, 5.42, 1.90, body, 13, False, COLORS["gray_text"])
+        add_paragraphs(slide, x + 0.24, 2.98, 5.42, 1.90, body_items, font_size=13, bold=False, color=COLORS["gray_text"], space_after_pt=8)
     add_card(slide, 0.6, 5.32, 12.13, 1.24, fill_color=COLORS["zone_group"], border_color=COLORS["blue"])
     slide.shapes.add_picture(str(icon_png(catalog, "category", "migration")), Inches(0.84), Inches(5.58), width=Inches(0.64))
     add_textbox(slide, 1.66, 5.44, 10.80, 0.34, "Estrategia para carga inicial masiva de datos históricos", 14, True, COLORS["blue"])
-    add_textbox(slide, 1.66, 5.82, 10.80, 0.58, "Storage Transfer Service automatiza transferencias por red; cuando el volumen supera la capacidad del enlace corporativo, Transfer Appliance permite envío físico cifrado.", 12.5, False, COLORS["dark"])
-    add_footer(slide, "R5", section_ctx="Anexo Técnico · Alternativas de Datos")
+    add_textbox(slide, 1.66, 5.82, 10.80, 0.58, "Storage Transfer Service automatiza transferencias por red. Cuando el volumen supera el enlace corporativo, Transfer Appliance permite envío físico cifrado.", 12.5, False, COLORS["dark"])
+    add_footer(slide, "R5", section_ctx="Anexo Técnico | Alternativas de Datos")
     set_notes(slide, "RESPALDO R5: Cubre arquitectura analítica e ingesta inicial de grandes volúmenes históricos.")
 
 
 def build_r6_portability_lockin(slide, index_slide, glossary_slide) -> None:
     set_slide_bg(slide, COLORS["white"])
-    add_header(slide, "R6: Estándares OCI y PostgreSQL acotan la dependencia de un único proveedor", nav_label="RESPALDO R6 · PORTABILIDAD Y LOCK-IN")
+    add_header(slide, "R6: Estándares OCI y PostgreSQL acotan la dependencia de un único proveedor", nav_label="RESPALDO R6 | PORTABILIDAD Y LOCK-IN")
     add_annex_header_buttons(slide, index_slide, glossary_slide)
     add_card(slide, 0.6, 1.28, 12.13, 0.64, fill_color=COLORS["surface"], border_color=COLORS["border"])
     add_textbox(slide, 0.85, 1.38, 11.65, 0.44, "Criterio decisivo: conservar portabilidad de aplicaciones, datos relacionales e infraestructura como código sin renunciar a servicios gestionados.", 13, True, COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
     rows = [
-        ("ACTUAL · ELEGIDO", COLORS["green"], COLORS["zone_pod"], "Contenedores OCI + PostgreSQL + Terraform", "Las aplicaciones corren en imágenes estándar sobre Cloud Run/GKE, los datos usan motor PostgreSQL abierto y toda la red se versiona en Terraform."),
+        ("ACTUAL (ELEGIDO)", COLORS["green"], COLORS["zone_pod"], "Contenedores OCI + PostgreSQL + Terraform", "Las aplicaciones corren en imágenes estándar sobre Cloud Run/GKE, los datos usan motor PostgreSQL abierto y toda la red se versiona en Terraform."),
         ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], "Lógica acoplada a APIs propietarias", "Reescribir reglas de negocio dentro de disparadores o bases no portables eleva el costo futuro de salida."),
         ("MEJORA FUTURA", COLORS["blue"], COLORS["zone_group"], "Despliegue híbrido o multi-nube selectivo", "Si una regulación sectorial exige respaldo externo en otra nube, los mismos contenedores e IaC permiten replicación controlada."),
     ]
@@ -1162,7 +1246,7 @@ def build_r6_portability_lockin(slide, index_slide, glossary_slide) -> None:
         bp.alignment = PP_ALIGN.CENTER
         add_textbox(slide, 3.30, y + 0.18, 9.20, 0.34, title, 15, True, COLORS["dark"])
         add_textbox(slide, 3.30, y + 0.56, 9.20, 0.64, desc, 12.5, False, COLORS["gray_text"])
-    add_footer(slide, "R6", section_ctx="Anexo Técnico · Portabilidad y Lock-in")
+    add_footer(slide, "R6", section_ctx="Anexo Técnico | Portabilidad y Lock-in")
     set_notes(slide, "RESPALDO R6: Responde objeciones de comité sobre vendor lock-in con decisiones concretas en código, contenedores y datos.")
 
 
@@ -1192,8 +1276,8 @@ def _fill_slide_18_glossary(slide, index_slide) -> None:
             y = 1.84 + t_idx * 0.80
             add_textbox(slide, x + 0.14, y, col_w - 0.28, 0.24, term, 10.5, True, accent, FONT_MONO)
             add_textbox(slide, x + 0.14, y + 0.23, col_w - 0.28, 0.52, definition, 9.5, False, COLORS["gray_text"])
-    add_footer(slide, "GLOSARIO", section_ctx="Referencia · Glosario de Términos")
-    set_notes(slide, "GLOSARIO: Usa '◂ Volver' para regresar automáticamente a la diapositiva previa en modo Presentación.")
+    add_footer(slide, "GLOSARIO", section_ctx="Referencia | Glosario de Términos")
+    set_notes(slide, 'GLOSARIO: Usa "◂ Volver" para regresar automáticamente a la diapositiva previa en modo Presentación.')
 
 
 def build_presentation(tokens: dict, catalog: dict) -> Presentation:
