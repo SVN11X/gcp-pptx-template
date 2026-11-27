@@ -105,7 +105,13 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
                 )
 
 
-def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]) -> None:
+def check_pptx(
+    path: Path,
+    expected_slides: int,
+    tokens: dict,
+    errors: list[str],
+    verify_qa_links: bool = False,
+) -> None:
     if not path.exists():
         errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
         return
@@ -155,6 +161,24 @@ def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]
                     f"({left:.2f}, {top:.2f}, {right:.2f}, {bottom:.2f})"
                 )
 
+    if verify_qa_links:
+        idx_slide = prs.slides[10]
+        qa_slide = prs.slides[11]
+        to_qa = any(
+            getattr(sh.click_action, "target_slide", None) is not None
+            and sh.click_action.target_slide.slide_id == qa_slide.slide_id
+            for sh in idx_slide.shapes
+        )
+        to_idx = any(
+            getattr(sh.click_action, "target_slide", None) is not None
+            and sh.click_action.target_slide.slide_id == idx_slide.slide_id
+            for sh in qa_slide.shapes
+        )
+        if not to_qa:
+            errors.append(f"{path.name}: falta enlace interno del indice Q&A (slide 11) al respaldo (slide 12)")
+        if not to_idx:
+            errors.append(f"{path.name}: falta boton 'Volver al indice' del respaldo (slide 12) al indice (slide 11)")
+
 
 def check_markdown_links(errors: list[str]) -> None:
     for md_file in ROOT.rglob("*.md"):
@@ -187,8 +211,8 @@ def main() -> int:
     errors: list[str] = []
     tokens, catalog = check_json_files(errors)
     check_assets(catalog, errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 10, tokens, errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors, verify_qa_links=False)
     check_markdown_links(errors)
     check_junk_files(errors)
 

@@ -1,12 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PresentacionGoogleCloud2026",
-  "description": "Esquema estructurado de 8 diapositivas alineado con plantilla-gcp-copilot.pptx y el sistema de iconos 2026.",
+  "description": "Esquema estructurado alineado con la metodología Assertion-Evidence, Números Ancla (máx. 3), Cierre Circular, Notas Diccionario y Anexos Q&A.",
   "type": "object",
-  "required": ["titulo_presentacion", "organizacion_autora", "fecha_estimacion", "diapositivas", "creditos_incluidos"],
+  "required": ["titulo_presentacion", "organizacion_autora", "tesis_central", "fecha_estimacion", "diapositivas", "creditos_incluidos"],
   "properties": {
-    "titulo_presentacion": {"type": "string", "description": "Título principal de máximo 8 palabras."},
+    "titulo_presentacion": {"type": "string", "description": "Título principal orientado a resultado (máximo 8 palabras)."},
     "organizacion_autora": {"type": "string", "description": "Nombre de tu organización (aparece primero en co-branding)."},
+    "tesis_central": {"type": "string", "description": "Pregunta o tesis central enunciada en el primer tercio y respondida directamente en el cierre."},
     "fecha_estimacion": {"type": "string", "description": "Fecha de estimación para FinOps (ej. Noviembre 2026)."},
     "creditos_incluidos": {"type": "boolean", "const": true},
     "diapositivas": {
@@ -24,30 +25,50 @@
         },
         "resumen_ejecutivo": {
           "type": "object",
-          "required": ["objetivo", "impacto", "metricas"],
+          "required": ["titular_hallazgo", "tesis_central", "objetivo", "impacto", "metricas", "notas_diccionario"],
           "properties": {
+            "titular_hallazgo": {"type": "string", "description": "Titular Assertion-Evidence que declara el beneficio principal."},
+            "tesis_central": {"type": "string"},
             "objetivo": {"type": "string"},
             "impacto": {"type": "string"},
             "metricas": {
               "type": "array",
-              "minItems": 3,
+              "minItems": 1,
               "maxItems": 3,
               "items": {
                 "type": "object",
-                "required": ["valor", "etiqueta", "color_hex"],
+                "required": ["valor", "etiqueta", "referencia_comparativa", "veredicto", "color_hex"],
                 "properties": {
                   "valor": {"type": "string"},
                   "etiqueta": {"type": "string"},
+                  "referencia_comparativa": {"type": "string", "description": "Antes vs. Después o Meta vs. Real."},
+                  "veredicto": {"type": "string"},
                   "color_hex": {"type": "string", "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]}
                 }
               }
+            },
+            "notas_diccionario": {"type": "string"}
+          }
+        },
+        "mapa_mental": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["numero", "titulo_corto", "subtitulo_cotidiano"],
+            "properties": {
+              "numero": {"type": "integer"},
+              "titulo_corto": {"type": "string"},
+              "subtitulo_cotidiano": {"type": "string"}
             }
           }
         },
         "arquitectura": {
           "type": "object",
-          "required": ["servicios_2026", "puntos_flujo"],
+          "required": ["titular_hallazgo", "servicios_2026", "puntos_flujo", "micro_justificacion", "glosario_siglas", "notas_diccionario"],
           "properties": {
+            "titular_hallazgo": {"type": "string"},
             "servicios_2026": {
               "type": "array",
               "items": {
@@ -55,77 +76,152 @@
                 "required": ["servicio", "icon_type", "icon_id", "zona"],
                 "properties": {
                   "servicio": {"type": "string"},
-                  "icon_type": {"type": "string", "enum": ["core", "category"]},
+                  "icon_type": {"type": "string", "enum": ["core", "category", "material_symbol"]},
                   "icon_id": {"type": "string"},
                   "zona": {"type": "string"}
                 }
               }
             },
-            "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}}
+            "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+            "micro_justificacion": {"type": "string", "description": "Franja de una línea: ¿Por qué elegimos esta opción?"},
+            "glosario_siglas": {"type": "array", "items": {"type": "string"}},
+            "notas_diccionario": {"type": "string"}
           }
         },
         "comparativa": {
-          "type": "array",
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "required": ["criterio", "actual", "gcp"],
-            "properties": {
-              "criterio": {"type": "string"},
-              "actual": {"type": "string"},
-              "gcp": {"type": "string"}
-            }
+          "type": "object",
+          "required": ["titular_hallazgo", "filas", "notas_diccionario"],
+          "properties": {
+            "titular_hallazgo": {"type": "string"},
+            "filas": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["criterio", "actual", "gcp", "veredicto"],
+                "properties": {
+                  "criterio": {"type": "string"},
+                  "actual": {"type": "string"},
+                  "gcp": {"type": "string"},
+                  "veredicto": {"type": "string"}
+                }
+              }
+            },
+            "notas_diccionario": {"type": "string"}
           }
         },
         "seguridad": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "required": ["pilar", "vinetas"],
-            "properties": {
-              "pilar": {"type": "string"},
-              "vinetas": {"type": "array", "maxItems": 4, "items": {"type": "string"}}
-            }
+          "type": "object",
+          "required": ["titular_hallazgo", "bloques", "glosario_siglas", "notas_diccionario"],
+          "properties": {
+            "titular_hallazgo": {"type": "string"},
+            "bloques": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["pilar", "vinetas"],
+                "properties": {
+                  "pilar": {"type": "string"},
+                  "vinetas": {"type": "array", "maxItems": 4, "items": {"type": "string"}}
+                }
+              }
+            },
+            "glosario_siglas": {"type": "array", "items": {"type": "string"}},
+            "notas_diccionario": {"type": "string"}
           }
         },
         "finops": {
           "type": "object",
-          "required": ["tipo_grafico", "categorias", "costo_actual", "costo_gcp", "fecha"],
+          "required": ["titular_hallazgo", "tipo_grafico", "categorias", "costo_actual", "costo_gcp", "micro_justificacion", "fecha", "notas_diccionario"],
           "properties": {
+            "titular_hallazgo": {"type": "string"},
             "tipo_grafico": {"type": "string", "enum": ["barras", "tabla"]},
             "categorias": {"type": "array", "items": {"type": "string"}},
             "costo_actual": {"type": "array", "items": {"type": "number"}},
             "costo_gcp": {"type": "array", "items": {"type": "number"}},
-            "fecha": {"type": "string"}
+            "micro_justificacion": {"type": "string"},
+            "fecha": {"type": "string"},
+            "notas_diccionario": {"type": "string", "description": "Supuestos finos, SKUs, regiones y enlaces de Pricing Calculator."}
           }
         },
         "hoja_de_ruta": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "required": ["fase", "horizonte", "entregable"],
-            "properties": {
-              "fase": {"type": "string"},
-              "horizonte": {"type": "string"},
-              "entregable": {"type": "string"}
+          "type": "object",
+          "required": ["titular_hallazgo", "fases", "notas_diccionario"],
+          "properties": {
+            "titular_hallazgo": {"type": "string"},
+            "fases": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["fase", "horizonte", "entregable"],
+                "properties": {
+                  "fase": {"type": "string"},
+                  "horizonte": {"type": "string"},
+                  "entregable": {"type": "string"}
+                }
+              }
+            },
+            "notas_diccionario": {"type": "string"}
+          }
+        },
+        "alcance_y_objeciones": {
+          "type": "object",
+          "required": ["titular_hallazgo", "etapas", "objeciones"],
+          "properties": {
+            "titular_hallazgo": {"type": "string"},
+            "etapas": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
+            "objeciones": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["pregunta_probable", "respuesta_directa"],
+                "properties": {
+                  "pregunta_probable": {"type": "string"},
+                  "respuesta_directa": {"type": "string"}
+                }
+              }
             }
           }
         },
         "proximos_pasos": {
+          "type": "object",
+          "required": ["titular_hallazgo", "cierre_circular", "acciones"],
+          "properties": {
+            "titular_hallazgo": {"type": "string"},
+            "cierre_circular": {"type": "string", "description": "Respuesta directa a la tesis central respaldada por la evidencia."},
+            "acciones": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["accion", "responsable", "fecha_objetivo"],
+                "properties": {
+                  "accion": {"type": "string"},
+                  "responsable": {"type": "string"},
+                  "fecha_objetivo": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "anexo_qa": {
           "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
           "items": {
             "type": "object",
-            "required": ["accion", "responsable", "fecha_objetivo"],
+            "required": ["categoria", "pregunta", "veredicto", "estado", "criterio_decision"],
             "properties": {
-              "accion": {"type": "string"},
-              "responsable": {"type": "string"},
-              "fecha_objetivo": {"type": "string"}
+              "categoria": {"type": "string"},
+              "pregunta": {"type": "string"},
+              "veredicto": {"type": "string"},
+              "estado": {"type": "string", "enum": ["Actual", "Descartado", "Mejora futura"]},
+              "criterio_decision": {"type": "string"}
             }
           }
         }

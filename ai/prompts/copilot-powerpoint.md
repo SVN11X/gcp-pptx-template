@@ -11,8 +11,8 @@
 ## Prompt 1: Crear presentación completa de arquitectura GCP
 
 > Crea una presentación de 8 diapositivas usando nuestro **Kit de marcas de Google Cloud 2026** para proponer a **[Nombre del Cliente]** una arquitectura de **[caso de uso: ej. plataforma de datos en tiempo real con Pub/Sub, Dataflow y BigQuery]**.  
-> Respeta las instrucciones de *Note steering* de cada diapositiva, mantén los nombres oficiales de servicios en inglés, usa gráficos de barras para FinOps (nunca circulares ni 3D) e incluye al cierre los créditos oficiales (`cloud.google.com/icons` y `Material Symbols`).
+> Redacta todos los titulares como hallazgos concretos (*Assertion-Evidence*, nunca títulos genéricos como "Arquitectura" o "Costos"), formula una pregunta/tesis central en la lámina 2 y respóndela en el cierre, limita cada lámina a máximo 3 cifras clave con comparativa (*Antes vs. Después*) y envía supuestos o tablas extensas únicamente a las Notas del orador. Mantén gráficos de barras para FinOps e incluye créditos oficiales al cierre (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
 
 ## Prompt 2: Agregar diapositiva técnica de seguridad
 
-> Agrega una diapositiva siguiendo el formato de **Seguridad y Gobernanza** (4 bloques: Identidad/IAM, Red/VPC, Cifrado/KMS y Observabilidad) con viñetas de máximo 12 palabras en voz activa y sin signos de exclamación.
+> Agrega una diapositiva siguiendo el formato de **Seguridad y Gobernanza** (4 bloques: Identidad/IAM, Red/VPC, Cifrado/KMS y Observabilidad) con un titular que declare el beneficio principal, viñetas de máximo 12 palabras en voz activa, una franja discreta de glosario de siglas al pie y sin signos de exclamación.

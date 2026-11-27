@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "brand_kit_name": "Google Cloud Ecosystem 2026 (Comunitario)",
   "language": "es",
   "disclaimer": "Plantilla comunitaria independiente. Coloca siempre tu marca primero; no impliques respaldo oficial ni modifiques logotipos de Google Cloud.",
@@ -48,57 +48,69 @@
     "No alteres proporciones, no cambies colores, no apliques sombras paralelas y no uses el icono de la nube (Super Cloud) de forma aislada como reemplazo del logotipo completo."
   ],
   "voice_rules": {
-    "source": "Google Developer Documentation Style Guide",
+    "source": "Google Developer Documentation Style Guide + Assertion-Evidence",
     "personality": "Directa, conversacional pero profesional, útil, precisa y orientada a resolver problemas reales.",
     "avoid": [
+      "Titulares genéricos ('Arquitectura', 'Análisis', 'Costos', 'Resultados')",
       "Palabras vacías de marketing (seamless, revolucionario, game-changer)",
       "Jerga innecesaria y metáforas culturales",
       "Signos de exclamación",
       "Frases condescendientes como 'es muy fácil' o 'simplemente haz clic'",
-      "Repetir 'por favor' en instrucciones técnicas"
+      "Repetir 'por favor' en instrucciones técnicas",
+      "Tablas densas o bloques de parámetros crudos amontonados en la lámina"
     ],
     "official_hierarchy": ["Organización", "Carpeta", "Proyecto", "Región", "Zona", "VPC"]
+  },
+  "narrative_rules": {
+    "five_second_rule": "Cada lámina debe decodificarse visualmente en menos de 5 segundos con alto espacio en blanco.",
+    "assertion_evidence_titles": "Todo titular declara una conclusión o beneficio accionable; leer solo los titulares cuenta el 100% del argumento.",
+    "max_anchor_numbers_per_slide": 3,
+    "data_to_impact": "Emparejar siempre cada cifra con su referencia comparativa (Antes vs. Después / Meta vs. Real) y un veredicto claro.",
+    "stage_vs_dictionary": "Lo visible va al escenario (lámina); SKUs, supuestos, fórmulas y tablas extensas van únicamente a Notas del orador.",
+    "circular_closing": "Enunciar una pregunta o tesis central en el primer tercio y responderla directamente en la lámina de cierre.",
+    "micro_aids": ["Micro-justificación: ¿Por qué elegimos esta opción?", "Glosario discreto de siglas al pie"],
+    "qa_appendix_rules": ["Índice temático con navegación directa", "Botón fijo 'Volver al índice' en cada respaldo", "Tarjetas Ejecutivas autocontenidas"]
   },
   "note_steering": [
     {
       "slide": 1,
       "title": "Portada",
-      "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. No alterar logotipos ni proporciones. Título de máximo 8 palabras con el nombre de la solución en Google Cloud."
+      "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. Tu logotipo primero, sin alterar proporciones. Título de máximo 8 palabras orientado al resultado en Google Cloud."
     },
     {
       "slide": 2,
-      "title": "Resumen ejecutivo",
-      "instruction": "Mostrar el objetivo de negocio, el impacto esperado y 3 métricas clave (costo, latencia o escalabilidad). Mantener el texto mínimo y sin jerga innecesaria."
+      "title": "Gancho inmediato y Tesis central",
+      "instruction": "Titular Assertion-Evidence. Mostrar impacto antes que teoría, recuadro con la Pregunta/Tesis central y máximo 3 números ancla comparados (Antes vs. Después / Meta vs. Real). Guardar parámetros detallados en el Diccionario de notas del orador."
     },
     {
       "slide": 3,
       "title": "Arquitectura de referencia",
-      "instruction": "Dejar el bloque central despejado para el diagrama de arquitectura con iconos oficiales de Google Cloud. Incluir máximo 3 puntos breves a la derecha explicando el flujo de datos de izquierda a derecha."
+      "instruction": "Titular como conclusión. Flujo izquierda a derecha con iconos 2026 (nunca legacy) dentro de zonas GCP, máximo 3 puntos breves a la derecha, micro-justificación de por qué se eligieron los servicios y glosario discreto de siglas (VPC, GKE, LB)."
     },
     {
       "slide": 4,
       "title": "Comparativa (Actual vs. GCP)",
-      "instruction": "Usar una estructura de 2 columnas comparando la situación actual frente a la arquitectura propuesta en Google Cloud. Máximo 4 filas concisas."
+      "instruction": "Titular como conclusión. Estructura de 2 columnas con máximo 4 filas concisas aplicando Dato -> Significado -> Impacto y veredicto claro por fila."
     },
     {
       "slide": 5,
       "title": "Seguridad y Gobernanza",
-      "instruction": "Organizar en 3 o 4 bloques (Identidad/IAM, Red/VPC, Cifrado/KMS, Observabilidad). Mantener viñetas de máximo 12 palabras."
+      "instruction": "Titular como conclusión. Organizar en 3 o 4 bloques (Identidad/IAM, Red/VPC, Cifrado/KMS, Observabilidad) con viñetas de máximo 12 palabras y franja discreta de glosario de siglas al pie."
     },
     {
       "slide": 6,
       "title": "Costos y FinOps",
-      "instruction": "Usar siempre un gráfico de barras o tabla limpia, nunca gráficos circulares ni 3D. Resaltar el costo principal en #4285F4 y el ahorro en #34A853. Incluir fecha de estimación al pie."
+      "instruction": "Titular declarando ahorro y retorno. Usar gráfico de barras o tabla limpia, nunca circulares ni 3D. Costo en #4285F4 y ahorro en #34A853. Incluir fecha y micro-justificación FinOps al pie; dejar supuestos de SKUs y regiones en Notas del orador."
     },
     {
       "slide": 7,
       "title": "Hoja de ruta de implementación",
-      "instruction": "Presentar 3 a 4 fases secuenciales (Descubrimiento, Piloto, Migración, Operación) de izquierda a derecha con entregables concretos."
+      "instruction": "Titular como conclusión. Stepper horizontal con 3 o 4 fases secuenciales (Descubrimiento, Piloto, Migración, Operación) de izquierda a derecha y entregables concretos sin sobrecargar texto."
     },
     {
       "slide": 8,
-      "title": "Próximos pasos / Cierre",
-      "instruction": "Incluir siempre al final. Listar 3 decisiones o pasos inmediatos con responsable y fecha objetivo."
+      "title": "Cierre circular y Próximos pasos",
+      "instruction": "Incluir siempre al final. Responder directamente la Tesis central de la lámina 2 (cierre circular) y listar 3 decisiones inmediatas con responsable y fecha objetivo más créditos oficiales."
     }
   ]
 }

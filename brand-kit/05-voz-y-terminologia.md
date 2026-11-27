@@ -6,9 +6,11 @@ Basado directamente en la **Google Developer Documentation Style Guide** ([devel
 
 > **Personalidad de marca:** Directa, conversacional pero profesional, útil, precisa y orientada a resolver problemas reales.
 >
-> **Reglas de redacción:**
-> - Priorizar claridad y utilidad sobre la formalidad excesiva; evitar lenguaje burocrático o demasiado informal.
-> - Escribir en voz activa, segunda persona cuando corresponda y frases concisas aptas para lectores con poco tiempo.
+> **Reglas de redacción y carga cognitiva (*Assertion-Evidence*):**
+> - Priorizar claridad e impacto antes que teoría: el lector debe captar el valor en menos de 5 segundos.
+> - **Titulares como hallazgos:** Prohibido titular con etiquetas genéricas (*"Resultados"*, *"Arquitectura"*, *"Costos"*). Cada titular declara la conclusión principal.
+> - **Presupuesto de cifras:** Máximo 1 a 3 números ancla por lámina, traducidos a escala humana con comparativa (*Antes vs. Después*) y veredicto. Parámetros crudos van a Notas del orador.
+> - Escribir en voz activa, segunda persona cuando corresponda y frases concisas aptas para audiencias mixtas (con glosario discreto si hay siglas).
 > - **Evitar siempre:** Palabras vacías de marketing (*buzzwords* como "sin fricciones", "revolucionario", "disruptivo"), jerga innecesaria, metáforas culturales, signos de exclamación y frases condescendientes como *"es muy fácil"* o *"simplemente haz clic"*.
 > - Ser directo en instrucciones y pasos (evitar repetir *"por favor"* en cada viñeta técnica).
 >

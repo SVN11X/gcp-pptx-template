@@ -56,7 +56,17 @@ Las siguientes tres fotografías fueron proporcionadas por el propietario del re
 
 ---
 
-## 5. Código y plantillas del repositorio
+## 5. Marcos de comunicación ejecutiva y narrativa visual
+
+La metodología pedagógica documentada en [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) adapta principios consolidados de comunicación técnica y ejecutiva:
+
+- **The Pyramid Principle** — Barbara Minto (estructura deductiva y titulares orientados a conclusión).
+- **Assertion-Evidence Approach** — Michael Alley, Penn State University (titulares como hallazgos respaldados por evidencia visual).
+- **Making Numbers Count** — Chip Heath y Karla Starr (traducción de métricas técnicas a escala humana comprensible).
+
+---
+
+## 6. Código y plantillas del repositorio
 
 - Los scripts Python (`scripts/`), esquemas JSON (`ai/`, `brand-kit/brand-tokens.json`), prompts y documentación original de este repositorio se distribuyen bajo la licencia [MIT](LICENSE).
 - Si utilizas este repositorio como base en tu organización, conserva `CREDITS.md` y el bloque de atribución en la diapositiva final de créditos o en las notas de tu presentación.

@@ -10,8 +10,8 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 
 ### 1. Si eres usuario de PowerPoint (uso humano directo)
 1. Instala las fuentes `Roboto` y `Roboto Mono` siguiendo [`assets/fonts/README.md`](assets/fonts/README.md).
-2. Abre [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (10 diapositivas: 8 estructurales + hoja de recursos editables con zonas e iconos 2026 + portada oscura alternativa y créditos).
-3. Consulta [`docs/guia-usuario.md`](docs/guia-usuario.md) y [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) para elegir siempre los iconos 2026 correctos.
+2. Abre [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (14 diapositivas: 8 base con titulares *Assertion-Evidence* y cierre circular + mapa mental, alcance/objeciones, anexo Q&A interactivo, kit de diagramación y portada oscura con créditos).
+3. Consulta [`docs/guia-usuario.md`](docs/guia-usuario.md), [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) y [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md).
 
 ### 2. Si configuras Microsoft Copilot Brand Kit
 1. Exporta a PDF [`brand-kit/manual-de-marca-gcp.html`](brand-kit/manual-de-marca-gcp.html) desde tu navegador (*Brand Guidelines PDF*).
@@ -19,7 +19,7 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 3. Carga los tokens, logotipos, voz y el paquete curado de [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos) siguiendo [`brand-kit/README.md`](brand-kit/README.md).
 
 ### 3. Si trabajas con Gemini, Claude o agentes de IA
-1. Usa [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md) como prompt de sistema junto con [`assets/icons/catalog.json`](assets/icons/catalog.json) y [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
+1. Usa [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (flujo guiado en 4 fases) o [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md) junto con [`assets/icons/catalog.json`](assets/icons/catalog.json), [`assets/icons/material-symbols/catalog.json`](assets/icons/material-symbols/catalog.json) y [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
 2. Revisa las guías específicas en [`ai/prompts/gemini.md`](ai/prompts/gemini.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json).
 
 ---

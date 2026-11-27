@@ -60,26 +60,28 @@
 
 ---
 
-## 6. Voz de marca y terminología
+## 6. Voz de marca, narrativa ejecutiva y terminología
 
-Basada en la *Google Developer Documentation Style Guide*:
-- Directa, profesional, precisa y sin relleno comercial.
-- Voz activa, viñetas breves (máximo 12 palabras en bloques densos).
-- Evita signos de exclamación, frases condescendientes (*"es muy fácil"*) y repeticiones de *"por favor"*.
-- Conserva sin traducir los nombres oficiales de productos (**Google Cloud**, **BigQuery**, **Cloud Run**, **GKE**, **Vertex AI**) y respeta la jerarquía **Organización -> Carpeta -> Proyecto -> Región -> Zona -> VPC**.
+Basada en la *Google Developer Documentation Style Guide* y en principios de comunicación ejecutiva (*Assertion-Evidence* y *Making Numbers Count*):
+- **Regla de los 5 segundos:** Espacio en blanco amplio; cualquier perfil debe captar el valor leyendo solo el titular y el visual principal.
+- **Titulares como hallazgos:** Prohibido usar encabezados genéricos (*"Resultados"*, *"Arquitectura"*, *"Costos"*). Cada titular expresa la conclusión principal.
+- **Presupuesto de cifras (máximo 1 a 3 números ancla):** Traduce números a escala humana con comparativa (*Antes vs. Después*) y veredicto (*Dato -> Significado -> Impacto*).
+- **Escenario vs. Diccionario:** Todo parámetro crudo, SKU o cálculo detallado va a **Notas del orador**; añade micro-franjas discretas para siglas y *"¿Por qué elegimos esta opción?"*.
+- **Voz:** Directa, voz activa, sin signos de exclamación, sin muletillas comerciales ni frases condescendientes. Conserva nombres oficiales en inglés (**Google Cloud**, **BigQuery**, **Cloud Run**, **GKE**, **Vertex AI**) y la jerarquía **Organización -> Carpeta -> Proyecto -> Región -> Zona -> VPC**.
 
 ---
 
-## 7. Estructura estándar de 8 diapositivas (*Note steering*)
+## 7. Estructura base (8 láminas Copilot + módulos ampliados)
 
-1. **Portada:** Fondo `#FFFFFF` o `#1F1F1F`, título <= 8 palabras, co-branding correcto.
-2. **Resumen ejecutivo:** Objetivo de negocio, impacto esperado y 3 métricas clave.
-3. **Arquitectura de referencia:** Diagrama central izquierda a derecha + 3 puntos breves a la derecha.
-4. **Comparativa (Actual vs. GCP):** Tabla o tarjetas en 2 columnas, máximo 4 filas concisas.
-5. **Seguridad y Gobernanza:** 3 o 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras.
-6. **Costos y FinOps:** Gráfico de barras o tabla limpia (nunca pie/3D), costo en `#4285F4`, ahorro en `#34A853`, fecha al pie.
-7. **Hoja de ruta de implementación:** 3 o 4 fases secuenciales (`Descubrimiento -> Piloto -> Migración -> Operación`).
-8. **Próximos pasos / Cierre:** 3 decisiones o acciones inmediatas con responsable y fecha objetivo.
+1. **Portada:** Fondo `#FFFFFF` o `#1F1F1F`, título <= 8 palabras orientado a resultado, co-branding correcto.
+2. **Gancho inmediato y Tesis central:** Impacto visible antes que teoría, pregunta/tesis central destacada y máximo 3 números ancla comparados.
+3. **Arquitectura de referencia:** Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y glosario de siglas.
+4. **Comparativa (Actual vs. GCP):** Titular conclusión + 2 columnas (4 filas) con veredicto claro.
+5. **Seguridad y Gobernanza:** Titular conclusión + 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras + glosario.
+6. **Costos y FinOps:** Titular de ahorro/retorno + gráfico de barras o tabla (nunca pie/3D), costo `#4285F4`, ahorro `#34A853`, supuestos finos en notas.
+7. **Hoja de ruta de implementación:** Titular conclusión + stepper horizontal (`Descubrimiento -> Piloto -> Migración -> Operación`).
+8. **Cierre circular y Próximos pasos:** Respuesta directa a la Tesis central + 3 decisiones con responsable, fecha objetivo y créditos.
+9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** Mapa mental en lenguaje humano, Honestidad estratégica (alcance + 2 objeciones anticipadas) e Índice/Tarjetas de respaldo Q&A con botón fijo *"Volver al índice"*.
 
 ---
 

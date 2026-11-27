@@ -2,9 +2,9 @@
 
 ## Opción A: Claude Projects
 
-1. Crea un Proyecto en Claude e inserta [`ai/instrucciones-sistema.md`](../instrucciones-sistema.md) en *Project Instructions*.
-2. Añade al conocimiento del proyecto [`assets/icons/catalog.json`](../../assets/icons/catalog.json) y [`brand-kit/brand-tokens.json`](../../brand-kit/brand-tokens.json).
+1. Crea un Proyecto en Claude e inserta [`ai/prompt-arquitecto-narrativo.md`](../prompt-arquitecto-narrativo.md) o [`ai/instrucciones-sistema.md`](../instrucciones-sistema.md) en *Project Instructions*.
+2. Añade al conocimiento del proyecto [`assets/icons/catalog.json`](../../assets/icons/catalog.json), [`assets/icons/material-symbols/catalog.json`](../../assets/icons/material-symbols/catalog.json) y [`brand-kit/brand-tokens.json`](../../brand-kit/brand-tokens.json).
 
-## Opción B: Generar un `.pptx` personalizado con Claude Code o scripts
+## Opción B: Diseñar en 4 fases y generar `.pptx` con Claude Code
 
-> Usando [`scripts/build_template.py`](../../scripts/build_template.py) y [`assets/icons/catalog.json`](../../assets/icons/catalog.json) como base, genera una nueva presentación sobre **[caso de uso en Google Cloud]** aplicando exactamente los 12 colores de [`brand-kit/brand-tokens.json`](../../brand-kit/brand-tokens.json), iconos 2026 reales en PNG y notas del orador (*Note steering*). Al finalizar, valida el archivo generado con `python scripts/validate_repo.py`.
+> Empieza por la FASE 1 y FASE 2 definidas en [`ai/prompt-arquitecto-narrativo.md`](../prompt-arquitecto-narrativo.md) para una presentación sobre **[caso de uso en Google Cloud]**. Una vez apruebe la tabla de guion, genera el `.pptx` extendiendo [`scripts/build_template.py`](../../scripts/build_template.py) con iconos 2026, titulares Assertion-Evidence, anexos Q&A interactivos y notas del orador (Diccionario). Valida al final con `python scripts/validate_repo.py`.

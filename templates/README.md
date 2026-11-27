@@ -4,8 +4,8 @@ Esta carpeta contiene las dos versiones listas para usar de la plantilla de Goog
 
 | Archivo | Diapositivas | Uso recomendado |
 | :--- | :---: | :--- |
-| [`plantilla-gcp-2026.pptx`](plantilla-gcp-2026.pptx) | 10 | **Uso humano directo en PowerPoint.** Incluye las 8 diapositivas estructurales + hoja de recursos editables (zonas oficiales e iconos 2026 para copiar/pegar) + portada oscura alternativa y créditos. |
-| [`plantilla-gcp-copilot.pptx`](plantilla-gcp-copilot.pptx) | 8 | **Carga en Microsoft Copilot Brand Kit.** Contiene exclusivamente las 8 diapositivas base con instrucciones de *Note steering* en las Notas del orador. |
+| [`plantilla-gcp-2026.pptx`](plantilla-gcp-2026.pptx) | 14 | **Uso humano directo en PowerPoint.** Incluye las 8 diapositivas base con titulares *Assertion-Evidence* y cierre circular + Mapa mental en lenguaje humano + Honestidad estratégica (alcance y 2 objeciones) + Anexo Q&A interactivo (índice y tarjeta de respaldo con botón de retorno) + kit de diagramación y portada oscura con créditos. |
+| [`plantilla-gcp-copilot.pptx`](plantilla-gcp-copilot.pptx) | 8 | **Carga en Microsoft Copilot Brand Kit.** Contiene las 8 diapositivas base con orientación multinivel, micro-glosarios y *Note steering* + Diccionario técnico en las Notas del orador. |
 
 ## Regeneración reproducible
 

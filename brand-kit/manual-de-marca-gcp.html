@@ -358,8 +358,8 @@
       <div class="zone-chip" style="background:#EFEBE9;"><strong>On-premises</strong><br><code>#EFEBE9</code></div>
     </div>
 
-    <h2>4. Voz de marca y estructura de 8 diapositivas (*Note steering*)</h2>
-    <p><strong>Voz (Google Developer Docs Style Guide):</strong> Directa, voz activa, sin signos de exclamación, sin muletillas comerciales ni frases condescendientes. Mantén nombres oficiales en inglés (<strong>Google Cloud</strong>, <strong>BigQuery</strong>, <strong>Cloud Run</strong>) y la jerarquía <strong>Organización &rarr; Carpeta &rarr; Proyecto &rarr; Región &rarr; Zona &rarr; VPC</strong>.</p>
+    <h2>4. Narrativa ejecutiva, voz y estructura (*Assertion-Evidence* + *Note steering*)</h2>
+    <p><strong>Reglas de contenido:</strong> Regla de los 5 segundos; titulares como hallazgos (prohibido "Resultados" o "Costos"); máximo <strong>3 números ancla</strong> con comparativa y veredicto; supuestos crudos únicamente en Notas del orador (*Diccionario*). Voz activa sin signos de exclamación y nombres GCP en inglés.</p>
 
     <table>
       <thead>
@@ -369,16 +369,18 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>1. Portada</td><td>Fondo <code>#FFFFFF</code> o <code>#1F1F1F</code>. Título &le; 8 palabras. Respetar co-branding.</td></tr>
-        <tr><td>2. Resumen ejecutivo</td><td>Objetivo de negocio, impacto esperado y 3 métricas clave (costo, latencia o escalabilidad).</td></tr>
-        <tr><td>3. Arquitectura</td><td>Bloque central despejado para flujo izquierda a derecha + máximo 3 puntos a la derecha.</td></tr>
-        <tr><td>4. Comparativa</td><td>Dos columnas (Actual vs. Google Cloud) con máximo 4 filas concisas.</td></tr>
-        <tr><td>5. Seguridad y Gobernanza</td><td>3 o 4 bloques (IAM, VPC, KMS, Observabilidad). Viñetas &le; 12 palabras.</td></tr>
-        <tr><td>6. Costos y FinOps</td><td>Gráfico de barras o tabla limpia (nunca pie/3D). Costo en <code>#4285F4</code>, ahorro en <code>#34A853</code>, fecha al pie.</td></tr>
-        <tr><td>7. Hoja de ruta</td><td>3 a 4 fases secuenciales (Descubrimiento, Piloto, Migración, Operación) con entregables.</td></tr>
-        <tr><td>8. Próximos pasos</td><td>3 decisiones o acciones inmediatas con responsable y fecha objetivo.</td></tr>
+        <tr><td>1. Portada</td><td>Fondo <code>#FFFFFF</code> o <code>#1F1F1F</code>. Título &le; 8 palabras orientado a resultado. Co-branding válido.</td></tr>
+        <tr><td>2. Gancho y Tesis</td><td>Impacto visible primero, recuadro de Tesis central y máximo 3 números ancla comparados.</td></tr>
+        <tr><td>3. Arquitectura</td><td>Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y glosario de siglas.</td></tr>
+        <tr><td>4. Comparativa</td><td>Titular conclusión + dos columnas (4 filas) con veredicto explícito por fila.</td></tr>
+        <tr><td>5. Seguridad y Gobernanza</td><td>Titular conclusión + 4 bloques (IAM, VPC, KMS, Observabilidad). Viñetas &le; 12 palabras + glosario.</td></tr>
+        <tr><td>6. Costos y FinOps</td><td>Titular de ahorro/retorno + barras o tabla (nunca pie/3D). Costo <code>#4285F4</code>, ahorro <code>#34A853</code>; SKUs en notas.</td></tr>
+        <tr><td>7. Hoja de ruta</td><td>Stepper horizontal en 3–4 fases (Descubrimiento, Piloto, Migración, Operación) con entregables.</td></tr>
+        <tr><td>8. Cierre circular</td><td>Respuesta directa a la Tesis central + 3 decisiones con responsable y fecha objetivo.</td></tr>
       </tbody>
     </table>
+
+    <p style="font-size:8.5pt;"><strong>Extras en <code>plantilla-gcp-2026.pptx</code>:</strong> Mapa mental en lenguaje humano, Honestidad estratégica (alcance + 2 objeciones anticipadas) y Anexo Q&amp;A interactivo con botón de retorno.</p>
 
     <h2>5. Créditos obligatorios</h2>
     <p>Iconos de productos y guía de arquitectura: Google LLC (<code>cloud.google.com/icons</code>, <code>docs.cloud.google.com/architecture</code>). Iconos complementarios: Material Symbols (<code>github.com/google/material-design-icons</code>, Apache 2.0). Fuentes: Roboto y Roboto Mono (Google Fonts). Ver lista completa en <code>CREDITS.md</code>.</p>

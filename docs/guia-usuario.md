@@ -11,8 +11,9 @@ Esta guía explica cómo usar el repositorio sin conocimientos técnicos de prog
    - Instala los archivos `.ttf` ubicados dentro de la carpeta `static/` de cada descarga de Google Fonts.
    - Si otras personas abrirán el archivo en PowerPoint Web sin fuentes instaladas, el diseño funciona con `Aptos` o `Segoe UI` como respaldo.
 2. **Elige la plantilla `.pptx` adecuada en [`templates/`](../templates/README.md):**
-   - [`plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx): Para editar manualmente. Incluye 8 diapositivas de negocio/arquitectura + 1 hoja de recursos editables (diapositiva 9 con zonas e iconos 2026 listos para copiar y pegar) + 1 portada oscura alternativa con créditos (diapositiva 10).
-   - [`plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx): Para subir directamente al **Kit de marcas de Microsoft Copilot** (solo las 8 diapositivas estructurales con *Note steering*).
+   - [`plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx): Para editar manualmente. Incluye las 8 diapositivas principales (*Assertion-Evidence* y cierre circular) + módulos de Mapa mental, Honestidad estratégica y Anexo Q&A interactivo (diapositivas 9–12) + hoja de recursos editables (diapositiva 13) + portada oscura alternativa con créditos (diapositiva 14).
+   - [`plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx): Para subir directamente al **Kit de marcas de Microsoft Copilot** (solo las 8 diapositivas base con *Note steering* y Diccionario en Notas).
+   - Revisa [`metodologia-presentaciones-ejecutivas.md`](metodologia-presentaciones-ejecutivas.md) para aprovechar el arco narrativo completo y los respaldos Q&A.
 
 ---
 
@@ -33,11 +34,11 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
 
 ## 3. Cómo editar un diagrama de arquitectura en PowerPoint
 
-1. Abre la diapositiva **9 (Kit de diagramación GCP 2026)** de `plantilla-gcp-2026.pptx`.
+1. Abre la diapositiva **13 (Kit de diagramación GCP 2026)** de `plantilla-gcp-2026.pptx`.
 2. Copia el bloque de zona oficial que necesites (por ejemplo, `Subred / VPC #EDE7F6` o `Clúster GKE #FCE4EC`) y pégalo en la diapositiva **3 (Arquitectura de referencia)**.
 3. Inserta los iconos `.png` (compatibilidad universal) o `.svg` (vectorial) manteniendo su proporción 1:1 y con su etiqueta oficial debajo.
 4. Dibuja el flujo de **izquierda a derecha** (Usuario -> Borde/Red -> Cómputo -> Datos/IA). Consulta todos los detalles visuales en [`docs/guia-diagramas-arquitectura.md`](guia-diagramas-arquitectura.md).
-5. Elimina las diapositivas 9 y 10 (o mueve los créditos a tu cierre) antes de enviar la presentación final al cliente.
+5. En presentaciones extensas, mueve la diapositiva **9 (Mapa mental)** a la posición 3 y mantén el **Anexo Q&A (11 y 12)** al final; elimina la diapositiva auxiliar **13** antes de enviar al cliente.
 
 ---
 
