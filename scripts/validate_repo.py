@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida integridad del repositorio: JSON, iconos, fotos, MCP stdio, enlaces Markdown y PPTX."""
+"""Valida integridad del repositorio: JSON, iconos, fotos, PDF, POTX, JSON->PPTX, MCP y PPTX."""
 
 from __future__ import annotations
 
@@ -7,10 +7,13 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 from lxml import etree
 from pptx import Presentation
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -21,9 +24,10 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
     tokens_path = ROOT / "brand-kit" / "brand-tokens.json"
     catalog_path = ROOT / "assets" / "icons" / "catalog.json"
     schema_path = ROOT / "ai" / "esquema-presentacion.json"
+    example_path = ROOT / "ai" / "ejemplo-presentacion.json"
     mcp_cfg_path = ROOT / "mcp" / "mcp-config.example.json"
 
-    for p in (tokens_path, catalog_path, schema_path, mcp_cfg_path):
+    for p in (tokens_path, catalog_path, schema_path, example_path, mcp_cfg_path):
         try:
             json.loads(p.read_text(encoding="utf-8"))
         except Exception as exc:
@@ -127,6 +131,25 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
                 )
 
 
+def check_pdf_and_potx(errors: list[str]) -> None:
+    pdf_path = ROOT / "brand-kit" / "manual-de-marca-gcp.pdf"
+    if not pdf_path.exists():
+        errors.append("Falta manual PDF: brand-kit/manual-de-marca-gcp.pdf")
+    else:
+        reader = PdfReader(str(pdf_path))
+        if len(reader.pages) < 2:
+            errors.append(f"manual-de-marca-gcp.pdf debia tener al menos 2 paginas, tiene {len(reader.pages)}")
+
+    potx_path = ROOT / "templates" / "plantilla-gcp-copilot.potx"
+    if not potx_path.exists():
+        errors.append("Falta plantilla nativa POTX: templates/plantilla-gcp-copilot.potx")
+    else:
+        with zipfile.ZipFile(potx_path) as zf:
+            ct = zf.read("[Content_Types].xml").decode("utf-8", errors="replace")
+            if "presentationml.template.main+xml" not in ct:
+                errors.append("plantilla-gcp-copilot.potx no contiene Content Type de plantilla .potx")
+
+
 def check_mcp_server(errors: list[str]) -> None:
     server_path = ROOT / "mcp" / "server.py"
     if not server_path.exists():
@@ -155,6 +178,12 @@ def check_mcp_server(errors: list[str]) -> None:
             "method": "tools/call",
             "params": {"name": "list_repository_images", "arguments": {"group": "collected_open_web"}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {"name": "get_example_deck_json", "arguments": {}},
+        },
     ]
     stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
     proc = subprocess.run(
@@ -171,24 +200,27 @@ def check_mcp_server(errors: list[str]) -> None:
         return
 
     lines = [l for l in proc.stdout.splitlines() if l.strip()]
-    if len(lines) != 5:
-        errors.append(f"mcp/server.py debia devolver 5 respuestas JSON-RPC, devolvio {len(lines)}")
+    if len(lines) != 6:
+        errors.append(f"mcp/server.py debia devolver 6 respuestas JSON-RPC, devolvio {len(lines)}")
         return
 
     try:
         resps = [json.loads(l) for l in lines]
         tools = [t["name"] for t in resps[1]["result"]["tools"]]
-        if len(tools) != 7:
-            errors.append(f"mcp/server.py debia exponer 7 tools, expuso {tools}")
+        if len(tools) != 8:
+            errors.append(f"mcp/server.py debia exponer 8 tools, expuso {tools}")
         bq_text = resps[2]["result"]["content"][0]["text"]
         sh_text = resps[3]["result"]["content"][0]["text"]
         img_text = resps[4]["result"]["content"][0]["text"]
+        ex_text = resps[5]["result"]["content"][0]["text"]
         if "bigquery" not in bq_text.lower():
             errors.append("mcp/server.py lookup_gcp_icon('BigQuery') no devolvio BigQuery")
         if "shield" not in sh_text.lower():
             errors.append("mcp/server.py search_material_symbols('shield') no devolvio shield")
         if "collected_open_web" not in img_text:
             errors.append("mcp/server.py list_repository_images no devolvio collected_open_web")
+        if "render_from_json.py" not in ex_text:
+            errors.append("mcp/server.py get_example_deck_json no devolvio render_from_json.py")
     except Exception as exc:
         errors.append(f"Respuesta MCP invalida: {exc}")
 
@@ -199,6 +231,7 @@ def check_pptx(
     tokens: dict,
     errors: list[str],
     verify_qa_links: bool = False,
+    qa_pair: tuple[int, int] = (10, 11),
 ) -> None:
     if not path.exists():
         errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
@@ -233,6 +266,8 @@ def check_pptx(
                 errors.append(f"{path.name}: fuente {tag} esperada 'Roboto'")
 
     for idx, slide in enumerate(prs.slides, 1):
+        if slide.shapes.title is None or not (slide.shapes.title.text or "").strip():
+            errors.append(f"{path.name} slide {idx}: falta marcador nativo TITLE con texto")
         notes = (slide.notes_slide.notes_text_frame.text or "").strip() if slide.has_notes_slide else ""
         if not notes:
             errors.append(f"{path.name} slide {idx}: notas del orador vacias")
@@ -248,8 +283,9 @@ def check_pptx(
                 )
 
     if verify_qa_links:
-        idx_slide = prs.slides[10]
-        qa_slide = prs.slides[11]
+        idx_i, card_i = qa_pair
+        idx_slide = prs.slides[idx_i]
+        qa_slide = prs.slides[card_i]
         to_qa = any(
             getattr(sh.click_action, "target_slide", None) is not None
             and sh.click_action.target_slide.slide_id == qa_slide.slide_id
@@ -261,9 +297,28 @@ def check_pptx(
             for sh in qa_slide.shapes
         )
         if not to_qa:
-            errors.append(f"{path.name}: falta enlace interno del indice Q&A (slide 11) al respaldo (slide 12)")
+            errors.append(f"{path.name}: falta enlace interno del indice Q&A (slide {idx_i+1}) al respaldo (slide {card_i+1})")
         if not to_idx:
-            errors.append(f"{path.name}: falta boton 'Volver al indice' del respaldo (slide 12) al indice (slide 11)")
+            errors.append(f"{path.name}: falta boton 'Volver al indice' del respaldo (slide {card_i+1}) al indice (slide {idx_i+1})")
+
+
+def check_json_renderer(tokens: dict, errors: list[str]) -> None:
+    renderer = ROOT / "scripts" / "render_from_json.py"
+    example = ROOT / "ai" / "ejemplo-presentacion.json"
+    with tempfile.TemporaryDirectory(prefix="render_test_") as tmp_dir:
+        out_pptx = Path(tmp_dir) / "rendered.pptx"
+        proc = subprocess.run(
+            [sys.executable, str(renderer), "--input", str(example), "--output", str(out_pptx)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=20,
+            check=False,
+        )
+        if proc.returncode != 0 or not out_pptx.exists():
+            errors.append(f"render_from_json.py fallo: {proc.stderr.strip()}")
+            return
+        check_pptx(out_pptx, 13, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))
 
 
 def check_markdown_links(errors: list[str]) -> None:
@@ -296,9 +351,11 @@ def main() -> int:
     errors: list[str] = []
     tokens, catalog = check_json_files(errors)
     check_assets(catalog, errors)
+    check_pdf_and_potx(errors)
     check_mcp_server(errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))
     check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors, verify_qa_links=False)
+    check_json_renderer(tokens, errors)
     check_markdown_links(errors)
     check_junk_files(errors)
 
@@ -308,7 +365,7 @@ def main() -> int:
             print(f" - {err}")
         return 1
 
-    print("VALIDACION EXITOSA: JSON, 567 iconos/SVG, 7 fondos/fotos, MCP stdio, enlaces Markdown y ambos PPTX verificados sin errores.")
+    print("VALIDACION EXITOSA: JSON, 567 iconos/SVG, 21 imagenes, PDF, POTX, JSON->PPTX, MCP stdio (8 tools) y enlaces verificados.")
     return 0
 
 

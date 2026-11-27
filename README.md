@@ -15,13 +15,13 @@ Repositorio dual —pensado tanto para **personas** como para **herramientas de 
 
 ### 2. Si configuras Microsoft Copilot Brand Kit
 1. Lee [`brand-kit/guia-integracion-copilot-brand-kit.md`](brand-kit/guia-integracion-copilot-brand-kit.md) (explica cómo cargar cada pieza vía SharePoint OAL o paquete de Release).
-2. Exporta a PDF [`brand-kit/manual-de-marca-gcp.html`](brand-kit/manual-de-marca-gcp.html) desde tu navegador (*Brand Guidelines PDF*).
-3. Sube [`templates/plantilla-gcp-copilot.pptx`](templates/plantilla-gcp-copilot.pptx), los tokens y el paquete [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos).
+2. Sube [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf) directamente al campo *Brand Guidelines PDF*.
+3. Sube [`templates/plantilla-gcp-copilot.pptx`](templates/plantilla-gcp-copilot.pptx) (o [`plantilla-gcp-copilot.potx`](templates/plantilla-gcp-copilot.potx)), los tokens y [`brand-kit/copilot-upload/04_Iconos/`](brand-kit/copilot-upload/04_Iconos).
 
 ### 3. Si trabajas con Gemini, Claude, ChatGPT o servidores MCP
 1. Usa [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (flujo guiado en 4 fases) o [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md) junto con [`assets/icons/catalog.json`](assets/icons/catalog.json), [`assets/icons/material-symbols/catalog.json`](assets/icons/material-symbols/catalog.json) y [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
-2. Para conectar herramientas por **MCP**, usa [`mcp/server.py`](mcp/server.py) y revisa [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md).
-3. Revisa las guías específicas en [`ai/prompts/gemini.md`](ai/prompts/gemini.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json).
+2. Compila automáticamente el JSON generado por la IA a PowerPoint real con [`scripts/render_from_json.py`](scripts/render_from_json.py) tomando [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json) como referencia.
+3. Para conectar herramientas por **MCP** (8 tools), usa [`mcp/server.py`](mcp/server.py) y revisa [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md).
 
 ---
 
@@ -78,10 +78,14 @@ gcp-pptx-template/
 # Regenerar docs/catalogo-iconos-2026.md desde assets/icons/catalog.json
 python scripts/generate_catalog_docs.py
 
-# Regenerar templates/plantilla-gcp-2026.pptx y templates/plantilla-gcp-copilot.pptx
+# Regenerar templates .pptx / .potx y exportar manual PDF
 python scripts/build_template.py
+python scripts/export_brand_manual_pdf.py
 
-# Validar integridad completa del repositorio, enlaces, JSON y archivos .pptx
+# Compilar una presentación .pptx directamente desde JSON IA
+python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/presentacion.pptx
+
+# Validar integridad completa del repositorio, enlaces, JSON, PDF, MCP y archivos .pptx
 python scripts/validate_repo.py
 ```
 

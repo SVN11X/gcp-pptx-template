@@ -15,6 +15,7 @@ MS_CATALOG_PATH = ROOT / "assets" / "icons" / "material-symbols" / "catalog.json
 MS_CODEPOINTS_PATH = ROOT / "assets" / "icons" / "material-symbols" / "material-symbols-outlined.codepoints"
 BRAND_TOKENS_PATH = ROOT / "brand-kit" / "brand-tokens.json"
 PROMPT_PATH = ROOT / "ai" / "prompt-arquitecto-narrativo.md"
+EXAMPLE_JSON_PATH = ROOT / "ai" / "ejemplo-presentacion.json"
 IMAGES_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
 FETCH_SCRIPT_PATH = ROOT / "scripts" / "fetch_gcp_images.py"
 
@@ -106,6 +107,11 @@ TOOLS = [
             },
             "required": ["query"],
         },
+    },
+    {
+        "name": "get_example_deck_json",
+        "description": "Devuelve ai/ejemplo-presentacion.json y el comando python scripts/render_from_json.py para compilar presentaciones .pptx desde JSON.",
+        "inputSchema": {"type": "object", "properties": {}},
     },
 ]
 
@@ -266,6 +272,13 @@ def tool_search_open_images(
     }
 
 
+def tool_get_example_deck_json() -> dict[str, Any]:
+    return {
+        "render_command": "python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/mi-presentacion.pptx",
+        "example_json": _load_json(EXAMPLE_JSON_PATH),
+    }
+
+
 def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
     method = req.get("method")
     req_id = req.get("id")
@@ -307,6 +320,8 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                     int(args.get("limit", 5)),
                     str(args.get("color", "")),
                 )
+            elif name == "get_example_deck_json":
+                payload = tool_get_example_deck_json()
             else:
                 return {
                     "jsonrpc": "2.0",

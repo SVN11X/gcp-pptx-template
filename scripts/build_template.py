@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Genera las plantillas PowerPoint (.pptx) de Google Cloud para humanos y Copilot."""
+"""Genera las plantillas PowerPoint (.pptx y .potx) de Google Cloud para humanos y Copilot."""
 
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 from lxml import etree
@@ -38,7 +39,6 @@ COLORS = {
     "tech_gray": RGBColor(0x75, 0x75, 0x75),
     "link": RGBColor(0x1A, 0x73, 0xE8),
     "visited": RGBColor(0x5F, 0x63, 0x68),
-    # Tintes oficiales de zonas de arquitectura GCP
     "zone_project": RGBColor(0xF6, 0xF6, 0xF6),
     "zone_group": RGBColor(0xE3, 0xF2, 0xFD),
     "zone_az": RGBColor(0xFF, 0xF3, 0xE0),
@@ -120,6 +120,53 @@ def set_slide_bg(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
+def prune_unused_placeholders(slide, keep_idxs: set[int]) -> None:
+    """Elimina marcadores auxiliares (fecha, pie, número) heredados del layout si no se usan."""
+    for ph in list(slide.placeholders):
+        if ph.placeholder_format.idx not in keep_idxs:
+            sp = ph._element
+            parent = sp.getparent()
+            if parent is not None:
+                parent.remove(sp)
+
+
+def style_placeholder(
+    shape,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    text: str,
+    font_size: int,
+    bold: bool,
+    color: RGBColor,
+    font_name: str = FONT_MAIN,
+    align: PP_ALIGN = PP_ALIGN.LEFT,
+    anchor: MSO_ANCHOR = MSO_ANCHOR.TOP,
+):
+    shape.left = Inches(left)
+    shape.top = Inches(top)
+    shape.width = Inches(width)
+    shape.height = Inches(height)
+    tf = shape.text_frame
+    tf.clear()
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    tf.margin_left = Inches(0.05)
+    tf.margin_right = Inches(0.05)
+    tf.margin_top = Inches(0.02)
+    tf.margin_bottom = Inches(0.02)
+    p = tf.paragraphs[0]
+    p.alignment = align
+    run = p.add_run()
+    run.text = text
+    run.font.name = font_name
+    run.font.size = Pt(font_size)
+    run.font.bold = bold
+    run.font.color.rgb = color
+    return shape
+
+
 def add_top_accent_bar(slide, height: float = 0.06) -> None:
     colors = [COLORS["blue"], COLORS["red"], COLORS["yellow"], COLORS["green"]]
     seg_w = SLIDE_W / 4.0
@@ -197,7 +244,7 @@ def add_card(
 def add_section_nav(slide, active_idx: int | None, extra_label: str | None = None) -> None:
     """Barra superior discreta de orientación multinivel."""
     if extra_label is not None:
-        pill = add_card(slide, 0.6, 0.13, 3.6, 0.28, fill_color=COLORS["zone_group"], border_color=COLORS["blue"])
+        pill = add_card(slide, 0.6, 0.13, 3.8, 0.28, fill_color=COLORS["zone_group"], border_color=COLORS["blue"])
         p = pill.text_frame.paragraphs[0]
         p.text = extra_label
         p.font.name = FONT_MONO
@@ -231,11 +278,13 @@ def add_header(
     active_nav: int | None = None,
     nav_label: str | None = None,
 ) -> None:
-    """Encabezado estándar con navegación multinivel y titular Assertion-Evidence."""
+    """Encabezado estándar usando marcador TITLE nativo del patrón de diapositivas."""
     add_top_accent_bar(slide, height=0.06)
     add_section_nav(slide, active_nav, extra_label=nav_label)
-    add_textbox(
-        slide,
+    prune_unused_placeholders(slide, {0})
+    title_shape = slide.shapes.title
+    style_placeholder(
+        title_shape,
         left=0.6,
         top=0.45,
         width=12.13,
@@ -273,9 +322,9 @@ def add_micro_bar(slide, text: str, kind: str = "glossary") -> None:
     )
 
 
-def add_footer(slide, page_label: str, dark_mode: bool = False) -> None:
+def add_footer(slide, page_label: str, dark_mode: bool = False, author_org: str = "[Tu Organización]") -> None:
     text_col = COLORS["white"] if dark_mode else COLORS["tech_gray"]
-    left_txt = "[Tu Organización]  |  Arquitectura sobre Google Cloud (Sistema 2026)"
+    left_txt = f"{author_org}  |  Arquitectura sobre Google Cloud (Sistema 2026)"
     add_textbox(
         slide,
         left=0.6,
@@ -343,10 +392,16 @@ def add_icon_tile(
         )
 
 
+def new_content_slide(prs: Presentation):
+    """Crea una diapositiva con el layout Title Only (marcador TITLE nativo para Copilot)."""
+    return prs.slides.add_slide(prs.slide_layouts[5])
+
+
 def build_slide_1_cover(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = prs.slides.add_slide(prs.slide_layouts[0])
     set_slide_bg(slide, COLORS["white"])
     add_top_accent_bar(slide, height=0.10)
+    prune_unused_placeholders(slide, {0, 1})
 
     slot_a = add_card(slide, 0.7, 0.55, 2.4, 0.62, fill_color=COLORS["surface"], border_color=COLORS["border"])
     slot_a.text_frame.paragraphs[0].text = "[Tu Logotipo Primero]"
@@ -376,8 +431,8 @@ def build_slide_1_cover(prs: Presentation, note_text: str, total_pages: int) -> 
         color=COLORS["blue"],
         font_name=FONT_MONO,
     )
-    add_textbox(
-        slide,
+    style_placeholder(
+        slide.shapes.title,
         left=0.7,
         top=2.25,
         width=11.6,
@@ -387,14 +442,15 @@ def build_slide_1_cover(prs: Presentation, note_text: str, total_pages: int) -> 
         bold=True,
         color=COLORS["dark"],
     )
-    add_textbox(
-        slide,
+    style_placeholder(
+        slide.placeholders[1],
         left=0.7,
         top=3.95,
         width=10.6,
         height=0.85,
         text="Propuesta para audiencias directivas y técnicas · Título máximo 8 palabras orientado al resultado",
         font_size=16,
+        bold=False,
         color=COLORS["gray_text"],
     )
 
@@ -415,7 +471,7 @@ def build_slide_1_cover(prs: Presentation, note_text: str, total_pages: int) -> 
 
 
 def build_slide_2_hook_and_thesis(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -423,20 +479,8 @@ def build_slide_2_hook_and_thesis(prs: Presentation, note_text: str, total_pages
         active_nav=0,
     )
 
-    # Recuadro destacado de Pregunta / Tesis central (Cierre circular)
     add_card(slide, 0.6, 1.24, 12.13, 0.88, fill_color=COLORS["zone_group"], border_color=COLORS["blue"], border_pt=1.5)
-    add_textbox(
-        slide,
-        0.82,
-        1.30,
-        2.5,
-        0.26,
-        "TESIS / PREGUNTA CENTRAL",
-        10,
-        True,
-        COLORS["blue"],
-        FONT_MONO,
-    )
+    add_textbox(slide, 0.82, 1.30, 2.5, 0.26, "TESIS / PREGUNTA CENTRAL", 10, True, COLORS["blue"], FONT_MONO)
     add_textbox(
         slide,
         0.82,
@@ -449,7 +493,6 @@ def build_slide_2_hook_and_thesis(prs: Presentation, note_text: str, total_pages
         COLORS["dark"],
     )
 
-    # Columna izquierda: Gancho (Impacto antes que teoría)
     add_card(slide, 0.6, 2.26, 5.85, 2.0, fill_color=COLORS["surface"], border_color=COLORS["border"])
     add_textbox(slide, 0.85, 2.40, 5.35, 0.32, "Impacto demostrado antes que teoría", 15, True, COLORS["blue"])
     add_textbox(
@@ -480,7 +523,6 @@ def build_slide_2_hook_and_thesis(prs: Presentation, note_text: str, total_pages
         COLORS["gray_text"],
     )
 
-    # Columna derecha: 3 Números Ancla con comparativa (Dato -> Significado -> Impacto)
     kpis = [
         ("-32%", "Costo operativo mensual", "Antes: $13,600/mes  ->  Meta GCP: $9,250/mes (Ahorro $4,350)", COLORS["green"]),
         ("< 120 ms", "Latencia p95 en APIs", "Antes: 310 ms p95  ->  Piloto: 2.6x más rápido en picos", COLORS["blue"]),
@@ -508,7 +550,7 @@ def build_slide_2_hook_and_thesis(prs: Presentation, note_text: str, total_pages
 
 
 def build_slide_3_architecture(prs: Presentation, catalog: dict, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -583,7 +625,7 @@ def build_slide_3_architecture(prs: Presentation, catalog: dict, note_text: str,
 
 
 def build_slide_4_comparison(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -628,7 +670,7 @@ def build_slide_4_comparison(prs: Presentation, note_text: str, total_pages: int
 
 
 def build_slide_5_security(prs: Presentation, catalog: dict, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -698,7 +740,7 @@ def build_slide_5_security(prs: Presentation, catalog: dict, note_text: str, tot
 
 
 def build_slide_6_finops(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -815,7 +857,7 @@ def build_slide_6_finops(prs: Presentation, note_text: str, total_pages: int) ->
 
 
 def build_slide_7_roadmap(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -879,7 +921,7 @@ def build_slide_7_roadmap(prs: Presentation, note_text: str, total_pages: int) -
 
 
 def build_slide_8_next_steps(prs: Presentation, note_text: str, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -887,7 +929,6 @@ def build_slide_8_next_steps(prs: Presentation, note_text: str, total_pages: int
         active_nav=3,
     )
 
-    # Cierre circular respondiendo la tesis central de la lámina 2
     add_card(slide, 0.6, 1.24, 12.13, 1.06, fill_color=COLORS["zone_pod"], border_color=COLORS["green"], border_pt=1.5)
     add_textbox(slide, 0.84, 1.32, 4.2, 0.26, "CIERRE CIRCULAR · RESPUESTA A LA TESIS", 10, True, COLORS["green"], FONT_MONO)
     add_textbox(
@@ -952,8 +993,7 @@ def build_slide_8_next_steps(prs: Presentation, note_text: str, total_pages: int
 
 
 def build_slide_9_mental_map(prs: Presentation, total_pages: int) -> None:
-    """Lámina opcional para charlas largas: mapa mental en lenguaje humano (mover a posición 3 si se usa)."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -996,8 +1036,7 @@ def build_slide_9_mental_map(prs: Presentation, total_pages: int) -> None:
 
 
 def build_slide_10_honesty_objections(prs: Presentation, total_pages: int) -> None:
-    """Honestidad estratégica: alcance real por etapas + defensa proactiva de 2 objeciones."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -1005,7 +1044,6 @@ def build_slide_10_honesty_objections(prs: Presentation, total_pages: int) -> No
         nav_label="MÓDULO · ALCANCE Y OBJECIONES",
     )
 
-    # Columna izquierda: Madurez por etapas (Hoy -> Escalamiento -> Visión futura)
     add_textbox(slide, 0.6, 1.24, 5.8, 0.34, "Alcance honesto por etapas", 15, True, COLORS["dark"])
     stages = [
         ("HOY (Fase 1-2)", "Cargas web, APIs stateless y reportes clave. Sin migrar aún ERP legado acoplado.", COLORS["zone_pod"], COLORS["green"]),
@@ -1018,7 +1056,6 @@ def build_slide_10_honesty_objections(prs: Presentation, total_pages: int) -> No
         add_textbox(slide, 0.84, y + 0.14, 5.35, 0.32, head, 12, True, accent, FONT_MONO)
         add_textbox(slide, 0.84, y + 0.50, 5.35, 0.80, desc, 13, False, COLORS["dark"])
 
-    # Columna derecha: 2 objeciones anticipadas en pantalla
     add_textbox(slide, 6.80, 1.24, 5.9, 0.34, "Defensa proactiva (2 preguntas frecuentes)", 15, True, COLORS["dark"])
     objections = [
         (
@@ -1058,8 +1095,7 @@ def build_slide_10_honesty_objections(prs: Presentation, total_pages: int) -> No
 
 
 def build_slide_11_qa_index(prs: Presentation, total_pages: int):
-    """Menú índice temático del Anexo Q&A con botón enlazado a la lámina 12."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -1128,8 +1164,7 @@ def build_slide_11_qa_index(prs: Presentation, total_pages: int):
 
 
 def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
-    """Tarjeta Ejecutiva autocontenida con veredicto, barra riesgo->holgura, badges y botón de retorno."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -1137,7 +1172,6 @@ def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
         nav_label="RESPALDO Q&A · TARJETA EJECUTIVA",
     )
 
-    # Botón fijo Volver al índice (top right)
     back_btn = add_card(slide, 9.75, 0.13, 2.98, 0.28, fill_color=COLORS["surface"], border_color=COLORS["blue"])
     bp = back_btn.text_frame.paragraphs[0]
     bp.text = "<- Volver al índice Q&A"
@@ -1148,7 +1182,6 @@ def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
     bp.alignment = PP_ALIGN.CENTER
     back_btn.click_action.target_slide = index_slide
 
-    # Bloque superior: Pregunta difícil + Veredicto visual
     add_card(slide, 0.6, 1.24, 12.13, 1.15, fill_color=COLORS["zone_pod"], border_color=COLORS["green"])
     add_textbox(slide, 0.85, 1.34, 8.2, 0.34, "Pregunta difícil: ¿Qué pasa si cae una zona o el tráfico sube 3x?", 14, True, COLORS["dark"])
     add_textbox(slide, 0.85, 1.72, 8.2, 0.52, "Criterio de decisión: Priorizar continuidad automática sin intervención humana sobre ahorro extremo.", 12, False, COLORS["gray_text"])
@@ -1162,7 +1195,6 @@ def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
     vp.font.color.rgb = COLORS["white"]
     vp.alignment = PP_ALIGN.CENTER
 
-    # Barra visual de rango Riesgo -> Holgura
     add_card(slide, 0.6, 2.58, 12.13, 1.45, fill_color=COLORS["white"], border_color=COLORS["border"])
     add_textbox(slide, 0.85, 2.70, 6.5, 0.32, "Indicador de margen operativo (Riesgo -> Holgura)", 14, True, COLORS["dark"])
     bar_segs = [
@@ -1185,7 +1217,6 @@ def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
         p.alignment = PP_ALIGN.CENTER
         cur_x += width
 
-    # Tres tarjetas comparativas de alternativas con badges de estado
     cards = [
         ("ACTUAL (ELEGIDO)", COLORS["green"], COLORS["zone_pod"], "Multi-zona en GKE / Cloud Run", "Balanceo regional redistribuye carga automáticamente en menos de 30 s."),
         ("DESCARTADO", COLORS["red"], COLORS["zone_fw"], "Escalamiento manual en VM única", "No cumple SLA 99.95% y requiere intervención de guardia."),
@@ -1217,7 +1248,7 @@ def build_slide_12_qa_card(prs: Presentation, index_slide, total_pages: int):
 
 
 def build_slide_13_diagram_kit(prs: Presentation, catalog: dict, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_header(
         slide,
@@ -1276,9 +1307,10 @@ def build_slide_13_diagram_kit(prs: Presentation, catalog: dict, total_pages: in
 
 
 def build_slide_14_dark_cover_credits(prs: Presentation, total_pages: int) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide = prs.slides.add_slide(prs.slide_layouts[0])
     set_slide_bg(slide, COLORS["dark"])
     add_top_accent_bar(slide, height=0.10)
+    prune_unused_placeholders(slide, {0, 1})
 
     add_textbox(
         slide,
@@ -1292,27 +1324,27 @@ def build_slide_14_dark_cover_credits(prs: Presentation, total_pages: int) -> No
         COLORS["yellow"],
         FONT_MONO,
     )
-    add_textbox(
-        slide,
-        0.7,
-        1.50,
-        11.5,
-        1.35,
-        "Portada Oscura Alternativa y Créditos",
-        34,
-        True,
-        COLORS["white"],
+    style_placeholder(
+        slide.shapes.title,
+        left=0.7,
+        top=1.50,
+        width=11.5,
+        height=1.35,
+        text="Portada Oscura Alternativa y Créditos",
+        font_size=34,
+        bold=True,
+        color=COLORS["white"],
     )
-    add_textbox(
-        slide,
-        0.7,
-        2.95,
-        10.5,
-        0.7,
-        "Utiliza esta portada solo si cuentas con logotipos en versión blanca invertida sin pérdida de contraste.",
-        15,
-        False,
-        COLORS["border"],
+    style_placeholder(
+        slide.placeholders[1],
+        left=0.7,
+        top=2.95,
+        width=10.5,
+        height=0.7,
+        text="Utiliza esta portada solo si cuentas con logotipos en versión blanca invertida sin pérdida de contraste.",
+        font_size=15,
+        bold=False,
+        color=COLORS["border"],
     )
 
     add_card(slide, 0.7, 4.10, 11.9, 2.50, fill_color=RGBColor(0x2B, 0x2B, 0x2B), border_color=COLORS["tech_gray"])
@@ -1369,6 +1401,20 @@ def build_presentation(tokens: dict, catalog: dict, include_extras: bool) -> Pre
     return prs
 
 
+def export_potx(pptx_path: Path, potx_path: Path) -> None:
+    """Convierte un .pptx a plantilla nativa .potx cambiando el Content Type principal."""
+    src_ct = b"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+    dst_ct = b"application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"
+    with zipfile.ZipFile(pptx_path, "r") as zin, zipfile.ZipFile(potx_path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            if info.filename == "[Content_Types].xml":
+                if src_ct not in data:
+                    raise RuntimeError("No se encontro Content Type principal en .pptx para convertir a .potx.")
+                data = data.replace(src_ct, dst_ct)
+            zout.writestr(info, data)
+
+
 def main() -> int:
     tokens = json.loads(TOKENS_PATH.read_text(encoding="utf-8"))
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -1383,8 +1429,12 @@ def main() -> int:
     copilot_path = TEMPLATES_DIR / "plantilla-gcp-copilot.pptx"
     copilot_prs.save(str(copilot_path))
 
+    potx_path = TEMPLATES_DIR / "plantilla-gcp-copilot.potx"
+    export_potx(copilot_path, potx_path)
+
     print(f"Generado {full_path} ({len(full_prs.slides)} diapositivas)")
     print(f"Generado {copilot_path} ({len(copilot_prs.slides)} diapositivas)")
+    print(f"Generado {potx_path} (plantilla POTX nativa)")
     return 0
 
 

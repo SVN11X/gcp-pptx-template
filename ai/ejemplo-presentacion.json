@@ -1,0 +1,164 @@
+{
+  "titulo_presentacion": "Plataforma Analítica Unificada en Google Cloud",
+  "organizacion_autora": "Ejemplo Cloud Studio",
+  "tesis_central": "¿Podemos unificar los pipelines nocturnos en tiempo real y reducir 35% el gasto analítico sin reescribir nuestros reportes?",
+  "fecha_estimacion": "Noviembre 2026",
+  "creditos_incluidos": true,
+  "diapositivas": {
+    "portada": {
+      "titulo": "Plataforma Analítica en Tiempo Real sobre Google Cloud",
+      "subtitulo": "Arquitectura serverless para ingesta continua, BigQuery y modelos Vertex AI",
+      "fondo": "#FFFFFF"
+    },
+    "resumen_ejecutivo": {
+      "titular_hallazgo": "BigQuery y Dataflow bajan 35% el costo analítico y reducen reportes de 14 horas a 4 minutos",
+      "tesis_central": "¿Podemos unificar los pipelines nocturnos en tiempo real y reducir 35% el gasto analítico sin reescribir nuestros reportes?",
+      "objetivo": "Reemplazar procesos batch nocturnos aislados por una plataforma unificada gobernada bajo Organización y Proyecto.",
+      "impacto": "Decisiones comerciales intradía con un equipo liberado de mantenimiento de clústeres Spark y servidores propios.",
+      "metricas": [
+        {
+          "valor": "-35%",
+          "etiqueta": "Costo mensual de analítica",
+          "referencia_comparativa": "Antes: $14,800/mes  ->  GCP: $9,620/mes ($5,180 ahorro)",
+          "veredicto": "Ahorro validado",
+          "color_hex": "#34A853"
+        },
+        {
+          "valor": "4 min",
+          "etiqueta": "Latencia dato a tablero",
+          "referencia_comparativa": "Antes: 14 horas batch  ->  Ahora: streaming continuo",
+          "veredicto": "210x más rápido",
+          "color_hex": "#4285F4"
+        },
+        {
+          "valor": "0 ops",
+          "etiqueta": "Servidores por parchar",
+          "referencia_comparativa": "Pub/Sub, Dataflow y BigQuery serverless administrados",
+          "veredicto": "Cero mantenimiento",
+          "color_hex": "#1F1F1F"
+        }
+      ],
+      "notas_diccionario": "Piloto medido sobre 18 TB/mes en southamerica-east1; cálculo base con BigQuery Editions Autoscaling + slots base y retención 90 días."
+    },
+    "mapa_mental": [
+      {"numero": 1, "titulo_corto": "Por qué cambiar", "subtitulo_cotidiano": "Cerrar el retraso de 14 horas y bajar el gasto mensual."},
+      {"numero": 2, "titulo_corto": "Cómo viaja el dato", "subtitulo_cotidiano": "Ingesta en eventos, limpieza automática y bodega única."},
+      {"numero": 3, "titulo_corto": "Cómo se protege", "subtitulo_cotidiano": "Permisos granulares, red privada y auditoría continua."},
+      {"numero": 4, "titulo_corto": "Cuánto cuesta", "subtitulo_cotidiano": "Comparativa clara con ahorro neto desde el mes 3."},
+      {"numero": 5, "titulo_corto": "Cómo llegamos", "subtitulo_cotidiano": "Cuatro etapas de bajo riesgo sin apagar reportes actuales."}
+    ],
+    "arquitectura": {
+      "titular_hallazgo": "Pub/Sub, Dataflow y BigQuery automatizan de extremo a extremo el flujo de ingesta e IA",
+      "servicios_2026": [
+        {"servicio": "Cloud Armor", "icon_type": "category", "icon_id": "networking", "zona": "1. Red y Borde"},
+        {"servicio": "Cloud Run", "icon_type": "core", "icon_id": "cloud-run", "zona": "1. Red y Borde"},
+        {"servicio": "Pub/Sub", "icon_type": "category", "icon_id": "data-analytics", "zona": "2. Ingesta y Proceso"},
+        {"servicio": "Dataflow", "icon_type": "category", "icon_id": "data-analytics", "zona": "2. Ingesta y Proceso"},
+        {"servicio": "BigQuery", "icon_type": "core", "icon_id": "bigquery", "zona": "3. Datos e IA"},
+        {"servicio": "Vertex AI", "icon_type": "core", "icon_id": "vertex-ai", "zona": "3. Datos e IA"}
+      ],
+      "puntos_flujo": [
+        "1. Ingesta resiliente: Cloud Run valida webhooks y los publica en Pub/Sub sin perder eventos en picos.",
+        "2. Transformación serverless: Dataflow limpia y enriquece registros en vuelo escalando por demanda.",
+        "3. Consumo e IA: BigQuery sirve SQL compatible con Looker y alimenta modelos predictivos en Vertex AI."
+      ],
+      "micro_justificacion": "¿Por qué serverless (Pub/Sub + Dataflow + BigQuery)?: evita pagar nodos ociosos entre ventanas y escala automático.",
+      "glosario_siglas": ["SQL", "VPC", "SLA", "IAM"],
+      "notas_diccionario": "Topic Pub/Sub particionado con dead-letter queue; BigQuery tablas particionadas por fecha de ingesta y clustering por cliente_id."
+    },
+    "comparativa": {
+      "titular_hallazgo": "La plataforma administrada elimina caídas nocturnas y escala automático por evento",
+      "filas": [
+        {"criterio": "Disponibilidad del dato", "actual": "Corte nocturno batch con fallo frecuente a las 03:00.", "gcp": "Flujo continuo en 4 minutos con reintento automático.", "veredicto": "VEREDICTO: 210x más rápido"},
+        {"criterio": "Elasticidad en campañas", "actual": "Aprovisionar clústeres manualmente 2 semanas antes.", "gcp": "Auto-escalado transparente en Pub/Sub, Dataflow y BigQuery.", "veredicto": "VEREDICTO: Sin espera"},
+        {"criterio": "Gobierno del dato", "actual": "Copias CSV dispersas sin linaje unificado.", "gcp": "Catálogo central, políticas por columna y Cloud Audit Logs.", "veredicto": "VEREDICTO: Trazabilidad 100%"},
+        {"criterio": "Costo total mensual", "actual": "$14,800/mes entre cómputo fijo y licencias.", "gcp": "$9,620/mes con reservas CUD y archivado Cloud Storage.", "veredicto": "VEREDICTO: -35% mensual"}
+      ],
+      "notas_diccionario": "Incluye licencias heredadas de orquestación y cómputo on-prem amortizado a 36 meses."
+    },
+    "seguridad": {
+      "titular_hallazgo": "Identidad sin llaves estáticas, red privada y cifrado CMEK protegen los datos desde el día 1",
+      "bloques": [
+        {"pilar": "1. Identidad (IAM)", "vinetas": ["Permisos por Carpeta y Proyecto con mínimo privilegio.", "Workload Identity Federation sin llaves JSON.", "Control granular por columna y fila en BigQuery."]},
+        {"pilar": "2. Red y Perímetro (VPC)", "vinetas": ["VPC Service Controls evita exfiltración de datos.", "Private Service Connect para tráfico interno privado.", "Cloud Armor protege endpoints de ingesta Cloud Run."]},
+        {"pilar": "3. Cifrado y Secretos (KMS)", "vinetas": ["Cifrado con llaves propias (CMEK) en Cloud KMS.", "Credenciales rotadas en Secret Manager.", "Enmascaramiento dinámico de datos sensibles."]},
+        {"pilar": "4. Observabilidad y Auditoría", "vinetas": ["Cloud Audit Logs registra cada consulta analítica.", "Alertas de costos y latencia en Cloud Monitoring.", "Postura continua en Security Command Center."]}
+      ],
+      "glosario_siglas": ["IAM", "VPC-SC", "KMS", "CMEK"],
+      "notas_diccionario": "Cumplimiento alineado con ISO 27001 y separación estricta de proyectos Dev / QA / Prod."
+    },
+    "finops": {
+      "titular_hallazgo": "Un ahorro neto de $5,180/mes (-35%) amortiza la migración antes del octavo mes",
+      "tipo_grafico": "barras",
+      "categorias": ["Ingesta y ETL", "Bodega SQL", "Almacenamiento", "Seguridad y Ops"],
+      "costo_actual": [5400, 5800, 2200, 1400],
+      "costo_gcp": [3200, 3900, 1420, 1100],
+      "micro_justificacion": "¿Por qué BigQuery Editions + Cloud Storage Nearline?: paga solo capacidad base y mueve históricos >90 días a almacenamiento frío.",
+      "fecha": "Noviembre 2026",
+      "notas_diccionario": "Pricing Calculator Nov 2026: BigQuery Standard/Enterprise Edition con 100 slots base + autoscaling hasta 400 slots; Dataflow Prime 4 vCPU promedio."
+    },
+    "hoja_de_ruta": {
+      "titular_hallazgo": "Cuatro fases en 12 semanas permiten convivir con los reportes actuales sin riesgo",
+      "fases": [
+        {"fase": "Descubrimiento", "horizonte": "Semanas 1-2", "entregable": "Landing Zone, VPC-SC y matriz de fuentes prioritarias."},
+        {"fase": "Piloto paralelo", "horizonte": "Semanas 3-5", "entregable": "Primer flujo Pub/Sub -> BigQuery validado frente a cifras reales."},
+        {"fase": "Migración por olas", "horizonte": "Semanas 6-10", "entregable": "100% de pipelines productivos migrados y tableros reconectados."},
+        {"fase": "Operación e IA", "horizonte": "Semanas 11-12+", "entregable": "Tableros FinOps activos y primer caso predictivo en Vertex AI."}
+      ],
+      "notas_diccionario": "Convivencia en paralelo durante 2 semanas antes de apagar cada pipeline legado."
+    },
+    "alcance_y_objeciones": {
+      "titular_hallazgo": "Priorizamos primero dominios comerciales y respondemos dos objeciones clave del comité",
+      "etapas": [
+        "HOY (Semanas 1-5): Ventas, inventario y telemetría web. Reportes regulatorios heredados siguen sin cambios hasta validar paralelo.",
+        "ESCALAMIENTO (Semanas 6-10): Integración ERP y conciliación financiera automatizada en BigQuery.",
+        "VISIÓN FUTURA (Mes 4+): Pronósticos de demanda y asistentes analíticos sobre Vertex AI."
+      ],
+      "objeciones": [
+        {
+          "pregunta_probable": "¿Tendremos que rehacer todos nuestros tableros de BI actuales?",
+          "respuesta_directa": "No. Looker y Power BI consumen directamente las vistas compatibles en BigQuery preservando métricas históricas."
+        },
+        {
+          "pregunta_probable": "¿Cómo evitamos sorpresas en la factura por consultas SQL pesadas?",
+          "respuesta_directa": "Activamos topes máximos de slots en BigQuery Editions, particionamiento obligatorio y alertas al 80% del presupuesto."
+        }
+      ]
+    },
+    "proximos_pasos": {
+      "titular_hallazgo": "Sí, es viable unificar la analítica: tres acuerdos habilitan el piloto esta semana",
+      "cierre_circular": "Sí, podemos reemplazar los pipelines nocturnos sin reescribir reportes y reducir 35% el gasto analítico ($5,180/mes) en 12 semanas mediante arquitectura serverless y topes FinOps.",
+      "acciones": [
+        {"accion": "1. Aprobar proyecto piloto y permisos IAM/VPC iniciales", "responsable": "Arquitectura Cloud / Seguridad", "fecha_objetivo": "Semana 1"},
+        {"accion": "2. Confirmar topes de presupuesto mensual FinOps", "responsable": "Finanzas / FinOps Lead", "fecha_objetivo": "Semana 1"},
+        {"accion": "3. Entregar credenciales de solo lectura del primer origen", "responsable": "Ingeniería de Datos", "fecha_objetivo": "Semana 2"}
+      ]
+    },
+    "anexo_qa": [
+      {
+        "categoria": "FinOps y Control de Gasto",
+        "pregunta": "¿Qué ocurre si un analista lanza una consulta sin filtro de fecha en BigQuery?",
+        "veredicto": "PROTEGIDO",
+        "estado": "Actual",
+        "criterio_decision": "Limitar costo máximo por consulta sin frenar el análisis exploratorio del equipo.",
+        "alternativas": [
+          {"estado": "Actual", "titulo": "require_partition_filter + tope slots", "detalle": "Bloquea escaneos completos accidentales y fija techo mensual en BigQuery Editions."},
+          {"estado": "Descartado", "titulo": "Pago on-demand sin cuotas", "detalle": "Expone el presupuesto a picos impredecibles ante consultas mal construidas."},
+          {"estado": "Mejora futura", "titulo": "Vistas materializadas automáticas", "detalle": "Acelera consultas frecuentes reduciendo aún más el consumo de cómputo."}
+        ]
+      },
+      {
+        "categoria": "Continuidad y Resiliencia",
+        "pregunta": "¿Qué pasa si el origen ERP deja de enviar eventos durante 6 horas?",
+        "veredicto": "CUBIERTO",
+        "estado": "Actual",
+        "criterio_decision": "Cero pérdida de mensajes y reproceso idempotente al recuperar conectividad.",
+        "alternativas": [
+          {"estado": "Actual", "titulo": "Retención 7 días en Pub/Sub + DLQ", "detalle": "Pub/Sub retiene eventos sin expirar y Dataflow reprocesa en orden al reconectar."},
+          {"estado": "Descartado", "titulo": "Webhooks síncronos directos a BD", "detalle": "Cualquier caída de red produce pérdida silenciosa de transacciones."},
+          {"estado": "Mejora futura", "titulo": "Replicación CDC con Datastream", "detalle": "Captura directa de logs transaccionales con mínima carga sobre el ERP."}
+        ]
+      }
+    ]
+  }
+}

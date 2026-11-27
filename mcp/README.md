@@ -12,7 +12,8 @@ Este directorio incluye un servidor **Model Context Protocol (MCP)** local en Py
 | `get_slide_steering(slide_number)` | Devuelve las reglas de *Note steering* y Diccionario para una lámina (1–8) o todas (`0`). |
 | `get_narrative_prompt()` | Entrega el prompt completo de 4 fases (`ai/prompt-arquitecto-narrativo.md`). |
 | `list_repository_images(group)` | Lista los fondos editoriales, referencias Unsplash y fotos abiertas en `assets/photos/manifest.json` con autor y licencia. |
-| `search_open_images(query, provider, limit)` | Busca en vivo imágenes abiertas (Wikimedia Commons u Openverse) y entrega los comandos de captura con `scripts/fetch_gcp_images.py`. |
+| `search_open_images(query, provider, limit)` | Busca en vivo imágenes abiertas (Wikimedia Commons, Openverse, NASA sin clave; Pexels/Unsplash/Pixabay con `.env`) y entrega comando `16:9`. |
+| `get_example_deck_json()` | Entrega `ai/ejemplo-presentacion.json` y el comando `scripts/render_from_json.py` para compilar `.pptx` automáticamente. |
 
 ## Prueba rápida local
 
