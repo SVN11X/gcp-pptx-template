@@ -378,7 +378,13 @@ def search_unsplash(query: str, limit: int, min_width: int, color: str = "") -> 
         height = int(item.get("height") or 0)
         if width < min_width:
             continue
-        download_url = item.get("urls", {}).get("regular") or item.get("urls", {}).get("full")
+        urls = item.get("urls", {})
+        raw_url = urls.get("raw")
+        if raw_url:
+            sep = "&" if "?" in raw_url else "?"
+            download_url = f"{raw_url}{sep}w=1920&q=85&fm=jpg"
+        else:
+            download_url = urls.get("regular") or urls.get("full")
         user = item.get("user", {})
         if not download_url:
             continue

@@ -15,10 +15,18 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 
 ---
 
-## 2. Fotografías capturadas de fuentes abiertas (6)
+## 2. Fotografías capturadas de fuentes abiertas (14)
 
 | Archivo | Título | Proveedor | Autor | Licencia | Dimensiones |
 | :--- | :--- | :--- | :--- | :--- | :---: |
+| `assets/photos/collected/pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg` | desk, work, working, work space, white, minimal, minimalist, clear, fresh, screen, acer, chromebook, chromebook 13, acer, chromebook, chromebook, chromebook, chromebook, chromebook | pixabay | kaboompics | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
+| `assets/photos/collected/pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg` | laptop, paper, wallpaper hd, to write, business, mac wallpaper, wallpaper 4k, free wallpaper, beautiful wallpaper, full hd wallpaper, 4k wallpaper 1920x1080, 4k wallpaper, document, desktop backgrounds, cool backgrounds, white background, modern, laptop wallpaper, windows wallpaper, internet, white, background, tight, office, free background, work, hd wallpaper, pen, scripture, phone, worked, company | pixabay | Ylanite | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
+| `assets/photos/collected/unsplash-a-smooth-gradient-shifting-between-deep-blue-and-dark-g.jpg` | A smooth gradient shifting between deep blue and dark grey tones | unsplash | Chris Appano | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-light-blue-to-dark-blue-gradient.jpg` | Light blue to dark blue gradient | unsplash | Luke Chesser | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-several-people-in-room.jpg` | several people in room | unsplash | AllGo - An App For Plus Size People | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-white-buildings-under-white-sky.jpg` | white buildings under white sky | unsplash | Lim Wu | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-white-concrete-building-during-daytime.jpg` | white concrete building during daytime | unsplash | Paul Fiedler | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-woman-using-gray-laptop-computer.jpg` | woman using gray laptop computer | unsplash | AllGo - An App For Plus Size People | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
 | `assets/photos/collected/wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg` | Google data center and wind turbines in Eemshaven | wikimedia | Wvdp | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1080 |
 | `assets/photos/collected/wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg` | Google Data Center, Council Bluffs Iowa (49062863796) | wikimedia | Chad Davis | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 1920×1080 |
 | `assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg` | Google Data Center, The Dalles | wikimedia | Visitor7 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 1920×1280 |

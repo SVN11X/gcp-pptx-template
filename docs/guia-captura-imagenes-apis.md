@@ -19,11 +19,11 @@ Esta guía detalla cómo configurar tus claves gratuitas (o usar las 3 fuentes s
 
 ## 2. Cómo obtener tus claves gratuitas (5 minutos)
 
-### A. Pexels (`PEXELS_API_KEY`) — ideal por filtro HEX exacto
-1. Ingresa en [pexels.com/api](https://www.pexels.com/api/) e inicia sesión o crea una cuenta gratuita.
-2. Haz clic en **Get Started / Your API Key**.
-3. Describe brevemente tu uso (ejemplo: *"Descarga de fotografías libres para plantillas educativas y presentaciones PowerPoint de arquitectura cloud"*).
-4. Copia la cadena generada (**API Key**) que aparece de inmediato.
+### A. Pexels (`PEXELS_API_KEY`) — *temporalmente pausado para nuevas claves*
+> **Aviso actual (`pexels.com/api/key/`):** Pexels muestra el aviso *"New API key issuance is currently paused and cannot be requested"*. Si ya tenías una clave antigua funciona normalmente con `--color "#FFFFFF"` o `--color "#4285F4"`; si no tienes clave aún, utiliza **Unsplash** y **Pixabay** descritos abajo (ambos activos y gratuitos).
+
+1. Ingresa en [pexels.com/api](https://www.pexels.com/api/) e inicia sesión.
+2. Cuando Pexels reactive la emisión de claves, haz clic en **Get Started / Your API Key** y copia la clave generada.
 
 ### B. Unsplash (`UNSPLASH_ACCESS_KEY`) — ideal por fotografía editorial
 1. Ingresa en [unsplash.com/developers](https://unsplash.com/developers) con tu cuenta de Unsplash.
