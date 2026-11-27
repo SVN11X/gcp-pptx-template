@@ -61,6 +61,8 @@ STATIC_BACKGROUNDS: list[dict[str, str]] = [
     {
         "filename": "bg-portada-clara-arquitectura.png",
         "title": "Portada clara: arquitectura minimalista blanca",
+        "topic": "Portadas y fondos claros",
+        "when_to_use": "Portadas ejecutivas luminosas y láminas de apertura con texto oscuro (#1F1F1F).",
         "author": "Generado para gcp-pptx-template",
         "license": "MIT (activo original del repositorio)",
         "license_url": "LICENSE",
@@ -70,6 +72,8 @@ STATIC_BACKGROUNDS: list[dict[str, str]] = [
     {
         "filename": "bg-gradiente-azul-material.png",
         "title": "Fondo limpio Material Design (azul #4285F4 y verde #34A853)",
+        "topic": "Separadores y cierre",
+        "when_to_use": "Separadores de sección, láminas de tesis central o cierre corporativo limpio.",
         "author": "Generado para gcp-pptx-template",
         "license": "MIT (activo original del repositorio)",
         "license_url": "LICENSE",
@@ -79,6 +83,8 @@ STATIC_BACKGROUNDS: list[dict[str, str]] = [
     {
         "filename": "bg-infraestructura-cloud-limpia.png",
         "title": "Centro de datos moderno luminoso (estética cloud)",
+        "topic": "Infraestructura cloud",
+        "when_to_use": "Portadas de modernización cloud o contexto visual de infraestructura sin logos externos.",
         "author": "Generado para gcp-pptx-template",
         "license": "MIT (activo original del repositorio)",
         "license_url": "LICENSE",
@@ -88,6 +94,8 @@ STATIC_BACKGROUNDS: list[dict[str, str]] = [
     {
         "filename": "bg-portada-oscura-geometrica.png",
         "title": "Portada oscura geométrica (#1F1F1F)",
+        "topic": "Portadas oscuras",
+        "when_to_use": "Portadas o cierres de contraste oscuro cuando tu logotipo tiene versión blanca invertida.",
         "author": "Generado para gcp-pptx-template",
         "license": "MIT (activo original del repositorio)",
         "license_url": "LICENSE",
@@ -100,6 +108,8 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
     {
         "filename": "ref-pizarra-arquitectura-gcp.jpg",
         "title": "Referencia visual: pizarra con imanes de arquitectura legacy GCP",
+        "topic": "Historia y arquitectura GCP",
+        "when_to_use": "Explicar diseño colaborativo en talleres o comparar iconografía legacy vs. 2026.",
         "author": "Unsplash (autor no especificado)",
         "license": "Unsplash License",
         "license_url": "https://unsplash.com/license",
@@ -109,6 +119,8 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
     {
         "filename": "ref-logo-gcp-oscuro.jpg",
         "title": "Referencia visual: logotipo 3D de Google Cloud sobre fondo oscuro",
+        "topic": "Identidad Google Cloud",
+        "when_to_use": "Portadas de transición técnica centradas en Google Cloud respetando co-branding.",
         "author": "Unsplash (autor no especificado)",
         "license": "Unsplash License",
         "license_url": "https://unsplash.com/license",
@@ -118,6 +130,8 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
     {
         "filename": "ref-movil-logo-gcp.jpg",
         "title": "Referencia visual: móvil con logotipo de Google Cloud",
+        "topic": "Identidad y apps GCP",
+        "when_to_use": "Presentaciones sobre aplicaciones móviles conectadas o adopción cloud de cliente.",
         "author": "Unsplash (autor no especificado)",
         "license": "Unsplash License",
         "license_url": "https://unsplash.com/license",
@@ -125,6 +139,31 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
         "trademark_note": "Muestra logotipos Google Cloud y Google; respetar reglas de co-branding.",
     },
 ]
+
+
+def infer_topic_and_usage(title: str, path_str: str) -> tuple[str, str]:
+    low = f"{title} {path_str}".lower()
+    if any(re.search(p, low) for p in (r"\btpu\b", r"tensor processing", r"\btensorflow\b")):
+        return "IA, TensorFlow y hardware TPU", "Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google."
+    if any(k in low for k in ("service and deployment", "cloud computing service models")):
+        return "Modelos Cloud (IaaS / PaaS / SaaS)", "Explicar diferencias de responsabilidad entre IaaS, PaaS, SaaS y nube privada/pública."
+    if any(re.search(p, low) for p in (r"\bwind\b", r"windmills", r"\bsolar\b", r"renewable", r"eemshaven")):
+        return "GCP ecológico y sostenibilidad", "Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes."
+    if any(re.search(p, low) for p in (r"\bmap\b", r"submarine")):
+        return "Mapas globales y regiones", "Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional."
+    if any(re.search(p, low) for p in (r"\bfibre\b", r"\bfiber\b", r"\butp\b", r"\bswitch\b")):
+        return "Redes y conectividad híbrida", "Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC."
+    if any(k in low for k in ("rack", "supercomputer", "server")):
+        return "Servidores, hardware y migración", "Representar migración física/Transfer Appliance, infraestructura on-premises o HPC."
+    if any(re.search(p, low) for p in (r"\bneural\b", r"\bbrain\b", r"circuit board", r"sphere with dots")):
+        return "IA generativa y Gemini", "Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI."
+    if any(k in low for k in ("google", "data center", "the dalles", "council bluffs")):
+        return "Historia e infraestructura Google", "Mostrar escala histórica y física real de los centros de datos de Google Cloud."
+    if any(k in low for k in ("developer", "coding", "workspace", "laptop", "desk")):
+        return "Equipos y cultura DevOps/SRE", "Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS."
+    if any(k in low for k in ("building", "concrete", "gradient")):
+        return "Fondos limpios y portadas", "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual."
+    return "Contexto empresarial y cloud", "Recurso visual limpio para apertura de sección o contexto general de negocio."
 
 
 def load_dotenv(env_path: Path = ENV_PATH) -> None:
@@ -527,6 +566,8 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
                 {
                     "path": p.relative_to(ROOT).as_posix(),
                     "title": meta["title"],
+                    "topic": meta["topic"],
+                    "when_to_use": meta["when_to_use"],
                     "author": meta["author"],
                     "license": meta["license"],
                     "license_url": meta["license_url"],
@@ -547,6 +588,8 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
                 {
                     "path": p.relative_to(ROOT).as_posix(),
                     "title": meta["title"],
+                    "topic": meta["topic"],
+                    "when_to_use": meta["when_to_use"],
                     "author": meta["author"],
                     "license": meta["license"],
                     "license_url": meta["license_url"],
@@ -558,12 +601,20 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
                 }
             )
 
+    enriched_collected: list[dict[str, Any]] = []
+    for entry in collected_entries:
+        topic, when_to_use = infer_topic_and_usage(entry.get("title", ""), entry.get("path", ""))
+        item = dict(entry)
+        item["topic"] = topic
+        item["when_to_use"] = when_to_use
+        enriched_collected.append(item)
+
     manifest = {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "collector_script": "scripts/fetch_gcp_images.py",
         "editorial_backgrounds": editorial,
         "unsplash_reference": unsplash_refs,
-        "collected_open_web": sorted(collected_entries, key=lambda x: x["path"]),
+        "collected_open_web": sorted(enriched_collected, key=lambda x: x["path"]),
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
@@ -576,11 +627,13 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
         "",
         f"## 1. Fondos editoriales 16:9 libres de marcas ({len(editorial)})",
         "",
-        "| Archivo | Descripción | Dimensiones | Licencia |",
-        "| :--- | :--- | :---: | :--- |",
+        "| Archivo | Tema | Cuándo usar | Dimensiones | Licencia |",
+        "| :--- | :--- | :--- | :---: | :--- |",
     ]
     for item in editorial:
-        lines.append(f"| `{item['path']}` | {item['title']} | {item['width']}×{item['height']} | {item['license']} |")
+        lines.append(
+            f"| `{item['path']}` | {item['topic']} | {item['when_to_use']} | {item['width']}×{item['height']} | {item['license']} |"
+        )
 
     lines.extend(
         [
@@ -589,13 +642,13 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
             "",
             f"## 2. Fotografías capturadas de fuentes abiertas ({len(manifest['collected_open_web'])})",
             "",
-            "| Archivo | Título | Proveedor | Autor | Licencia | Dimensiones |",
+            "| Archivo | Tema | Cuándo usar | Proveedor / Autor | Licencia | Dimensiones |",
             "| :--- | :--- | :--- | :--- | :--- | :---: |",
         ]
     )
     for item in manifest["collected_open_web"]:
         lines.append(
-            f"| `{item['path']}` | {item['title']} | {item.get('provider', 'web')} | {item['author']} | [{item['license']}]({item['license_url']}) | {item['width']}×{item['height']} |"
+            f"| `{item['path']}` | {item['topic']} | {item['when_to_use']} | {item.get('provider', 'web')} · {item['author']} | [{item['license']}]({item['license_url']}) | {item['width']}×{item['height']} |"
         )
 
     lines.extend(
@@ -605,12 +658,14 @@ def rebuild_manifest_and_docs(collected_entries: list[dict[str, Any]]) -> dict[s
             "",
             f"## 3. Referencias de Unsplash ({len(unsplash_refs)})",
             "",
-            "| Archivo | Descripción | Autor / Fuente | Aviso de marca |",
-            "| :--- | :--- | :--- | :--- |",
+            "| Archivo | Tema | Cuándo usar | Autor / Fuente | Aviso de marca |",
+            "| :--- | :--- | :--- | :--- | :--- |",
         ]
     )
     for item in unsplash_refs:
-        lines.append(f"| `{item['path']}` | {item['title']} | {item['author']} | {item['trademark_note']} |")
+        lines.append(
+            f"| `{item['path']}` | {item['topic']} | {item['when_to_use']} | {item['author']} | {item['trademark_note']} |"
+        )
 
     lines.extend(
         [
@@ -679,10 +734,13 @@ def download_and_store(
     existing_urls.add(candidate["source_url"])
     existing_hashes.add(digest)
 
+    topic, when_to_use = infer_topic_and_usage(candidate["title"], target.relative_to(ROOT).as_posix())
     return {
         "path": target.relative_to(ROOT).as_posix(),
         "provider": candidate["provider"],
         "title": candidate["title"],
+        "topic": topic,
+        "when_to_use": when_to_use,
         "author": candidate["author"],
         "license": candidate["license"],
         "license_url": candidate["license_url"],

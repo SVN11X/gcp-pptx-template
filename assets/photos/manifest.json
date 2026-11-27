@@ -1,10 +1,12 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "collector_script": "scripts/fetch_gcp_images.py",
   "editorial_backgrounds": [
     {
       "path": "assets/photos/bg-portada-clara-arquitectura.png",
       "title": "Portada clara: arquitectura minimalista blanca",
+      "topic": "Portadas y fondos claros",
+      "when_to_use": "Portadas ejecutivas luminosas y láminas de apertura con texto oscuro (#1F1F1F).",
       "author": "Generado para gcp-pptx-template",
       "license": "MIT (activo original del repositorio)",
       "license_url": "LICENSE",
@@ -17,6 +19,8 @@
     {
       "path": "assets/photos/bg-gradiente-azul-material.png",
       "title": "Fondo limpio Material Design (azul #4285F4 y verde #34A853)",
+      "topic": "Separadores y cierre",
+      "when_to_use": "Separadores de sección, láminas de tesis central o cierre corporativo limpio.",
       "author": "Generado para gcp-pptx-template",
       "license": "MIT (activo original del repositorio)",
       "license_url": "LICENSE",
@@ -29,6 +33,8 @@
     {
       "path": "assets/photos/bg-infraestructura-cloud-limpia.png",
       "title": "Centro de datos moderno luminoso (estética cloud)",
+      "topic": "Infraestructura cloud",
+      "when_to_use": "Portadas de modernización cloud o contexto visual de infraestructura sin logos externos.",
       "author": "Generado para gcp-pptx-template",
       "license": "MIT (activo original del repositorio)",
       "license_url": "LICENSE",
@@ -41,6 +47,8 @@
     {
       "path": "assets/photos/bg-portada-oscura-geometrica.png",
       "title": "Portada oscura geométrica (#1F1F1F)",
+      "topic": "Portadas oscuras",
+      "when_to_use": "Portadas o cierres de contraste oscuro cuando tu logotipo tiene versión blanca invertida.",
       "author": "Generado para gcp-pptx-template",
       "license": "MIT (activo original del repositorio)",
       "license_url": "LICENSE",
@@ -55,6 +63,8 @@
     {
       "path": "assets/photos/ref-pizarra-arquitectura-gcp.jpg",
       "title": "Referencia visual: pizarra con imanes de arquitectura legacy GCP",
+      "topic": "Historia y arquitectura GCP",
+      "when_to_use": "Explicar diseño colaborativo en talleres o comparar iconografía legacy vs. 2026.",
       "author": "Unsplash (autor no especificado)",
       "license": "Unsplash License",
       "license_url": "https://unsplash.com/license",
@@ -67,6 +77,8 @@
     {
       "path": "assets/photos/ref-logo-gcp-oscuro.jpg",
       "title": "Referencia visual: logotipo 3D de Google Cloud sobre fondo oscuro",
+      "topic": "Identidad Google Cloud",
+      "when_to_use": "Portadas de transición técnica centradas en Google Cloud respetando co-branding.",
       "author": "Unsplash (autor no especificado)",
       "license": "Unsplash License",
       "license_url": "https://unsplash.com/license",
@@ -79,6 +91,8 @@
     {
       "path": "assets/photos/ref-movil-logo-gcp.jpg",
       "title": "Referencia visual: móvil con logotipo de Google Cloud",
+      "topic": "Identidad y apps GCP",
+      "when_to_use": "Presentaciones sobre aplicaciones móviles conectadas o adopción cloud de cliente.",
       "author": "Unsplash (autor no especificado)",
       "license": "Unsplash License",
       "license_url": "https://unsplash.com/license",
@@ -91,6 +105,21 @@
   ],
   "collected_open_web": [
     {
+      "path": "assets/photos/collected/nasa-discover-supercomputer-4.jpg",
+      "provider": "nasa",
+      "title": "Discover Supercomputer 4",
+      "topic": "Servidores, hardware y migración",
+      "when_to_use": "Representar migración física/Transfer Appliance, infraestructura on-premises o HPC.",
+      "author": "NASA (GSFC)",
+      "license": "Public domain (NASA)",
+      "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "source_url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002032",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "41a8f09e3c663027306d26cac10d1b898fc2c67a9e09db020a5bbf060521cc6a",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg",
       "provider": "pixabay",
       "title": "desk, work, working, work space, white, minimal, minimalist, clear, fresh, screen, acer, chromebook, chromebook 13, acer, chromebook, chromebook, chromebook, chromebook, chromebook",
@@ -101,7 +130,9 @@
       "width": 1280,
       "height": 720,
       "sha256": "b5621277da940eaf7ab708927b93346201a6d4eabbb923ef08a6593c5a82f001",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Equipos y cultura DevOps/SRE",
+      "when_to_use": "Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS."
     },
     {
       "path": "assets/photos/collected/pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg",
@@ -114,6 +145,53 @@
       "width": 1280,
       "height": 720,
       "sha256": "ee5a3395644a00fdc05594827050f1dad91729e46c4ecc009082c737d8cc4e34",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Equipos y cultura DevOps/SRE",
+      "when_to_use": "Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg",
+      "provider": "unsplash",
+      "title": "a close up of a network switch box",
+      "topic": "Redes y conectividad híbrida",
+      "when_to_use": "Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC.",
+      "author": "Dimitri Karastelev",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-close-up-of-a-network-switch-box-pl6My-v7gnE",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "035f0c719c04dd6eaeb2e169c2316c88fe59c60e5b24c24b6fe53e7293ef6df2",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg",
+      "provider": "unsplash",
+      "title": "a computer circuit board with a brain on it",
+      "topic": "IA generativa y Gemini",
+      "when_to_use": "Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI.",
+      "author": "Steve A Johnson",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-computer-circuit-board-with-a-brain-on-it-_0iV9LmPDn0",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "d02cbb06f470c242c85ecfd8fc52b90fbc8f4d473ed2a49de39d9ba50b687c98",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg",
+      "provider": "unsplash",
+      "title": "a map of the world with pins on it",
+      "topic": "Mapas globales y regiones",
+      "when_to_use": "Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional.",
+      "author": "Leandro Barreto",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-map-of-the-world-with-pins-on-it-nomAp6_KVXU",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "741bfde47e79b0cfc060ce84c043043c10fcbbe16e79d44964671178322b303c",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -127,6 +205,23 @@
       "width": 1920,
       "height": 1080,
       "sha256": "9a0891051ef9a67d1da8b85906589f80e78f6363438f598f9eccb087a87dd3b5",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Fondos limpios y portadas",
+      "when_to_use": "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-an-abstract-image-of-a-sphere-with-dots-and-lines.jpg",
+      "provider": "unsplash",
+      "title": "an abstract image of a sphere with dots and lines",
+      "topic": "IA generativa y Gemini",
+      "when_to_use": "Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI.",
+      "author": "Growtika",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/an-abstract-image-of-a-sphere-with-dots-and-lines-nGoCBxiaRO0",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "25ba40ae584aa271879cb65800fa1ce91f55742207a6579ebceb8b84b02d3e6c",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -140,19 +235,53 @@
       "width": 1920,
       "height": 1080,
       "sha256": "377be332544b67c970ce3112703913f1ad33250932dc19a046f7ee4ad63f55e6",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Fondos limpios y portadas",
+      "when_to_use": "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-map-of-the-united-states-covered-in-colorful-pins.jpg",
+      "provider": "unsplash",
+      "title": "Map of the united states covered in colorful pins",
+      "topic": "Mapas globales y regiones",
+      "when_to_use": "Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional.",
+      "author": "Stephen Harlan",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/map-of-the-united-states-covered-in-colorful-pins-gXnisqXuIIY",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "461377e945163c446baec12c3ebeee08c18076180cf49da5321116b310193f70",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
-      "path": "assets/photos/collected/unsplash-several-people-in-room.jpg",
+      "path": "assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg",
       "provider": "unsplash",
-      "title": "several people in room",
-      "author": "AllGo - An App For Plus Size People",
+      "title": "Server rack with blinking green lights",
+      "topic": "Servidores, hardware y migración",
+      "when_to_use": "Representar migración física/Transfer Appliance, infraestructura on-premises o HPC.",
+      "author": "Domaintechnik",
       "license": "Unsplash License",
       "license_url": "https://unsplash.com/license",
-      "source_url": "https://unsplash.com/photos/several-people-in-room-cnbSXFbVK2E",
+      "source_url": "https://unsplash.com/photos/server-rack-with-blinking-green-lights-VHmBX7FnXw0",
       "width": 1920,
       "height": 1080,
-      "sha256": "1105659ce8f66ad3c9926c200866932595dbe905e51f53b6533afaedf77ef9c9",
+      "sha256": "949f42ca3068c64a7a5ecc7ae4326661c2bf281165bb263dd86f1de0931ae29e",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg",
+      "provider": "unsplash",
+      "title": "Two people working on computer code at monitors in a bright office workspace",
+      "topic": "Equipos y cultura DevOps/SRE",
+      "when_to_use": "Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS.",
+      "author": "Compagnons",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/people-coding-at-monitors-in-workspace-Im_cQ6hQo10",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "18d20b2eb266bc46ea10e17f7e26b7748fe188071a59d2664f6f437d4b45ccc4",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -166,7 +295,9 @@
       "width": 1920,
       "height": 1080,
       "sha256": "ea3e264763cbdc26c4a6d39f215ff3fbb64c0e8600d8be4996b7b33a5c897272",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Fondos limpios y portadas",
+      "when_to_use": "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual."
     },
     {
       "path": "assets/photos/collected/unsplash-white-concrete-building-during-daytime.jpg",
@@ -179,6 +310,23 @@
       "width": 1920,
       "height": 1080,
       "sha256": "cf86d8a52fb4fe69de4685ba596590723b3ded482931564341b86bf737289f26",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Fondos limpios y portadas",
+      "when_to_use": "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-wind-turbines-stand-tall-against-a-cloudy-blue-sky.jpg",
+      "provider": "unsplash",
+      "title": "Wind turbines stand tall against a cloudy blue sky",
+      "topic": "GCP ecológico y sostenibilidad",
+      "when_to_use": "Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes.",
+      "author": "Krzysztof Płocha",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/wind-turbines-stand-tall-against-a-cloudy-blue-sky-sRCRUv9JJno",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "6818e44cc4933f8bd697201b3da91edfe7ead9363ed2738c9233d53604b987bf",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -192,6 +340,23 @@
       "width": 1920,
       "height": 1080,
       "sha256": "c324630c4158fc1684070ab7c191db6d2c8837b026d76f96cc01a437946d3ac2",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Equipos y cultura DevOps/SRE",
+      "when_to_use": "Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-cloud-service-and-deployment-models.jpg",
+      "provider": "wikimedia",
+      "title": "Cloud Service and Deployment Models",
+      "topic": "Modelos Cloud (IaaS / PaaS / SaaS)",
+      "when_to_use": "Explicar diferencias de responsabilidad entre IaaS, PaaS, SaaS y nube privada/pública.",
+      "author": "Wikibilig",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cloud_Service_and_Deployment_Models.png",
+      "width": 1920,
+      "height": 1064,
+      "sha256": "b4f00b8eb6ba34679308fe9651c676e2afdbc8f9d90a174723eae7f23644f645",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -205,7 +370,9 @@
       "width": 1920,
       "height": 1080,
       "sha256": "189345b4f9e2a03ed40579c3cda14f4ee935105f9580d08b4ebdd745170349b2",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "GCP ecológico y sostenibilidad",
+      "when_to_use": "Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes."
     },
     {
       "path": "assets/photos/collected/wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg",
@@ -218,7 +385,9 @@
       "width": 1920,
       "height": 1080,
       "sha256": "78d844d538df9e198fa3a0f64ce3c68eb7c7b698b4c2f9ca98a5cf3bcb5a0a5f",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Historia e infraestructura Google",
+      "when_to_use": "Mostrar escala histórica y física real de los centros de datos de Google Cloud."
     },
     {
       "path": "assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg",
@@ -231,7 +400,9 @@
       "width": 1920,
       "height": 1280,
       "sha256": "68fd01c987f9cfd608b9b4c9d3ab74f1212c1aee05175b4b3d0807f78570361d",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Historia e infraestructura Google",
+      "when_to_use": "Mostrar escala histórica y física real de los centros de datos de Google Cloud."
     },
     {
       "path": "assets/photos/collected/wikimedia-google-data-center.jpg",
@@ -244,6 +415,23 @@
       "width": 1920,
       "height": 1403,
       "sha256": "d5961c024710c17e984f1b044e6ee0b37f2b7cbf770fb8701aad4f9e0896e46d",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Historia e infraestructura Google",
+      "when_to_use": "Mostrar escala histórica y física real de los centros de datos de Google Cloud."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-nbn-co-fibre-optic-cable.jpg",
+      "provider": "wikimedia",
+      "title": "NBN Co fibre optic cable",
+      "topic": "Redes y conectividad híbrida",
+      "when_to_use": "Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC.",
+      "author": "Bidgee",
+      "license": "CC BY-SA 3.0 au",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:NBN_Co_fibre_optic_cable.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "81198bcd3779c2424797ba04717f33ae665d7d6cad2927bcaeb36cd0d7648a70",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -257,7 +445,9 @@
       "width": 1920,
       "height": 1281,
       "sha256": "753b369cce480f510534786148d2ebd6734393cccfb26e68ca97ca2ad0c2a1d0",
-      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Servidores, hardware y migración",
+      "when_to_use": "Representar migración física/Transfer Appliance, infraestructura on-premises o HPC."
     },
     {
       "path": "assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg",
@@ -270,6 +460,53 @@
       "width": 1920,
       "height": 1275,
       "sha256": "7a23c040c04241c515ff4ceb2d020171632197e1469626be322a5746a8230e75",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar.",
+      "topic": "Servidores, hardware y migración",
+      "when_to_use": "Representar migración física/Transfer Appliance, infraestructura on-premises o HPC."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-tensor-processing-unit-3-0.jpg",
+      "provider": "wikimedia",
+      "title": "Tensor Processing Unit 3.0",
+      "topic": "IA, TensorFlow y hardware TPU",
+      "when_to_use": "Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google.",
+      "author": "Zinskauf",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tensor_Processing_Unit_3.0.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "b0db79e954a9625b0055dc033674452ed6027eac8a13627000b359a197d2d0cd",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-tpu-v4.jpg",
+      "provider": "wikimedia",
+      "title": "TPU v4",
+      "topic": "IA, TensorFlow y hardware TPU",
+      "when_to_use": "Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google.",
+      "author": "Norman P. Jouppi, George Kurian, Sheng Li, Peter Ma, Rahul Nagarajan, Lifeng Nai, Nishant Patil, Suvinay Subramanian, Andy Swing, Brian Towles, Cliff Young, Xiang Zhou, Zongwei Zhou, and David Patterson",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:TPU_v4.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f7a0a51c5dad147bebe6eed1b50948df8051bf7059d8fe41e72cfeaa91b62436",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-windorah-solar-farm-2019.jpg",
+      "provider": "wikimedia",
+      "title": "Windorah Solar Farm, 2019",
+      "topic": "GCP ecológico y sostenibilidad",
+      "when_to_use": "Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes.",
+      "author": "Kerry Raymond",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Windorah_Solar_Farm,_2019.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f26555cf35a893edddb610568f63145c7fb653d10c40299e9e754ce4d8ce8195",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     }
   ]

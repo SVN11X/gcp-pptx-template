@@ -9,7 +9,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (97 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (132 SVG Outlined 48px)
 
 > Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
@@ -112,6 +112,41 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Alertas, operación y Q&A | `menu_book` | Manual, glosario de siglas o documentación de apoyo | `assets/icons/material-symbols/svg/menu_book.svg` |
 | Alertas, operación y Q&A | `help` | Pregunta frecuente o duda de comité | `assets/icons/material-symbols/svg/help.svg` |
 | Alertas, operación y Q&A | `quiz` | Anexo Q&A, ronda de preguntas y respuestas | `assets/icons/material-symbols/svg/quiz.svg` |
+| Sostenibilidad y GCP ecológico | `eco` | Eficiencia energética, huella de carbono cero y cloud verde | `assets/icons/material-symbols/svg/eco.svg` |
+| Sostenibilidad y GCP ecológico | `energy_savings_leaf` | Centros de datos sostenibles y optimización energética FinOps | `assets/icons/material-symbols/svg/energy_savings_leaf.svg` |
+| Sostenibilidad y GCP ecológico | `solar_power` | Energía solar renovable en regiones de Google Cloud | `assets/icons/material-symbols/svg/solar_power.svg` |
+| Sostenibilidad y GCP ecológico | `wind_power` | Energía eólica 24/7 libre de carbono en centros de datos | `assets/icons/material-symbols/svg/wind_power.svg` |
+| Sostenibilidad y GCP ecológico | `recycling` | Economía circular de hardware y reducción de desperdicio | `assets/icons/material-symbols/svg/recycling.svg` |
+| Sostenibilidad y GCP ecológico | `water_drop` | Gestión eficiente de enfriamiento hídrico en data centers | `assets/icons/material-symbols/svg/water_drop.svg` |
+| Mapas globales y regiones | `map` | Mapa de regiones GCP, zonas de disponibilidad y cobertura | `assets/icons/material-symbols/svg/map.svg` |
+| Mapas globales y regiones | `globe` | Red global de fibra óptica y alcance internacional | `assets/icons/material-symbols/svg/globe.svg` |
+| Mapas globales y regiones | `travel_explore` | Exploración multi-región o selección geográfica de datos | `assets/icons/material-symbols/svg/travel_explore.svg` |
+| Mapas globales y regiones | `pin_drop` | Ubicación exacta de región, zona o residencia de datos | `assets/icons/material-symbols/svg/pin_drop.svg` |
+| Mapas globales y regiones | `cell_tower` | Borde de red, telecomunicaciones y conectividad 5G/Edge | `assets/icons/material-symbols/svg/cell_tower.svg` |
+| Mapas globales y regiones | `satellite_alt` | Telemetría global, geolocalización o enlaces remotos | `assets/icons/material-symbols/svg/satellite_alt.svg` |
+| Hardware y migración física | `hard_drive` | Transfer Appliance, discos físicos o almacenamiento local | `assets/icons/material-symbols/svg/hard_drive.svg` |
+| Hardware y migración física | `cable` | Cloud Interconnect, fibra dedicada o cableado físico | `assets/icons/material-symbols/svg/cable.svg` |
+| Hardware y migración física | `local_shipping` | Envío físico de datos (Transfer Appliance) desde on-premises | `assets/icons/material-symbols/svg/local_shipping.svg` |
+| Hardware y migración física | `move_to_inbox` | Ingesta masiva hacia Cloud Storage o BigQuery | `assets/icons/material-symbols/svg/move_to_inbox.svg` |
+| Hardware y migración física | `drive_file_move` | Migración de archivos, volúmenes o Storage Transfer Service | `assets/icons/material-symbols/svg/drive_file_move.svg` |
+| Hardware y migración física | `memory_alt` | Memoria dedicada, hosts sole-tenant o cómputo intensivo | `assets/icons/material-symbols/svg/memory_alt.svg` |
+| Hardware y migración física | `developer_board` | Aceleradores TPU/GPU, hardware especializado o Edge TPU | `assets/icons/material-symbols/svg/developer_board.svg` |
+| Hardware y migración física | `host` | Servidor bare-metal, hipervisor o host on-premises | `assets/icons/material-symbols/svg/host.svg` |
+| IA, TensorFlow y Gemini | `neurology` | Redes neuronales, TensorFlow y modelos de Deep Learning | `assets/icons/material-symbols/svg/neurology.svg` |
+| IA, TensorFlow y Gemini | `cognition` | Razonamiento con Gemini, IA generativa y agentes | `assets/icons/material-symbols/svg/cognition.svg` |
+| IA, TensorFlow y Gemini | `data_object` | Prompts estructurados, JSON, embeddings y APIs de IA | `assets/icons/material-symbols/svg/data_object.svg` |
+| IA, TensorFlow y Gemini | `data_thresholding` | Detección de anomalías, umbrales ML y evaluación | `assets/icons/material-symbols/svg/data_thresholding.svg` |
+| IA, TensorFlow y Gemini | `precision_manufacturing` | Pipelines MLOps automatizados y fábrica de modelos | `assets/icons/material-symbols/svg/precision_manufacturing.svg` |
+| IA, TensorFlow y Gemini | `psychology_alt` | Asistentes inteligentes y copilotos empresariales | `assets/icons/material-symbols/svg/psychology_alt.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `cloud_queue` | Servicios administrados PaaS y colas elásticas | `assets/icons/material-symbols/svg/cloud_queue.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `stacks` | Capas comparativas IaaS, PaaS y SaaS | `assets/icons/material-symbols/svg/stacks.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `apps` | Aplicaciones SaaS listas para usar o catálogo de servicios | `assets/icons/material-symbols/svg/apps.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `view_in_ar` | Contenedores aislados, entornos virtuales y abstracción | `assets/icons/material-symbols/svg/view_in_ar.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `web` | Interfaces SaaS web, portales y consolas de usuario | `assets/icons/material-symbols/svg/web.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `storefront` | Cloud Marketplace y soluciones SaaS de terceros | `assets/icons/material-symbols/svg/storefront.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `view_agenda` | Bloques de nivel de servicio y matriz de responsabilidades | `assets/icons/material-symbols/svg/view_agenda.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `table_chart` | Comparativa estructurada IaaS vs. PaaS vs. SaaS | `assets/icons/material-symbols/svg/table_chart.svg` |
+| Modelos cloud (IaaS/PaaS/SaaS) | `workspaces` | Entornos colaborativos, proyectos y espacios aislados | `assets/icons/material-symbols/svg/workspaces.svg` |
 
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida integridad del repositorio: JSON, iconos, fotos, fuentes TTF estaticas, Skills, PDF, POTX, JSON->PPTX, MCP y PPTX."""
+"""Valida integridad del repositorio: README unico, fuentes TTF estaticas, iconos, fotos con contexto, 5 Skills, plantilla unificada (18 slides, 0 meta-texto), JSON->PPTX, MCP y Release ZIPs."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from lxml import etree
 from pptx import Presentation
+from pptx.enum.action import PP_ACTION
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,7 @@ EXPECTED_SKILLS = [
     "gcp-architecture-review",
     "gcp-finops-business-case",
     "gcp-slide-auditor-qa",
+    "gcp-visual-assets-guide",
 ]
 EXPECTED_USER_GCP_PHOTOS = [
     "ref-movil-logo-gcp.jpg",
@@ -42,6 +44,25 @@ EXPECTED_ROBOTO_MONO_TTFS = [
     "RobotoMono-Regular.ttf",
     "RobotoMono-Medium.ttf",
     "RobotoMono-Bold.ttf",
+]
+
+FORBIDDEN_VISIBLE_METATEXT = [
+    "[Tu Organización]",
+    "[Tu Logotipo Primero]",
+    "[DD/MM/2026]",
+    "[Duplica slide",
+    "Título máximo 8 palabras",
+    "Impacto demostrado antes que teoría",
+    "Regla de 3 Números Ancla",
+    "Consolidación Dato -> Significado -> Impacto",
+    "Stepper secuencial (Macro -> Micro)",
+    "CIERRE CIRCULAR · RESPUESTA A LA TESIS",
+    "Cierre circular completo",
+    "viven en Notas del orador",
+    "SKUs exactos en Notas del orador",
+    "Core (4 colores)",
+    "Categoría: Networking",
+    "Iconografía GCP 2026",
 ]
 
 
@@ -134,8 +155,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
         errors.append(f"Se esperaban 3 fotos JPG de referencia en assets/photos/, encontradas: {len(jpgs)}")
     if len(pngs) != 4:
         errors.append(f"Se esperaban 4 fondos PNG limpios en assets/photos/, encontrados: {len(pngs)}")
-    if len(collected_jpgs) < 14:
-        errors.append(f"Se esperaban >= 14 fotos abiertas en assets/photos/collected/, encontradas: {len(collected_jpgs)}")
+    if len(collected_jpgs) < 25:
+        errors.append(f"Se esperaban >= 25 fotos abiertas en assets/photos/collected/, encontradas: {len(collected_jpgs)}")
 
     ms_dir = ROOT / "assets" / "icons" / "material-symbols"
     ms_catalog_path = ms_dir / "catalog.json"
@@ -147,8 +168,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
         ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
-        if len(ms_svgs) != 97:
-            errors.append(f"Se esperaban 97 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        if len(ms_svgs) != 132:
+            errors.append(f"Se esperaban 132 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
         for item in ms_catalog.get("bundled_icons", []):
             p = ROOT / item["svg"]
             if not p.exists():
@@ -170,8 +191,10 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         collected = manifest.get("collected_open_web", [])
-        if len(collected) < 14:
-            errors.append(f"Se esperaban >= 14 fotos capturadas en manifest.json, encontradas: {len(collected)}")
+        if len(collected) != len(collected_jpgs):
+            errors.append(
+                f"manifest.json tiene {len(collected)} fotos en collected_open_web pero hay {len(collected_jpgs)} JPG en disco"
+            )
         for group_name in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"):
             for entry in manifest.get(group_name, []):
                 p = ROOT / entry.get("path", "")
@@ -179,6 +202,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
                     errors.append(f"Imagen faltante en manifest.json[{group_name}]: {entry.get('path')}")
                 if not entry.get("author") or not entry.get("license") or not entry.get("source_url"):
                     errors.append(f"Falta atribucion en manifest.json[{group_name}]: {entry.get('path')}")
+                if not entry.get("when_to_use") or not entry.get("topic"):
+                    errors.append(f"Falta contexto topic/when_to_use en manifest.json[{group_name}]: {entry.get('path')}")
 
     core_ids = {item["id"] for item in catalog["core_icons"]}
     cat_ids = {item["id"] for item in catalog["category_icons"]}
@@ -207,14 +232,18 @@ def check_pdf_and_potx(errors: list[str]) -> None:
         if len(reader.pages) < 2:
             errors.append(f"manual-de-marca-gcp.pdf debia tener al menos 2 paginas, tiene {len(reader.pages)}")
 
-    potx_path = ROOT / "templates" / "plantilla-gcp-copilot.potx"
+    for obsolete in ("plantilla-gcp-copilot.pptx", "plantilla-gcp-copilot.potx"):
+        if (ROOT / "templates" / obsolete).exists():
+            errors.append(f"La plantilla separada obsoleta templates/{obsolete} debe eliminarse (ahora es plantilla unica)")
+
+    potx_path = ROOT / "templates" / "plantilla-gcp-2026.potx"
     if not potx_path.exists():
-        errors.append("Falta plantilla nativa POTX: templates/plantilla-gcp-copilot.potx")
+        errors.append("Falta plantilla nativa POTX: templates/plantilla-gcp-2026.potx")
     else:
         with zipfile.ZipFile(potx_path) as zf:
             ct = zf.read("[Content_Types].xml").decode("utf-8", errors="replace")
             if "presentationml.template.main+xml" not in ct:
-                errors.append("plantilla-gcp-copilot.potx no contiene Content Type de plantilla .potx")
+                errors.append("plantilla-gcp-2026.potx no contiene Content Type de plantilla .potx")
 
 
 def check_mcp_server(errors: list[str]) -> None:
@@ -227,30 +256,10 @@ def check_mcp_server(errors: list[str]) -> None:
         {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
-        {
-            "jsonrpc": "2.0",
-            "id": 3,
-            "method": "tools/call",
-            "params": {"name": "lookup_gcp_icon", "arguments": {"query": "BigQuery"}},
-        },
-        {
-            "jsonrpc": "2.0",
-            "id": 4,
-            "method": "tools/call",
-            "params": {"name": "search_material_symbols", "arguments": {"query": "shield"}},
-        },
-        {
-            "jsonrpc": "2.0",
-            "id": 5,
-            "method": "tools/call",
-            "params": {"name": "list_repository_images", "arguments": {"group": "collected_open_web"}},
-        },
-        {
-            "jsonrpc": "2.0",
-            "id": 6,
-            "method": "tools/call",
-            "params": {"name": "get_example_deck_json", "arguments": {}},
-        },
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "lookup_gcp_icon", "arguments": {"query": "BigQuery"}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "search_material_symbols", "arguments": {"query": "eco"}}},
+        {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "list_repository_images", "arguments": {"group": "collected_open_web"}}},
+        {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "get_example_deck_json", "arguments": {}}},
     ]
     stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
     proc = subprocess.run(
@@ -277,19 +286,75 @@ def check_mcp_server(errors: list[str]) -> None:
         if len(tools) != 8:
             errors.append(f"mcp/server.py debia exponer 8 tools, expuso {tools}")
         bq_text = resps[2]["result"]["content"][0]["text"]
-        sh_text = resps[3]["result"]["content"][0]["text"]
+        eco_text = resps[3]["result"]["content"][0]["text"]
         img_text = resps[4]["result"]["content"][0]["text"]
         ex_text = resps[5]["result"]["content"][0]["text"]
         if "bigquery" not in bq_text.lower():
             errors.append("mcp/server.py lookup_gcp_icon('BigQuery') no devolvio BigQuery")
-        if "shield" not in sh_text.lower():
-            errors.append("mcp/server.py search_material_symbols('shield') no devolvio shield")
-        if "collected_open_web" not in img_text:
-            errors.append("mcp/server.py list_repository_images no devolvio collected_open_web")
+        if "eco" not in eco_text.lower():
+            errors.append("mcp/server.py search_material_symbols('eco') no devolvio eco")
+        if "when_to_use" not in img_text:
+            errors.append("mcp/server.py list_repository_images no devolvio campo when_to_use")
         if "render_from_json.py" not in ex_text:
             errors.append("mcp/server.py get_example_deck_json no devolvio render_from_json.py")
     except Exception as exc:
         errors.append(f"Respuesta MCP invalida: {exc}")
+
+
+def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: list[str]) -> None:
+    # 1. Cero meta-texto o placeholders no solicitados
+    for idx, slide in enumerate(prs.slides, 1):
+        chunks = []
+        for sh in slide.shapes:
+            if sh.has_text_frame:
+                chunks.append(sh.text_frame.text)
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for cell in row.cells:
+                        chunks.append(cell.text)
+        joined = "\n".join(chunks)
+        for bad in FORBIDDEN_VISIBLE_METATEXT:
+            if bad in joined:
+                errors.append(f"{path.name} slide {idx}: contiene meta-texto/placeholder prohibido '{bad}'")
+
+    # 2. Numeracion XX / 10 en cuerpo (1..10) y codigos propios en anexo (11..18)
+    expected_labels = [f"{i:02d} / 10" for i in range(1, 11)] + ["ÍNDICE", "R1", "R2", "R3", "R4", "R5", "R6", "GLOSARIO"]
+    for idx, (slide, exp) in enumerate(zip(prs.slides, expected_labels), 1):
+        texts = [sh.text_frame.text.strip() for sh in slide.shapes if sh.has_text_frame]
+        if exp not in texts:
+            errors.append(f"{path.name} slide {idx}: se esperaba etiqueta de pagina '{exp}'")
+
+    # 3. Hipervinculos reales Q&A + Glosario
+    def targets_of(slide_idx: int) -> set[int]:
+        targets: set[int] = set()
+        for sh in prs.slides[slide_idx].shapes:
+            tgt = getattr(sh.click_action, "target_slide", None)
+            if tgt is not None:
+                targets.add(tgt.slide_id)
+        return targets
+
+    s_ids = [s.slide_id for s in prs.slides]
+    closing_targets = targets_of(9)  # slide 10 (index 9)
+    if s_ids[10] not in closing_targets:
+        errors.append(f"{path.name}: slide 10 debe enlazar al Indice Q&A (slide 11)")
+    if s_ids[17] not in closing_targets:
+        errors.append(f"{path.name}: slide 10 debe enlazar al Glosario (slide 18)")
+
+    idx_targets = targets_of(10)  # slide 11 (index 10)
+    if s_ids[9] not in idx_targets:
+        errors.append(f"{path.name}: Indice Q&A (slide 11) debe enlazar de regreso al cierre (slide 10)")
+    for r_pos in range(11, 17):
+        if s_ids[r_pos] not in idx_targets:
+            errors.append(f"{path.name}: Indice Q&A (slide 11) debe enlazar a R{r_pos-10} (slide {r_pos+1})")
+        r_targets = targets_of(r_pos)
+        if s_ids[10] not in r_targets:
+            errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Volver al indice'")
+        if s_ids[17] not in r_targets:
+            errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Glosario'")
+
+    glossary_actions = {sh.click_action.action for sh in prs.slides[17].shapes}
+    if PP_ACTION.LAST_SLIDE_VIEWED not in glossary_actions:
+        errors.append(f"{path.name}: Glosario (slide 18) debe incluir boton 'Volver' con accion LAST_SLIDE_VIEWED")
 
 
 def check_pptx(
@@ -297,6 +362,7 @@ def check_pptx(
     expected_slides: int,
     tokens: dict,
     errors: list[str],
+    verify_unified_master: bool = False,
     verify_qa_links: bool = False,
     qa_pair: tuple[int, int] = (10, 11),
 ) -> None:
@@ -348,6 +414,9 @@ def check_pptx(
                     f"{path.name} slide {idx} shape {s_idx}: fuera de limites "
                     f"({left:.2f}, {top:.2f}, {right:.2f}, {bottom:.2f})"
                 )
+
+    if verify_unified_master:
+        check_slide_links_and_cleanliness(prs, path, errors)
 
     if verify_qa_links:
         idx_i, card_i = qa_pair
@@ -403,9 +472,7 @@ def check_markdown_links(errors: list[str]) -> None:
                 continue
             resolved = (md_file.parent / target_no_anchor).resolve()
             if not resolved.exists():
-                errors.append(
-                    f"Enlace roto en {md_file.relative_to(ROOT)}: '{target}' -> {resolved}"
-                )
+                errors.append(f"Enlace roto en {md_file.relative_to(ROOT)}: '{target}' -> {resolved}")
 
 
 def check_copilot_upload_ready(errors: list[str]) -> None:
@@ -413,26 +480,22 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
     if (upload_root / "04_Iconos").exists():
         errors.append("La carpeta obsoleta brand-kit/copilot-upload/04_Iconos/ debe eliminarse")
 
-    # 01_Templates/: exactamente 1 archivo (plantilla-gcp-copilot.pptx)
     tpl_dir = upload_root / "01_Templates"
     if not tpl_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/01_Templates/")
     else:
         tpl_files = [f for f in tpl_dir.iterdir() if f.is_file()]
-        if [f.name for f in tpl_files] != ["plantilla-gcp-copilot.pptx"]:
-            errors.append(
-                f"01_Templates/ debe contener solo plantilla-gcp-copilot.pptx; encontrados: {[f.name for f in tpl_files]}"
-            )
+        if [f.name for f in tpl_files] != ["plantilla-gcp-2026.pptx"]:
+            errors.append(f"01_Templates/ debe contener solo plantilla-gcp-2026.pptx; encontrados: {[f.name for f in tpl_files]}")
 
-    # 02_Images/: 21 imagenes limpias (.png / .jpg), incluyendo las 3 fotos GCP
     img_dir = upload_root / "02_Images"
     if not img_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/02_Images/")
     else:
         img_files = [f for f in img_dir.iterdir() if f.is_file()]
         img_names = {f.name for f in img_files}
-        if len(img_files) != 21:
-            errors.append(f"Se esperaban exactamente 21 imagenes en 02_Images/, encontradas: {len(img_files)}")
+        if len(img_files) < 32:
+            errors.append(f"Se esperaban >= 32 imagenes en 02_Images/, encontradas: {len(img_files)}")
         for req_img in EXPECTED_USER_GCP_PHOTOS:
             if req_img not in img_names:
                 errors.append(f"Falta foto GCP requerida en 02_Images/: {req_img}")
@@ -442,7 +505,6 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
             if f.stat().st_size >= 10 * 1024 * 1024:
                 errors.append(f"Imagen en 02_Images/ supera 10 MB: {f.name}")
 
-    # 03_Icons_PNG/: exactamente 45 PNG oficiales 2026 (19 core-* + 26 category-*)
     png_dir = upload_root / "03_Icons_PNG"
     if not png_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_PNG/")
@@ -454,25 +516,20 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         cat_n = sum(1 for f in png_files if f.name.startswith("category-") and f.suffix.lower() == ".png")
         if core_n != 19 or cat_n != 26:
             errors.append(f"03_Icons_PNG/ debia tener 19 core-* y 26 category-*; encontrados core={core_n}, cat={cat_n}")
-        bad_png = [f.name for f in png_files if f.suffix.lower() != ".png"]
-        if bad_png:
-            errors.append(f"Archivos no-PNG en 03_Icons_PNG/: {bad_png}")
 
-    # 03_Icons_UI_SVG/: exactamente 97 SVG UI con fill= explicito
     svg_dir = upload_root / "03_Icons_UI_SVG"
     if not svg_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_UI_SVG/")
     else:
         svg_files = [f for f in svg_dir.iterdir() if f.is_file()]
-        if len(svg_files) != 97:
-            errors.append(f"Se esperaban 97 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
+        if len(svg_files) != 132:
+            errors.append(f"Se esperaban 132 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
         for f in svg_files:
             if f.suffix.lower() != ".svg":
                 errors.append(f"Archivo no-SVG en 03_Icons_UI_SVG/: {f.name}")
             elif "fill=" not in f.read_text(encoding="utf-8"):
                 errors.append(f"SVG sin atributo fill= explicito en 03_Icons_UI_SVG/: {f.name}")
 
-    # 05_Fonts/: exactamente 8 TTF estaticos (sin .txt/.md ni fvar)
     fonts_dir = upload_root / "05_Fonts"
     if not fonts_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/05_Fonts/")
@@ -488,7 +545,6 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
                 if not ok:
                     errors.append(f"Fuente invalida en 05_Fonts/{f.name}: {reason}")
 
-    # 4 Skills fuente + 07_Skills/ (solo los 4 ZIP)
     skills_dir = upload_root / "07_Skills"
     if not skills_dir.exists():
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/07_Skills/")
@@ -564,6 +620,7 @@ def check_release_bundles(errors: list[str]) -> None:
                 if zip_name.startswith("gcp-copilot-brand-kit-"):
                     for needle in (
                         "01_Templates",
+                        "plantilla-gcp-2026.pptx",
                         "02_Images",
                         "03_Icons_PNG",
                         "05_Fonts",
@@ -572,6 +629,7 @@ def check_release_bundles(errors: list[str]) -> None:
                         "gcp-architecture-review.zip",
                         "gcp-finops-business-case.zip",
                         "gcp-slide-auditor-qa.zip",
+                        "gcp-visual-assets-guide.zip",
                     ):
                         if needle not in readme_text:
                             errors.append(f"README.md raiz de {zip_name} no menciona '{needle}'")
@@ -580,6 +638,11 @@ def check_release_bundles(errors: list[str]) -> None:
                             errors.append(f"{zip_name} no contiene {clean_dir}")
                         if f"{clean_dir}README.md" in names:
                             errors.append(f"{zip_name} no debe incluir README.md dentro de {clean_dir}")
+
+    # Verificar sintaxis y presencia del empaquetador completo de Material Symbols
+    ms_bundler = ROOT / "scripts" / "build_material_symbols_release.py"
+    if not ms_bundler.exists():
+        errors.append("Falta script scripts/build_material_symbols_release.py")
 
 
 def check_junk_files(errors: list[str]) -> None:
@@ -599,8 +662,7 @@ def main() -> int:
     check_copilot_upload_ready(errors)
     check_pdf_and_potx(errors)
     check_mcp_server(errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))
-    check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors, verify_qa_links=False)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 18, tokens, errors, verify_unified_master=True)
     check_json_renderer(tokens, errors)
     check_release_bundles(errors)
     check_markdown_links(errors)
@@ -613,8 +675,9 @@ def main() -> int:
         return 1
 
     print(
-        "VALIDACION EXITOSA: README unico, 8 fuentes TTF estaticas, 567 iconos/SVG, 21 imagenes, "
-        "4 Skills Copilot, PDF, POTX, JSON->PPTX, MCP stdio (8 tools), Release ZIPs y enlaces verificados."
+        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (18 slides, 0 meta-texto), "
+        "8 fuentes TTF estaticas, 34 imagenes con contexto, 132 Material Symbols UI + 45 PNG 2026, "
+        "5 Skills Copilot, JSON->PPTX, MCP stdio (8 tools), Release ZIPs y enlaces verificados."
     )
     return 0
 

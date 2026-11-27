@@ -121,6 +121,46 @@ CURATED_ICONS: list[tuple[str, str, str]] = [
     ("menu_book", "Alertas, operación y Q&A", "Manual, glosario de siglas o documentación de apoyo"),
     ("help", "Alertas, operación y Q&A", "Pregunta frecuente o duda de comité"),
     ("quiz", "Alertas, operación y Q&A", "Anexo Q&A, ronda de preguntas y respuestas"),
+    # Sostenibilidad y GCP ecológico (6)
+    ("eco", "Sostenibilidad y GCP ecológico", "Eficiencia energética, huella de carbono cero y cloud verde"),
+    ("energy_savings_leaf", "Sostenibilidad y GCP ecológico", "Centros de datos sostenibles y optimización energética FinOps"),
+    ("solar_power", "Sostenibilidad y GCP ecológico", "Energía solar renovable en regiones de Google Cloud"),
+    ("wind_power", "Sostenibilidad y GCP ecológico", "Energía eólica 24/7 libre de carbono en centros de datos"),
+    ("recycling", "Sostenibilidad y GCP ecológico", "Economía circular de hardware y reducción de desperdicio"),
+    ("water_drop", "Sostenibilidad y GCP ecológico", "Gestión eficiente de enfriamiento hídrico en data centers"),
+    # Mapas globales, regiones y conectividad extendida (6)
+    ("map", "Mapas globales y regiones", "Mapa de regiones GCP, zonas de disponibilidad y cobertura"),
+    ("globe", "Mapas globales y regiones", "Red global de fibra óptica y alcance internacional"),
+    ("travel_explore", "Mapas globales y regiones", "Exploración multi-región o selección geográfica de datos"),
+    ("pin_drop", "Mapas globales y regiones", "Ubicación exacta de región, zona o residencia de datos"),
+    ("cell_tower", "Mapas globales y regiones", "Borde de red, telecomunicaciones y conectividad 5G/Edge"),
+    ("satellite_alt", "Mapas globales y regiones", "Telemetría global, geolocalización o enlaces remotos"),
+    # Hardware, migración física y Transfer Appliance (8)
+    ("hard_drive", "Hardware y migración física", "Transfer Appliance, discos físicos o almacenamiento local"),
+    ("cable", "Hardware y migración física", "Cloud Interconnect, fibra dedicada o cableado físico"),
+    ("local_shipping", "Hardware y migración física", "Envío físico de datos (Transfer Appliance) desde on-premises"),
+    ("move_to_inbox", "Hardware y migración física", "Ingesta masiva hacia Cloud Storage o BigQuery"),
+    ("drive_file_move", "Hardware y migración física", "Migración de archivos, volúmenes o Storage Transfer Service"),
+    ("memory_alt", "Hardware y migración física", "Memoria dedicada, hosts sole-tenant o cómputo intensivo"),
+    ("developer_board", "Hardware y migración física", "Aceleradores TPU/GPU, hardware especializado o Edge TPU"),
+    ("host", "Hardware y migración física", "Servidor bare-metal, hipervisor o host on-premises"),
+    # IA, TensorFlow, Gemini y automatización avanzada (6)
+    ("neurology", "IA, TensorFlow y Gemini", "Redes neuronales, TensorFlow y modelos de Deep Learning"),
+    ("cognition", "IA, TensorFlow y Gemini", "Razonamiento con Gemini, IA generativa y agentes"),
+    ("data_object", "IA, TensorFlow y Gemini", "Prompts estructurados, JSON, embeddings y APIs de IA"),
+    ("data_thresholding", "IA, TensorFlow y Gemini", "Detección de anomalías, umbrales ML y evaluación"),
+    ("precision_manufacturing", "IA, TensorFlow y Gemini", "Pipelines MLOps automatizados y fábrica de modelos"),
+    ("psychology_alt", "IA, TensorFlow y Gemini", "Asistentes inteligentes y copilotos empresariales"),
+    # Modelos de servicio IaaS / PaaS / SaaS y composición cloud (9)
+    ("cloud_queue", "Modelos cloud (IaaS/PaaS/SaaS)", "Servicios administrados PaaS y colas elásticas"),
+    ("stacks", "Modelos cloud (IaaS/PaaS/SaaS)", "Capas comparativas IaaS, PaaS y SaaS"),
+    ("apps", "Modelos cloud (IaaS/PaaS/SaaS)", "Aplicaciones SaaS listas para usar o catálogo de servicios"),
+    ("view_in_ar", "Modelos cloud (IaaS/PaaS/SaaS)", "Contenedores aislados, entornos virtuales y abstracción"),
+    ("web", "Modelos cloud (IaaS/PaaS/SaaS)", "Interfaces SaaS web, portales y consolas de usuario"),
+    ("storefront", "Modelos cloud (IaaS/PaaS/SaaS)", "Cloud Marketplace y soluciones SaaS de terceros"),
+    ("view_agenda", "Modelos cloud (IaaS/PaaS/SaaS)", "Bloques de nivel de servicio y matriz de responsabilidades"),
+    ("table_chart", "Modelos cloud (IaaS/PaaS/SaaS)", "Comparativa estructurada IaaS vs. PaaS vs. SaaS"),
+    ("workspaces", "Modelos cloud (IaaS/PaaS/SaaS)", "Entornos colaborativos, proyectos y espacios aislados"),
 ]
 
 COPILOT_UI_ICONS = [

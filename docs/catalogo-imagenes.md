@@ -6,43 +6,56 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 
 ## 1. Fondos editoriales 16:9 libres de marcas (4)
 
-| Archivo | Descripción | Dimensiones | Licencia |
-| :--- | :--- | :---: | :--- |
-| `assets/photos/bg-portada-clara-arquitectura.png` | Portada clara: arquitectura minimalista blanca | 1376×768 | MIT (activo original del repositorio) |
-| `assets/photos/bg-gradiente-azul-material.png` | Fondo limpio Material Design (azul #4285F4 y verde #34A853) | 1376×768 | MIT (activo original del repositorio) |
-| `assets/photos/bg-infraestructura-cloud-limpia.png` | Centro de datos moderno luminoso (estética cloud) | 1376×768 | MIT (activo original del repositorio) |
-| `assets/photos/bg-portada-oscura-geometrica.png` | Portada oscura geométrica (#1F1F1F) | 1376×768 | MIT (activo original del repositorio) |
+| Archivo | Tema | Cuándo usar | Dimensiones | Licencia |
+| :--- | :--- | :--- | :---: | :--- |
+| `assets/photos/bg-portada-clara-arquitectura.png` | Portadas y fondos claros | Portadas ejecutivas luminosas y láminas de apertura con texto oscuro (#1F1F1F). | 1376×768 | MIT (activo original del repositorio) |
+| `assets/photos/bg-gradiente-azul-material.png` | Separadores y cierre | Separadores de sección, láminas de tesis central o cierre corporativo limpio. | 1376×768 | MIT (activo original del repositorio) |
+| `assets/photos/bg-infraestructura-cloud-limpia.png` | Infraestructura cloud | Portadas de modernización cloud o contexto visual de infraestructura sin logos externos. | 1376×768 | MIT (activo original del repositorio) |
+| `assets/photos/bg-portada-oscura-geometrica.png` | Portadas oscuras | Portadas o cierres de contraste oscuro cuando tu logotipo tiene versión blanca invertida. | 1376×768 | MIT (activo original del repositorio) |
 
 ---
 
-## 2. Fotografías capturadas de fuentes abiertas (14)
+## 2. Fotografías capturadas de fuentes abiertas (27)
 
-| Archivo | Título | Proveedor | Autor | Licencia | Dimensiones |
+| Archivo | Tema | Cuándo usar | Proveedor / Autor | Licencia | Dimensiones |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| `assets/photos/collected/pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg` | desk, work, working, work space, white, minimal, minimalist, clear, fresh, screen, acer, chromebook, chromebook 13, acer, chromebook, chromebook, chromebook, chromebook, chromebook | pixabay | kaboompics | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
-| `assets/photos/collected/pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg` | laptop, paper, wallpaper hd, to write, business, mac wallpaper, wallpaper 4k, free wallpaper, beautiful wallpaper, full hd wallpaper, 4k wallpaper 1920x1080, 4k wallpaper, document, desktop backgrounds, cool backgrounds, white background, modern, laptop wallpaper, windows wallpaper, internet, white, background, tight, office, free background, work, hd wallpaper, pen, scripture, phone, worked, company | pixabay | Ylanite | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
-| `assets/photos/collected/unsplash-a-smooth-gradient-shifting-between-deep-blue-and-dark-g.jpg` | A smooth gradient shifting between deep blue and dark grey tones | unsplash | Chris Appano | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/unsplash-light-blue-to-dark-blue-gradient.jpg` | Light blue to dark blue gradient | unsplash | Luke Chesser | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/unsplash-several-people-in-room.jpg` | several people in room | unsplash | AllGo - An App For Plus Size People | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/unsplash-white-buildings-under-white-sky.jpg` | white buildings under white sky | unsplash | Lim Wu | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/unsplash-white-concrete-building-during-daytime.jpg` | white concrete building during daytime | unsplash | Paul Fiedler | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/unsplash-woman-using-gray-laptop-computer.jpg` | woman using gray laptop computer | unsplash | AllGo - An App For Plus Size People | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
-| `assets/photos/collected/wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg` | Google data center and wind turbines in Eemshaven | wikimedia | Wvdp | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1080 |
-| `assets/photos/collected/wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg` | Google Data Center, Council Bluffs Iowa (49062863796) | wikimedia | Chad Davis | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 1920×1080 |
-| `assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg` | Google Data Center, The Dalles | wikimedia | Visitor7 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 1920×1280 |
-| `assets/photos/collected/wikimedia-google-data-center.jpg` | Google data center | wikimedia | Lambtron | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1403 |
-| `assets/photos/collected/wikimedia-racks-amravati-data-center.jpg` | Racks Amravati Data Center | wikimedia | PiDatacenters | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1281 |
-| `assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg` | Technician with laptop working on server rack at NERSC | wikimedia | Derrick Coetzee from Berkeley, CA, USA | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1275 |
+| `assets/photos/collected/nasa-discover-supercomputer-4.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | nasa · NASA (GSFC) | [Public domain (NASA)](https://www.nasa.gov/nasa-brand-center/images-and-media/) | 1920×1080 |
+| `assets/photos/collected/pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg` | Equipos y cultura DevOps/SRE | Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS. | pixabay · kaboompics | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
+| `assets/photos/collected/pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg` | Equipos y cultura DevOps/SRE | Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS. | pixabay · Ylanite | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
+| `assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg` | Redes y conectividad híbrida | Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC. | unsplash · Dimitri Karastelev | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg` | IA generativa y Gemini | Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI. | unsplash · Steve A Johnson | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg` | Mapas globales y regiones | Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional. | unsplash · Leandro Barreto | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-a-smooth-gradient-shifting-between-deep-blue-and-dark-g.jpg` | Fondos limpios y portadas | Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual. | unsplash · Chris Appano | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-an-abstract-image-of-a-sphere-with-dots-and-lines.jpg` | IA generativa y Gemini | Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI. | unsplash · Growtika | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-light-blue-to-dark-blue-gradient.jpg` | Fondos limpios y portadas | Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual. | unsplash · Luke Chesser | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-map-of-the-united-states-covered-in-colorful-pins.jpg` | Mapas globales y regiones | Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional. | unsplash · Stephen Harlan | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | unsplash · Domaintechnik | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg` | Equipos y cultura DevOps/SRE | Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS. | unsplash · Compagnons | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-white-buildings-under-white-sky.jpg` | Fondos limpios y portadas | Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual. | unsplash · Lim Wu | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-white-concrete-building-during-daytime.jpg` | Fondos limpios y portadas | Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual. | unsplash · Paul Fiedler | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-wind-turbines-stand-tall-against-a-cloudy-blue-sky.jpg` | GCP ecológico y sostenibilidad | Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes. | unsplash · Krzysztof Płocha | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-woman-using-gray-laptop-computer.jpg` | Equipos y cultura DevOps/SRE | Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS. | unsplash · AllGo - An App For Plus Size People | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/wikimedia-cloud-service-and-deployment-models.jpg` | Modelos Cloud (IaaS / PaaS / SaaS) | Explicar diferencias de responsabilidad entre IaaS, PaaS, SaaS y nube privada/pública. | wikimedia · Wikibilig | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1064 |
+| `assets/photos/collected/wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg` | GCP ecológico y sostenibilidad | Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes. | wikimedia · Wvdp | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1080 |
+| `assets/photos/collected/wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg` | Historia e infraestructura Google | Mostrar escala histórica y física real de los centros de datos de Google Cloud. | wikimedia · Chad Davis | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 1920×1080 |
+| `assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg` | Historia e infraestructura Google | Mostrar escala histórica y física real de los centros de datos de Google Cloud. | wikimedia · Visitor7 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 1920×1280 |
+| `assets/photos/collected/wikimedia-google-data-center.jpg` | Historia e infraestructura Google | Mostrar escala histórica y física real de los centros de datos de Google Cloud. | wikimedia · Lambtron | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1403 |
+| `assets/photos/collected/wikimedia-nbn-co-fibre-optic-cable.jpg` | Redes y conectividad híbrida | Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC. | wikimedia · Bidgee | [CC BY-SA 3.0 au](https://creativecommons.org/licenses/by-sa/3.0/au/deed.en) | 1920×1080 |
+| `assets/photos/collected/wikimedia-racks-amravati-data-center.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | wikimedia · PiDatacenters | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1281 |
+| `assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | wikimedia · Derrick Coetzee from Berkeley, CA, USA | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1275 |
+| `assets/photos/collected/wikimedia-tensor-processing-unit-3-0.jpg` | IA, TensorFlow y hardware TPU | Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google. | wikimedia · Zinskauf | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1080 |
+| `assets/photos/collected/wikimedia-tpu-v4.jpg` | IA, TensorFlow y hardware TPU | Casos de IA a escala, Vertex AI, TensorFlow y cómputo en Tensor Processing Units de Google. | wikimedia · Norman P. Jouppi, George Kurian, Sheng Li, Peter Ma, Rahul Nagarajan, Lifeng Nai, Nishant Patil, Suvinay Subramanian, Andy Swing, Brian Towles, Cliff Young, Xiang Zhou, Zongwei Zhou, and David Patterson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1920×1080 |
+| `assets/photos/collected/wikimedia-windorah-solar-farm-2019.jpg` | GCP ecológico y sostenibilidad | Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes. | wikimedia · Kerry Raymond | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1920×1080 |
 
 ---
 
 ## 3. Referencias de Unsplash (3)
 
-| Archivo | Descripción | Autor / Fuente | Aviso de marca |
-| :--- | :--- | :--- | :--- |
-| `assets/photos/ref-pizarra-arquitectura-gcp.jpg` | Referencia visual: pizarra con imanes de arquitectura legacy GCP | Unsplash (autor no especificado) | Muestra nombres e iconos legacy de Google Cloud. |
-| `assets/photos/ref-logo-gcp-oscuro.jpg` | Referencia visual: logotipo 3D de Google Cloud sobre fondo oscuro | Unsplash (autor no especificado) | Muestra logotipo Google Cloud; respetar reglas de co-branding. |
-| `assets/photos/ref-movil-logo-gcp.jpg` | Referencia visual: móvil con logotipo de Google Cloud | Unsplash (autor no especificado) | Muestra logotipos Google Cloud y Google; respetar reglas de co-branding. |
+| Archivo | Tema | Cuándo usar | Autor / Fuente | Aviso de marca |
+| :--- | :--- | :--- | :--- | :--- |
+| `assets/photos/ref-pizarra-arquitectura-gcp.jpg` | Historia y arquitectura GCP | Explicar diseño colaborativo en talleres o comparar iconografía legacy vs. 2026. | Unsplash (autor no especificado) | Muestra nombres e iconos legacy de Google Cloud. |
+| `assets/photos/ref-logo-gcp-oscuro.jpg` | Identidad Google Cloud | Portadas de transición técnica centradas en Google Cloud respetando co-branding. | Unsplash (autor no especificado) | Muestra logotipo Google Cloud; respetar reglas de co-branding. |
+| `assets/photos/ref-movil-logo-gcp.jpg` | Identidad y apps GCP | Presentaciones sobre aplicaciones móviles conectadas o adopción cloud de cliente. | Unsplash (autor no especificado) | Muestra logotipos Google Cloud y Google; respetar reglas de co-branding. |
 
 ---
 

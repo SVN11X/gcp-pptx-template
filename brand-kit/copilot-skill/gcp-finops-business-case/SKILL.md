@@ -1,51 +1,42 @@
 ---
 name: gcp-finops-business-case
-description: Construye diapositivas financieras y de caso de negocio FinOps para Google Cloud (GCP) aplicando el marco Dato -> Significado -> Impacto, comparativas TCO Antes vs. Después, palancas CUD/Spot/BigQuery/Autoclass, gráficos planos de barras y traslado estricto de SKUs y fórmulas a Notas del orador. Úsala para análisis de costos, TCO, ROI y optimización cloud.
+description: Construye láminas financieras y casos de negocio FinOps para Google Cloud (GCP) aplicando Dato -> Significado -> Impacto, máx. 3 cifras ancla en pantalla, gráficos de barras planos con etiquetas directas, cero meta-texto y traslado de SKUs, Pricing Calculator y desglose CUD 1 vs. 3 años al respaldo R2 y Notas del orador.
 ---
 
 # Skill: Arquitecto de Business Case y FinOps en Google Cloud
 
-Aplica esta Skill cuando el usuario pida justificar una inversión en Google Cloud, comparar costos *on-premises* vs. nube, calcular ahorros FinOps o presentar resultados financieros a CFO, CTO o Compras.
+Aplica esta Skill cuando justifiques inversiones cloud, comparativas TCO *on-premises vs. Google Cloud*, optimización FinOps o retorno económico para CFO, CTO o Compras.
 
-## 1. Marco obligatorio: `Dato -> Significado -> Impacto`
+## 1. Marco `Dato -> Significado -> Impacto` y purga de meta-texto
 
-Cada cifra financiera mostrada en una diapositiva debe responder tres preguntas en este orden:
-1. **Dato:** Cifra exacta con su unidad temporal (`USD / mes`, `USD / año`, `% TCO`).
-2. **Significado:** Qué cambia operativamente frente a la línea base actual (*Antes vs. Después* o *On-Demand vs. Optimizado*).
-3. **Impacto:** Qué libera para el negocio (ahorro neto, retorno en meses, capacidad reinvertida o reducción de riesgo).
+Cada métrica financiera en pantalla responde en una lectura rápida:
+1. **Dato:** cifra en escala humana o comercial (`-32 % gasto mensual`, `USD 4,350/mes ahorrados`, `< 9 meses payback`).
+2. **Significado:** comparativa explícita (`Antes vs. Propuesta` o `Bajo demanda vs. Optimizado`).
+3. **Impacto:** beneficio concreto para el negocio sin obligar cálculo mental.
 
-**Ejemplo correcto en titular:**
-- Prohibido: *"Análisis de costos y estimación FinOps"*
-- Correcto: *"CUDs a 3 años y escalado automático recortan el TCO analítico en 41 % desde el mes 4"*
+**Purga obligatoria en FinOps:**
+- **Prohibido** escribir en la diapositiva visible etiquetas metodológicas como *"Veredicto FinOps (3 cifras ancla)"*, *"Valores referenciales de plantilla"*, *"Consolidación Dato -> Significado -> Impacto"* ni avisos como *"SKUs exactos en Notas del orador"*.
+- Esos parámetros se mueven directamente a **Notas del orador** o al respaldo **`R2`** sin anunciarlo en pantalla.
 
-## 2. Presupuesto de cifras y limpieza visual (Escenario vs. Diccionario)
+## 2. Presupuesto de cifras y separación por niveles
 
-- **Máximo 3 números ancla por diapositiva:** Por ejemplo: `1) -41 % TCO anual`, `2) USD 18.4k/mes post-optimización`, `3) Payback en 5.2 meses`.
-- **Veredicto visible:** Toda tabla o gráfico comparativo debe destacar la diferencia neta en **Google Cloud Green (`#34A853`)** cuando sea ahorro o **Red (`#EA4335`)** cuando represente sobrecosto/riesgo de inacción.
-- **Regla estricta de SKUs y fórmulas:**
-  - **En pantalla:** Solo totales consolidados por bloque (`Cómputo`, `Almacenamiento`, `Datos & Analítica`, `Operación`).
-  - **En Notas del orador (*Diccionario*):** Listado de SKUs del *Google Cloud Pricing Calculator*, tipo de máquina (`n2-standard-8`, `e2-standard-4`), TB almacenados, egress estimado, supuestos de horas/mes y rangos de sensibilidad (`±15 %`).
+- **Lámina de Impacto (cuerpo):** máximo **3 cifras ancla** limpias con su comparativa; nunca mezcles 8–10 números entre párrafo introductorio, viñetas y tarjetas KPI.
+- **Lámina FinOps principal (cuerpo):**
+  - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Cómputo, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853`. **Prohibido** gráficos circulares (*pie/donut*) o 3D.
+  - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas) resaltando el ahorro neto en `#34A853`.
+  - **3 palancas claras** de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
+- **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable ~60 % y dejar holgura elástica con tope de cuota).
 
-## 3. Palancas oficiales FinOps de Google Cloud a evaluar
+## 3. Palancas FinOps oficiales de Google Cloud a evaluar
 
-Menciona únicamente las palancas aplicables al caso real con su orden de magnitud referencial (verificando siempre los supuestos en Notas del orador):
-1. **Committed Use Discounts (CUDs):** compromisos de 1 o 3 años (por recurso o gasto flexible) para cargas estables.
-2. **Right-sizing y Autoscaling:** ajuste de vCPU/RAM subutilizada, encendido programado en entornos no productivos y escala a cero en `Cloud Run`.
-3. **Spot VMs:** cargas batch, CI/CD, colas tolerantes a interrupción o nodos secundarios de `Dataproc` / `GKE`.
-4. **BigQuery Editions y gobernanza de datos:** separación de almacenamiento activo vs. largo plazo, particionamiento, clustering y límites de bytes facturados (`maximum_bytes_billed`).
-5. **Cloud Storage Autoclass / Lifecycle:** transición automática entre `Standard`, `Nearline`, `Coldline` y `Archive` según patrón de acceso.
-6. **FinOps operativo (Etiquetado y Presupuestos):** etiquetas obligatorias (`env`, `owner`, `cost-center`), alertas de presupuesto al `50 % / 80 % / 100 %` y exportación de facturación a `BigQuery`.
+1. **Committed Use Discounts (CUDs 1 y 3 años):** base predecible de cómputo y bases gestionadas.
+2. **Escala a cero y Right-sizing:** `Cloud Run` fuera de horario, entornos no productivos programados y ajuste de vCPU/RAM subutilizada.
+3. **Spot VMs:** procesos batch, CI/CD y nodos secundarios tolerantes a interrupción.
+4. **BigQuery FinOps:** separación almacenamiento activo vs. largo plazo, particionamiento/clustering y límites por consulta.
+5. **Cloud Storage Autoclass:** transición automática entre `Standard`, `Nearline`, `Coldline` y `Archive`.
+6. **Gobierno FinOps:** etiquetado obligatorio (`app`, `env`, `cost-center`), presupuestos con alertas `50 % / 80 % / 100 %` y exportación a BigQuery.
 
-## 4. Gráficos permitidos y formato de tablas comparativas
+## 4. Organización opcional y Notas del orador (*Diccionario*)
 
-- **Gráficos permitidos:** Únicamente **gráficos de barras planas** (horizontales o verticales), barras apiladas simples (máx. 4 series con colores semánticos GCP) o cascada de ahorro (*Bridge*).
-- **Prohibición absoluta:** Nunca uses gráficos circulares (*pie / donut*), velocímetros ni barras 3D.
-- **Tabla comparativa recomendada (máx. 4 columnas × 4–5 filas):**
-  `Rubro | Escenario Actual (Antes) | Google Cloud Optimizado | Diferencia / Impacto`
-
-## 5. Cierre orientado a decisión ejecutiva
-
-En la lámina final de negocio incluye:
-- Inversión de transición estimada vs. ahorro anualizado neto.
-- Punto de equilibrio (**Payback** en meses) y fecha proyectada de captura del ahorro.
-- Próxima acción concreta con responsable (*Aprobar piloto FinOps*, *Aplicar CUD base de 1 año en semana 4*).
+- Respeta la regla crítica de no inventar nombres de empresa ni fechas en corchetes (`[DD/MM/2026]`) si el usuario pidió versión neutra.
+- En **Notas del orador** documenta SIEMPRE: región GCP, supuestos de horas/mes, instancias, egresos estimados y sensibilidad `±15 %` del *Google Cloud Pricing Calculator*.

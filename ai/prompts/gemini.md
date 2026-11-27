@@ -21,7 +21,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 
 ### Prompt 1: Flujo guiado en 4 fases (Diagnóstico + Plano narrativo)
 
-> Usa los archivos adjuntos (`prompt-arquitecto-narrativo.md`, `brand-tokens.json`, `catalog.json` y `material-symbols/catalog.json`).
+> Usa los archivos adjuntos (`prompt-arquitecto-narrativo.md`, `brand-tokens.json`, `catalog.json` y `material-symbols/catalog.json`) y respeta la **regla crítica de organización opcional** (pregunta primero si lleva logotipo/organización o versión neutra) más **cero meta-texto en pantalla**.
 > Necesito diseñar una presentación de **[10 diapositivas]** sobre **[tema en Google Cloud: ej. Migración y analítica con AlloyDB y BigQuery]** dirigida a **[audiencia: ej. Director de Tecnología y Finanzas]**.
 >
 > Ejecuta primero la **FASE 1 (Diagnóstico)** y la **FASE 2 (Plano narrativo en tabla)**:

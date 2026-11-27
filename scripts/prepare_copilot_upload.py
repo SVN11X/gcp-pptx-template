@@ -66,11 +66,11 @@ def main() -> int:
     if legacy_mixed_dir.exists():
         shutil.rmtree(legacy_mixed_dir)
 
-    # 1. 01_Templates/: unicamente plantilla-gcp-copilot.pptx (1 archivo)
+    # 1. 01_Templates/: unicamente la plantilla maestra unificada plantilla-gcp-2026.pptx (1 archivo)
     tpl_dir = reset_dir(UPLOAD_ROOT / "01_Templates")
-    tpl_src = ROOT / "templates" / "plantilla-gcp-copilot.pptx"
+    tpl_src = ROOT / "templates" / "plantilla-gcp-2026.pptx"
     if not tpl_src.exists():
-        raise FileNotFoundError(f"No existe plantilla Copilot: {tpl_src}")
+        raise FileNotFoundError(f"No existe plantilla unificada: {tpl_src}")
     shutil.copy2(tpl_src, tpl_dir / tpl_src.name)
 
     # 2. 02_Images/: todas las 21 imagenes (.png / .jpg < 10 MB, cero .md ni .json)

@@ -11,7 +11,7 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 3. En **Project Knowledge**, adjunta estos 5 archivos clave del repositorio:
    - [`brand-kit/brand-tokens.json`](../../brand-kit/brand-tokens.json) (paleta HEX, zonas de arquitectura y tipografías)
    - [`assets/icons/catalog.json`](../../assets/icons/catalog.json) (los 45 iconos oficiales GCP 2026: 19 Core + 26 Category)
-   - [`assets/icons/material-symbols/catalog.json`](../../assets/icons/material-symbols/catalog.json) (97 Material Symbols Outlined)
+   - [`assets/icons/material-symbols/catalog.json`](../../assets/icons/material-symbols/catalog.json) (132 Material Symbols Outlined curados + guía de uso)
    - [`ai/esquema-presentacion.json`](../esquema-presentacion.json) (contrato JSON estricto)
    - [`CREDITS.md`](../../CREDITS.md) (reglas de co-branding y atribución)
 

@@ -1,22 +1,23 @@
 # Plantilla PowerPoint y Brand Kit para Google Cloud (Edición 2026)
 
-Repositorio dual —diseñado tanto para **personas en PowerPoint** como para **herramientas de IA** (**Microsoft Copilot**, **Gemini**, **Claude**, **ChatGPT** y **MCP**)— para crear presentaciones ejecutivas y técnicas sobre **Google Cloud (GCP)** siguiendo la metodología *Assertion-Evidence* y el sistema oficial de iconos vigente (2025/2026).
+Repositorio dual —diseñado tanto para **personas en PowerPoint** como para **herramientas de IA** (**Microsoft Copilot**, **Gemini**, **Claude**, **ChatGPT** y **MCP**)— para crear presentaciones ejecutivas y técnicas sobre **Google Cloud (GCP)** con diseño ejecutivo limpio, metodología *Assertion-Evidence* y el sistema oficial de iconos vigente (2025/2026).
 
-> **Aviso de marca y créditos:** Este repositorio es una plantilla comunitaria independiente y **no es un producto oficial ni cuenta con respaldo de Google LLC**. Respeta las reglas de co-branding (**tu logotipo siempre va primero**) y conserva las atribuciones descritas en [`CREDITS.md`](CREDITS.md).
+> **Aviso de marca y créditos:** Este repositorio es una plantilla comunitaria independiente y **no es un producto oficial ni cuenta con respaldo de Google LLC**. Conserva las atribuciones descritas en [`CREDITS.md`](CREDITS.md).
 
 ---
 
 ## Descarga directa por perfil (GitHub Releases)
 
-Si no quieres clonar el repositorio completo, descarga únicamente el paquete ZIP de tu perfil en [**GitHub Releases**](https://github.com/SVN11X/gcp-pptx-template/releases):
+Descarga únicamente el paquete ZIP que necesitas en [**GitHub Releases**](https://github.com/SVN11X/gcp-pptx-template/releases):
 
 | Paquete en Releases | Para quién es | Qué incluye exactamente |
 | :--- | :--- | :--- |
-| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | 1 plantilla `.pptx`, **21 imágenes 16:9**, **45 iconos PNG 2026**, **97 Material Symbols SVG**, **8 fuentes `.ttf` estáticas** (`Roboto` + `Roboto Mono`), **4 Skills `.zip`**, manual PDF y un único `README.md`. |
-| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` (14 láminas), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **97 Material Symbols**, **21 fotos** y guías visuales. |
-| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, prompts detallados, esquema JSON, catálogos 2026 y compilador `.json -> .pptx`. |
+| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 18 láminas), **34 imágenes 16:9**, **45 iconos PNG 2026**, **132 Material Symbols SVG**, **8 fuentes `.ttf` estáticas** (`Roboto` + `Roboto Mono`), **5 Skills `.zip`**, manual PDF y un único `README.md`. |
+| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (10 cuerpo + `ÍNDICE` + `R1..R6` + `GLOSARIO`), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **132 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
+| **`gcp-material-symbols-completo-<ver>.zip`** | Diseñadores / bancos completos de UI | Todos los **4,300+ iconos Material Symbols Outlined (48px SVG)** con licencia Apache 2.0 y guía de uso por dominio. |
+| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, regla de organización opcional, purga de meta-texto, prompts detallados, esquema JSON y compilador `.json -> .pptx`. |
 | **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 8 tools), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
-| **`gcp-icons-legacy-opcional-<ver>.zip`** | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**; no incluidos en Copilot ni en la plantilla base). |
+| **`gcp-icons-legacy-opcional-<ver>.zip`** | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**, incl. `tensorflow_enterprise` / `transfer_appliance`). |
 
 ---
 
@@ -28,29 +29,29 @@ Microsoft 365 Copilot **no** lee repositorios de GitHub ni carpetas locales por 
 
 ### Mapa 1 a 1 con las 8 tarjetas de `Overview` (`Ctrl+A` seguro)
 
-Las subcarpetas de [`brand-kit/copilot-upload/`](brand-kit/copilot-upload) vienen separadas y limpias **sin archivos `.md`, `.txt` ni `.json` mezclados** para que puedas usar **`Ctrl+A`** en cada carpeta sin errores de formato:
+Las subcarpetas de [`brand-kit/copilot-upload/`](brand-kit/copilot-upload) vienen separadas y limpias **sin archivos `.md`, `.txt` ni `.json` mezclados** para que puedas usar **`Ctrl+A`** sin errores:
 
 | Tarjeta en Copilot | Qué carpeta o archivo subir | Contenido exacto y regla clave |
 | :--- | :--- | :--- |
-| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 archivo:** [`plantilla-gcp-copilot.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-copilot.pptx). Borra duplicados previos si ves más de 1. |
-| **2. Images** | `brand-kit/copilot-upload/02_Images/` (`Ctrl+A`) | **21 imágenes 16:9** (`< 1.3 MB` cada una): 4 fondos limpios (`bg-*.png`), **las 3 fotos GCP (`ref-*.jpg`)** y 14 fotos abiertas verificadas (`collected/*.jpg`). |
-| **3. Icons** | `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | **45 iconos PNG oficiales GCP 2026** (`19` `core-*` a 4 colores + `26` `category-*` a 2 colores). *(Opcional UI: `03_Icons_UI_SVG/` incluye los **97 Material Symbols SVG** con `fill="#5F6368"` inline).* |
-| **4. Logos** | Tu logotipo corporativo propio (`.png` transparente, `< 10 MB`) | Opcional. Coloca tu logo a color (sobre blanco) y blanco (sobre `#1F1F1F`). **No** subas aquí el símbolo aislado de Google Cloud. |
-| **5. Colors** | Ingreso manual de los 9 códigos HEX | Pega uno a uno los códigos de la paleta oficial de abajo. |
-| **6. Fonts** | `brand-kit/copilot-upload/05_Fonts/` (`Ctrl+A`) | **8 archivos `.ttf` estáticos ya descargados** (`Roboto` Regular/Medium/Bold/Italic/BoldItalic + `Roboto Mono` Regular/Medium/Bold). También puedes elegir `Roboto` o `Aptos` integrado en Office. **Nunca subas `VariableFont`.** |
+| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 plantilla unificada:** [`plantilla-gcp-2026.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx) (18 diapositivas: 10 cuerpo limpio `01/10..10/10`, `ÍNDICE` Q&A, `R1..R6` y `GLOSARIO`). Borra versiones previas si ves duplicados. |
+| **2. Images** | `brand-kit/copilot-upload/02_Images/` (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales (`bg-*.png`), **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (centros de datos verdes/solar/eólico, Google TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y equipos DevOps). |
+| **3. Icons** | `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | **45 iconos PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: `03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por eso los 4,300+ completos van aparte en Releases).* |
+| **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | **Opcional:** súbelo únicamente si tu presentación lleva marca corporativa. Si prefieres plantilla neutra, déjalo vacío. Nunca subas el símbolo aislado de Google Cloud aquí. |
+| **5. Colors** | Ingreso manual de los 9 códigos HEX | Pega uno a uno los códigos oficiales de abajo. |
+| **6. Fonts** | `brand-kit/copilot-upload/05_Fonts/` (`Ctrl+A`) | **8 archivos `.ttf` estáticos ya descargados** (`Roboto` Regular/Medium/Bold/Italic/BoldItalic + `Roboto Mono` Regular/Medium/Bold). Verificados sin tabla `fvar`. **Nunca subas `VariableFont`.** |
 | **7. Brand voice** | Copiar y pegar el bloque en texto plano | Usa el bloque exacto de abajo (sin Markdown). |
-| **8. Plugins -> Skills** | `brand-kit/copilot-upload/07_Skills/` | **4 Skills nativas `.zip`** listas para subir una a una: `gcp-executive-decks.zip`, `gcp-architecture-review.zip`, `gcp-finops-business-case.zip` y `gcp-slide-auditor-qa.zip`. |
+| **8. Plugins -> Skills** | `brand-kit/copilot-upload/07_Skills/` | **5 Skills nativas `.zip`** listas para subir una a una: `gcp-executive-decks.zip`, `gcp-architecture-review.zip`, `gcp-finops-business-case.zip`, `gcp-slide-auditor-qa.zip` y `gcp-visual-assets-guide.zip`. |
 
 ### Códigos HEX para pegar en **5. Colors**
 
 ```text
 #4285F4   Primary / Google Cloud Blue (arquitectura y acento principal)
-#1F1F1F   Primary Dark (títulos principales y portadas oscuras)
+#1F1F1F   Primary Dark (títulos principales y alto contraste)
 #FFFFFF   Background (fondo base limpio)
 #34A853   Accent Green (ahorro FinOps, SLA y estado óptimo)
 #FBBC04   Accent Yellow (alertas, transición y pilotos)
 #EA4335   Accent Red (riesgos, incidentes y cuellos de botella)
-#F2F2F2   Surface Light (tarjetas, franjas de glosario y zonas neutras)
+#F2F2F2   Surface Light (tarjetas, glosario y zonas neutras)
 #474747   Secondary Text (cuerpo de texto y etiquetas)
 #E3E3E3   Border (líneas divisorias sutiles)
 ```
@@ -60,105 +61,76 @@ Las subcarpetas de [`brand-kit/copilot-upload/`](brand-kit/copilot-upload) viene
 ```text
 Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Personalidad: directa, profesional, útil, precisa y enfocada en resolver problemas reales de negocio y arquitectura.
+- Organización opcional (preguntar primero): nunca incluyas nombres de organización ni placeholders tipo "[Tu Organización]" sin confirmación previa del usuario.
+- Cero meta-texto en pantalla: nunca imprimas reglas de metodología ("Regla de 3 Números Ancla", "viven en Notas del orador") ni etiquetas de librería ("Core 4 colores") sobre las láminas.
 - Titulares como hallazgos (Assertion-Evidence): cada título declara la conclusión o beneficio concreto en voz activa. Nunca uses títulos genéricos como "Resultados", "Arquitectura", "Costos" o "Agenda".
 - Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 viñetas cortas (hasta 12 palabras por viñeta).
-- Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real) y veredicto claro. Cálculos detallados, SKUs y supuestos van únicamente a Notas del orador.
+- Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). SKUs y fórmulas van únicamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
-- Evita siempre: adjetivos vacíos ("revolucionario", "disruptivo", "sin fricciones"), signos de exclamación y jerga sin contexto.
-- Co-branding: coloca el logotipo del cliente primero y conserva atribución final a Google LLC para los iconos.
+- Evita siempre: adjetivos vacíos ("revolucionario", "disruptivo", "sin fricciones") y signos de exclamación.
 ```
 
 ### Publicar y activar en PowerPoint
 
-1. Haz clic en **Publish** (esquina superior derecha del Brand Kit en Microsoft 365).
-2. Abre **PowerPoint** y abre el panel de **Copilot**.
-3. En la caja del prompt pulsa **`+` -> Select brand** y elige tu Brand Kit **GCP**.
-4. Pulsa **`+` -> Choose skills** y activa la Skill deseada (`gcp-executive-decks`, `gcp-architecture-review`, `gcp-finops-business-case` o `gcp-slide-auditor-qa`).
-5. Copia cualquiera de los 6 prompts listos de [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md).
+1. Haz clic en **Publish** arriba a la derecha en tu Brand Kit.
+2. En **PowerPoint**, abre el panel de **Copilot**:
+   - Pulsa **`+` -> Select brand** y elige tu Brand Kit **GCP**.
+   - Pulsa **`+` -> Choose skills** y activa las Skills que necesites (combina **`gcp-executive-decks`** + **`gcp-visual-assets-guide`** para generar presentaciones eligiendo los iconos y fotos exactos).
+3. Copia cualquiera de los 6 prompts listos de [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md).
 
 ### Solución rápida a fallos en Copilot Brand Kit
 
 | Error al cargar | Causa frecuente | Solución exacta |
 | :--- | :--- | :--- |
-| Falla al subir con `Ctrl+A` en **Images** o **Icons** | Se seleccionó un `.md` o `.json` junto con imágenes | Selecciona únicamente dentro de `02_Images/` o `03_Icons_PNG/` (ya vienen puras). |
-| Falla **Icons** con `.svg` de producto GCP | Los `.svg` complejos de Illustrator llevan `<style>` que la validación web rechaza | Usa siempre `03_Icons_PNG/` (**45 PNG**). Si quieres SVGs UI, usa `03_Icons_UI_SVG/` (ya incluyen `fill="#5F6368"` inline). |
-| Falla **Fonts** al subir `.ttf` manual | Archivo `VariableFont` rechazado por `FontFamilyNameValidation` | Usa únicamente los 8 `.ttf` estáticos incluidos en `05_Fonts/` (verificados sin tabla `fvar`), o selecciona `Roboto` / `Aptos` integrado. |
-| `2 templates` o ignora plantilla | Se cargó `.pptx` y `.potx` juntos | Deja únicamente `01_Templates/plantilla-gcp-copilot.pptx`. |
-| Falla al subir `.md` en **Skills** | Copilot exige ZIP con `<nombre>/SKILL.md` y frontmatter YAML | Sube los archivos `.zip` dentro de `07_Skills/`. |
+| Falla al subir con `Ctrl+A` en **Images** o **Icons** | Entró un `.md` o `.json` | Selecciona únicamente dentro de `02_Images/` (`34`) o `03_Icons_PNG/` (`45`). |
+| Falla **Icons** con `.svg` de producto GCP | Illustrator usa `<style>` rechazado por la carga web | Usa `03_Icons_PNG/` (**45 PNG**). Si quieres UI SVGs, usa `03_Icons_UI_SVG/` (**132 SVG** con `fill="#5F6368"` inline). |
+| Falla **Fonts** (`FontFamilyNameValidation`) | Archivo `VariableFont` con tabla `fvar` | Sube únicamente los 8 `.ttf` estáticos en `05_Fonts/`, o elige `Roboto` / `Aptos` integrado. |
+| Copilot muestra `2 templates` | Quedó una versión previa | Deja solo `01_Templates/plantilla-gcp-2026.pptx`. |
+| Falla al subir `.md` en **Skills** | Copilot exige ZIP con `<nombre>/SKILL.md` | Sube los 5 archivos `.zip` dentro de `07_Skills/`. |
 
 ---
 
 ## 2. Uso directo en PowerPoint (personas)
 
-1. **Instala las fuentes ya incluidas en el repositorio:** abre [`assets/fonts/roboto/`](assets/fonts/roboto) y [`assets/fonts/roboto-mono/`](assets/fonts/roboto-mono), selecciona todos los `.ttf`, clic derecho -> **Instalar**. *(No necesitas descargarlas desde sitios externos; ya vienen listas en formato estático).*
-2. **Abre la plantilla principal:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (14 diapositivas: 8 base *Assertion-Evidence* + mapa mental, alcance/objeciones, anexo Q&A interactivo ida/vuelta, kit de diagramación y portada oscura alternativa con créditos).
-3. **Inserta iconos y fotos vigentes:**
-   - Core (4 colores, 19 productos clave): [`assets/icons/core/`](assets/icons/core)
-   - Categoría (2 colores, 26 categorías): [`assets/icons/category/`](assets/icons/category)
-   - Material Symbols UI (97 SVG Outlined): [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg)
-   - Fotografías y fondos limpios (21 archivos): [`assets/photos/`](assets/photos)
+1. **Instala las fuentes ya incluidas:** abre [`assets/fonts/roboto/`](assets/fonts/roboto) y [`assets/fonts/roboto-mono/`](assets/fonts/roboto-mono), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
+2. **Abre la plantilla maestra unificada:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (18 diapositivas: 10 láminas limpias de cuerpo `01/10..10/10` + `ÍNDICE` interactivo + 6 respaldos `R1..R6` + `GLOSARIO` dedicado con retorno automático).
+3. **Elige iconos y fotos con criterio ("Cuándo usar"):**
+   - Core (4 colores, 19 productos): [`assets/icons/core/`](assets/icons/core) | Categoría (2 colores, 26): [`assets/icons/category/`](assets/icons/category)
+   - Material Symbols UI (132 SVG curados): [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg)
+   - Fotografías y fondos limpios (34 archivos): [`assets/photos/`](assets/photos)
+   - Catálogos con columna **Cuándo usar**: [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md), [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) y [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md).
 
 ---
 
-## 3. Política de iconos: ¿por qué ves 45 iconos GCP 2026 + 97 UI y dónde están los 216 antiguos?
+## 3. Gemini, Claude, ChatGPT y servidor MCP
+
+- **Protocolo y esquema IA:** [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (4 fases con regla de organización opcional y purga de meta-texto), [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md), [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json) y [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json).
+- **Prompts ampliados:** [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/prompts/gemini.md`](ai/prompts/gemini.md).
+- **Compilador JSON -> `.pptx`:** `python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/presentacion.pptx`.
+- **Servidor MCP stdio (8 tools):** `python mcp/server.py` (detalle en [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md)).
+
+---
+
+## 4. Política de iconos y colecciones (`2026` vs. `Legacy`)
 
 | Conjunto | Ubicación | Cantidad | Política 2026 |
-| :--- | :--- | :--- | :--- |
-| **Core Product Icons (4 colores)** | [`assets/icons/core/`](assets/icons/core) y `03_Icons_PNG/core-*` | **19** | **Vigente (Predeterminado)** para `BigQuery`, `Cloud Run`, `GKE`, `Compute Engine`, `Vertex AI`, `AlloyDB`, etc. |
-| **Category Icons (2 colores)** | [`assets/icons/category/`](assets/icons/category) y `03_Icons_PNG/category-*` | **26** | **Vigente (Predeterminado)** para `Pub/Sub`, `Dataflow`, `VPC`, `Cloud IAM`, `Secret Manager`, etc., siempre con su nombre oficial debajo. |
-| **Material Symbols UI (Outlined)** | [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg) y `03_Icons_UI_SVG/` | **97 SVG** (+ índice 4,304) | **Complementario vigente** para usuarios, candados, dispositivos, métricas y alertas. |
-| **Legacy Console Icons (2 tonos azul)** | [`assets/icons/legacy/`](assets/icons/legacy) | **216** | **Deprecado desde 2026.** Se excluyen de Copilot Brand Kit y de la plantilla principal para cumplir las guías oficiales de Google Cloud; solo se distribuyen aparte en `gcp-icons-legacy-opcional-<ver>.zip`. |
+| :--- | :--- | :---: | :--- |
+| **Core (4 colores)** | [`assets/icons/core/`](assets/icons/core) y `03_Icons_PNG/` | **19** | **Vigente (Predeterminado)** para `BigQuery`, `Cloud Run`, `GKE`, `Vertex AI`, etc. |
+| **Category (2 colores)** | [`assets/icons/category/`](assets/icons/category) y `03_Icons_PNG/` | **26** | **Vigente (Predeterminado)** para `Pub/Sub`, `VPC`, `Cloud IAM`, `Migration`, etc., con nombre oficial y función debajo. |
+| **Material Symbols UI** | [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg) y `03_Icons_UI_SVG/` | **132** (+ 4,304 en Release) | **Complementario vigente** (eco, mapas, hardware/Transfer Appliance, IA/TPU, modelos IaaS/PaaS/SaaS, seguridad, FinOps). |
+| **Legacy (2 tonos azul)** | [`assets/icons/legacy/`](assets/icons/legacy) | **216** | **Deprecado desde 2026.** Excluido de Copilot y plantilla base; disponible solo aparte en `gcp-icons-legacy-opcional-<ver>.zip`. |
 
 ---
 
-## 4. Gemini, Claude, ChatGPT y servidor MCP
-
-- **Protocolo y esquema IA:** [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (4 fases guiadas), [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md), [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json) y [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json).
-- **Prompts ampliados por plataforma:** [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/prompts/gemini.md`](ai/prompts/gemini.md).
-- **Catálogos JSON para adjuntar:** [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json), [`assets/icons/catalog.json`](assets/icons/catalog.json) y [`assets/icons/material-symbols/catalog.json`](assets/icons/material-symbols/catalog.json).
-- **Compilador automático JSON -> PowerPoint:**
+## 5. Comandos de mantenimiento y validación
 
 ```bash
-python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/presentacion.pptx
-```
-
-- **Servidor MCP stdio (8 tools):** ejecuta `python mcp/server.py` usando [`mcp/mcp-config.example.json`](mcp/mcp-config.example.json). Detalle en [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md).
-
----
-
-## 5. Estructura del repositorio y documentación complementaria
-
-```text
-gcp-pptx-template/
-├── README.md                     <- Guía única y completa (este archivo)
-├── AGENTS.md / CLAUDE.md / GEMINI.md
-├── CREDITS.md / LICENSE
-├── templates/                    <- plantilla-gcp-2026.pptx (14), plantilla-gcp-copilot.pptx (8) y .potx
-├── brand-kit/
-│   ├── copilot-upload/           <- Carpetas Ctrl+A limpias: 01_Templates, 02_Images, 03_Icons_PNG, 03_Icons_UI_SVG, 05_Fonts, 07_Skills
-│   ├── copilot-skill/            <- 4 Skills nativas fuente (SKILL.md)
-│   ├── brand-tokens.json         <- Tokens oficiales para IA y scripts
-│   └── manual-de-marca-gcp.pdf   <- Manual visual A4 de 2 páginas (más 01..06*.md complementarios)
-├── assets/
-│   ├── fonts/                    <- 8 TTF estáticos ya descargados (roboto/ y roboto-mono/ + LICENSE.txt)
-│   ├── icons/                    <- core/ (19), category/ (26), material-symbols/ (97 SVG + 4,304 codepoints), legacy/ (216)
-│   └── photos/                   <- 4 bg-*.png, 3 ref-*.jpg, 14 collected/*.jpg y manifest.json
-├── ai/                           <- Protocolo de 4 fases, esquema JSON, ejemplo y prompts por herramienta
-├── mcp/                          <- Servidor MCP Python (8 tools) y ejemplo de configuración
-├── docs/                         <- Documentación complementaria profunda (metodología, diagramas, catálogos, MCP)
-└── scripts/                      <- Build .pptx, preparación Copilot, Releases ZIP y validación integral
-```
-
-**Lectura complementaria opcional:** [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`docs/guia-captura-imagenes-apis.md`](docs/guia-captura-imagenes-apis.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).
-
----
-
-## 6. Comandos de mantenimiento y validación
-
-```bash
+python scripts/generate_catalog_docs.py
+python scripts/fetch_gcp_images.py --rebuild-docs-only
 python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
-python scripts/export_brand_manual_pdf.py
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v1.3.0
+python scripts/build_release_bundles.py --version v2.0.0
 ```
+
+**Lectura complementaria opcional:** [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

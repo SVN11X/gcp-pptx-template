@@ -27,7 +27,9 @@ jobs:
         run: python scripts/validate_repo.py
 
       - name: Build release ZIP bundles
-        run: python scripts/build_release_bundles.py --version "${GITHUB_REF_NAME}"
+        run: |
+          python scripts/build_release_bundles.py --version "${GITHUB_REF_NAME}"
+          python scripts/build_material_symbols_release.py --version "${GITHUB_REF_NAME}"
 
       - name: Publish GitHub Release with assets
         uses: softprops/action-gh-release@v2

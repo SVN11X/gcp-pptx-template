@@ -1,51 +1,47 @@
 ---
 name: gcp-architecture-review
-description: Diseña y revisa diapositivas de arquitectura técnica de Google Cloud (GCP) siguiendo el Google Cloud Architecture Center 2026: zonas con códigos HEX oficiales, flujos de izquierda a derecha, iconos Core vs. Category vigentes y 4 pilares de seguridad y trade-offs. Úsala para diagramas, topologías de red, migraciones o revisiones técnicas de arquitectura GCP.
+description: Diseña y revisa diapositivas de arquitectura técnica de Google Cloud (GCP) siguiendo el Cloud Architecture Center 2026, zonas HEX oficiales, funciones cotidianas bajo cada icono (sin etiquetas de catálogo ni meta-texto), seguridad en 4 pilares ejecutivos y comparativas enfocadas 1 vs. 1 o 1 vs. 2 en respaldos. Úsala para diagramas, redes, migraciones o revisiones técnicas GCP.
 ---
 
-# Skill: Revisor y Arquitecto de Diagramas Google Cloud (Estándar 2026)
+# Skill: Arquitecto y Revisor de Diagramas Google Cloud (Estándar 2026)
 
-Aplica esta guía siempre que crees o audites diapositivas con topologías, flujos de datos, seguridad perimetral o decisiones técnicas en Google Cloud.
+Aplica esta guía siempre que diseñes o audites diagramas técnicos, capas de seguridad, conectividad híbrida o decisiones de servicios en Google Cloud.
 
-## 1. Colores oficiales de zonas (Architecture Center)
+## 1. Purga obligatoria en diagramas (CERO etiquetas de librería)
 
-Agrupa los componentes dentro de contenedores rectos o suavemente redondeados usando únicamente esta paleta de zonas sobre fondo `#FFFFFF`:
+- **Titular de negocio/ingeniería:** redacta el beneficio o resultado medible (*"Una plataforma gestionada reduce 70 % la carga operativa"*). **Prohibido** escribir *"izquierda a derecha"* dentro del titular o subtítulo visible.
+- **Debajo de cada icono 2026:** escribe el **nombre oficial del servicio** y, en una segunda línea corta de **3 a 5 palabras comprensibles para no técnicos**, qué hace realmente:
+  - Ejemplo correcto: `Cloud Run` -> `APIs sin servidor` | `BigQuery` -> `Bodega analítica` | `Cloud Armor` -> `Escudo web y balanceo`.
+  - **Prohibido:** `"Core (4 colores)"`, `"Categoría: Networking"`, `"Iconografía GCP 2026"` o `"viven en Notas"`.
 
-| Zona / Agrupación lógica | Color de fondo HEX | Uso recomendado |
-| :--- | :--- | :--- |
-| **Organización / Proyecto / On-Premises** | `#F6F6F6` | Contenedor externo neutral, centros de datos locales o límites administrativos. |
-| **Región / Zona de disponibilidad GCP** | `#F3F6FA` | Agrupación de una región (`us-central1`, `southamerica-east1`) o múltiples zonas. |
-| **Cómputo y Contenedores** | `#E8F0FE` | `GKE`, `Cloud Run`, `Compute Engine`, `Batch`. |
-| **Datos, Analítica e IA** | `#E6F4EA` | `BigQuery`, `Cloud Storage`, `AlloyDB`, `Cloud SQL`, `Vertex AI`. |
-| **Mensajería, Eventos y Orquestación** | `#FEF7E0` | `Pub/Sub`, `Dataflow`, `Workflows`, `Eventarc`. |
-| **Seguridad, Identidad y Cumplimiento** | `#FCE8E6` | `Cloud IAM`, `Secret Manager`, `Cloud KMS`, `Cloud Armor`, `VPC Service Controls`. |
-| **Redes y Conectividad** | `#F3E8FD` | `VPC`, subredes privadas, `Cloud Load Balancing`, `Cloud Interconnect`, `Cloud VPN`. |
-| **Sistemas externos o SaaS de terceros** | `#EFEBE9` | Clientes legacy, ERPs, nubes externas o socios B2B. |
+## 2. Colores oficiales de zonas (`Architecture Center`)
 
-## 2. Reglas de flujo y diagramación (Regla de los 5 segundos)
+Organiza el flujo visual de entrada -> cómputo -> datos e IA usando contenedores suaves sobre fondo `#FFFFFF`:
 
-1. **Dirección única de lectura:** Organiza el diagrama estrictamente de **izquierda a derecha** en 4 etapas claras:
-   `1. Usuarios / Origen -> 2. Borde y Red -> 3. Cómputo / Procesamiento -> 4. Datos / IA y Observabilidad`.
-2. **Densidad máxima por lámina:** Máximo **6 a 9 nodos** principales por diagrama. Si la topología supera 10 componentes, divide en vista **Lógica (escenario)** y detalle de **Subredes / Políticas (Anexo Q&A o Notas)**.
-3. **Conectores limpios:** Líneas ortogonales o rectas en `#5F6368` (flujo principal en `#4285F4`, ruta de alerta/failover en `#FBBC04`). Etiqueta el protocolo solo cuando agregue decisión (`HTTPS`, `gRPC`, `Private Service Connect`).
-4. **Titular *Assertion-Evidence*:** Nunca titules *"Arquitectura de referencia"*; afirma qué logra el diseño (ej. *"Arquitectura serverless desacopla picos de tráfico sin exponer bases de datos a Internet"*).
+| Zona / Agrupación lógica | Color HEX | Uso recomendado |
+| :--- | :---: | :--- |
+| **Organización / Proyecto / On-Premises** | `#F6F6F6` | Contenedor base de proyecto o infraestructura origen. |
+| **Región o Zona de disponibilidad GCP** | `#F3F6FA` | Límite regional o multi-zona. |
+| **Cómputo y Contenedores** | `#E8F0FE` | `Cloud Run`, `GKE`, `Compute Engine`. |
+| **Datos, Analítica e IA** | `#E6F4EA` | `BigQuery`, `Cloud Storage`, `Cloud SQL`, `AlloyDB`, `Vertex AI`. |
+| **Mensajería y Eventos** | `#FEF7E0` | `Pub/Sub`, `Dataflow`, `Workflows`. |
+| **Seguridad e Identidad** | `#FCE8E6` | `Cloud IAM`, `Secret Manager`, `Cloud KMS`, `Cloud Armor`, `SCC`. |
+| **Redes y Borde** | `#F3E8FD` | `VPC`, `Cloud Load Balancing`, `Cloud Interconnect`, `Cloud VPN`. |
+| **Sistemas externos o legado** | `#EFEBE9` | ERPs antiguos, centros de datos propios o terceros. |
 
-## 3. Selección de iconos oficiales 2026 (Regla estricta)
+## 3. Reglas de densidad, 4 pilares de seguridad y respaldos
 
-- **Iconos Core (19 a 4 colores):** Úsalos sin alteración ni sombra cuando representes productos insignia como `Compute Engine`, `GKE`, `Cloud Run`, `BigQuery`, `Cloud Storage`, `Cloud SQL`, `AlloyDB`, `Looker`, `Vertex AI`, `Apigee`, `Spanner` o `Cloud Armor` (según catálogo Core 2026).
-- **Iconos de Categoría (26 a 2 colores):** Úsalos para servicios agrupados (`Pub/Sub`, `Dataflow`, `Cloud Functions`, `Firestore`, `VPC`, `Cloud IAM`, `Secret Manager`, `Cloud KMS`, `Cloud Monitoring`, `Cloud Build`) y **escribe siempre el nombre oficial exacto del servicio en inglés debajo del icono**.
-- **Material Symbols UI:** Úsalos únicamente para conceptos no exclusivos de GCP (usuario, laptop, candado, firewall, reloj, alerta).
-- **Prohibición absoluta:** Nunca insertes iconos azules hexagonales/legacy de 2 tonos en arquitecturas nuevas.
+- **Diagrama principal:** máximo 6 a 8 nodos para pasar la regla de los 5 segundos; subredes CIDR, puertos y comandos `gcloud` van en Notas del orador y al Anexo Q&A. Incluye botón discreto **`Glosario`**.
+- **Lámina principal de Seguridad (cuerpo):** reduce siempre a **4 pilares visuales limpios** (`1. Identidad y Acceso`, `2. Red y Perímetro`, `3. Cifrado y Secretos`, `4. Observabilidad y Auditoría`) con **1 idea clara de negocio/protección de máximo 2 líneas por pilar**.
+- **Muros de siglas fuera de la lámina principal:** traslada los nombres técnicos avanzados (`WIF`, `IAP`, `Private Service Connect`, `VPC Service Controls`, `CMEK`, `Security Command Center`) al respaldo **R1** y a Notas del orador.
+- **Comparativas de alternativas (`R4..R6`):** nunca amontones 4 tecnologías en una sola lámina; usa comparaciones enfocadas **`1 vs. 1`** o **`1 vs. 2`** con badges **`ELEGIDO` / `DESCARTADO` / `MEJORA FUTURA`** y 1 criterio decisivo claro.
 
-## 4. Bloques obligatorios para Seguridad y Gobernanza
+## 4. Selección de iconos 2026 y equivalencias (`TensorFlow`, `Transfer Appliance`, `Gemini`)
 
-Cuando resumas la postura de seguridad de la arquitectura, organiza exactamente **4 bloques equilibrados**:
-1. **Identidad y Acceso (`Cloud IAM` / `Workload Identity`):** mínimo privilegio sin llaves estáticas.
-2. **Perímetro y Red (`VPC` / `Cloud Armor` / `VPC Service Controls`):** tráfico privado sin IPs públicas en cargas críticas.
-3. **Datos y Cifrado (`Cloud KMS` / `Secret Manager`):** cifrado en tránsito y reposo con llaves administradas por el cliente (CMEK) cuando aplique.
-4. **Observabilidad y Auditoría (`Cloud Logging` / `Cloud Monitoring`):** trazabilidad inmutable y alertas por SLO.
-
-## 5. Tarjetas de Trade-offs Técnicos y Notas del orador
-
-- **En pantalla:** Muestra en máximo 2 líneas por qué se eligió cada servicio clave (*micro-justificación*), p. ej. *"Cloud Run sobre GKE: menor sobrecarga operativa para microservicios sin estado"*.
-- **En Notas del orador (*Diccionario*):** Registra CIDR de subredes, regiones concretas, límites de cuota, políticas de failover (RPO/RTO) y alternativas descartadas con su justificación técnica.
+- Usa únicamente **19 iconos Core** + **26 iconos Categoría** de `03_Icons_PNG/` y **Material Symbols UI** de `03_Icons_UI_SVG/` (prohibido usar iconos azules legacy de 2 tonos en presentaciones nuevas).
+- **Equivalencias rápidas 2026** (consulta la tabla completa en la Skill `gcp-visual-assets-guide`):
+  - **TensorFlow:** `core/vertex-ai` o `category/ai-machine-learning` + símbolo UI `neurology` / `developer_board`, con etiqueta `"TensorFlow / Vertex AI"`.
+  - **Transfer Appliance:** `category/migration` o `category/storage` + símbolos UI `hard_drive` / `local_shipping`, con etiqueta `"Transfer Appliance"`.
+  - **Gemini en GCP:** `core/vertex-ai` o `category/agents` + símbolos UI `cognition` / `auto_awesome`, con etiqueta `"Gemini en Vertex AI"`.
+  - **IaaS / PaaS / SaaS:** símbolos UI `dns` / `host` (IaaS), `layers` / `cloud_queue` (PaaS), `apps` / `web` (SaaS) o `stacks`.
+  - **GCP ecológico:** símbolos `eco`, `energy_savings_leaf`, `solar_power`, `wind_power`.

@@ -9,9 +9,8 @@ Esta guía explica cómo usar el repositorio sin conocimientos técnicos de prog
 1. **Instala las tipografías oficiales gratuitas (`Roboto` y `Roboto Mono`):**
    - Ya están descargadas dentro del repositorio en [`assets/fonts/roboto/`](../assets/fonts/roboto) y [`assets/fonts/roboto-mono/`](../assets/fonts/roboto-mono) (8 archivos `.ttf` estáticos, sin necesidad de descarga externa). Selecciona los `.ttf`, clic derecho -> **Instalar**.
    - Si otras personas abrirán el archivo en PowerPoint Web sin fuentes instaladas, el diseño funciona con `Aptos` o `Segoe UI` como respaldo.
-2. **Elige la plantilla `.pptx` adecuada en [`templates/`](../templates):**
-   - [`plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx): Para editar manualmente. Incluye las 8 diapositivas principales (*Assertion-Evidence* y cierre circular) + módulos de Mapa mental, Honestidad estratégica y Anexo Q&A interactivo (diapositivas 9–12) + hoja de recursos editables (diapositiva 13) + portada oscura alternativa con créditos (diapositiva 14).
-   - [`plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx): Para subir directamente al **Kit de marcas de Microsoft Copilot** (solo las 8 diapositivas base con *Note steering* y Diccionario en Notas).
+2. **Abre la plantilla maestra unificada en [`templates/`](../templates):**
+   - [`plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx): Única plantilla maestra completa (18 diapositivas: 10 de cuerpo principal limpio sin meta-texto ni organización forzada, `ÍNDICE` Q&A interactivo, 6 respaldos autocontenidos `R1..R6` y `GLOSARIO` dedicado).
    - Revisa [`metodologia-presentaciones-ejecutivas.md`](metodologia-presentaciones-ejecutivas.md) para aprovechar el arco narrativo completo y los respaldos Q&A.
 
 ---
@@ -45,12 +44,12 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
 
 1. Exporta [`brand-kit/manual-de-marca-gcp.html`](../brand-kit/manual-de-marca-gcp.html) a PDF desde tu navegador (**Imprimir -> Guardar como PDF**).
 2. En el administrador del Kit de marcas de Copilot:
-   - Carga [`templates/plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx).
+   - Carga [`templates/plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx).
    - Carga el PDF del manual en *Brand Guidelines PDF*.
-   - Ingresa los 12 códigos HEX de [`brand-kit/01-colores.md`](../brand-kit/01-colores.md).
-   - Sube las fuentes de `Roboto` y `Roboto Mono`.
-   - Sube **tu logotipo primero** siguiendo [`brand-kit/03-logotipos.md`](../brand-kit/03-logotipos.md).
-   - Sube los iconos de [`brand-kit/copilot-upload/03_Icons_PNG/`](../brand-kit/copilot-upload/03_Icons_PNG) (45 PNG 2026) y [`03_Icons_UI_SVG/`](../brand-kit/copilot-upload/03_Icons_UI_SVG) (97 Material Symbols).
+   - Ingresa los 9 códigos HEX de [`brand-kit/01-colores.md`](../brand-kit/01-colores.md).
+   - Sube las 8 fuentes estáticas `.ttf` de `brand-kit/copilot-upload/05_Fonts/`.
+   - Sube **tu logotipo únicamente si aplica** siguiendo [`brand-kit/03-logotipos.md`](../brand-kit/03-logotipos.md).
+   - Sube los iconos de [`brand-kit/copilot-upload/03_Icons_PNG/`](../brand-kit/copilot-upload/03_Icons_PNG) (45 PNG 2026) y [`03_Icons_UI_SVG/`](../brand-kit/copilot-upload/03_Icons_UI_SVG) (132 Material Symbols).
    - Copia las reglas de [`brand-kit/04-estilo-visual-iconos.md`](../brand-kit/04-estilo-visual-iconos.md) y [`brand-kit/05-voz-y-terminologia.md`](../brand-kit/05-voz-y-terminologia.md).
 
 ---

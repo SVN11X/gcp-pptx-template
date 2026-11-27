@@ -5,7 +5,7 @@ Las Notas del orador cumplen una doble función en este repositorio:
 1. **Note steering para Microsoft Copilot:** Indican qué estructura visual debe mantener cada lámina.
 2. **Separación Escenario vs. Diccionario:** Guardan los parámetros finos, supuestos de cálculo, regiones y SKUs fuera de la pantalla para mantener cada lámina debajo de 3 cifras ancla y legible en 5 segundos.
 
-Ambas plantillas ([`templates/plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx) y [`templates/plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx)) ya traen estas instrucciones integradas.
+La plantilla maestra unificada ([`templates/plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx)) ya trae estas instrucciones integradas (sin meta-texto en pantalla).
 
 | Diapositiva | Instrucción exacta para Copilot en las Notas del orador |
 | :--- | :--- |

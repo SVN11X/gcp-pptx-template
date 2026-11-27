@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "source": "google/material-design-icons (Material Symbols Outlined 48px)",
   "source_url": "https://github.com/google/material-design-icons",
   "browse_url": "https://fonts.google.com/icons",
@@ -594,6 +594,216 @@
       "domain": "Alertas, operación y Q&A",
       "usage_es": "Anexo Q&A, ronda de preguntas y respuestas",
       "svg": "assets/icons/material-symbols/svg/quiz.svg"
+    },
+    {
+      "id": "eco",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Eficiencia energética, huella de carbono cero y cloud verde",
+      "svg": "assets/icons/material-symbols/svg/eco.svg"
+    },
+    {
+      "id": "energy_savings_leaf",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Centros de datos sostenibles y optimización energética FinOps",
+      "svg": "assets/icons/material-symbols/svg/energy_savings_leaf.svg"
+    },
+    {
+      "id": "solar_power",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Energía solar renovable en regiones de Google Cloud",
+      "svg": "assets/icons/material-symbols/svg/solar_power.svg"
+    },
+    {
+      "id": "wind_power",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Energía eólica 24/7 libre de carbono en centros de datos",
+      "svg": "assets/icons/material-symbols/svg/wind_power.svg"
+    },
+    {
+      "id": "recycling",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Economía circular de hardware y reducción de desperdicio",
+      "svg": "assets/icons/material-symbols/svg/recycling.svg"
+    },
+    {
+      "id": "water_drop",
+      "domain": "Sostenibilidad y GCP ecológico",
+      "usage_es": "Gestión eficiente de enfriamiento hídrico en data centers",
+      "svg": "assets/icons/material-symbols/svg/water_drop.svg"
+    },
+    {
+      "id": "map",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Mapa de regiones GCP, zonas de disponibilidad y cobertura",
+      "svg": "assets/icons/material-symbols/svg/map.svg"
+    },
+    {
+      "id": "globe",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Red global de fibra óptica y alcance internacional",
+      "svg": "assets/icons/material-symbols/svg/globe.svg"
+    },
+    {
+      "id": "travel_explore",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Exploración multi-región o selección geográfica de datos",
+      "svg": "assets/icons/material-symbols/svg/travel_explore.svg"
+    },
+    {
+      "id": "pin_drop",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Ubicación exacta de región, zona o residencia de datos",
+      "svg": "assets/icons/material-symbols/svg/pin_drop.svg"
+    },
+    {
+      "id": "cell_tower",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Borde de red, telecomunicaciones y conectividad 5G/Edge",
+      "svg": "assets/icons/material-symbols/svg/cell_tower.svg"
+    },
+    {
+      "id": "satellite_alt",
+      "domain": "Mapas globales y regiones",
+      "usage_es": "Telemetría global, geolocalización o enlaces remotos",
+      "svg": "assets/icons/material-symbols/svg/satellite_alt.svg"
+    },
+    {
+      "id": "hard_drive",
+      "domain": "Hardware y migración física",
+      "usage_es": "Transfer Appliance, discos físicos o almacenamiento local",
+      "svg": "assets/icons/material-symbols/svg/hard_drive.svg"
+    },
+    {
+      "id": "cable",
+      "domain": "Hardware y migración física",
+      "usage_es": "Cloud Interconnect, fibra dedicada o cableado físico",
+      "svg": "assets/icons/material-symbols/svg/cable.svg"
+    },
+    {
+      "id": "local_shipping",
+      "domain": "Hardware y migración física",
+      "usage_es": "Envío físico de datos (Transfer Appliance) desde on-premises",
+      "svg": "assets/icons/material-symbols/svg/local_shipping.svg"
+    },
+    {
+      "id": "move_to_inbox",
+      "domain": "Hardware y migración física",
+      "usage_es": "Ingesta masiva hacia Cloud Storage o BigQuery",
+      "svg": "assets/icons/material-symbols/svg/move_to_inbox.svg"
+    },
+    {
+      "id": "drive_file_move",
+      "domain": "Hardware y migración física",
+      "usage_es": "Migración de archivos, volúmenes o Storage Transfer Service",
+      "svg": "assets/icons/material-symbols/svg/drive_file_move.svg"
+    },
+    {
+      "id": "memory_alt",
+      "domain": "Hardware y migración física",
+      "usage_es": "Memoria dedicada, hosts sole-tenant o cómputo intensivo",
+      "svg": "assets/icons/material-symbols/svg/memory_alt.svg"
+    },
+    {
+      "id": "developer_board",
+      "domain": "Hardware y migración física",
+      "usage_es": "Aceleradores TPU/GPU, hardware especializado o Edge TPU",
+      "svg": "assets/icons/material-symbols/svg/developer_board.svg"
+    },
+    {
+      "id": "host",
+      "domain": "Hardware y migración física",
+      "usage_es": "Servidor bare-metal, hipervisor o host on-premises",
+      "svg": "assets/icons/material-symbols/svg/host.svg"
+    },
+    {
+      "id": "neurology",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Redes neuronales, TensorFlow y modelos de Deep Learning",
+      "svg": "assets/icons/material-symbols/svg/neurology.svg"
+    },
+    {
+      "id": "cognition",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Razonamiento con Gemini, IA generativa y agentes",
+      "svg": "assets/icons/material-symbols/svg/cognition.svg"
+    },
+    {
+      "id": "data_object",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Prompts estructurados, JSON, embeddings y APIs de IA",
+      "svg": "assets/icons/material-symbols/svg/data_object.svg"
+    },
+    {
+      "id": "data_thresholding",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Detección de anomalías, umbrales ML y evaluación",
+      "svg": "assets/icons/material-symbols/svg/data_thresholding.svg"
+    },
+    {
+      "id": "precision_manufacturing",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Pipelines MLOps automatizados y fábrica de modelos",
+      "svg": "assets/icons/material-symbols/svg/precision_manufacturing.svg"
+    },
+    {
+      "id": "psychology_alt",
+      "domain": "IA, TensorFlow y Gemini",
+      "usage_es": "Asistentes inteligentes y copilotos empresariales",
+      "svg": "assets/icons/material-symbols/svg/psychology_alt.svg"
+    },
+    {
+      "id": "cloud_queue",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Servicios administrados PaaS y colas elásticas",
+      "svg": "assets/icons/material-symbols/svg/cloud_queue.svg"
+    },
+    {
+      "id": "stacks",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Capas comparativas IaaS, PaaS y SaaS",
+      "svg": "assets/icons/material-symbols/svg/stacks.svg"
+    },
+    {
+      "id": "apps",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Aplicaciones SaaS listas para usar o catálogo de servicios",
+      "svg": "assets/icons/material-symbols/svg/apps.svg"
+    },
+    {
+      "id": "view_in_ar",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Contenedores aislados, entornos virtuales y abstracción",
+      "svg": "assets/icons/material-symbols/svg/view_in_ar.svg"
+    },
+    {
+      "id": "web",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Interfaces SaaS web, portales y consolas de usuario",
+      "svg": "assets/icons/material-symbols/svg/web.svg"
+    },
+    {
+      "id": "storefront",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Cloud Marketplace y soluciones SaaS de terceros",
+      "svg": "assets/icons/material-symbols/svg/storefront.svg"
+    },
+    {
+      "id": "view_agenda",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Bloques de nivel de servicio y matriz de responsabilidades",
+      "svg": "assets/icons/material-symbols/svg/view_agenda.svg"
+    },
+    {
+      "id": "table_chart",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Comparativa estructurada IaaS vs. PaaS vs. SaaS",
+      "svg": "assets/icons/material-symbols/svg/table_chart.svg"
+    },
+    {
+      "id": "workspaces",
+      "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
+      "usage_es": "Entornos colaborativos, proyectos y espacios aislados",
+      "svg": "assets/icons/material-symbols/svg/workspaces.svg"
     }
   ]
 }

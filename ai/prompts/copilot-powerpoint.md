@@ -11,10 +11,11 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 3. En **PowerPoint**, abre el panel de **Copilot**:
    - Pulsa **`+` -> Select brand** y elige tu Brand Kit **GCP**.
    - Pulsa **`+` -> Choose skills** y selecciona la Skill según tu objetivo:
-     - `gcp-executive-decks`: construir una presentación completa de 8 a 14 láminas.
-     - `gcp-architecture-review`: diagramas, redes VPC, seguridad y trade-offs GCP.
+     - `gcp-executive-decks`: construir una presentación completa de 10 láminas + Anexo Q&A `R1..R6` y Glosario (preguntando primero si lleva organización).
+     - `gcp-architecture-review`: diagramas, redes VPC, seguridad en 4 pilares y comparativas `1 vs. 1` o `1 vs. 2`.
      - `gcp-finops-business-case`: análisis de costos, TCO, ROI, CUDs y BigQuery FinOps.
-     - `gcp-slide-auditor-qa`: auditar, resumir y reescribir presentaciones ya existentes.
+     - `gcp-slide-auditor-qa`: purga de meta-texto, auditoría 5 segundos y reescritura de decks existentes.
+     - `gcp-visual-assets-guide`: guía **"Cuándo usar"** para los 45 iconos 2026, 132 Material Symbols, `TensorFlow`, `Transfer Appliance`, `Gemini`, GCP ecológico, mapas e imágenes (`02_Images/`).
 
 ---
 

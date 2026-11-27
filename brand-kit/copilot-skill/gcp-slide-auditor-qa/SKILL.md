@@ -1,44 +1,36 @@
 ---
 name: gcp-slide-auditor-qa
-description: Audita y corrige presentaciones existentes sobre Google Cloud (GCP) aplicando la regla de los 5 segundos, detección y reescritura de títulos genéricos a Assertion-Evidence, control de máximo 3 cifras ancla, detección de iconos legacy deprecados 2026 y verificación de separación Escenario vs. Notas del orador. Úsala para revisar o mejorar cualquier borrador o presentación existente.
+description: Auditor estricto de calidad ejecutiva para presentaciones de Google Cloud (GCP). Detecta y purga meta-texto o instrucciones filtradas en pantalla, placeholders de organización no solicitados, sobrecarga >3 cifras ancla, muros de bullets, criterios repetitivos en hojas de ruta, iconos legacy o etiquetas de librería y enlaces rotos entre cuerpo principal, Respaldos R1..R6 y Glosario.
 ---
 
-# Skill: Auditor QA de Presentaciones Google Cloud (Regla de los 5 segundos)
+# Skill: Auditor QA de Presentaciones Google Cloud
 
-Aplica esta Skill cuando el usuario entregue una presentación existente, un borrador o un guion y pida revisarlo, limpiarlo, resumirlo o elevar su calidad ejecutiva.
+Aplica esta auditoría cada vez que revises una presentación existente, un borrador o el resultado recién generado antes de entregarlo al usuario (Fase 4).
 
-## 1. Lista de verificación en 7 dimensiones (100 puntos)
+## 1. Lista de verificación en 8 criterios críticos (100 puntos)
 
-Evalúa cada diapositiva contra estos siete criterios objetivos:
+1. **Purga absoluta de meta-texto en pantalla (20 pts — Bloqueante):**
+   - Marca como **FALLO CRÍTICO** cualquier frase que mencione reglas de presentación en diapositivas visibles (*"Título máximo 8 palabras"*, *"Impacto demostrado antes que teoría"*, *"Regla de 3 Números Ancla"*, *"Dato -> Significado -> Impacto"*, *"Stepper secuencial"*, *"CIERRE CIRCULAR"*, *"Tarjeta autocontenida"*).
+   - Marca como **FALLO CRÍTICO** avisos tipo *"viven en Notas del orador"*, *"SKUs exactos en Notas"* o *"[Duplica slide...]"*.
+   - Marca como **FALLO CRÍTICO** etiquetas de catálogo bajo iconos (*"Core (4 colores)"*, *"Categoría: Networking"*, *"Iconografía GCP 2026"*) o reglas de diseño en titulares (*"izquierda a derecha"*).
+2. **Regla de organización opcional y cero placeholders forzados (15 pts — Bloqueante):**
+   - Verifica que se respetó la decisión del usuario sobre incluir o no organización. Marca como **FALLO** cualquier `[Tu Organización]`, `[Tu Logotipo Primero]` o `[DD/MM/2026]` sin haber sido pedido.
+3. **Titulares *Assertion-Evidence* en secuencia (15 pts):**
+   - Leer únicamente los titulares del cuerpo principal (`01..10`) debe narrar el 100 % de la historia; cero títulos genéricos (*"Agenda"*, *"Arquitectura"*, *"Costos"*, *"Seguridad"*).
+4. **Regla de los 5 segundos y máx. 3 cifras ancla (15 pts):**
+   - Revisa que ninguna lámina mezcle 8–10 números entre párrafo, bullets y tarjetas KPI, ni tenga muros de texto (> 5 viñetas o > 12 palabras por viñeta). En Seguridad principal, exige **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**.
+5. **Madurez ejecutiva y entregables verificables (10 pts):**
+   - Verifica presencia de **Alcance, Riesgos y Mitigaciones** y que la lámina de Plan/Fases tenga **entregables verificables distintos por cada fase** (nunca texto repetido tipo *"Aprobación de fase X"*).
+6. **Iconografía 2026, funciones cotidianas y gráficos planos (10 pts):**
+   - Bajo cada icono de arquitectura debe figurar su **función real en 3–5 palabras cotidianas**. Prohibido iconos azules legacy de 2 tonos y gráficos circulares (*pie/donut*) o 3D.
+7. **Ecosistema interactivo completo y numeración limpia (10 pts):**
+   - Verifica botones navegables reales: **`Respaldo ▸`** en cierre, **`ÍNDICE`** con enlaces reales a **`R1..Rn`**, **`◂ Volver al índice`**, **`Glosario`** y **`◂ Volver`** funcional. Comparativas en respaldos enfocadas (`1 vs. 1` o `1 vs. 2`). Numeración `XX / YY` **solo** en el cuerpo principal.
+8. **Separación Escenario vs. Notas del orador (5 pts):**
+   - El 100 % de las diapositivas tiene Notas con contexto, supuestos y respuestas técnicas fuera de pantalla.
 
-1. **Test secuencial de titulares (*Assertion-Evidence*, 25 pts):**
-   - ¿Al leer solo los títulos de la lámina 1 a la última se entiende la historia completa?
-   - Marca como **Fallo** cualquier título genérico (*"Introducción"*, *"Contexto"*, *"Arquitectura"*, *"Seguridad"*, *"Costos"*, *"Conclusiones"*, *"Próximos pasos"*).
-2. **Regla de los 5 segundos y densidad visual (20 pts):**
-   - ¿El mensaje central se capta en <= 5 segundos?
-   - Marca como **Fallo** si hay más de 5 viñetas, viñetas > 12 palabras, párrafos densos o menos de 30 % de espacio en blanco.
-3. **Presupuesto de Números Ancla (15 pts):**
-   - ¿Hay máximo 1 a 3 cifras memorables por lámina con comparativa (*Antes vs. Después* o *Meta vs. Real*) y veredicto claro?
-4. **Separación Escenario vs. Notas del orador (15 pts):**
-   - ¿Están los SKUs, fórmulas, comandos extensos y supuestos técnicos detallados en Notas del orador y NO saturando la diapositiva?
-5. **Cumplimiento de Iconos 2026 y Diagramas (10 pts):**
-   - Marca como **Fallo** cualquier icono azul de 2 tonos (legacy deprecado en 2026), iconos sin nombre oficial de producto debajo o diagramas cuyo flujo no avance de izquierda a derecha.
-6. **Gráficos, Paleta y Contraste (10 pts):**
-   - Marca como **Fallo** gráficos circulares (*pie/donut*) o 3D, colores fuera de la paleta semántica (`#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`) o texto de bajo contraste.
-7. **Co-branding, Voz y Didáctica (5 pts):**
-   - Verifica que el logotipo cliente vaya primero, ausencia de signos de exclamación y adjetivos vacíos (*"sin fricciones"*, *"revolucionario"*), presencia de micro-justificación y glosario discreto si hay siglas técnicas, y créditos finales (`cloud.google.com/icons`, `Material Symbols`, `Roboto`).
+## 2. Formato obligatorio del reporte QA
 
-## 2. Formato obligatorio del informe de auditoría
-
-Entrega siempre tu diagnóstico en tres bloques accionables y concisos:
-
-1. **Veredicto ejecutivo (3 líneas máx.):** Puntaje `/100`, fortaleza principal y los 2 bloqueos más urgentes antes de presentar ante directivos.
-2. **Test de lectura secuencial (antes vs. reescritura):** Lista los titulares actuales seguidos en secuencia y la versión reescrita en formato *Assertion-Evidence* para que el usuario copie y pegue de inmediato.
-3. **Tabla de correcciones por diapositiva:**
-   `Lámina | Hallazgo crítico | Qué mover a Notas del orador | Acción exacta de mejora`
-
-## 3. Reglas al reescribir contenido detectado como débil
-
-- **Si encuentras un párrafo largo:** condénsalo en 1 titular conclusión + máximo 3 viñetas de <= 10 palabras y mueve el detalle explicativo a Notas del orador.
-- **Si encuentras una tabla de > 5 filas o > 4 columnas:** extrae solo las 3 filas o 3 cifras con mayor impacto comparativo para el escenario y mueve la tabla completa a Notas.
-- **Si faltan métricas:** indica exactamente qué comparativa falta pedir al equipo técnico (*latencia p95 actual vs. meta*, *costo mensual actual vs. optimizado*, *RPO/RTO*) sin inventar números.
+Entrega siempre:
+1. **Resumen de veredicto:** puntaje `/100`, estado de meta-texto (`0` frases filtradas vs. hallazgos) y estado de organización/enlaces.
+2. **Test secuencial de titulares:** lista exacta de títulos leídos en secuencia y corrección de cualquier titular genérico.
+3. **Tabla de correcciones accionables:** `Lámina | Problema detectado | Qué mover a Notas / Respaldo | Texto o cambio exacto propuesto`.

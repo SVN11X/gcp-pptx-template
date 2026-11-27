@@ -1,6 +1,6 @@
 # Metodología de presentaciones ejecutivas y narrativa visual (Google Cloud 2026)
 
-Esta guía define el estándar pedagógico, narrativo y de experiencia visual aplicado en [`templates/plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx), [`templates/plantilla-gcp-copilot.pptx`](../templates/plantilla-gcp-copilot.pptx) y [`ai/prompt-arquitecto-narrativo.md`](../ai/prompt-arquitecto-narrativo.md).
+Esta guía define el estándar pedagógico, narrativo y de experiencia visual aplicado en la plantilla maestra unificada [`templates/plantilla-gcp-2026.pptx`](../templates/plantilla-gcp-2026.pptx) y [`ai/prompt-arquitecto-narrativo.md`](../ai/prompt-arquitecto-narrativo.md).
 
 ---
 
