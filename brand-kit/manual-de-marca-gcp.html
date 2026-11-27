@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de Marca — Presentaciones Google Cloud (Edición 2026)</title>
+  <style>
+    :root {
+      --lt1: #FFFFFF;
+      --dk1: #1F1F1F;
+      --lt2: #F2F2F2;
+      --dk2: #474747;
+      --blue: #4285F4;
+      --green: #34A853;
+      --yellow: #FBBC04;
+      --red: #EA4335;
+      --border: #E3E3E3;
+      --tech-gray: #757575;
+      --link: #1A73E8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Roboto", "Aptos", "Segoe UI", Arial, sans-serif;
+      color: var(--dk1);
+      background: #F8F9FA;
+      line-height: 1.5;
+      font-size: 10.5pt;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--dk1);
+      color: var(--lt1);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+    }
+
+    .toolbar button {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 18px auto;
+      background: var(--lt1);
+      padding: 16mm 18mm;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .accent-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 5px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 22pt;
+      margin: 0 0 6px;
+      color: var(--dk1);
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 13.5pt;
+      margin: 18px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--border);
+      color: var(--dk1);
+    }
+
+    h3 {
+      font-size: 11pt;
+      margin: 12px 0 6px;
+      color: var(--dk2);
+    }
+
+    p {
+      margin: 0 0 8px;
+      color: var(--dk2);
+    }
+
+    .subtitle {
+      font-size: 11.5pt;
+      color: var(--dk2);
+      margin-bottom: 14px;
+    }
+
+    .notice {
+      background: var(--lt2);
+      border-left: 4px solid var(--blue);
+      padding: 10px 14px;
+      margin: 12px 0 16px;
+      font-size: 9.5pt;
+      color: var(--dk1);
+    }
+
+    .notice.warn {
+      border-left-color: var(--yellow);
+      background: #FFF8E1;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .swatch-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .swatch-color {
+      height: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swatch-meta {
+      padding: 7px 8px;
+      font-size: 8.5pt;
+    }
+
+    .swatch-meta strong {
+      display: block;
+      color: var(--dk1);
+    }
+
+    .swatch-meta code {
+      font-family: "Roboto Mono", "Consolas", monospace;
+      color: var(--dk2);
+      font-size: 8pt;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 9pt;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--lt2);
+      color: var(--dk1);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: "Roboto Mono", "Consolas", monospace;
+      background: var(--lt2);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.5pt;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 8px 0;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .zone-chip {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 8.5pt;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 18px;
+      padding: 0;
+      color: var(--dk2);
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 8pt;
+      color: var(--tech-gray);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+      }
+      .toolbar {
+        display: none;
+      }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      @page {
+        size: A4;
+        margin: 14mm 15mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Manual de Marca GCP 2026 — Listo para exportar a PDF (*Brand Guidelines PDF* en Copilot)</span>
+    <button onclick="window.print()">Imprimir / Guardar como PDF</button>
+  </div>
+
+  <!-- PÁGINA 1 -->
+  <section class="page">
+    <div class="accent-bar">
+      <div style="background: #4285F4;"></div>
+      <div style="background: #EA4335;"></div>
+      <div style="background: #FBBC04;"></div>
+      <div style="background: #34A853;"></div>
+    </div>
+
+    <h1>Manual de Marca: Presentaciones Google Cloud (2026)</h1>
+    <p class="subtitle">Guía unificada para autores humanos, Microsoft Copilot Brand Kit, Gemini y Claude</p>
+
+    <div class="notice">
+      <strong>Cumplimiento de marca (Google Cloud):</strong> Este sistema es una plantilla comunitaria independiente para documentar soluciones sobre Google Cloud. No representa respaldo oficial de Google LLC. Si el documento pertenece a tu empresa, <strong>tu logotipo va primero</strong> y el estilo técnico de GCP actúa como lenguaje de arquitectura.
+    </div>
+
+    <h2>1. Paleta oficial de 12 espacios (PowerPoint y Copilot)</h2>
+    <p>Mapeo exacto para los 12 espacios del tema de PowerPoint (<code>ppt/theme/theme1.xml</code>) y del Kit de marcas:</p>
+
+    <div class="swatch-grid">
+      <div class="swatch-card"><div class="swatch-color" style="background:#FFFFFF;"></div><div class="swatch-meta"><strong>Fondo claro 1 (lt1)</strong><code>#FFFFFF</code> · Base principal</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#1F1F1F;"></div><div class="swatch-meta"><strong>Texto oscuro 1 (dk1)</strong><code>#1F1F1F</code> · Títulos</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#F2F2F2;"></div><div class="swatch-meta"><strong>Fondo claro 2 (lt2)</strong><code>#F2F2F2</code> · Contenedores</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#474747;"></div><div class="swatch-meta"><strong>Texto oscuro 2 (dk2)</strong><code>#474747</code> · Subtítulos</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#4285F4;"></div><div class="swatch-meta"><strong>Acento 1 (Primario)</strong><code>#4285F4</code> · Blue</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#34A853;"></div><div class="swatch-meta"><strong>Acento 2 (Éxito)</strong><code>#34A853</code> · Green</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#FBBC04;"></div><div class="swatch-meta"><strong>Acento 3 (Alerta)</strong><code>#FBBC04</code> · Yellow</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#EA4335;"></div><div class="swatch-meta"><strong>Acento 4 (Crítico)</strong><code>#EA4335</code> · Red</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#E3E3E3;"></div><div class="swatch-meta"><strong>Acento 5 (UI)</strong><code>#E3E3E3</code> · Bordes</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#757575;"></div><div class="swatch-meta"><strong>Acento 6 (Soporte)</strong><code>#757575</code> · Metadatos</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#1A73E8;"></div><div class="swatch-meta"><strong>Hipervínculo</strong><code>#1A73E8</code> · Enlace</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#5F6368;"></div><div class="swatch-meta"><strong>Visitado</strong><code>#5F6368</code> · Secundario</div></div>
+    </div>
+
+    <h2>2. Tipografías y logotipos</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Jerarquía tipográfica</h3>
+        <ul>
+          <li><strong>Títulos:</strong> <code>Roboto</code> Bold / Medium (28–36 pt).</li>
+          <li><strong>Cuerpo y tarjetas:</strong> <code>Roboto</code> Regular / Medium (14–16 pt).</li>
+          <li><strong>Código, CLI y APIs:</strong> <code>Roboto Mono</code> Regular (12–14 pt).</li>
+          <li><strong>Respaldo PowerPoint Web:</strong> <code>Aptos</code> o <code>Segoe UI</code>.</li>
+          <li><strong>Restricción:</strong> No usar <code>Google Sans</code> en plantillas editables.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Reglas de logotipos (co-branding)</h3>
+        <ul>
+          <li>Coloca <strong>tu logotipo primero</strong> y el de Google Cloud después, sin signos <code>+</code> ni <code>|</code>.</li>
+          <li>Versión a todo color solo sobre <code>#FFFFFF</code>; sobre <code>#1F1F1F</code> usar solo versión blanca invertida.</li>
+          <li>No distorsionar, recolorear ni aplicar sombras paralelas.</li>
+          <li>No usar el símbolo de la nube aislado como logotipo completo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>gcp-pptx-template · Edición 2026</span>
+      <span>Página 1 de 2</span>
+    </div>
+  </section>
+
+  <!-- PÁGINA 2 -->
+  <section class="page page-break">
+    <div class="accent-bar">
+      <div style="background: #4285F4;"></div>
+      <div style="background: #EA4335;"></div>
+      <div style="background: #FBBC04;"></div>
+      <div style="background: #34A853;"></div>
+    </div>
+
+    <h2>3. Sistema de iconos vigente (2025/2026) y diagramas de arquitectura</h2>
+    <div class="notice warn">
+      <strong>Política de actualidad:</strong> Usa siempre los <strong>19 iconos Core (4 colores)</strong> y los <strong>26 iconos de Categoría (2 colores)</strong> de <code>cloud.google.com/icons</code>. Los iconos azules antiguos (2 tonos) están deprecados desde 2026 y quedan solo como respaldo opcional en <code>assets/icons/legacy/</code>.
+    </div>
+
+    <ul>
+      <li><strong>Iconos Core (4 colores):</strong> <code>Compute Engine</code>, <code>GKE</code>, <code>Cloud Run</code>, <code>BigQuery</code>, <code>Cloud Storage</code>, <code>Cloud SQL</code>, <code>AlloyDB</code>, <code>Spanner</code>, <code>Looker</code>, <code>Vertex AI</code>, <code>Apigee</code>, <code>Anthos</code>, <code>Hyperdisk</code>, <code>AI Hypercomputer</code>, <code>Mandiant</code>, <code>Security Command Center</code>, <code>Google Security Operations</code>, <code>Google Threat Intelligence</code>, <code>Google Distributed Cloud</code>.</li>
+      <li><strong>Iconos de Categoría (2 colores):</strong> Úsalos para el resto de productos (ejemplo: <code>Cloud Functions</code> en <em>Serverless Computing</em>; <code>Pub/Sub</code> y <code>Dataflow</code> en <em>Data Analytics</em>; <code>VPC</code> y <code>Cloud Armor</code> en <em>Networking</em>; <code>Cloud IAM</code> y <code>Secret Manager</code> en <em>Security &amp; Identity</em>). Coloca siempre el nombre oficial del servicio junto al icono.</li>
+      <li><strong>Iconos complementarios UI:</strong> Utiliza <strong>Material Symbols</strong> (<code>github.com/google/material-design-icons</code>) para usuarios, candados, alertas y dispositivos genéricos.</li>
+    </ul>
+
+    <h3>Zonas oficiales de diagramas (flujo izquierda a derecha)</h3>
+    <div class="zone-grid">
+      <div class="zone-chip" style="background:#F6F6F6;"><strong>Proyecto / Cloud</strong><br><code>#F6F6F6</code></div>
+      <div class="zone-chip" style="background:#E3F2FD;"><strong>Agrupación lógica</strong><br><code>#E3F2FD</code></div>
+      <div class="zone-chip" style="background:#FFF3E0;"><strong>Zona de disponibilidad</strong><br><code>#FFF3E0</code></div>
+      <div class="zone-chip" style="background:#EDE7F6;"><strong>Subred / VPC</strong><br><code>#EDE7F6</code></div>
+      <div class="zone-chip" style="background:#FCE4EC;"><strong>Clúster GKE</strong><br><code>#FCE4EC</code></div>
+      <div class="zone-chip" style="background:#E8F5E9;"><strong>Pod / Instancia</strong><br><code>#E8F5E9</code></div>
+      <div class="zone-chip" style="background:#ECEFF1;"><strong>Región</strong><br><code>#ECEFF1</code></div>
+      <div class="zone-chip" style="background:#FBE9E7;"><strong>Firewall</strong><br><code>#FBE9E7</code></div>
+      <div class="zone-chip" style="background:#EFEBE9;"><strong>On-premises</strong><br><code>#EFEBE9</code></div>
+    </div>
+
+    <h2>4. Voz de marca y estructura de 8 diapositivas (*Note steering*)</h2>
+    <p><strong>Voz (Google Developer Docs Style Guide):</strong> Directa, voz activa, sin signos de exclamación, sin muletillas comerciales ni frases condescendientes. Mantén nombres oficiales en inglés (<strong>Google Cloud</strong>, <strong>BigQuery</strong>, <strong>Cloud Run</strong>) y la jerarquía <strong>Organización &rarr; Carpeta &rarr; Proyecto &rarr; Región &rarr; Zona &rarr; VPC</strong>.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">Diapositiva</th>
+          <th>Regla de composición y Notes del orador</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Portada</td><td>Fondo <code>#FFFFFF</code> o <code>#1F1F1F</code>. Título &le; 8 palabras. Respetar co-branding.</td></tr>
+        <tr><td>2. Resumen ejecutivo</td><td>Objetivo de negocio, impacto esperado y 3 métricas clave (costo, latencia o escalabilidad).</td></tr>
+        <tr><td>3. Arquitectura</td><td>Bloque central despejado para flujo izquierda a derecha + máximo 3 puntos a la derecha.</td></tr>
+        <tr><td>4. Comparativa</td><td>Dos columnas (Actual vs. Google Cloud) con máximo 4 filas concisas.</td></tr>
+        <tr><td>5. Seguridad y Gobernanza</td><td>3 o 4 bloques (IAM, VPC, KMS, Observabilidad). Viñetas &le; 12 palabras.</td></tr>
+        <tr><td>6. Costos y FinOps</td><td>Gráfico de barras o tabla limpia (nunca pie/3D). Costo en <code>#4285F4</code>, ahorro en <code>#34A853</code>, fecha al pie.</td></tr>
+        <tr><td>7. Hoja de ruta</td><td>3 a 4 fases secuenciales (Descubrimiento, Piloto, Migración, Operación) con entregables.</td></tr>
+        <tr><td>8. Próximos pasos</td><td>3 decisiones o acciones inmediatas con responsable y fecha objetivo.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Créditos obligatorios</h2>
+    <p>Iconos de productos y guía de arquitectura: Google LLC (<code>cloud.google.com/icons</code>, <code>docs.cloud.google.com/architecture</code>). Iconos complementarios: Material Symbols (<code>github.com/google/material-design-icons</code>, Apache 2.0). Fuentes: Roboto y Roboto Mono (Google Fonts). Ver lista completa en <code>CREDITS.md</code>.</p>
+
+    <div class="footer">
+      <span>gcp-pptx-template · Sistema 2026</span>
+      <span>Página 2 de 2</span>
+    </div>
+  </section>
+</body>
+</html>

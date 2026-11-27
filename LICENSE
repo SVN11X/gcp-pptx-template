@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 Contribuidores de gcp-pptx-template
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+EXCLUSION DE ACTIVOS DE TERCEROS / THIRD-PARTY ASSETS NOTICE
+-------------------------------------------------------------------------------
+
+La licencia MIT anterior aplica unicamente a los scripts en Python, plantillas
+documentales, guias, esquemas JSON, prompts e instrucciones originales creados
+para este repositorio.
+
+Esta licencia MIT NO aplica a los activos visuales, iconos, tipografias,
+fotografias ni marcas comerciales de terceros incluidos o referenciados en este
+repositorio, los cuales conservan sus propios terminos de uso y licencias:
+
+1. Iconos oficiales de productos y categorias de Google Cloud (`assets/icons/`):
+   Propiedad de Google LLC y sujetos a las directrices de uso de marca de
+   Google Cloud (https://cloud.google.com/icons y Brand Resource Center).
+2. Material Symbols / Material Design Icons (`google/material-design-icons`):
+   Licenciados por Google LLC bajo Apache License 2.0.
+3. Tipografias Roboto y Roboto Mono: licenciadas bajo Apache License 2.0 /
+   SIL Open Font License 1.1 segun distribucion oficial en Google Fonts.
+4. Fotografias de referencia (`assets/photos/*.jpg`): sujetas a las licencias y
+   derechos de autor indicados en `CREDITS.md` y a las reglas de marca de Google
+   cuando muestran logotipos de Google Cloud.

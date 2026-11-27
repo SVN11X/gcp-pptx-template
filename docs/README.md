@@ -1,0 +1,7 @@
+# Documentación del proyecto (`docs/`)
+
+- [`guia-usuario.md`](guia-usuario.md): Guía paso a paso para personas que desean editar la plantilla `.pptx`, instalar fuentes, elegir iconos y configurar el Kit de marcas de Copilot.
+- [`guia-diagramas-arquitectura.md`](guia-diagramas-arquitectura.md): Anatomía oficial de los diagramas de Google Cloud (zonas con códigos HEX, tarjetas de producto, conectores y flujo izquierda a derecha).
+- [`catalogo-iconos-2026.md`](catalogo-iconos-2026.md): Catálogo generado automáticamente desde `assets/icons/catalog.json` con los 19 iconos Core, 26 de Categoría y mapeo de servicios.
+- [`catalogo-material-symbols.md`](catalogo-material-symbols.md): Catálogo generado automáticamente desde `assets/icons/material-symbols/catalog.json` con los 52 iconos SVG UI incluidos y el índice de 4,304 entradas de codepoints disponibles.
+- [`recursos-oficiales.md`](recursos-oficiales.md): Enlaces verificados a recursos oficiales de Google Cloud, Material Symbols, Google Fonts, draw.io y fotografía libre.

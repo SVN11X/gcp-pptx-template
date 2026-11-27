@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "brand_kit_name": "Google Cloud Ecosystem 2026 (Comunitario)",
+  "language": "es",
+  "disclaimer": "Plantilla comunitaria independiente. Coloca siempre tu marca primero; no impliques respaldo oficial ni modifiques logotipos de Google Cloud.",
+  "powerpoint_theme_colors": {
+    "lt1": {"slot": "Fondo claro 1", "name": "Blanco puro", "hex": "#FFFFFF", "usage": "Base principal de diapositivas y diagramas"},
+    "dk1": {"slot": "Texto oscuro 1", "name": "Carbón Google", "hex": "#1F1F1F", "usage": "Títulos principales y portadas oscuras"},
+    "lt2": {"slot": "Fondo claro 2", "name": "Gris nube suave", "hex": "#F2F2F2", "usage": "Contenedores de zonas VPC, tarjetas y fondos secundarios"},
+    "dk2": {"slot": "Texto oscuro 2", "name": "Gris medio", "hex": "#474747", "usage": "Subtítulos, etiquetas técnicas y pies de página"},
+    "accent1": {"slot": "Acento 1 (Primario)", "name": "Google Cloud Blue", "hex": "#4285F4", "usage": "Color protagonista: arquitectura principal, botones y serie 1"},
+    "accent2": {"slot": "Acento 2 (Éxito / Datos)", "name": "Google Cloud Green", "hex": "#34A853", "usage": "Ahorro de costos, SLAs cumplidos, seguridad activa y serie 2"},
+    "accent3": {"slot": "Acento 3 (Alerta / Foco)", "name": "Google Cloud Yellow", "hex": "#FBBC04", "usage": "Advertencias, fases en curso, alertas de arquitectura"},
+    "accent4": {"slot": "Acento 4 (Crítico)", "name": "Google Cloud Red", "hex": "#EA4335", "usage": "Riesgos, cuellos de botella, incidentes o depreciaciones"},
+    "accent5": {"slot": "Acento 5 (Neutro UI)", "name": "Gris borde", "hex": "#E3E3E3", "usage": "Líneas divisorias, bordes de tablas y conectores secundarios"},
+    "accent6": {"slot": "Acento 6 (Soporte)", "name": "Gris técnico", "hex": "#757575", "usage": "Ejes de gráficos, anotaciones de diagramas y metadatos"},
+    "hlink": {"slot": "Hipervínculo", "name": "Azul enlace", "hex": "#1A73E8", "usage": "Enlaces a documentación o consola"},
+    "folHlink": {"slot": "Hipervínculo visitado", "name": "Gris oscuro", "hex": "#5F6368", "usage": "Referencias secundarias"}
+  },
+  "diagram_zones": {
+    "project_zone": {"name": "Project Zone / Cloud", "hex": "#F6F6F6", "border_hex": "#E3E3E3"},
+    "logical_group": {"name": "Agrupación lógica (Compute / Data / ML)", "hex": "#E3F2FD", "border_hex": "#BBDEFB"},
+    "availability_zone": {"name": "Zona de disponibilidad", "hex": "#FFF3E0", "border_hex": "#FFE0B2"},
+    "subnetwork_vpc": {"name": "Subred / VPC", "hex": "#EDE7F6", "border_hex": "#D1C4E9"},
+    "kubernetes_cluster": {"name": "Clúster GKE", "hex": "#FCE4EC", "border_hex": "#F8BBD0"},
+    "pod": {"name": "Pod / Instancia", "hex": "#E8F5E9", "border_hex": "#C8E6C9"},
+    "region": {"name": "Región", "hex": "#ECEFF1", "border_hex": "#CFD8DC"},
+    "firewall": {"name": "Regla de Firewall / Cloud Armor", "hex": "#FBE9E7", "border_hex": "#FFCCBC"},
+    "on_premises": {"name": "On-premises / Otra nube", "hex": "#EFEBE9", "border_hex": "#D7CCC8"}
+  },
+  "diagram_connectors": {
+    "primary": {"hex": "#4284F3", "width_pt": 2.0, "style": "solid", "usage": "Flujo principal de datos o tráfico"},
+    "secondary": {"hex": "#9E9E9E", "width_pt": 1.5, "style": "solid", "usage": "Dependencia secundaria o control"},
+    "optional": {"hex": "#757575", "width_pt": 1.5, "style": "dashed", "usage": "Flujo opcional o asíncrono"},
+    "success": {"hex": "#34A853", "width_pt": 2.0, "style": "solid", "usage": "Tráfico validado o saludable"},
+    "failure": {"hex": "#EA4335", "width_pt": 2.0, "style": "solid", "usage": "Tráfico bloqueado o ruta de fallo"}
+  },
+  "typography": {
+    "primary_titles": {"family": "Roboto", "weights": ["Bold", "Medium"], "size_pt": "28-36"},
+    "secondary_body": {"family": "Roboto", "weights": ["Regular", "Medium"], "size_pt": "14-16"},
+    "monospace_code": {"family": "Roboto Mono", "weights": ["Regular"], "size_pt": "12-14"},
+    "web_fallback": ["Aptos", "Segoe UI"],
+    "code_fallback": ["Consolas", "Cascadia Mono"]
+  },
+  "logo_rules": [
+    "Si la presentación incluye tu marca y Google Cloud, coloca tu logotipo primero y el de Google Cloud después, con el mismo peso visual y sin símbolos divisores (+ o |) entre ellos.",
+    "Usa el logotipo a todo color únicamente sobre fondo blanco puro (#FFFFFF); sobre fondos oscuros (#1F1F1F) utiliza exclusivamente la versión invertida (blanca).",
+    "No alteres proporciones, no cambies colores, no apliques sombras paralelas y no uses el icono de la nube (Super Cloud) de forma aislada como reemplazo del logotipo completo."
+  ],
+  "voice_rules": {
+    "source": "Google Developer Documentation Style Guide",
+    "personality": "Directa, conversacional pero profesional, útil, precisa y orientada a resolver problemas reales.",
+    "avoid": [
+      "Palabras vacías de marketing (seamless, revolucionario, game-changer)",
+      "Jerga innecesaria y metáforas culturales",
+      "Signos de exclamación",
+      "Frases condescendientes como 'es muy fácil' o 'simplemente haz clic'",
+      "Repetir 'por favor' en instrucciones técnicas"
+    ],
+    "official_hierarchy": ["Organización", "Carpeta", "Proyecto", "Región", "Zona", "VPC"]
+  },
+  "note_steering": [
+    {
+      "slide": 1,
+      "title": "Portada",
+      "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. No alterar logotipos ni proporciones. Título de máximo 8 palabras con el nombre de la solución en Google Cloud."
+    },
+    {
+      "slide": 2,
+      "title": "Resumen ejecutivo",
+      "instruction": "Mostrar el objetivo de negocio, el impacto esperado y 3 métricas clave (costo, latencia o escalabilidad). Mantener el texto mínimo y sin jerga innecesaria."
+    },
+    {
+      "slide": 3,
+      "title": "Arquitectura de referencia",
+      "instruction": "Dejar el bloque central despejado para el diagrama de arquitectura con iconos oficiales de Google Cloud. Incluir máximo 3 puntos breves a la derecha explicando el flujo de datos de izquierda a derecha."
+    },
+    {
+      "slide": 4,
+      "title": "Comparativa (Actual vs. GCP)",
+      "instruction": "Usar una estructura de 2 columnas comparando la situación actual frente a la arquitectura propuesta en Google Cloud. Máximo 4 filas concisas."
+    },
+    {
+      "slide": 5,
+      "title": "Seguridad y Gobernanza",
+      "instruction": "Organizar en 3 o 4 bloques (Identidad/IAM, Red/VPC, Cifrado/KMS, Observabilidad). Mantener viñetas de máximo 12 palabras."
+    },
+    {
+      "slide": 6,
+      "title": "Costos y FinOps",
+      "instruction": "Usar siempre un gráfico de barras o tabla limpia, nunca gráficos circulares ni 3D. Resaltar el costo principal en #4285F4 y el ahorro en #34A853. Incluir fecha de estimación al pie."
+    },
+    {
+      "slide": 7,
+      "title": "Hoja de ruta de implementación",
+      "instruction": "Presentar 3 a 4 fases secuenciales (Descubrimiento, Piloto, Migración, Operación) de izquierda a derecha con entregables concretos."
+    },
+    {
+      "slide": 8,
+      "title": "Próximos pasos / Cierre",
+      "instruction": "Incluir siempre al final. Listar 3 decisiones o pasos inmediatos con responsable y fecha objetivo."
+    }
+  ]
+}

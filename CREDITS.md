@@ -1,0 +1,62 @@
+# Créditos, atribuciones y cumplimiento de marca
+
+Este repositorio combina plantillas propias, scripts de automatización y recursos oficiales o abiertos del ecosistema Google Cloud. Mantén siempre esta sección de créditos y respeta las directrices de uso de marca al reutilizar o distribuir presentaciones generadas con esta plantilla.
+
+> **Aviso legal y de marca (Google Cloud):**
+> Este proyecto es una plantilla comunitaria independiente y **no es un producto oficial ni cuenta con respaldo de Google LLC**. Los nombres de productos, iconos y logotipos de Google Cloud pertenecen a Google LLC. Su uso está permitido únicamente para referirse fielmente a los servicios de Google Cloud en diagramas técnicos, propuestas o materiales de co-branding autorizados (vía *Partner Marketing Hub*).
+>
+> - Coloca **siempre tu marca primero** y luego Google Cloud cuando presentes soluciones propias sobre GCP.
+> - No modifiques colores, proporciones ni agregues sombras o efectos a los iconos o logotipos oficiales.
+> - No utilices este estilo ni los iconos para hacer pasar un documento de terceros como documentación oficial de Google.
+
+---
+
+## 1. Recursos oficiales de Google Cloud
+
+| Recurso | Autor / Titular | Fuente oficial | Términos / Uso en este repositorio |
+| :--- | :--- | :--- | :--- |
+| **Google Cloud Product Icons (Sistema 2025/2026)** | Google LLC | [cloud.google.com/icons](https://cloud.google.com/icons) | 19 iconos *Core* (4 colores) y 26 iconos de *Categoría* (2 colores) incluidos en `assets/icons/core/` y `assets/icons/category/` como estándar predeterminado. |
+| **Guía PDF: Google Cloud product icons (Actualizado: mayo 2026)** | Google LLC | [cloud.google.com/icons](https://cloud.google.com/icons) | Fuente oficial del mapeo entre productos de GCP e iconos *Core* o de *Categoría* codificado en `assets/icons/catalog.json` y `docs/catalogo-iconos-2026.md`. |
+| **Iconos Legacy de consola (2 tonos azul)** | Google LLC | [cloud.google.com/icons](https://cloud.google.com/icons) | 216 iconos en `assets/icons/legacy/`. **Deprecados desde 2026** según la guía oficial de Google Cloud; incluidos solo como respaldo opcional. |
+| **Google Cloud Official Icons and Solution Architectures (deck de referencia)** | Google LLC | [docs.cloud.google.com/architecture](https://docs.cloud.google.com/architecture) | Referencia visual para zonas de red, tarjetas de servicio, conectores direccionales y flujos de arquitectura izquierda a derecha. |
+| **Cloud Architecture Center** | Google LLC | [docs.cloud.google.com/architecture](https://docs.cloud.google.com/architecture) | Patrones oficiales de arquitectura de referencia para soluciones empresariales en GCP. |
+| **Google Developer Documentation Style Guide** | Google LLC | [developers.google.com/style](https://developers.google.com/style) | Base para las reglas de voz, tono, redacción directa y nomenclatura oficial en `brand-kit/05-voz-y-terminologia.md`. |
+
+---
+
+## 2. Iconografía complementaria y tipografías abiertas
+
+| Recurso | Autor / Titular | Fuente oficial | Licencia |
+| :--- | :--- | :--- | :--- |
+| **Material Design Icons / Material Symbols** | Google LLC (`google/material-design-icons`) | [github.com/google/material-design-icons](https://github.com/google/material-design-icons) y [fonts.google.com/icons](https://fonts.google.com/icons) | Apache License 2.0 ([copia local](assets/icons/material-symbols/LICENSE-APACHE-2.0.txt)). Se incluyen 52 SVG Outlined (48px) en `assets/icons/material-symbols/svg/`, 12 copias UI en `brand-kit/copilot-upload/04_Iconos/ms-*.svg` y el índice oficial `material-symbols-outlined.codepoints`. |
+| **Roboto** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto](https://fonts.google.com/specimen/Roboto) | Apache License 2.0 / SIL OFL 1.1 (según paquete) |
+| **Roboto Mono** | Christian Robertson / Google | [fonts.google.com/specimen/Roboto+Mono](https://fonts.google.com/specimen/Roboto+Mono) | Apache License 2.0 |
+
+---
+
+## 3. Herramientas y buscadores recomendados
+
+| Recurso | Propósito | Enlace | Notas de atribución |
+| :--- | :--- | :--- | :--- |
+| **draw.io / Diagrams.net** | Diagramas vectoriales editables con librería oficial *Google Cloud Platform* | [app.diagrams.net](https://app.diagrams.net) | Software libre (Apache 2.0); las formas de GCP mantienen sus términos de marca. |
+| **GCP Icons Search** | Búsqueda rápida de iconos de GCP | [gcpicons.com](https://gcpicons.com) | Herramienta de consulta rápida; verifica siempre contra el catálogo 2026 antes de usar iconos antiguos. |
+| **Unsplash y Pexels** | Fotografía luminosa libre para portadas y contextos corporativos | [unsplash.com](https://unsplash.com) · [pexels.com](https://pexels.com) | Acredita al fotógrafo cuando corresponda según la licencia de cada fotografía descargada. |
+
+---
+
+## 4. Fotografías de referencia incluidas (`assets/photos/`)
+
+Las siguientes tres fotografías fueron proporcionadas por el propietario del repositorio como material de referencia o portada. Antes de publicar o distribuir presentaciones externas con estas imágenes, completa los campos `TODO(autor/licencia)` y verifica el cumplimiento de marca:
+
+| Archivo en el repositorio | Descripción | Autor / Fuente | Licencia y aviso de marca |
+| :--- | :--- | :--- | :--- |
+| `assets/photos/ref-pizarra-arquitectura-gcp.jpg` | Pizarra con imanes de arquitectura legacy de GCP (material visual ilustrativo) | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — Muestra nombres e iconos legacy de GCP. |
+| `assets/photos/ref-logo-gcp-oscuro.jpg` | Logotipo tridimensional de Google Cloud sobre superficie gris carbón | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — **Uso restringido por marca:** muestra el logotipo de Google Cloud de forma protagónica; respetar reglas de co-branding. |
+| `assets/photos/ref-movil-logo-gcp.jpg` | Teléfono sobre escritorio de madera mostrando la aplicación/logo de Google Cloud | `TODO(autor/licencia): completar fuente y autor original` | `TODO(autor/licencia)` — **Uso restringido por marca:** muestra los logotipos de Google Cloud y Google. |
+
+---
+
+## 5. Código y plantillas del repositorio
+
+- Los scripts Python (`scripts/`), esquemas JSON (`ai/`, `brand-kit/brand-tokens.json`), prompts y documentación original de este repositorio se distribuyen bajo la licencia [MIT](LICENSE).
+- Si utilizas este repositorio como base en tu organización, conserva `CREDITS.md` y el bloque de atribución en la diapositiva final de créditos o en las notas de tu presentación.

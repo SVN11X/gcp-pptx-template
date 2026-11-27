@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Valida integridad del repositorio: JSON, iconos, enlaces Markdown y archivos .pptx."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from lxml import etree
+from pptx import Presentation
+
+ROOT = Path(__file__).resolve().parent.parent
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def check_json_files(errors: list[str]) -> tuple[dict, dict]:
+    tokens_path = ROOT / "brand-kit" / "brand-tokens.json"
+    catalog_path = ROOT / "assets" / "icons" / "catalog.json"
+    schema_path = ROOT / "ai" / "esquema-presentacion.json"
+
+    for p in (tokens_path, catalog_path, schema_path):
+        try:
+            json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"JSON invalido en {p.relative_to(ROOT)}: {exc}")
+
+    return (
+        json.loads(tokens_path.read_text(encoding="utf-8")),
+        json.loads(catalog_path.read_text(encoding="utf-8")),
+    )
+
+
+def check_assets(catalog: dict, errors: list[str]) -> None:
+    core_dir = ROOT / "assets" / "icons" / "core"
+    cat_dir = ROOT / "assets" / "icons" / "category"
+    legacy_dir = ROOT / "assets" / "icons" / "legacy"
+    photos_dir = ROOT / "assets" / "photos"
+    copilot_dir = ROOT / "brand-kit" / "copilot-upload" / "04_Iconos"
+
+    core_icons = [f for f in core_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+    cat_icons = [f for f in cat_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+    legacy_icons = [f for f in legacy_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+    photos = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
+    copilot_icons = [f for f in copilot_dir.iterdir() if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+
+    if len(core_icons) != 38:
+        errors.append(f"Se esperaban 38 archivos Core (19 PNG + 19 SVG), encontrados: {len(core_icons)}")
+    if len(cat_icons) != 52:
+        errors.append(f"Se esperaban 52 archivos Category (26 PNG + 26 SVG), encontrados: {len(cat_icons)}")
+    if len(legacy_icons) != 432:
+        errors.append(f"Se esperaban 432 archivos Legacy (216 PNG + 216 SVG), encontrados: {len(legacy_icons)}")
+    if len(photos) != 3:
+        errors.append(f"Se esperaban 3 fotos JPG de referencia, encontradas: {len(photos)}")
+    if not copilot_icons:
+        errors.append("brand-kit/copilot-upload/04_Iconos/ esta vacia")
+
+    ms_dir = ROOT / "assets" / "icons" / "material-symbols"
+    ms_catalog_path = ms_dir / "catalog.json"
+    ms_codepoints_path = ms_dir / "material-symbols-outlined.codepoints"
+    ms_license_path = ms_dir / "LICENSE-APACHE-2.0.txt"
+
+    if not ms_catalog_path.exists():
+        errors.append("Falta catalogo Material Symbols: assets/icons/material-symbols/catalog.json")
+    else:
+        ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
+        ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
+        if len(ms_svgs) < 52:
+            errors.append(f"Se esperaban al menos 52 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        for item in ms_catalog.get("bundled_icons", []):
+            p = ROOT / item["svg"]
+            if not p.exists():
+                errors.append(f"Falta SVG listado en material-symbols/catalog.json: {item['svg']}")
+
+    if not ms_codepoints_path.exists():
+        errors.append("Falta indice codepoints: assets/icons/material-symbols/material-symbols-outlined.codepoints")
+    else:
+        cp_lines = [l for l in ms_codepoints_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        if len(cp_lines) < 3000:
+            errors.append(f"Se esperaban >= 3000 entradas en codepoints, encontradas: {len(cp_lines)}")
+
+    if not ms_license_path.exists():
+        errors.append("Falta licencia Apache 2.0 local: assets/icons/material-symbols/LICENSE-APACHE-2.0.txt")
+
+    copilot_ms = list(copilot_dir.glob("ms-*.svg"))
+    if len(copilot_ms) < 12:
+        errors.append(f"Se esperaban al menos 12 archivos ms-*.svg en copilot-upload/04_Iconos/, encontrados: {len(copilot_ms)}")
+
+    core_ids = {item["id"] for item in catalog["core_icons"]}
+    cat_ids = {item["id"] for item in catalog["category_icons"]}
+
+    for item in catalog["core_icons"] + catalog["category_icons"]:
+        for key in ("png", "svg"):
+            p = ROOT / item[key]
+            if not p.exists():
+                errors.append(f"Falta archivo listado en catalog.json: {item[key]}")
+
+    for section in ("starter_pack", "services"):
+        for entry in catalog[section]:
+            valid_set = core_ids if entry["icon_type"] == "core" else cat_ids
+            if entry["icon_id"] not in valid_set:
+                errors.append(
+                    f"Referencia invalida en catalog.json[{section}]: {entry['icon_type']}/{entry['icon_id']}"
+                )
+
+
+def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]) -> None:
+    if not path.exists():
+        errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
+        return
+
+    prs = Presentation(str(path))
+    w_in = prs.slide_width.inches
+    h_in = prs.slide_height.inches
+    if abs(w_in - 13.333) > 0.02 or abs(h_in - 7.5) > 0.02:
+        errors.append(f"{path.name}: dimensiones esperadas 13.333x7.5 in, encontradas {w_in:.3f}x{h_in:.3f}")
+
+    if len(prs.slides) != expected_slides:
+        errors.append(f"{path.name}: esperadas {expected_slides} diapositivas, encontradas {len(prs.slides)}")
+
+    # Verificar theme1.xml
+    master = prs.slide_masters[0]
+    theme_part = next((rel.target_part for rel in master.part.rels.values() if "theme" in rel.reltype), None)
+    if theme_part is None:
+        errors.append(f"{path.name}: no se encontro theme1.xml")
+    else:
+        xml = etree.fromstring(theme_part.blob)
+        clr_scheme = xml.find(f".//{{{A_NS}}}clrScheme")
+        for slot, meta in tokens["powerpoint_theme_colors"].items():
+            expected_hex = meta["hex"].lstrip("#").upper()
+            el = clr_scheme.find(f"{{{A_NS}}}{slot}/{{{A_NS}}}srgbClr")
+            if el is None or el.get("val", "").upper() != expected_hex:
+                actual = el.get("val") if el is not None else "missing"
+                errors.append(f"{path.name}: color {slot} esperado #{expected_hex}, encontrado {actual}")
+
+        for tag in ("majorFont", "minorFont"):
+            latin = xml.find(f".//{{{A_NS}}}fontScheme/{{{A_NS}}}{tag}/{{{A_NS}}}latin")
+            if latin is None or latin.get("typeface") != "Roboto":
+                errors.append(f"{path.name}: fuente {tag} esperada 'Roboto'")
+
+    # Verificar notas del orador y límites de geometría
+    for idx, slide in enumerate(prs.slides, 1):
+        notes = (slide.notes_slide.notes_text_frame.text or "").strip() if slide.has_notes_slide else ""
+        if not notes:
+            errors.append(f"{path.name} slide {idx}: notas del orador vacias")
+        for s_idx, shape in enumerate(slide.shapes, 1):
+            left = shape.left.inches
+            top = shape.top.inches
+            right = left + shape.width.inches
+            bottom = top + shape.height.inches
+            if left < -0.01 or top < -0.01 or right > 13.35 or bottom > 7.52:
+                errors.append(
+                    f"{path.name} slide {idx} shape {s_idx}: fuera de limites "
+                    f"({left:.2f}, {top:.2f}, {right:.2f}, {bottom:.2f})"
+                )
+
+
+def check_markdown_links(errors: list[str]) -> None:
+    for md_file in ROOT.rglob("*.md"):
+        text = md_file.read_text(encoding="utf-8")
+        # Ignorar bloques de codigo cercados
+        cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        for match in LINK_RE.finditer(cleaned):
+            target = match.group(1).strip()
+            if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target_no_anchor = target.split("#", 1)[0]
+            if not target_no_anchor:
+                continue
+            resolved = (md_file.parent / target_no_anchor).resolve()
+            if not resolved.exists():
+                errors.append(
+                    f"Enlace roto en {md_file.relative_to(ROOT)}: '{target}' -> {resolved}"
+                )
+
+
+def check_junk_files(errors: list[str]) -> None:
+    for path in ROOT.rglob("*"):
+        if ".git" in path.parts:
+            continue
+        if path.name == ".DS_Store" or "__MACOSX" in path.parts or path.name.startswith("~$"):
+            errors.append(f"Archivo temporal o no deseado encontrado: {path.relative_to(ROOT)}")
+
+
+def main() -> int:
+    errors: list[str] = []
+    tokens, catalog = check_json_files(errors)
+    check_assets(catalog, errors)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 10, tokens, errors)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors)
+    check_markdown_links(errors)
+    check_junk_files(errors)
+
+    if errors:
+        print(f"FALLO LA VALIDACION ({len(errors)} errores):")
+        for err in errors:
+            print(f" - {err}")
+        return 1
+
+    print("VALIDACION EXITOSA: JSON, 522 iconos, 3 fotos, enlaces Markdown y ambos PPTX verificados sin errores.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PresentacionGoogleCloud2026",
+  "description": "Esquema estructurado de 8 diapositivas alineado con plantilla-gcp-copilot.pptx y el sistema de iconos 2026.",
+  "type": "object",
+  "required": ["titulo_presentacion", "organizacion_autora", "fecha_estimacion", "diapositivas", "creditos_incluidos"],
+  "properties": {
+    "titulo_presentacion": {"type": "string", "description": "Título principal de máximo 8 palabras."},
+    "organizacion_autora": {"type": "string", "description": "Nombre de tu organización (aparece primero en co-branding)."},
+    "fecha_estimacion": {"type": "string", "description": "Fecha de estimación para FinOps (ej. Noviembre 2026)."},
+    "creditos_incluidos": {"type": "boolean", "const": true},
+    "diapositivas": {
+      "type": "object",
+      "required": ["portada", "resumen_ejecutivo", "arquitectura", "comparativa", "seguridad", "finops", "hoja_de_ruta", "proximos_pasos"],
+      "properties": {
+        "portada": {
+          "type": "object",
+          "required": ["titulo", "subtitulo", "fondo"],
+          "properties": {
+            "titulo": {"type": "string"},
+            "subtitulo": {"type": "string"},
+            "fondo": {"type": "string", "enum": ["#FFFFFF", "#1F1F1F"]}
+          }
+        },
+        "resumen_ejecutivo": {
+          "type": "object",
+          "required": ["objetivo", "impacto", "metricas"],
+          "properties": {
+            "objetivo": {"type": "string"},
+            "impacto": {"type": "string"},
+            "metricas": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["valor", "etiqueta", "color_hex"],
+                "properties": {
+                  "valor": {"type": "string"},
+                  "etiqueta": {"type": "string"},
+                  "color_hex": {"type": "string", "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]}
+                }
+              }
+            }
+          }
+        },
+        "arquitectura": {
+          "type": "object",
+          "required": ["servicios_2026", "puntos_flujo"],
+          "properties": {
+            "servicios_2026": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["servicio", "icon_type", "icon_id", "zona"],
+                "properties": {
+                  "servicio": {"type": "string"},
+                  "icon_type": {"type": "string", "enum": ["core", "category"]},
+                  "icon_id": {"type": "string"},
+                  "zona": {"type": "string"}
+                }
+              }
+            },
+            "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}}
+          }
+        },
+        "comparativa": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["criterio", "actual", "gcp"],
+            "properties": {
+              "criterio": {"type": "string"},
+              "actual": {"type": "string"},
+              "gcp": {"type": "string"}
+            }
+          }
+        },
+        "seguridad": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["pilar", "vinetas"],
+            "properties": {
+              "pilar": {"type": "string"},
+              "vinetas": {"type": "array", "maxItems": 4, "items": {"type": "string"}}
+            }
+          }
+        },
+        "finops": {
+          "type": "object",
+          "required": ["tipo_grafico", "categorias", "costo_actual", "costo_gcp", "fecha"],
+          "properties": {
+            "tipo_grafico": {"type": "string", "enum": ["barras", "tabla"]},
+            "categorias": {"type": "array", "items": {"type": "string"}},
+            "costo_actual": {"type": "array", "items": {"type": "number"}},
+            "costo_gcp": {"type": "array", "items": {"type": "number"}},
+            "fecha": {"type": "string"}
+          }
+        },
+        "hoja_de_ruta": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["fase", "horizonte", "entregable"],
+            "properties": {
+              "fase": {"type": "string"},
+              "horizonte": {"type": "string"},
+              "entregable": {"type": "string"}
+            }
+          }
+        },
+        "proximos_pasos": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["accion", "responsable", "fecha_objetivo"],
+            "properties": {
+              "accion": {"type": "string"},
+              "responsable": {"type": "string"},
+              "fecha_objetivo": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
