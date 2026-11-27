@@ -56,7 +56,8 @@ Adapta la cantidad de diapositivas según la duración de la reunión, conservan
 ## 4. Sistema visual, UX y orientación
 
 - **Regla de los 5 segundos:** Espacio en blanco amplio (`#FFFFFF`), tarjetas limpias (`#E3E3E3`) y alto contraste (`#1F1F1F`).
-- **Orientación multinivel:** Barra superior discreta indicando el tramo activo (`1. Impacto`, `2. Arquitectura`, `3. Valor y Seguridad`, `4. FinOps y Plan`) y *stepper* horizontal en procesos o fases.
+- **Orientación multinivel:** Barra superior de capítulos (`!!Nav active`) con transición *Morph*, portadillas separadoras de capítulo (`01`, `02`), franja inferior de subsecciones (`!!Sub active`), secciones nativas de PowerPoint (`<p14:sectionLst>`) y *stepper* horizontal en procesos.
+- **Animaciones y transiciones sobrias:** *Transformación (Morph)* entre láminas del cuerpo principal y *Desvanecer (Fade)* en portada y anexos. Animaciones de entrada progresiva al clic (`Fade` por grupos lógicos y `Wipe derecha` en flechas) para dirigir la atención sin ruido ni efectos distractores (prohibidos rebotes y giros).
 - **Codificación cromática semántica:** `#4285F4` arquitectura/primario, `#34A853` ahorro/cumplimiento, `#FBBC04` alertas/transición, `#EA4335` riesgos/bloqueos.
 - **Gráficos planos:** Diagramas limpios sin sombras pesadas ni 3D, etiquetas directas y flujo de arquitectura de izquierda a derecha.
 

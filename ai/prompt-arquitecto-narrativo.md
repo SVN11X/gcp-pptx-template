@@ -101,7 +101,8 @@ E) Honestidad estratégica y defensa proactiva:
 4. SISTEMA VISUAL, UX Y ORIENTACIÓN
 ================================================================
 - Regla de los 5 segundos: alto espacio en blanco (`#FFFFFF`), bordes sutiles (`#E3E3E3`), contraste `#1F1F1F`.
-- Orientación multinivel: barra discreta de secciones arriba + stepper horizontal en fases/procesos.
+- Orientación multinivel: barra superior de capítulos (`!!Nav active`), portadillas separadoras por capítulo, franja inferior de subsecciones (`!!Sub active`), secciones nativas de PowerPoint y stepper horizontal en procesos.
+- Transiciones y animaciones funcionales: usa Transformación (`Morph`) entre láminas del cuerpo principal y `Fade` en portada/anexos, con revelación progresiva sobria al clic (`Fade` por tarjetas/zonas y barrido derecha en flechas; prohibidos rebotes, giros o efectos distractores).
 - Codificación cromática semántica fija: `#4285F4` arquitectura/primario, `#34A853` ahorro/éxito, `#FBBC04` alerta/transición, `#EA4335` riesgo/crítico.
 - Gráficos planos: barras o tablas limpias (nunca circulares ni 3D), etiquetas directas y diagramas GCP de izquierda a derecha.
 

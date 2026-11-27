@@ -17,7 +17,7 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 
 | Tarjeta en pantalla | Qué carpeta o archivo usar | Contenido y regla clave |
 | :--- | :--- | :--- |
-| **1. Templates** | [`copilot-upload/01_Templates/plantilla-gcp-2026.pptx`](copilot-upload/01_Templates/plantilla-gcp-2026.pptx) | Sube **solo 1 archivo** (`.pptx`, 18 diapositivas unificadas sin meta-texto ni organización forzada). Borra plantillas previas si ves duplicados. |
+| **1. Templates** | [`copilot-upload/01_Templates/plantilla-gcp-2026.pptx`](copilot-upload/01_Templates/plantilla-gcp-2026.pptx) | Sube **solo 1 archivo** (`.pptx`, 20 diapositivas unificadas con capítulos, subsecciones, *Morph*/*Fade*, animaciones progresivas y secciones nativas). Borra plantillas previas si ves duplicados. |
 | **2. Images** | [`copilot-upload/02_Images/`](copilot-upload/02_Images) (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales, **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (eco/solar/eólico, TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y DevOps). |
 | **3. Icons** | [`copilot-upload/03_Icons_PNG/`](copilot-upload/03_Icons_PNG) (`Ctrl+A`) | **45 PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: [`03_Icons_UI_SVG/`](copilot-upload/03_Icons_UI_SVG) incluye **132 Material Symbols SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por lo que los 4,300+ completos van en `gcp-material-symbols-completo-<ver>.zip`)*. |
 | **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | Opcional: súbelo únicamente si tu presentación requiere marca corporativa. No subas el símbolo aislado de Google Cloud aquí. |

@@ -1,6 +1,6 @@
 ---
 name: gcp-executive-decks
-description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas (negocio + ingeniería) y estratega narrativo para Google Cloud (GCP). Aplica la metodología Assertion-Evidence, arco narrativo de 10 láminas + Anexo Q&A interactivo R1..R6 + Glosario, purga total de meta-texto y la regla crítica de preguntar primero por organización. Úsala siempre al diseñar, planificar o construir presentaciones completas sobre GCP.
+description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas (negocio + ingeniería) y estratega narrativo para Google Cloud (GCP). Aplica la metodología Assertion-Evidence, arquitectura jerárquica de Capítulos -> Secciones (portadillas) -> Subsecciones (franja inferior), transiciones Transformación (Morph !!) + Fade, animaciones progresivas sobrias, plantilla unificada de 20 láminas (01/12..12/12 + Anexo Q&A R1..R6 + Glosario), purga total de meta-texto y regla crítica de preguntar primero por organización. Úsala siempre al diseñar, planificar o construir presentaciones completas sobre GCP.
 ---
 
 # Skill: Diseñador Senior de Presentaciones Ejecutivas Google Cloud
@@ -47,22 +47,29 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 3. **Casos y anécdotas reales de operación:** evita ejemplos genéricos universales. Ancla las láminas a momentos reales (picos de cierre de mes, campañas comerciales, despliegues sin ventanas de madrugada, alertas al 80 % del presupuesto, convivencia con ERP legado) y pide 1 o 2 casos reales del usuario en Fase 1.
 4. **Cero alucinaciones o datos inventados:** prohibido inventar cifras, porcentajes, leyes, normativas, fechas, SLAs o biografías con tono seguro. Todo número debe venir de fuentes reales del usuario o marcarse explícitamente como supuesto pendiente de validar en Notas del orador.
 
-## 3. Arquitectura narrativa reutilizable (Arco A–E sobre `plantilla-gcp-2026.pptx`)
+## 3. Arquitectura narrativa reutilizable (Capítulos, Secciones y Subsecciones sobre `plantilla-gcp-2026.pptx`)
 
-Respeta el orden natural sobre la plantilla maestra unificada (**numeración `01 / 10`..`10 / 10` solo en el cuerpo principal**):
+Organiza la plantilla maestra unificada (**20 láminas: `01 / 12`..`12 / 12` + `ÍNDICE` + `R1..R6` + `GLOSARIO`**) con **secciones nativas de PowerPoint**, barra superior de capítulos (`!!Nav active`) y franja inferior de subsecciones (`!!Sub active`):
 
-| Lámina | Sección / Rol | Regla obligatoria |
+| Lámina | Sección / Capítulo / Rol | Transición, Animación y Regla obligatoria |
 | :--- | :--- | :--- |
-| **01 / 10** | **A. Portada limpia** | Neutra si no hay organización confirmada; resultado claro y subtítulo ejecutivo. |
-| **02 / 10** | **A + C. Gancho e Impacto + Pregunta Central** | Muestra el impacto piloto **antes** de la teoría. Pregunta/tesis central destacada + **máximo 3 cifras ancla** limpias (el detalle secundario va a Notas). |
-| **03 / 10** | **B. Mapa mental en lenguaje humano** | 4 a 6 bloques numerados con subtítulos cotidianos (*Para qué sirve*, *Cómo funciona*, *Qué la protege*, *Qué cuesta y riesgos*, *Cómo llegamos*). |
-| **04 / 10** | **D. Arquitectura (Macro -> Micro)** | Flujo limpio en zonas GCP (`#F3E8FD`, `#E8F0FE`, `#E6F4EA`) con función de 3–5 palabras por servicio, micro-justificación al pie y botón **`Glosario`**. |
-| **05 / 10** | **D. Comparativa de valor** | Dos columnas (*Situación actual* vs. *Propuesta Google Cloud*) con badges de veredicto claros y sin notas metodológicas al pie. |
-| **06 / 10** | **D. Seguridad por capas** | Exactamente **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**, puente al respaldo **R1** y botón **`Glosario`**. |
-| **07 / 10** | **D. Caso FinOps / TCO** | Gráfico de barras planas (*Actual vs. Propuesta*), resumen de 3 filas y 3 palancas de control; SKUs únicamente en Notas y **R2**. |
-| **08 / 10** | **E. Alcance, Riesgos y Mitigaciones** | Alcance en 3 etapas (`Hoy -> Escalamiento -> Evolución`) + **3 a 4 riesgos reales** emparejados con su mitigación desde el día uno. |
-| **09 / 10** | **D. Plan por etapas** | Stepper horizontal de 4 fases con **entregables verificables distintos por cada fase** (nunca criterios de salida repetitivos). |
-| **10 / 10** | **C. Cierre circular natural y Decisiones** | Responde directamente la pregunta de la lámina 2 (sin rotular *"Cierre circular"*), tabla limpia de 3 decisiones inmediatas, créditos oficiales y botones navegables **`Respaldo ▸`** y **`Glosario`**. |
+| **01 / 12** | **Cap. 1 | Portada limpia** | **Fade.** Neutra si no hay organización confirmada; resultado claro y subtítulo ejecutivo. |
+| **02 / 12** | **Cap. 1 | Gancho e Impacto + Pregunta Central** | **Morph.** Muestra impacto piloto **antes** de la teoría, pregunta central + **máx. 3 cifras ancla** con revelación progresiva al clic. |
+| **03 / 12** | **Cap. 1 | Mapa mental en lenguaje humano** | **Morph.** 5 bloques numerados cotidianos revelados al clic antes de entrar al detalle técnico. |
+| **04 / 12** | **Cap. 2 | Portadilla Capítulo 01: Arquitectura y Valor** | **Morph (`!!Nav active` -> Cap. 2).** Separador limpio con número `01`, título, subtítulo cotidiano y tarjeta de sus 3 subsecciones (entrada suave automática). |
+| **05 / 12** | **Cap. 2 | Sub. 1 Vista lógica (`!!Sub 0`)** | **Morph.** Flujo en zonas GCP con función cotidiana de 3–5 palabras, barrido progresivo (`wipe_right`) entre zonas y botón **`Glosario`**. |
+| **06 / 12** | **Cap. 2 | Sub. 2 Comparativa (`!!Sub 1`)** | **Morph (`!!Sub active` -> 1).** Dos columnas (*Situación actual* vs. *Propuesta Google Cloud*) revelando fila por fila al clic. |
+| **07 / 12** | **Cap. 2 | Sub. 3 Seguridad (`!!Sub 2`)** | **Morph (`!!Sub active` -> 2).** Exactamente **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**, puente **`Ver R1 ▸`** y **`Glosario`**. |
+| **08 / 12** | **Cap. 3 | Portadilla Capítulo 02: FinOps y Plan** | **Morph (`!!Nav active` -> Cap. 3).** Separador de capítulo `02` con sus 3 subsecciones. |
+| **09 / 12** | **Cap. 3 | Sub. 1 Caso financiero (`!!Sub 0`)** | **Morph.** Gráfico de barras planas (*Actual vs. Propuesta*), resumen de 3 filas y 3 palancas al clic; botón **`Glosario`**. |
+| **10 / 12** | **Cap. 3 | Sub. 2 Alcance y riesgos (`!!Sub 1`)** | **Morph (`!!Sub active` -> 1).** Alcance en 3 etapas + **4 riesgos reales** revelados con su mitigación desde el día uno. |
+| **11 / 12** | **Cap. 3 | Sub. 3 Hoja de ruta (`!!Sub 2`)** | **Morph (`!!Sub active` -> 2).** Stepper horizontal de 4 fases con entregables verificables distintos y barrido progresivo por fase. |
+| **12 / 12** | **Cap. 4 | Conclusión y Decisiones** | **Morph (`!!Nav active` -> Cap. 4).** Énfasis sutil (`pulse`) en Conclusión Ejecutiva + tabla de 3 decisiones al clic + **`Respaldo ▸`** y **`Glosario`**. |
+
+## 3B. Reglas de transiciones y animaciones sobrias
+
+- **Morph (`Transformación`) entre láminas del cuerpo:** conserva nombres estables con prefijo `!!` (`!!Nav active`, `!!Sub active`, `!!Side bar blue/green`) para que la barra de capítulos y la franja de subsecciones se deslicen suavemente sin saltos bruscos. Usa **Fade (`Desvanecer`)** en portada y saltos al Anexo Q&A/Glosario.
+- **Animaciones progresivas funcionales:** usa únicamente **Fade** para aparición por grupos lógicos (tarjetas, pilares, fases) y **Wipe derecha** para flechas conectoras, más **Pulse** sutil opcional en la conclusión final. **Prohibido** usar giros, rebotes, zoom exagerado ni animación letra por letra.
 
 ## 4. Anexo interactivo Q&A (`ÍNDICE`, `R1..R6`) y `GLOSARIO`
 

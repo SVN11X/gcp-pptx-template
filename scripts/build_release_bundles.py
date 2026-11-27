@@ -54,7 +54,7 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 ## Inicio rápido en 4 pasos
 
 1. **Instala las fuentes ya incluidas:** abre `assets/fonts/roboto/` y `assets/fonts/roboto-mono/`, selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra unificada:** `templates/plantilla-gcp-2026.pptx` (18 diapositivas: 10 de cuerpo principal limpio sin meta-texto ni organización forzada, `ÍNDICE` Q&A interactivo, 6 respaldos `R1..R6` y `GLOSARIO` dedicado).
+2. **Abre la plantilla maestra unificada:** `templates/plantilla-gcp-2026.pptx` (20 diapositivas: 12 de cuerpo principal con 2 portadillas de capítulo y franja de subsecciones, secciones nativas de PowerPoint, transiciones *Morph* y animaciones progresivas, `ÍNDICE` Q&A interactivo, 6 respaldos `R1..R6` y `GLOSARIO` dedicado).
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**19** iconos Core a 4 colores).
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
@@ -76,7 +76,7 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx`
-   *(Plantilla maestra unificada de 18 diapositivas: 10 de cuerpo principal neutro `01/10..10/10`, `ÍNDICE` Q&A, `R1..R6` y `GLOSARIO` interactivo).*
+   *(Plantilla maestra unificada de 20 diapositivas: 12 de cuerpo principal `01/12..12/12` con capítulos, subsecciones, *Morph* y animaciones, `ÍNDICE` Q&A, `R1..R6` y `GLOSARIO` interactivo).*
 2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/02_Images/` *(**34 imágenes 16:9**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y 27 fotos abiertas de centros de datos verdes/solar/eólico, TPUs, mapas globales, modelos cloud IaaS/PaaS/SaaS, fibra óptica, racks e ingeniería)*.
 3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
@@ -166,7 +166,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.0.2", help="Etiqueta de version (ej. v2.0.2).")
+    parser.add_argument("--version", default="v2.1.0", help="Etiqueta de version (ej. v2.1.0).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version
@@ -223,6 +223,7 @@ def main() -> int:
             "ai/prompts",
             "scripts/render_from_json.py",
             "scripts/build_template.py",
+            "scripts/pptx_motion.py",
             "brand-kit/brand-tokens.json",
             "assets/icons/catalog.json",
             "assets/icons/material-symbols/catalog.json",

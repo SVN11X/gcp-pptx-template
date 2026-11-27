@@ -4,6 +4,26 @@
   "tesis_central": "¿Podemos unificar los pipelines nocturnos en tiempo real y reducir 35% el gasto analítico sin reescribir nuestros reportes?",
   "fecha_estimacion": "Noviembre 2026",
   "creditos_incluidos": true,
+  "transiciones": {
+    "modo": "morph_y_fade",
+    "animaciones_progresivas": true
+  },
+  "estructura_capitulos": [
+    {
+      "numero": "01",
+      "titulo": "Arquitectura y Valor",
+      "subtitulo": "Cómo viajan los eventos en tiempo real, qué mejora frente al proceso nocturno y cómo protegemos los datos.",
+      "incluir_portadilla": true,
+      "subsecciones": ["Vista lógica", "Comparativa", "Seguridad"]
+    },
+    {
+      "numero": "02",
+      "titulo": "FinOps y Plan de Ejecución",
+      "subtitulo": "Ahorro mensual verificable, alcance acotado sin cortes y hoja de ruta en 12 semanas.",
+      "incluir_portadilla": true,
+      "subsecciones": ["Caso financiero", "Hoja de ruta", "Alcance y dudas"]
+    }
+  ],
   "diapositivas": {
     "portada": {
       "titulo": "Plataforma Analítica en Tiempo Real sobre Google Cloud",

@@ -31,8 +31,8 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
    - Verifica presencia de **Alcance, Riesgos y Mitigaciones** y que la lámina de Plan/Fases tenga **entregables verificables distintos por cada fase** (nunca texto repetido tipo *"Aprobación de fase X"*).
 8. **Iconografía 2026, funciones cotidianas y gráficos planos (5 pts):**
    - Bajo cada icono de arquitectura debe figurar su **función real en 3–5 palabras cotidianas**. Prohibido iconos azules legacy de 2 tonos y gráficos circulares (*pie/donut*) o 3D.
-9. **Ecosistema interactivo completo y numeración limpia (5 pts):**
-   - Verifica botones navegables reales: **`Respaldo ▸`** en cierre, **`ÍNDICE`** con enlaces reales a **`R1..Rn`**, **`◂ Volver al índice`**, **`Glosario`** y **`◂ Volver`** funcional. Comparativas en respaldos enfocadas (`1 vs. 1` o `1 vs. 2`). Numeración `XX / YY` **solo** en el cuerpo principal.
+9. **Ecosistema interactivo, capítulos, transiciones y numeración limpia (5 pts):**
+   - Verifica botones navegables reales: **`Respaldo ▸`** en cierre, **`ÍNDICE`** con enlaces reales a **`R1..Rn`**, **`◂ Volver al índice`**, **`Glosario`** y **`◂ Volver`** funcional. Verifica **secciones nativas**, **portadillas de capítulo**, barra de subsecciones con indicador móvil (`!!Nav active`, `!!Sub active`), transiciones **`Morph` / `Fade`** y animaciones sobrias (cero rebotes/giros). Numeración `XX / YY` **solo** en el cuerpo principal (`01 / 12`..`12 / 12`).
 10. **Separación Escenario vs. Notas del orador (5 pts):**
    - El 100 % de las diapositivas tiene Notas con contexto, supuestos reales o pendientes de confirmar y respuestas técnicas fuera de pantalla.
 

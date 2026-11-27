@@ -12,8 +12,8 @@ Descarga únicamente el paquete ZIP que necesitas en [**GitHub Releases**](https
 
 | Paquete en Releases | Para quién es | Qué incluye exactamente |
 | :--- | :--- | :--- |
-| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 18 láminas), **34 imágenes 16:9**, **45 iconos PNG 2026**, **132 Material Symbols SVG**, **8 fuentes `.ttf` estáticas** (`Roboto` + `Roboto Mono`), **5 Skills `.zip`**, manual PDF y un único `README.md`. |
-| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (10 cuerpo + `ÍNDICE` + `R1..R6` + `GLOSARIO`), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **132 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
+| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 20 láminas con capítulos, subsecciones, *Morph* y animaciones), **34 imágenes 16:9**, **45 iconos PNG 2026**, **132 Material Symbols SVG**, **8 fuentes `.ttf` estáticas** (`Roboto` + `Roboto Mono`), **5 Skills `.zip`**, manual PDF y un único `README.md`. |
+| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 cuerpo con 2 portadillas de capítulo y subsecciones + `ÍNDICE` + `R1..R6` + `GLOSARIO`, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **132 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
 | **`gcp-material-symbols-completo-<ver>.zip`** | Diseñadores / bancos completos de UI | Todos los **4,300+ iconos Material Symbols Outlined (48px SVG)** con licencia Apache 2.0 y guía de uso por dominio. |
 | **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, regla de organización opcional, purga de meta-texto, prompts detallados, esquema JSON y compilador `.json -> .pptx`. |
 | **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 8 tools), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
@@ -33,7 +33,7 @@ Las subcarpetas de [`brand-kit/copilot-upload/`](brand-kit/copilot-upload) viene
 
 | Tarjeta en Copilot | Qué carpeta o archivo subir | Contenido exacto y regla clave |
 | :--- | :--- | :--- |
-| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 plantilla unificada:** [`plantilla-gcp-2026.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx) (18 diapositivas: 10 cuerpo limpio `01/10..10/10`, `ÍNDICE` Q&A, `R1..R6` y `GLOSARIO`). Borra versiones previas si ves duplicados. |
+| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 plantilla unificada:** [`plantilla-gcp-2026.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx) (20 diapositivas: 12 cuerpo limpio `01/12..12/12` con portadillas de capítulo y subsecciones + `ÍNDICE` Q&A + `R1..R6` + `GLOSARIO`, transiciones *Morph*/*Fade*, animaciones progresivas y secciones nativas). Borra versiones previas si ves duplicados. |
 | **2. Images** | `brand-kit/copilot-upload/02_Images/` (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales (`bg-*.png`), **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (centros de datos verdes/solar/eólico, Google TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y equipos DevOps). |
 | **3. Icons** | `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | **45 iconos PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: `03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por eso los 4,300+ completos van aparte en Releases).* |
 | **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | **Opcional:** súbelo únicamente si tu presentación lleva marca corporativa. Si prefieres plantilla neutra, déjalo vacío. Nunca subas el símbolo aislado de Google Cloud aquí. |
@@ -97,7 +97,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 ## 2. Uso directo en PowerPoint (personas)
 
 1. **Instala las fuentes ya incluidas:** abre [`assets/fonts/roboto/`](assets/fonts/roboto) y [`assets/fonts/roboto-mono/`](assets/fonts/roboto-mono), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra unificada:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (18 diapositivas: 10 láminas limpias de cuerpo `01/10..10/10` + `ÍNDICE` interactivo + 6 respaldos `R1..R6` + `GLOSARIO` dedicado con retorno automático).
+2. **Abre la plantilla maestra unificada:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (20 diapositivas: 12 láminas de cuerpo `01/12..12/12` con 2 portadillas de capítulo, franja de subsecciones, secciones nativas de PowerPoint, transiciones *Morph*/*Fade* y animaciones progresivas + `ÍNDICE` interactivo + 6 respaldos `R1..R6` + `GLOSARIO` dedicado con retorno automático).
 3. **Elige iconos y fotos con criterio ("Cuándo usar"):**
    - Core (4 colores, 19 productos): [`assets/icons/core/`](assets/icons/core) | Categoría (2 colores, 26): [`assets/icons/category/`](assets/icons/category)
    - Material Symbols UI (132 SVG curados): [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg)
@@ -134,7 +134,7 @@ python scripts/fetch_gcp_images.py --rebuild-docs-only
 python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v2.0.2
+python scripts/build_release_bundles.py --version v2.1.0
 ```
 
 **Lectura complementaria opcional:** [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

@@ -320,14 +320,14 @@ def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: lis
             if bad in joined:
                 errors.append(f"{path.name} slide {idx}: contiene meta-texto/placeholder prohibido '{bad}'")
 
-    # 2. Numeracion XX / 10 en cuerpo (1..10) y codigos propios en anexo (11..18)
-    expected_labels = [f"{i:02d} / 10" for i in range(1, 11)] + ["ÍNDICE", "R1", "R2", "R3", "R4", "R5", "R6", "GLOSARIO"]
+    # 2. Numeracion XX / 12 en cuerpo (1..12) y codigos propios en anexo (13..20)
+    expected_labels = [f"{i:02d} / 12" for i in range(1, 13)] + ["ÍNDICE", "R1", "R2", "R3", "R4", "R5", "R6", "GLOSARIO"]
     for idx, (slide, exp) in enumerate(zip(prs.slides, expected_labels), 1):
         texts = [sh.text_frame.text.strip() for sh in slide.shapes if sh.has_text_frame]
         if exp not in texts:
             errors.append(f"{path.name} slide {idx}: se esperaba etiqueta de pagina '{exp}'")
 
-    # 3. Hipervinculos reales Q&A + Glosario
+    # 3. Hipervinculos reales Q&A + Glosario (slide 12 cierre = idx 11; indice = idx 12; R1..R6 = 13..18; Glosario = idx 19)
     def targets_of(slide_idx: int) -> set[int]:
         targets: set[int] = set()
         for sh in prs.slides[slide_idx].shapes:
@@ -337,27 +337,98 @@ def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: lis
         return targets
 
     s_ids = [s.slide_id for s in prs.slides]
-    closing_targets = targets_of(9)  # slide 10 (index 9)
-    if s_ids[10] not in closing_targets:
-        errors.append(f"{path.name}: slide 10 debe enlazar al Indice Q&A (slide 11)")
-    if s_ids[17] not in closing_targets:
-        errors.append(f"{path.name}: slide 10 debe enlazar al Glosario (slide 18)")
+    closing_targets = targets_of(11)  # slide 12 (index 11)
+    if s_ids[12] not in closing_targets:
+        errors.append(f"{path.name}: slide 12 debe enlazar al Indice Q&A (slide 13)")
+    if s_ids[19] not in closing_targets:
+        errors.append(f"{path.name}: slide 12 debe enlazar al Glosario (slide 20)")
 
-    idx_targets = targets_of(10)  # slide 11 (index 10)
-    if s_ids[9] not in idx_targets:
-        errors.append(f"{path.name}: Indice Q&A (slide 11) debe enlazar de regreso al cierre (slide 10)")
-    for r_pos in range(11, 17):
+    idx_targets = targets_of(12)  # slide 13 (index 12)
+    if s_ids[11] not in idx_targets:
+        errors.append(f"{path.name}: Indice Q&A (slide 13) debe enlazar de regreso al cierre (slide 12)")
+    for r_pos in range(13, 19):
         if s_ids[r_pos] not in idx_targets:
-            errors.append(f"{path.name}: Indice Q&A (slide 11) debe enlazar a R{r_pos-10} (slide {r_pos+1})")
+            errors.append(f"{path.name}: Indice Q&A (slide 13) debe enlazar a R{r_pos-12} (slide {r_pos+1})")
         r_targets = targets_of(r_pos)
-        if s_ids[10] not in r_targets:
+        if s_ids[12] not in r_targets:
             errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Volver al indice'")
-        if s_ids[17] not in r_targets:
+        if s_ids[19] not in r_targets:
             errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Glosario'")
 
-    glossary_actions = {sh.click_action.action for sh in prs.slides[17].shapes}
+    glossary_actions = {sh.click_action.action for sh in prs.slides[19].shapes}
     if PP_ACTION.LAST_SLIDE_VIEWED not in glossary_actions:
-        errors.append(f"{path.name}: Glosario (slide 18) debe incluir boton 'Volver' con accion LAST_SLIDE_VIEWED")
+        errors.append(f"{path.name}: Glosario (slide 20) debe incluir boton 'Volver' con accion LAST_SLIDE_VIEWED")
+
+
+def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) -> None:
+    """Valida secciones nativas (<p14:sectionLst>), transiciones Morph/Fade, nombres '!!' y animaciones (<p:timing>)."""
+    p_ns = "http://schemas.openxmlformats.org/presentationml/2006/main"
+    mc_ns = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+    p14_ns = "http://schemas.microsoft.com/office/powerpoint/2010/main"
+    p159_ns = "http://schemas.microsoft.com/office/powerpoint/2015/09/main"
+
+    # 1. Secciones nativas
+    sec_lst = prs.element.find(f".//{{{p14_ns}}}sectionLst")
+    if sec_lst is None:
+        errors.append(f"{path.name}: faltan secciones nativas (<p14:sectionLst>) en ppt/presentation.xml")
+    else:
+        sections = sec_lst.findall(f"{{{p14_ns}}}section")
+        if len(sections) < 4:
+            errors.append(f"{path.name}: se esperaban >= 4 secciones nativas, encontradas {len(sections)}")
+        covered = [int(el.get("id")) for el in sec_lst.findall(f".//{{{p14_ns}}}sldId") if el.get("id")]
+        expected_ids = [s.slide_id for s in prs.slides]
+        if sorted(covered) != sorted(expected_ids):
+            errors.append(f"{path.name}: las secciones nativas no cubren exactamente todas las diapositivas ({len(covered)} vs {len(expected_ids)})")
+
+    # 2. Transiciones, orden XML (transition antes de timing), !!Nav active / !!Sub active y animaciones
+    morph_count = 0
+    timing_count = 0
+    has_nav_active = False
+    has_sub_active = False
+
+    for idx, slide in enumerate(prs.slides, 1):
+        sld_el = slide._element
+        children = list(sld_el)
+        trans_pos = -1
+        timing_pos = -1
+        has_tr = False
+
+        for c_i, ch in enumerate(children):
+            if ch.tag == f"{{{p_ns}}}transition":
+                has_tr = True
+                trans_pos = c_i
+            elif ch.tag == f"{{{mc_ns}}}AlternateContent" and ch.find(f".//{{{p_ns}}}transition") is not None:
+                has_tr = True
+                trans_pos = c_i
+                if ch.find(f".//{{{p159_ns}}}morph") is not None:
+                    morph_count += 1
+                    if ch.find(f".//{{{mc_ns}}}Fallback/{{{p_ns}}}transition/{{{p_ns}}}fade") is None:
+                        errors.append(f"{path.name} slide {idx}: Morph debe incluir Fallback <p:fade/>")
+            elif ch.tag == f"{{{p_ns}}}timing":
+                timing_pos = c_i
+                timing_count += 1
+                if ch.find(f"{{{p_ns}}}bldLst") is None:
+                    errors.append(f"{path.name} slide {idx}: <p:timing> requiere <p:bldLst>")
+
+        if not has_tr:
+            errors.append(f"{path.name} slide {idx}: falta <p:transition>")
+        if trans_pos != -1 and timing_pos != -1 and trans_pos > timing_pos:
+            errors.append(f"{path.name} slide {idx}: orden OOXML invalido (<p:timing> aparece antes que <p:transition>)")
+
+        names = {sh.name for sh in slide.shapes}
+        if "!!Nav active" in names:
+            has_nav_active = True
+        if "!!Sub active" in names:
+            has_sub_active = True
+
+    if morph_count < 1:
+        errors.append(f"{path.name}: se esperaba al menos una transicion Morph (<p159:morph option='byObject'/>)")
+    if timing_count < 5:
+        errors.append(f"{path.name}: se esperaban >= 5 slides con animaciones progresivas (<p:timing>), encontradas {timing_count}")
+    if not has_nav_active:
+        errors.append(f"{path.name}: falta indicador Morph '!!Nav active' en barra superior de capitulos")
+    if not has_sub_active:
+        errors.append(f"{path.name}: falta indicador Morph '!!Sub active' en franja inferior de subsecciones")
 
 
 def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
@@ -450,6 +521,7 @@ def check_pptx(
                 )
 
     check_forbidden_slide_chars(prs, path, errors)
+    check_motion_and_sections(prs, path, errors)
 
     if verify_unified_master:
         check_slide_links_and_cleanliness(prs, path, errors)
@@ -490,7 +562,7 @@ def check_json_renderer(tokens: dict, errors: list[str]) -> None:
         if proc.returncode != 0 or not out_pptx.exists():
             errors.append(f"render_from_json.py fallo: {proc.stderr.strip()}")
             return
-        check_pptx(out_pptx, 13, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))
+        check_pptx(out_pptx, 15, tokens, errors, verify_qa_links=True, qa_pair=(12, 13))
 
 
 def check_markdown_links(errors: list[str]) -> None:
@@ -703,7 +775,7 @@ def main() -> int:
     check_copilot_upload_ready(errors)
     check_pdf_and_potx(errors)
     check_mcp_server(errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 18, tokens, errors, verify_unified_master=True)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 20, tokens, errors, verify_unified_master=True)
     check_json_renderer(tokens, errors)
     check_release_bundles(errors)
     check_markdown_links(errors)
@@ -716,7 +788,7 @@ def main() -> int:
         return 1
 
     print(
-        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (18 slides, 0 meta-texto), "
+        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (20 slides, Morph/Fade, animaciones, secciones y subsecciones), "
         "8 fuentes TTF estaticas, 34 imagenes con contexto, 132 Material Symbols UI + 45 PNG 2026, "
         "5 Skills Copilot, JSON->PPTX, MCP stdio (8 tools), Release ZIPs y enlaces verificados."
     )

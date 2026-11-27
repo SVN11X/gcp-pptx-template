@@ -10,6 +10,29 @@
     "tesis_central": {"type": "string", "description": "Pregunta o tesis central enunciada en el primer tercio y respondida directamente en el cierre."},
     "fecha_estimacion": {"type": "string", "description": "Fecha de estimación para FinOps (ej. Noviembre 2026)."},
     "creditos_incluidos": {"type": "boolean", "const": true},
+    "transiciones": {
+      "type": "object",
+      "description": "Configuración opcional de transiciones Morph/Fade y animaciones progresivas OOXML.",
+      "properties": {
+        "modo": {"type": "string", "enum": ["morph_y_fade", "solo_fade", "ninguna"], "default": "morph_y_fade"},
+        "animaciones_progresivas": {"type": "boolean", "default": true}
+      }
+    },
+    "estructura_capitulos": {
+      "type": "array",
+      "description": "Capítulos opcionales con portadillas separadoras y subsecciones en el pie.",
+      "items": {
+        "type": "object",
+        "required": ["numero", "titulo", "subtitulo", "subsecciones"],
+        "properties": {
+          "numero": {"type": "string"},
+          "titulo": {"type": "string"},
+          "subtitulo": {"type": "string"},
+          "incluir_portadilla": {"type": "boolean", "default": true},
+          "subsecciones": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
     "diapositivas": {
       "type": "object",
       "required": ["portada", "resumen_ejecutivo", "arquitectura", "comparativa", "seguridad", "finops", "hoja_de_ruta", "proximos_pasos"],
