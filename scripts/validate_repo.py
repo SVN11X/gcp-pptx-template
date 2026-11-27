@@ -417,6 +417,60 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
                 errors.append("gcp-executive-decks.zip no contiene la ruta esperada gcp-executive-decks/SKILL.md")
 
 
+def check_release_bundles(errors: list[str]) -> None:
+    bundler = ROOT / "scripts" / "build_release_bundles.py"
+    ver = "v0.0.0-test"
+    expected_zips = [
+        f"gcp-pptx-humano-{ver}.zip",
+        f"gcp-copilot-brand-kit-{ver}.zip",
+        f"gcp-ia-pack-gemini-claude-{ver}.zip",
+        f"gcp-mcp-server-{ver}.zip",
+        f"gcp-icons-legacy-opcional-{ver}.zip",
+    ]
+    clean_subdirs = (
+        "brand-kit/copilot-upload/01_Templates/",
+        "brand-kit/copilot-upload/02_Images/",
+        "brand-kit/copilot-upload/03_Icons_PNG/",
+        "brand-kit/copilot-upload/03_Icons_UI_SVG/",
+        "brand-kit/copilot-upload/07_Skills/",
+    )
+
+    with tempfile.TemporaryDirectory(prefix="release_test_") as tmp_dir:
+        proc = subprocess.run(
+            [sys.executable, str(bundler), "--version", ver, "--out-dir", tmp_dir],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+            check=False,
+        )
+        if proc.returncode != 0:
+            errors.append(f"build_release_bundles.py fallo: {proc.stderr.strip() or proc.stdout.strip()}")
+            return
+
+        for zip_name in expected_zips:
+            zp = Path(tmp_dir) / zip_name
+            if not zp.exists():
+                errors.append(f"Bundle ZIP faltante en prueba de Release: {zip_name}")
+                continue
+            with zipfile.ZipFile(zp, "r") as zf:
+                names = set(zf.namelist())
+                if "README.md" not in names:
+                    errors.append(f"Falta README.md en la raiz de {zip_name}")
+                    continue
+                readme_text = zf.read("README.md").decode("utf-8", errors="replace")
+                if len(readme_text.strip()) < 200:
+                    errors.append(f"README.md raiz demasiado corto en {zip_name}")
+
+                if zip_name.startswith("gcp-copilot-brand-kit-"):
+                    for needle in ("01_Templates", "02_Images", "03_Icons_PNG", "07_Skills", "gcp-executive-decks.zip"):
+                        if needle not in readme_text:
+                            errors.append(f"README.md raiz de {zip_name} no menciona '{needle}'")
+                    for clean_dir in clean_subdirs:
+                        if f"{clean_dir}README.md" in names:
+                            errors.append(f"{zip_name} no debe incluir README.md dentro de {clean_dir}")
+
+
 def check_junk_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
         if ".git" in path.parts or "dist" in path.parts:
@@ -435,6 +489,7 @@ def main() -> int:
     check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 14, tokens, errors, verify_qa_links=True, qa_pair=(10, 11))
     check_pptx(ROOT / "templates" / "plantilla-gcp-copilot.pptx", 8, tokens, errors, verify_qa_links=False)
     check_json_renderer(tokens, errors)
+    check_release_bundles(errors)
     check_markdown_links(errors)
     check_junk_files(errors)
 
