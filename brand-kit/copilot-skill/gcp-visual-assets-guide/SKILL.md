@@ -96,5 +96,5 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 
 ## 5. Etiquetas visibles sobre iconos e imágenes
 
-- En cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·` y comillas simples `'`**: usa siempre comillas dobles `"` y separadores limpios (`|` o `:`).
+- En cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·`, `~` y comillas simples `'`**: usa siempre comillas dobles `"`, números exactos (`"5 lecciones"` en vez de `"~5 lecciones"`) y separadores limpios (`|` o `:`).
 - Prefiere fotos reales de centros de datos, hardware o escenas operativas concretas del caso antes que imágenes decorativas genéricas, y nunca inventes ubicaciones o especificaciones técnicas no verificadas en `assets/photos/manifest.json`.

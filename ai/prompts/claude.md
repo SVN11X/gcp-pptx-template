@@ -40,7 +40,7 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 > - Usa únicamente `icon_id` existentes en `assets/icons/catalog.json` (solo Core y Category 2026; prohibido legacy) y nombres válidos de `assets/icons/material-symbols/catalog.json`.
 > - Aplica co-branding poniendo el logotipo/nombre del cliente primero.
 > - Incluye en cada lámina el campo `speaker_notes` completo (guion de voz, supuestos/SKUs y objeción probable) más `why_this_choice` y glosario de siglas si hay acrónimos técnicos.
-> - Cumple cero `;`, `—`, `•`, `·` y comillas simples `'` en texto visible (usa siempre comillas dobles `"`), postura técnica/comercial decidida sin neutralidad tibia, anclaje a casos operativos reales y cero cifras, fechas o normativas inventadas.
+> - Cumple cero `;`, `—`, `•`, `·`, `~` y comillas simples `'` en texto visible (usa siempre comillas dobles `"` y números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), postura técnica/comercial decidida sin neutralidad tibia, anclaje a casos operativos reales y cero cifras, fechas o normativas inventadas.
 > - Mantén máximo 3 cifras ancla por lámina con comparativa explícita (*Antes vs. Después*).
 
 ### Prompt 3: Enfoque FinOps & Business Case (CFO / Compras)

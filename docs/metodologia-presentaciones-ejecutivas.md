@@ -47,7 +47,7 @@ Adapta libremente la cantidad de diapositivas desde **6–8 láminas** (resumen 
    - **Escenario (lámina):** titular, visual principal, máximo 3 números ancla, micro-franja.
    - **Diccionario (Notas del orador):** supuestos de cálculo, fórmulas, SKUs, regiones detalladas y tablas completas.
 6. **Puntuación limpia y estilo editorial anti-texto genérico de IA:**
-   - **Caracteres y vocabulario prohibidos:** cero `;`, `—`, `•`, `·`, cero comillas simples `'` y **jamás usar la palabra `"cómputo"`** (reemplazarla por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"`, conservando `Compute Engine`); usar siempre comillas dobles `"` y separar elementos mediante párrafos limpios, tarjetas o numeración.
+   - **Caracteres y vocabulario prohibidos:** cero `;`, `—`, `•`, `·`, `~` (números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), cero comillas simples `'` y **jamás usar la palabra `"cómputo"`** (reemplazarla por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"`, conservando `Compute Engine`); usar siempre comillas dobles `"` y separar elementos mediante párrafos limpios, tarjetas o numeración.
    - **Criterio claro (sin neutralidad excesiva):** evitar el tono tibio de *"enciclopedia amable"* y fundamentar abiertamente por qué se elige una arquitectura y se descarta otra.
    - **Casos reales y cero alucinaciones:** aterrizar el relato en incidentes o hitos operativos reales y prohibir cifras, fechas, leyes, normativas o biografías inventadas.
 

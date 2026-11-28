@@ -1,6 +1,6 @@
 ---
 name: gcp-slide-auditor-qa
-description: Auditor estricto de calidad ejecutiva para presentaciones de Google Cloud (GCP). Detecta y purga meta-texto en pantalla, puntuación prohibida (";", "—", "•", "·" y comillas simples "'", exigiendo comillas dobles """), tono genérico de IA (neutralidad excesiva, falta de casos reales y datos o leyes inventadas), placeholders no solicitados, sobrecarga >3 cifras ancla, iconos legacy y enlaces rotos.
+description: Auditor estricto de calidad ejecutiva para presentaciones de Google Cloud (GCP). Detecta y purga meta-texto en pantalla, puntuación y signos prohibidos (";", "—", "•", "·", "~" para aproximaciones y comillas simples "'", exigiendo números exactos como "5 lecciones" y comillas dobles """), tono genérico de IA (neutralidad excesiva, falta de casos reales y datos o leyes inventadas), placeholders no solicitados, sobrecarga >3 cifras ancla, iconos legacy y enlaces rotos.
 ---
 
 # Skill: Auditor QA de Presentaciones Google Cloud
@@ -13,10 +13,10 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
    - Marca como **FALLO CRÍTICO** cualquier frase que mencione reglas de presentación en diapositivas visibles (*"Título máximo 8 palabras"*, *"Impacto demostrado antes que teoría"*, *"Regla de 3 Números Ancla"*, *"Dato -> Significado -> Impacto"*, *"Stepper secuencial"*, *"CIERRE CIRCULAR"*, *"Tarjeta autocontenida"*).
    - Marca como **FALLO CRÍTICO** avisos tipo *"viven en Notas del orador"*, *"SKUs exactos en Notas"* o *"[Duplica slide...]"*.
    - Marca como **FALLO CRÍTICO** etiquetas de catálogo bajo iconos (*"Core (4 colores)"*, *"Categoría: Networking"*, *"Iconografía GCP 2026"*) o reglas de diseño en titulares (*"izquierda a derecha"*).
-2. **Puntuación estricta, comillas dobles y vocabulario claro en pantalla (15 pts — Bloqueante):**
-   - Marca como **FALLO CRÍTICO** cualquier ocurrencia de `;`, `—` (em-dash), `•` (bullet), `·` (punto medio) o comilla simple `'` (recta o tipográfica) dentro del texto visible de diapositivas, tablas o gráficos.
+2. **Puntuación estricta, cifras exactas, comillas dobles y vocabulario claro en pantalla (15 pts — Bloqueante):**
+   - Marca como **FALLO CRÍTICO** cualquier ocurrencia de `;`, `—` (em-dash), `•` (bullet), `·` (punto medio), `~` (aproximación como `"~5 lecciones"`) o comilla simple `'` (recta o tipográfica) dentro del texto visible de diapositivas, tablas o gráficos.
    - Marca como **FALLO CRÍTICO** cualquier aparición de la palabra `"cómputo"` / `"computo"` en láminas o notas: reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (manteniendo únicamente `Compute Engine`).
-   - Exige reemplazar **siempre** comillas simples `'` por **comillas dobles `"`**, `•` por párrafos separados/tarjetas/listas numeradas, `·` por `|` o `:`, `;` por punto seguido, y `—` por `:` o frases separadas.
+   - Exige reemplazar **siempre** comillas simples `'` por **comillas dobles `"`**, `~` por **números exactos** (`"5 lecciones"` en vez de `"~5 lecciones"`), `•` por párrafos separados/tarjetas/listas numeradas, `·` por `|` o `:`, `;` por punto seguido, y `—` por `:` o frases separadas.
 3. **Filtro anti-texto genérico de IA y cero alucinaciones (15 pts — Bloqueante):**
    - **Neutralidad excesiva:** marca si el texto suena a *"enciclopedia amable"* sin tomar postura. Exige veredictos claros (qué se elige, qué se descarta y por qué).
    - **Falta de casos reales:** marca ejemplos genéricos universales; exige anclar escenarios concretos de operación real (picos de cierre de mes, despliegues sin madrugada, ERP legado vivo, alertas al 80 %) o solicitarlos al usuario.
@@ -39,6 +39,6 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
 ## 2. Formato obligatorio del reporte QA
 
 Entrega siempre:
-1. **Resumen de veredicto:** puntaje `/100`, estado de meta-texto (`0` frases filtradas vs. hallazgos), estado de puntuación prohibida (`0` ocurrencias de `;`, `—`, `•`, `·`, `'`), filtro anti-alucinación y estado de organización/enlaces.
+1. **Resumen de veredicto:** puntaje `/100`, estado de meta-texto (`0` frases filtradas vs. hallazgos), estado de puntuación prohibida (`0` ocurrencias de `;`, `—`, `•`, `·`, `~`, `'`), filtro anti-alucinación y estado de organización/enlaces.
 2. **Test secuencial de titulares:** lista exacta de títulos leídos en secuencia y corrección de cualquier titular genérico.
 3. **Tabla de correcciones accionables:** `Lámina | Problema detectado | Qué mover a Notas / Respaldo | Texto o cambio exacto propuesto`.

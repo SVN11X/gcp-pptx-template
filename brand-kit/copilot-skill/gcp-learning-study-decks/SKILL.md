@@ -47,7 +47,7 @@ Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni co
 
 ## 5. Puntuación estricta, vocabulario claro y purga de meta-texto
 
-1. **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·` ni comillas simples `'` en textos visibles. Usa **siempre comillas dobles `"`** y párrafos cortos, tarjetas o tablas limpias.
+1. **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·`, `~` ni comillas simples `'` en textos visibles. Usa **siempre comillas dobles `"`**, párrafos cortos, tarjetas o tablas limpias y **números exactos** (`"5 lecciones"`, nunca `"~5 lecciones"`).
 2. **Cero palabra `"cómputo"` / `"computo"`:** reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente `Compute Engine`).
 3. **Postura didáctica clara y ejemplos reales (sin neutralidad excesiva):** evita sonar a *"enciclopedia amable"* neutral; toma postura sobre cuándo usar cada servicio y aterriza cada bloque en errores típicos reales (dejar discos SSD tras apagar una VM, hacer `SELECT *` completo en BigQuery, filtrar llaves JSON en Git).
 4. **Cero meta-texto ni alucinaciones:** nunca imprimas reglas de prompt sobre la diapositiva; si falta verificar una cuota o fecha de examen, indícalo en Notas del orador para revisar en el portal oficial.

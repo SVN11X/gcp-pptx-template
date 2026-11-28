@@ -66,7 +66,7 @@ FORBIDDEN_VISIBLE_METATEXT = [
     "Iconografía GCP 2026",
 ]
 
-FORBIDDEN_SLIDE_CHARS = [";", "\u2014", "\u2022", "\u00b7", "'", "\u2018", "\u2019"]
+FORBIDDEN_SLIDE_CHARS = [";", "\u2014", "\u2022", "\u00b7", "'", "\u2018", "\u2019", "~"]
 FORBIDDEN_SLIDE_WORDS_RE = re.compile(r"\bc[oó]mputo\b", re.IGNORECASE)
 
 
@@ -456,7 +456,7 @@ def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) 
 
 
 def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
-    """Verifica 0 ocurrencias de ';', '—', '•', '·', comillas simples y la palabra 'computo'."""
+    """Verifica 0 ocurrencias de ';', '—', '•', '·', '~', comillas simples y la palabra 'computo'."""
     for idx, slide in enumerate(prs.slides, 1):
         chunks = []
         for sh in slide.shapes:
@@ -715,7 +715,7 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
             errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
         if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa", "gcp-learning-study-decks"):
             low = stext.lower()
-            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo", "20"):
+            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo", "20", "~"):
                 if req_kw not in low:
                     errors.append(f"{s_md.relative_to(ROOT)} debe documentar la regla '{req_kw}'")
         szip = skills_dir / f"{sname}.zip"
@@ -788,6 +788,7 @@ def check_release_bundles(errors: list[str]) -> None:
                         "gcp-slide-auditor-qa.zip",
                         "gcp-visual-assets-guide.zip",
                         "NO es una regla estricta",
+                        "números exactos",
                         "Color name",
                         "Fondo claro 1",
                         "#FFFFFF",

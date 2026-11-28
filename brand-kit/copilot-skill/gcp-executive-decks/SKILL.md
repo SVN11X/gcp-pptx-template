@@ -39,8 +39,8 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 ## 2B. Puntuación estricta y estilo editorial (Anti-texto genérico de IA)
 
 1. **Caracteres y vocabulario prohibidos en diapositivas (0 tolerancia):**
-   - Nunca incluyas `;`, `—` (raya larga), `•` (viñeta), `·` (punto medio) ni comillas simples `'` en cajas de texto, tablas, tarjetas o gráficos.
-   - Usa **siempre comillas dobles `"`** en lugar de comillas simples `'`.
+   - Nunca incluyas `;`, `—` (raya larga), `•` (viñeta), `·` (punto medio), `~` (virgulilla de aproximación) ni comillas simples `'` en cajas de texto, tablas, tarjetas o gráficos.
+   - Usa **siempre comillas dobles `"`** en lugar de comillas simples `'` y **números exactos** en lugar de aproximaciones con `~` (escribe `"5 lecciones"`, nunca `"~5 lecciones"`; si una cifra falta, déjala en Notas como pendiente).
    - Reemplaza `•` por párrafos separados con aire vertical, tarjetas limpias o numeración (`1.`, `2.`, `3.`); reemplaza `·` por `|` o `:`; reemplaza `;` por punto seguido o coma.
    - **Prohibido usar la palabra `"cómputo"` / `"computo"`:** no resulta clara para audiencias de negocio; usa siempre `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente el nombre oficial del producto en inglés `Compute Engine`).
 2. **Prohibida la neutralidad excesiva:** no escribas en tono tibio de *"enciclopedia amable"*. Asume postura técnica y comercial clara (qué conviene elegir, qué se descarta y por qué).

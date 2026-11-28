@@ -37,7 +37,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 > Aprobado el plano narrativo. Genera el documento JSON completo validando cada campo contra `ai/esquema-presentacion.json` y usando `ai/ejemplo-presentacion.json` como modelo:
 > - No inventes IDs de iconos: verifica cada `icon_id` en `assets/icons/catalog.json` (solo Core y Category 2026).
 > - Usa la paleta oficial HEX (`#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`, `#1F1F1F`, `#F2F2F2`).
-> - En todo texto visible de diapositiva respeta cero `;`, `—`, `•`, `·` y comillas simples `'` (usa siempre comillas dobles `"`), evita neutralidad tibia, incluye casos operativos reales y nunca inventes datos, leyes ni fechas sin fuente verificada.
+> - En todo texto visible de diapositiva respeta cero `;`, `—`, `•`, `·`, `~` y comillas simples `'` (usa siempre comillas dobles `"` y números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), evita neutralidad tibia, incluye casos operativos reales y nunca inventes datos, leyes ni fechas sin fuente verificada.
 > - Rellena `speaker_notes` en el 100 % de las diapositivas (guion de 30 segundos, supuestos/fórmulas/SKUs y respuesta a 1 objeción esperada).
 > - Añade la lámina final de créditos oficiales (`cloud.google.com/icons`, `Material Symbols`, `Roboto`) y el bloque de co-branding poniendo al cliente primero.
 

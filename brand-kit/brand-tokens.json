@@ -57,7 +57,8 @@
       "Signos de exclamación",
       "Frases condescendientes como 'es muy fácil' o 'simplemente haz clic'",
       "Repetir 'por favor' en instrucciones técnicas",
-      "Tablas densas o bloques de parámetros crudos amontonados en la lámina"
+      "Tablas densas o bloques de parámetros crudos amontonados en la lámina",
+      "Signo '~' para aproximaciones (usar siempre números exactos: \"5 lecciones\" en lugar de \"~5 lecciones\")"
     ],
     "official_hierarchy": ["Organización", "Carpeta", "Proyecto", "Región", "Zona", "VPC"]
   },

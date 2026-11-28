@@ -25,7 +25,7 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
   - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Servidores y Apps, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853`. **Prohibido** gráficos circulares (*pie/donut*) o 3D.
   - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas) resaltando el ahorro neto en `#34A853`.
   - **3 palancas claras** de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
-- **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable ~60 % y dejar holgura elástica con tope de cuota).
+- **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable de `60 %` y dejar holgura elástica con tope de cuota).
 
 ## 3. Palancas FinOps oficiales de Google Cloud a evaluar
 
@@ -39,6 +39,6 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 ## 4. Organización opcional y Notas del orador (*Diccionario*)
 
 - Respeta la regla crítica de no inventar nombres de empresa ni fechas en corchetes (`[DD/MM/2026]`) si el usuario pidió versión neutra.
-- **Puntuación estricta en diapositivas:** prohibido incluir `;`, `—`, `•`, `·` o comillas simples `'` en texto visible (usa siempre comillas dobles `"` y separa puntos en párrafos cortos sin `•`).
+- **Puntuación estricta y cifras exactas en diapositivas:** prohibido incluir `;`, `—`, `•`, `·`, `~` o comillas simples `'` en texto visible (usa siempre comillas dobles `"`, separa puntos en párrafos cortos sin `•` y usa números exactos como `"5 lecciones"` o `"60 %"` en lugar de `"~5 lecciones"` o `"~60 %"`).
 - **Postura FinOps decidida y cero cifras inventadas:** evita frases tibias sin recomendación; explica con casos reales (alertas al 80 %, apagado nocturno en desarrollo, CUD 1 año antes de comprometer a 3 años) por qué conviene cada palanca. Prohibido inventar precios, descuentos CUD exactos o fechas sin respaldo del *Google Cloud Pricing Calculator* (`cloud.google.com/products/calculator`), las tarifas oficiales (`cloud.google.com/pricing`), el nivel gratuito (`cloud.google.com/free`), los planes de soporte (`cloud.google.com/support`) o la factura real del cliente.
 - En **Notas del orador** documenta SIEMPRE: fuente verificada del costo actual, región GCP, supuestos de horas/mes, instancias, egresos estimados y sensibilidad `±15 %` del *Google Cloud Pricing Calculator*.
