@@ -765,14 +765,44 @@ def check_release_bundles(errors: list[str]) -> None:
                         "gcp-finops-business-case.zip",
                         "gcp-slide-auditor-qa.zip",
                         "gcp-visual-assets-guide.zip",
+                        "Color name",
+                        "Fondo claro 1",
+                        "#FFFFFF",
+                        "Texto oscuro 1",
+                        "#1F1F1F",
+                        "Fondo claro 2",
+                        "#F2F2F2",
+                        "Texto oscuro 2",
+                        "#474747",
+                        "Acento 1 (Primario)",
+                        "#4285F4",
+                        "Acento 2 (Éxito / Datos)",
+                        "#34A853",
+                        "Acento 3 (Alerta / Foco)",
+                        "#FBBC04",
+                        "Acento 4 (Crítico)",
+                        "#EA4335",
+                        "Acento 5 (Neutro UI)",
+                        "#E3E3E3",
+                        "Acento 6 (Soporte)",
+                        "#757575",
+                        "Hipervínculo",
+                        "#1A73E8",
+                        "Hipervínculo visitado",
+                        "#5F6368",
                     ):
                         if needle not in readme_text:
                             errors.append(f"README.md raiz de {zip_name} no menciona '{needle}'")
+                    if "brand-kit/01-colores.md" not in names:
+                        errors.append(f"{zip_name} debe incluir brand-kit/01-colores.md")
                     for clean_dir in clean_subdirs:
                         if not any(n.startswith(clean_dir) for n in names):
                             errors.append(f"{zip_name} no contiene {clean_dir}")
                         if f"{clean_dir}README.md" in names:
                             errors.append(f"{zip_name} no debe incluir README.md dentro de {clean_dir}")
+                elif zip_name.startswith("gcp-pptx-humano-"):
+                    if "brand-kit/01-colores.md" not in names:
+                        errors.append(f"{zip_name} debe incluir brand-kit/01-colores.md")
 
     # Verificar sintaxis y presencia del empaquetador completo de Material Symbols
     ms_bundler = ROOT / "scripts" / "build_material_symbols_release.py"

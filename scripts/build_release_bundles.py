@@ -60,7 +60,26 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
    - `assets/icons/material-symbols/svg/` (**132** símbolos UI Outlined curados; para la colección completa de 4,304 descarga `gcp-material-symbols-completo-{ver}.zip`).
    - `assets/photos/` (**34** imágenes 16:9 con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
-4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
+4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `brand-kit/01-colores.md`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
+
+## Paleta oficial de colores (`Color name` y `Código HEX`)
+
+Los 12 colores oficiales del tema XML (`brand-kit/01-colores.md`, sin cambios respecto a versiones previas) son:
+
+| Color name | Código HEX | Referencia y uso en presentaciones GCP |
+| :--- | :--- | :--- |
+| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
+| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
+| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
+| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
+| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
+| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
+| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
+| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
+| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
+| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
+| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
+| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
 
 ## Dónde consultar información oficial de Google Cloud
 
@@ -90,8 +109,23 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
    `brand-kit/copilot-upload/03_Icons_PNG/` *(**45 iconos PNG oficiales GCP 2026**: 19 `core-*` + 26 `category-*`)*.
    *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los 4,300+ SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
 4. **Logos (opcional):** súbelo únicamente si tu presentación requiere logotipo corporativo/cliente; de lo contrario déjalo vacío. No subas el logotipo aislado de Google Cloud aquí.
-5. **Colors:** ingresa manualmente esta paleta en el formulario de **Colors**:
-   `#4285F4`, `#1F1F1F`, `#FFFFFF`, `#34A853`, `#FBBC04`, `#EA4335`, `#F2F2F2`, `#474747`, `#E3E3E3`
+5. **Colors:** ingresa manualmente cada **`Color name`** y **`Hex code`** en el formulario de **Colors** (referencia completa también en `brand-kit/01-colores.md`; los 12 colores asignados no cambian). Los primeros 9 cubren toda la paleta base/UI de diapositivas y los 3 últimos completan los 12 espacios XML de PowerPoint:
+
+| Color name | Código HEX | Referencia y uso en presentaciones GCP |
+| :--- | :--- | :--- |
+| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
+| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
+| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
+| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
+| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
+| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
+| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
+| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
+| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
+| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
+| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
+| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
+
 6. **Fonts:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/05_Fonts/` *(**8 archivos `.ttf` estáticos ya descargados** de `Roboto` y `Roboto Mono`, validados sin tabla `fvar`)*. También puedes usar `Roboto` o `Aptos` integrado en Office.
 7. **Brand voice:** copia y pega este bloque en texto plano (sin sintaxis Markdown):
@@ -164,7 +198,7 @@ Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias exter
 python mcp/server.py
 ```
 
-3. Consulta la documentación completa de las 8 herramientas y el colector de imágenes (`scripts/fetch_gcp_images.py`) en `docs/mcp-integraciones.md`.
+3. Consulta la documentación completa de las 9 herramientas y el colector de imágenes (`scripts/fetch_gcp_images.py`) en `docs/mcp-integraciones.md`.
 """,
         f"gcp-icons-legacy-opcional-{ver}.zip": f"""# Iconos Legacy de Google Cloud — Respaldo Opcional ({ver})
 
@@ -180,7 +214,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.1.1", help="Etiqueta de version (ej. v2.1.1).")
+    parser.add_argument("--version", default="v2.1.2", help="Etiqueta de version (ej. v2.1.2).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version
@@ -196,6 +230,7 @@ def main() -> int:
         f"gcp-pptx-humano-{ver}.zip": [
             "templates/plantilla-gcp-2026.pptx",
             "templates/plantilla-gcp-2026.potx",
+            "brand-kit/01-colores.md",
             "brand-kit/manual-de-marca-gcp.html",
             "brand-kit/manual-de-marca-gcp.pdf",
             "docs/fuentes-oficiales-gcp.md",
@@ -217,6 +252,7 @@ def main() -> int:
             "LICENSE",
         ],
         f"gcp-copilot-brand-kit-{ver}.zip": [
+            "brand-kit/01-colores.md",
             "brand-kit/manual-de-marca-gcp.pdf",
             "brand-kit/brand-tokens.json",
             "brand-kit/copilot-upload/01_Templates",

@@ -21,7 +21,7 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 | **2. Images** | [`copilot-upload/02_Images/`](copilot-upload/02_Images) (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales, **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (eco/solar/eólico, TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y DevOps). |
 | **3. Icons** | [`copilot-upload/03_Icons_PNG/`](copilot-upload/03_Icons_PNG) (`Ctrl+A`) | **45 PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: [`03_Icons_UI_SVG/`](copilot-upload/03_Icons_UI_SVG) incluye **132 Material Symbols SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por lo que los 4,300+ completos van en `gcp-material-symbols-completo-<ver>.zip`)*. |
 | **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | Opcional: súbelo únicamente si tu presentación requiere marca corporativa. No subas el símbolo aislado de Google Cloud aquí. |
-| **5. Colors** | Ingreso manual de los 9 HEX (Sección 2 o [`01-colores.md`](01-colores.md)) | Copilot solicita códigos HEX en el formulario de **Colors**. |
+| **5. Colors** | Ingreso manual con `Color name` y `Código HEX` (Sección 2 o [`01-colores.md`](01-colores.md)) | Copilot solicita **`Color name`** y **`Hex code`** en el formulario de **Colors** (los 12 colores asignados no cambian). |
 | **6. Fonts** | [`copilot-upload/05_Fonts/`](copilot-upload/05_Fonts) (`Ctrl+A`) | **8 archivos `.ttf` estáticos ya descargados** (`Roboto` y `Roboto Mono`), verificados sin tabla `fvar` (**nunca** `VariableFont`). |
 | **7. Brand voice** | Copiar y pegar el bloque en texto plano de la Sección 3 | Pega texto plano sin sintaxis Markdown. |
 | **8. Plugins -> Skills** | [`copilot-upload/07_Skills/`](copilot-upload/07_Skills) | **5 Skills `.zip` listas para subir:** `gcp-executive-decks.zip`, `gcp-architecture-review.zip`, `gcp-finops-business-case.zip`, `gcp-slide-auditor-qa.zip` y `gcp-visual-assets-guide.zip`. |
@@ -30,19 +30,24 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 
 ---
 
-## 2. Paleta lista para copiar en **Colors**
+## 2. Paleta lista para copiar en **Colors** (`Color name` + `Código HEX`)
 
-```text
-#4285F4   (Primary / Google Cloud Blue — arquitectura y acento principal)
-#1F1F1F   (Primary Dark — títulos principales y alto contraste)
-#FFFFFF   (Background — fondo base limpio)
-#34A853   (Accent Green — ahorro FinOps, SLA y éxito)
-#FBBC04   (Accent Yellow — alertas y pilotos)
-#EA4335   (Accent Red — riesgos y bloqueos)
-#F2F2F2   (Surface Light — tarjetas y zonas neutras)
-#474747   (Secondary Text — subtítulos y etiquetas)
-#E3E3E3   (Border — líneas divisorias sutiles)
-```
+Los 12 colores asignados no cambian. Completa ambos campos en Copilot (**`Color name`** y **`Hex code`**; los primeros 9 son la base/UI principal y los 3 últimos completan los 12 slots XML de PowerPoint):
+
+| Color name | Código HEX | Referencia y uso en presentaciones GCP |
+| :--- | :--- | :--- |
+| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
+| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
+| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
+| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
+| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
+| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
+| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
+| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
+| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
+| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
+| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
+| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
 
 ---
 

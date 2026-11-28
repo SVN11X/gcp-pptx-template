@@ -2,18 +2,15 @@
 
 Copia estos colores en la sección **Colors** de tu **Kit de marcas de Microsoft Copilot** o en el tema XML de PowerPoint (`ppt/theme/theme1.xml`).
 
-## Copia rápida para la tarjeta **Colors** de Copilot (9 colores clave)
+## Copia rápida para la tarjeta **Colors** de Copilot (`Color name` + `Código HEX`)
 
-Si ingresas la paleta manualmente en `m365.cloud.microsoft`, carga primero estos códigos HEX:
-
-- **Primario y bases:** `#4285F4` (Google Cloud Blue), `#1F1F1F` (Carbón títulos), `#FFFFFF` (Fondo claro), `#F2F2F2` (Tarjetas/contenedores), `#474747` (Subtítulos), `#E3E3E3` (Bordes UI)
-- **Acentos semánticos:** `#34A853` (Verde éxito/ahorro FinOps), `#FBBC04` (Amarillo alerta/piloto), `#EA4335` (Rojo riesgo/crítico)
+Si ingresas la paleta manualmente en `m365.cloud.microsoft` -> **Colors**, completa los dos campos (**`Color name`** y **`Hex code`**) usando exactamente los valores de la primera y cuarta columna de la tabla de abajo (empezando por los 9 colores base y UI: `Fondo claro 1` `#FFFFFF`, `Texto oscuro 1` `#1F1F1F`, `Fondo claro 2` `#F2F2F2`, `Texto oscuro 2` `#474747`, `Acento 1 (Primario)` `#4285F4`, `Acento 2 (Éxito / Datos)` `#34A853`, `Acento 3 (Alerta / Foco)` `#FBBC04`, `Acento 4 (Crítico)` `#EA4335`, `Acento 5 (Neutro UI)` `#E3E3E3`, y opcionalmente los 3 de soporte y enlaces). Los 12 colores asignados se mantienen intactos.
 
 ---
 
-## Tabla completa de 12 espacios XML (PowerPoint)
+## Tabla completa de 12 espacios XML (`Color name` para Copilot y PowerPoint)
 
-| Espacio en PowerPoint / Kit | Slot XML | Nombre | Código HEX | Uso recomendado en presentaciones GCP |
+| Color name | Slot XML | Nombre de referencia | Código HEX | Uso recomendado en presentaciones GCP |
 | :--- | :--- | :--- | :--- | :--- |
 | **Fondo claro 1** | `lt1` | Blanco puro | `#FFFFFF` | Base principal de diapositivas y diagramas (máxima limpieza) |
 | **Texto oscuro 1** | `dk1` | Carbón Google | `#1F1F1F` | Títulos principales y portadas oscuras |
