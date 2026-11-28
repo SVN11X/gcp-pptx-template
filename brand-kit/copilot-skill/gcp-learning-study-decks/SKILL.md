@@ -45,9 +45,16 @@ Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni co
 - **Arquitectura, regiones y sostenibilidad:** `cloud.google.com/architecture`, `cloud.google.com/about/locations` y `cloud.google.com/sustainability`
 - **Referencia compilable:** sigue el formato modular `laminas` de `ai/ejemplo-estudio-gcp.json` (24 diapositivas).
 
-## 5. Puntuación estricta, vocabulario claro y purga de meta-texto
+## 5. Puntuación estricta, legibilidad proyectada, diagramas y purga de meta-texto
 
 1. **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·`, `~` ni comillas simples `'` en textos visibles. Usa **siempre comillas dobles `"`**, párrafos cortos, tarjetas o tablas limpias y **números exactos** (`"5 lecciones"`, nunca `"~5 lecciones"`).
 2. **Cero palabra `"cómputo"` / `"computo"`:** reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente `Compute Engine`).
 3. **Postura didáctica clara y ejemplos reales (sin neutralidad excesiva):** evita sonar a *"enciclopedia amable"* neutral; toma postura sobre cuándo usar cada servicio y aterriza cada bloque en errores típicos reales (dejar discos SSD tras apagar una VM, hacer `SELECT *` completo en BigQuery, filtrar llaves JSON en Git).
-4. **Cero meta-texto ni alucinaciones:** nunca imprimas reglas de prompt sobre la diapositiva; si falta verificar una cuota o fecha de examen, indícalo en Notas del orador para revisar en el portal oficial.
+4. **Legibilidad proyectada y contraste seguro (`>= 14 pt` cuerpo):** usa **`14 pt`** mínimo en cuerpos y definiciones clave (nunca `8–11 pt` en tarjetas de estudio), portada `30–34 pt`, tarjetas `16–20 pt` y pie `10 pt` sin pie descriptivo en la portada. **Nunca uses amarillo `#FBBC04` como texto sobre fondo blanco** ni pintes la última tarjeta en negro `#1F1F1F`.
+5. **Diagramas didácticos, 1 tema por lámina y quiz progresivo:**
+   - **IaaS vs. PaaS vs. SaaS:** usa un diagrama de **pila de responsabilidad en 2 colores** (`Usuario administra` vs. `Google administra`), nunca muros de texto.
+   - **Seguridad y capas:** usa una **torre vertical por capas**, no cajas repetidas idénticas.
+   - **Regiones, redes o 5 conceptos:** usa diagramas de conexión geográfica, grilla `3+2` (nunca 5 columnas estrechas) o filas limpias; nunca fusiones temas distintos (ej. sostenibilidad vs. código abierto) en una misma lámina ni mezcles estilos de iconos distintos en una fila.
+   - **Autoevaluación / Quiz en pantalla:** muestra primero la pregunta y revela la respuesta al clic o en la lámina siguiente, nunca pregunta y respuesta amontonadas en 5 columnas diminutas.
+   - **Idioma consistente:** titular principal en español + nombre oficial del servicio o módulo en inglés en subtítulo o cuerpo.
+6. **Cero meta-texto, etiquetas editables ni alucinaciones:** nunca imprimas reglas de prompt sobre la diapositiva, no pongas bordes azules a etiquetas estáticas ni dupliques subsecciones en el pie; si falta verificar una cuota o fecha de examen, indícalo en Notas del orador para revisar en el portal oficial.

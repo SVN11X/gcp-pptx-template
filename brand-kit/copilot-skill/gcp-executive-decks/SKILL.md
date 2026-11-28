@@ -66,10 +66,14 @@ La plantilla maestra unificada (`plantilla-gcp-2026.pptx`) incluye **20 arquetip
 | **11 / 12** | **Cap. 3 | Sub. 3 Hoja de ruta (`!!Sub 2`)** | **Morph (`!!Sub active` -> 2).** Stepper horizontal de 4 fases con entregables verificables distintos y barrido progresivo por fase. |
 | **12 / 12** | **Cap. 4 | Conclusión y Decisiones** | **Morph (`!!Nav active` -> Cap. 4).** Énfasis sutil (`pulse`) en Conclusión Ejecutiva + tabla de 3 decisiones al clic + **`Respaldo ▸`** y **`Glosario`**. |
 
-## 3B. Reglas de transiciones y animaciones sobrias
+## 3B. Reglas de diseño proyectado, transiciones y animaciones sobrias
 
-- **Morph (`Transformación`) entre láminas del cuerpo:** conserva nombres estables con prefijo `!!` (`!!Nav active`, `!!Sub active`, `!!Side bar blue/green`) para que la barra de capítulos y la franja de subsecciones se deslicen suavemente sin saltos bruscos. Usa **Fade (`Desvanecer`)** en portada y saltos al Anexo Q&A/Glosario.
-- **Animaciones progresivas funcionales:** usa únicamente **Fade** para aparición por grupos lógicos (tarjetas, pilares, fases) y **Wipe derecha** para flechas conectoras, más **Pulse** sutil opcional en la conclusión final. **Prohibido** usar giros, rebotes, zoom exagerado ni animación letra por letra.
+- **Tipografía mínima proyectada (legible en Teams y proyector):** portada **`30–34 pt`**, titular *Assertion-Evidence* **`22–26 pt`**, título de tarjeta **`16–20 pt`**, cuerpo **`14 pt` mínimo** (`14–17 pt`, prohibido texto secundario de `8–11 pt`), etiquetas **`11–13 pt`** y pie/página **`10 pt`** (cero pie descriptivo en la portada).
+- **Contraste y disciplina de color:** **PROHIBIDO** usar amarillo `#FBBC04` como texto sobre fondo blanco `#FFFFFF` (usa ámbar `#9A6700` sobre blanco o texto oscuro `#1F1F1F` sobre relleno `#FBBC04`/`#FEF7E0`). Usa **1 color base (`#4285F4`) + 1 énfasis semántico (`#34A853`/`#EA4335`)** y evita poner bloques negros `#1F1F1F` en tarjetas iguales.
+- **Navegación minimalista sin aspecto de objeto seleccionado:** conserva máximo 2 pistas sobrias (barra superior de avance + pie corto con sección y número de página). **Prohibido** duplicar texto de subsecciones en pestañas tipo web al pie o envolver rótulos estáticos (*"MAPA DEL CURSO"*, *"MÓDULO 1"*) con borde azul fino que parezca caja editable; usa kickers tipográficos sin borde y reserva botones redondeados solo para hipervínculos reales.
+- **Un tema por lámina y diagramas antes que cajas repetitivas:** prioriza diagramas explicativos (*pila de responsabilidad*, *torre vertical de capas*, *flujos geográficos*, *grilla 3+2* en lugar de 5 columnas angostas) y mantén **títulos principales en español + término oficial en inglés en subtítulo o cuerpo**.
+- **Morph (`Transformación`) entre láminas del cuerpo:** conserva nombres estables con prefijo `!!` (`!!Nav active`, `!!Sub active` como barra subrayada deslizante sin texto duplicado) para que las barras se deslicen suavemente. Usa **Fade (`Desvanecer`)** en portada y saltos al Anexo Q&A/Glosario.
+- **Animaciones progresivas funcionales:** usa únicamente **Fade** para aparición por grupos lógicos (tarjetas, pilares, fases, respuestas) y **Wipe derecha** para flechas conectoras, más **Pulse** sutil opcional en la conclusión final. **Prohibido** usar giros, rebotes, zoom exagerado ni animación letra por letra.
 
 ## 4. Anexo interactivo Q&A (`ÍNDICE`, `R1..R6`) y `GLOSARIO`
 

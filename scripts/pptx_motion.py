@@ -279,35 +279,44 @@ def add_chapter_nav_bar(
     font_mono: str,
     extra_label: str | None = None,
 ) -> None:
-    """Barra superior de capitulos con indicador deslizante '!!Nav active' para Morph."""
+    """Barra superior de capitulos con indicador deslizante '!!Nav active' para Morph y kicker sin bordes."""
     if extra_label is not None:
-        pill = slide.shapes.add_shape(
-            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(0.11), Inches(4.15), Inches(0.28)
+        accent_bar = slide.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE, Inches(0.60), Inches(0.11), Inches(0.06), Inches(0.25)
         )
-        pill.adjustments[0] = 0.08
-        pill.fill.solid()
-        pill.fill.fore_color.rgb = colors["zone_group"]
-        pill.line.color.rgb = colors["blue"]
-        pill.line.width = Pt(1.0)
-        pill.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        p = pill.text_frame.paragraphs[0]
-        p.text = extra_label
-        p.font.name = font_mono
-        p.font.size = Pt(9)
-        p.font.bold = True
-        p.font.color.rgb = colors["blue"]
-        p.alignment = PP_ALIGN.CENTER
-        set_shape_name(pill, "!!Extra nav label")
+        accent_bar.fill.solid()
+        accent_bar.fill.fore_color.rgb = colors["blue"]
+        accent_bar.line.fill.background()
+        set_shape_name(accent_bar, "!!Extra nav bar")
+
+        lbl = slide.shapes.add_textbox(Inches(0.72), Inches(0.10), Inches(5.60), Inches(0.27))
+        tf = lbl.text_frame
+        tf.word_wrap = False
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.margin_left = Inches(0.02)
+        tf.margin_right = Inches(0.02)
+        tf.margin_top = Inches(0.0)
+        tf.margin_bottom = Inches(0.0)
+        p = tf.paragraphs[0]
+        p.alignment = PP_ALIGN.LEFT
+        r = p.add_run()
+        r.text = extra_label
+        r.font.name = font_mono
+        r.font.size = Pt(10.5)
+        r.font.bold = True
+        r.font.color.rgb = colors["blue"]
+        set_shape_name(lbl, "!!Extra nav label")
         return
 
     n = len(chapters)
     gap = 0.14
     pill_w = (12.133 - gap * (n - 1)) / n
+    inactive_col = colors.get("gray_text", colors["tech_gray"])
     for idx, label in enumerate(chapters):
         x = 0.6 + idx * (pill_w + gap)
         is_active = idx == active_idx
 
-        lbl_box = slide.shapes.add_textbox(Inches(x), Inches(0.08), Inches(pill_w), Inches(0.24))
+        lbl_box = slide.shapes.add_textbox(Inches(x), Inches(0.09), Inches(pill_w), Inches(0.24))
         tf = lbl_box.text_frame
         tf.word_wrap = False
         tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -320,13 +329,13 @@ def add_chapter_nav_bar(
         r = p.add_run()
         r.text = label.upper()
         r.font.name = font_mono
-        r.font.size = Pt(8 if n >= 5 else 9)
+        r.font.size = Pt(9.0 if n >= 5 else 9.5)
         r.font.bold = is_active
-        r.font.color.rgb = colors["blue"] if is_active else colors["tech_gray"]
+        r.font.color.rgb = colors["blue"] if is_active else inactive_col
         set_shape_name(lbl_box, f"!!Nav {idx}")
 
         base_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(x + 0.06), Inches(0.34), Inches(pill_w - 0.12), Inches(0.035)
+            MSO_SHAPE.RECTANGLE, Inches(x + 0.06), Inches(0.35), Inches(pill_w - 0.12), Inches(0.032)
         )
         base_bar.fill.solid()
         base_bar.fill.fore_color.rgb = colors["border"]
@@ -336,7 +345,7 @@ def add_chapter_nav_bar(
     if active_idx is not None and 0 <= active_idx < n:
         ax = 0.6 + active_idx * (pill_w + gap) + 0.06
         act_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(ax), Inches(0.335), Inches(pill_w - 0.12), Inches(0.048)
+            MSO_SHAPE.RECTANGLE, Inches(ax), Inches(0.345), Inches(pill_w - 0.12), Inches(0.048)
         )
         act_bar.fill.solid()
         act_bar.fill.fore_color.rgb = colors["blue"]
@@ -354,14 +363,15 @@ def add_subsection_footer(
     font_main: str,
     font_mono: str,
 ) -> None:
-    """Franja inferior de subsecciones con indicador deslizante '!!Sub active' compatible con Morph."""
-    rule = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(6.97), Inches(12.133), Inches(0.012))
+    """Franja inferior limpia de subsecciones sin cajas web ni texto duplicado, con subrayado deslizante '!!Sub active' para Morph."""
+    rule = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(6.94), Inches(12.133), Inches(0.012))
     rule.fill.solid()
     rule.fill.fore_color.rgb = colors["border"]
     rule.line.fill.background()
     set_shape_name(rule, "!!Footer rule")
 
-    lbl = slide.shapes.add_textbox(Inches(0.6), Inches(7.02), Inches(2.55), Inches(0.28))
+    foot_gray = colors.get("gray_text", colors["tech_gray"])
+    lbl = slide.shapes.add_textbox(Inches(0.6), Inches(6.98), Inches(2.45), Inches(0.28))
     tf = lbl.text_frame
     tf.word_wrap = False
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -372,17 +382,17 @@ def add_subsection_footer(
     r = p.add_run()
     r.text = chapter_label
     r.font.name = font_main
-    r.font.size = Pt(9)
+    r.font.size = Pt(10)
     r.font.bold = True
-    r.font.color.rgb = colors["tech_gray"]
+    r.font.color.rgb = foot_gray
     set_shape_name(lbl, "!!Sub label")
 
-    cur_x = 3.25
+    cur_x = 3.15
     active_geom = None
-    pill_gap = 0.14
-    widths = [max(1.25, min(2.35, 0.40 + len(s) * 0.085)) for s in subsections]
+    pill_gap = 0.16
+    widths = [max(1.25, min(2.45, 0.34 + len(s) * 0.095)) for s in subsections]
     total_needed = sum(widths) + pill_gap * max(0, len(widths) - 1)
-    max_span = 7.45
+    max_span = 7.60
     if total_needed > max_span and total_needed > 0:
         scale = max_span / total_needed
         widths = [w * scale for w in widths]
@@ -392,50 +402,36 @@ def add_subsection_footer(
         is_active = idx == active_idx
         if is_active:
             active_geom = (cur_x, w)
-        box = slide.shapes.add_shape(
-            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cur_x), Inches(7.02), Inches(w), Inches(0.28)
-        )
-        box.adjustments[0] = 0.25
-        box.fill.solid()
-        box.fill.fore_color.rgb = colors["surface"]
-        box.line.color.rgb = colors["border"]
-        box.line.width = Pt(0.75)
-        box.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        box.text_frame.margin_left = Inches(0.04)
-        box.text_frame.margin_right = Inches(0.04)
-        bp = box.text_frame.paragraphs[0]
+        box = slide.shapes.add_textbox(Inches(cur_x), Inches(6.98), Inches(w), Inches(0.28))
+        btf = box.text_frame
+        btf.word_wrap = False
+        btf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        btf.margin_left = Inches(0.04)
+        btf.margin_right = Inches(0.04)
+        btf.margin_top = Inches(0.0)
+        btf.margin_bottom = Inches(0.0)
+        bp = btf.paragraphs[0]
         bp.alignment = PP_ALIGN.CENTER
-        bp.text = sub_name
-        bp.font.name = font_mono
-        bp.font.size = Pt(8.5)
-        bp.font.bold = is_active
-        bp.font.color.rgb = colors["link"] if is_active else colors["tech_gray"]
+        br = bp.add_run()
+        br.text = sub_name
+        br.font.name = font_mono
+        br.font.size = Pt(10)
+        br.font.bold = is_active
+        br.font.color.rgb = colors["blue"] if is_active else foot_gray
         set_shape_name(box, f"!!Sub {idx}")
         cur_x += w + pill_gap
 
     if active_geom is not None:
         ax, aw = active_geom
-        act_box = slide.shapes.add_shape(
-            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(ax), Inches(7.02), Inches(aw), Inches(0.28)
+        act_bar = slide.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE, Inches(ax + 0.08), Inches(7.27), Inches(max(0.40, aw - 0.16)), Inches(0.04)
         )
-        act_box.adjustments[0] = 0.25
-        act_box.fill.solid()
-        act_box.fill.fore_color.rgb = colors["zone_group"]
-        act_box.line.color.rgb = colors["blue"]
-        act_box.line.width = Pt(1.0)
-        act_box.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        act_box.text_frame.margin_left = Inches(0.04)
-        act_box.text_frame.margin_right = Inches(0.04)
-        ap = act_box.text_frame.paragraphs[0]
-        ap.alignment = PP_ALIGN.CENTER
-        ap.text = subsections[active_idx]
-        ap.font.name = font_mono
-        ap.font.size = Pt(8.5)
-        ap.font.bold = True
-        ap.font.color.rgb = colors["link"]
-        set_shape_name(act_box, "!!Sub active")
+        act_bar.fill.solid()
+        act_bar.fill.fore_color.rgb = colors["blue"]
+        act_bar.line.fill.background()
+        set_shape_name(act_bar, "!!Sub active")
 
-    pg = slide.shapes.add_textbox(Inches(11.0), Inches(7.02), Inches(1.73), Inches(0.28))
+    pg = slide.shapes.add_textbox(Inches(11.0), Inches(6.98), Inches(1.73), Inches(0.28))
     ptf = pg.text_frame
     ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
     ptf.margin_right = Inches(0.02)
@@ -446,7 +442,7 @@ def add_subsection_footer(
     pr = pp.add_run()
     pr.text = page_label
     pr.font.name = font_mono
-    pr.font.size = Pt(9)
+    pr.font.size = Pt(10)
     pr.font.bold = True
-    pr.font.color.rgb = colors["tech_gray"]
+    pr.font.color.rgb = foot_gray
     set_shape_name(pg, "Footer page")

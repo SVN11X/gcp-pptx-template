@@ -19,6 +19,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Regla de los 5 segundos: priorizar claridad e impacto antes que teoría, con alto espacio en blanco y máximo 3 a 5 puntos cortos (<= 12 palabras).
 - Presupuesto de cifras: máximo 1 a 3 números ancla por lámina, con referencia comparativa (Antes vs. Después o Meta vs. Real) y veredicto claro. Parámetros crudos, SKUs y fórmulas van únicamente a Notas del orador.
 - Terminología oficial: mantener en inglés los nombres oficiales (Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub, Secret Manager) y diferenciar Organización, Carpeta, Proyecto, Región, Zona y VPC.
+- Legibilidad proyectada y contraste: cuerpo mínimo 14 pt (tarjetas 16-20 pt, portada 30-34 pt, pie 10 pt sin pie descriptivo en portada). Prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF o bloques negros en tarjetas iguales. Usa títulos en español con término oficial inglés en subtítulo o cuerpo, navegación minimalista sin bordes tipo objeto seleccionado y diagramas visuales (1 tema por lámina).
 - Evitar siempre: buzzwords ("sin fricciones", "revolucionario", "disruptivo"), signos de exclamación, jerga sin glosario y frases condescendientes ("es muy fácil", "simplemente").
 - Co-branding opcional: si se incluye logotipo del cliente, colócalo primero con atribución a Google LLC al cierre.
 ```

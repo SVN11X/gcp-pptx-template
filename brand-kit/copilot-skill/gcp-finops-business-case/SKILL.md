@@ -22,9 +22,9 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 
 - **Lámina de Impacto (cuerpo):** máximo **3 cifras ancla** limpias con su comparativa; nunca mezcles 8–10 números entre párrafo introductorio, viñetas y tarjetas KPI.
 - **Lámina FinOps principal (cuerpo):**
-  - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Servidores y Apps, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853`. **Prohibido** gráficos circulares (*pie/donut*) o 3D.
-  - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas) resaltando el ahorro neto en `#34A853`.
-  - **3 palancas claras** de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
+  - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Servidores y Apps, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853` y ejes legibles en proyector (`>= 11 pt`). **Prohibido** gráficos circulares (*pie/donut*) o 3D.
+  - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas, cabecera azul `#4285F4` en vez de negro pesado, texto `>= 12.5–13 pt`) resaltando el ahorro neto en `#34A853`. Nunca uses amarillo `#FBBC04` como color de texto sobre fondo blanco `#FFFFFF`.
+  - **3 palancas claras** (`>= 13.5–14 pt`) de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
 - **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable de `60 %` y dejar holgura elástica con tope de cuota).
 
 ## 3. Palancas FinOps oficiales de Google Cloud a evaluar

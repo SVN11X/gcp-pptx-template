@@ -29,7 +29,7 @@
         {"tag": "FUNDAMENTOS", "desc": "Jerarquía de proyectos, regiones, zonas y modelos IaaS/PaaS/SaaS", "color_hex": "#4285F4"},
         {"tag": "SERVICIOS CORE", "desc": "Cuándo elegir Compute Engine, GKE, Cloud Run, Cloud SQL o BigQuery", "color_hex": "#34A853"},
         {"tag": "SEGURIDAD Y COSTO", "desc": "Menor privilegio en IAM y alertas para evitar cobros inesperados", "color_hex": "#FBBC04"},
-        {"tag": "CERTIFICACIÓN", "desc": "Laboratorios prácticos en Skills Boost y preguntas tipo examen", "color_hex": "#1F1F1F"}
+        {"tag": "CERTIFICACIÓN", "desc": "Laboratorios prácticos en Skills Boost y preguntas tipo examen", "color_hex": "#1A73E8"}
       ],
       "notas": "PORTADA DE ESTUDIO GCP: Demuestra que la plantilla modular supera libremente las 20 láminas (este ejemplo tiene 24 diapositivas). Versión neutra sin organización forzada."
     },
@@ -48,7 +48,7 @@
       "metricas": [
         {"valor": "3 niveles", "etiqueta": "Rutas oficiales de certificación", "comparativa": "Fundamentos (CDL) | Asociado (ACE) | Profesional por rol", "color_hex": "#4285F4"},
         {"valor": "USD 300", "etiqueta": "Crédito inicial Free Trial vigente", "comparativa": "Más productos Always Free documentados en cloud.google.com/free", "color_hex": "#34A853"},
-        {"valor": "4 capas", "etiqueta": "Jerarquía de recursos GCP", "comparativa": "Organización -> Carpeta -> Proyecto -> Recursos (cloud.google.com/docs)", "color_hex": "#1F1F1F"}
+        {"valor": "4 capas", "etiqueta": "Jerarquía de recursos GCP", "comparativa": "Organización -> Carpeta -> Proyecto -> Recursos (cloud.google.com/docs)", "color_hex": "#1A73E8"}
       ],
       "micro_barra": "Fuentes verificadas: cloud.google.com/free | cloud.google.com/learn/certification | cloudskillsboost.google",
       "notas": "Verificar siempre vigencias y límites exactos de cuotas Always Free en https://cloud.google.com/free antes de lanzar recursos de laboratorio."
@@ -62,7 +62,7 @@
         {"numero": 2, "titulo": "Dónde corre el código", "detalle": "Diferencia real entre Compute Engine, GKE y Cloud Run.", "color_hex": "#34A853"},
         {"numero": 3, "titulo": "Dónde van los datos", "detalle": "Archivos en Cloud Storage, transacciones en SQL y analítica en BigQuery.", "color_hex": "#FBBC04"},
         {"numero": 4, "titulo": "Quién entra y qué cuesta", "detalle": "Roles mínimos IAM, red privada VPC, alertas y nivel gratuito.", "color_hex": "#EA4335"},
-        {"numero": 5, "titulo": "Cómo practicar", "detalle": "Rutas guiadas en Cloud Skills Boost, flashcards Q&A y glosario.", "color_hex": "#1F1F1F"}
+        {"numero": 5, "titulo": "Cómo practicar", "detalle": "Rutas guiadas en Cloud Skills Boost, flashcards Q&A y glosario.", "color_hex": "#1A73E8"}
       ],
       "micro_barra": "Puedes ampliar cada bloque en más capítulos o láminas de estudio sin límite máximo de 20.",
       "notas": "Mapa mental de 5 bloques para ubicar al estudiante antes de profundizar en capítulos técnicos."
@@ -90,27 +90,48 @@
       "tarjetas": [
         {"etiqueta": "NIVEL SUPERIOR", "titulo": "Organización y Carpetas", "detalle": "Agrupan áreas, filiales o entornos (producción y pruebas) para aplicar políticas uniformes desde arriba sin repetir reglas.", "color_hex": "#4285F4"},
         {"etiqueta": "UNIDAD CENTRAL", "titulo": "Proyecto (Project ID)", "detalle": "Frontera lógica de aislamiento donde se activan APIs, redes VPC y se vincula una cuenta de facturación mensual.", "color_hex": "#34A853"},
-        {"etiqueta": "CAPA FINAL", "titulo": "Recursos e Identidades", "detalle": "Máquinas, bases de datos, buckets y cuentas de servicio que ejecutan cargas bajo roles específicos.", "color_hex": "#1F1F1F"}
+        {"etiqueta": "CAPA FINAL", "titulo": "Recursos e Identidades", "detalle": "Máquinas, bases de datos, buckets y cuentas de servicio que ejecutan cargas bajo roles específicos.", "color_hex": "#1A73E8"}
       ],
       "micro_barra": "Referencia oficial: Resource Manager en cloud.google.com/resource-manager/docs",
       "notas": "Ejemplo práctico de laboratorio: crea proyectos separados para 'sandbox-estudio' y 'produccion' para borrar todo el laboratorio eliminando un solo proyecto."
     },
     {
-      "tipo": "comparativa",
+      "tipo": "matriz_capas",
+      "variante": "responsabilidad",
       "capitulo_idx": 1,
       "subsecciones": ["Jerarquía GCP", "IaaS vs PaaS", "Regiones y Energía"],
       "subseccion_idx": 1,
-      "titular": "Elegir entre IaaS, PaaS o servicio gestionado define cuánto mantenimiento asume tu equipo",
-      "encabezados": ["Modelo en la nube", "Qué controlas tú", "Qué opera Google Cloud", "Ejemplo concreto GCP"],
-      "col_destacada": 2,
-      "filas": [
-        ["IaaS (Infraestructura)", "Sistema operativo, parches, red interna y código", "Hardware físico, red troncal y centros de datos", "Compute Engine (VMs)"],
-        ["Contenedores gestionados", "Imágenes OCI, manifiestos y escalado de pods", "Plano de control Kubernetes (en Autopilot también nodos)", "Google Kubernetes Engine"],
-        ["PaaS / Sin servidor", "Únicamente tu código o contenedor y variables", "Servidores, parches, escalado a cero y balanceo HTTPS", "Cloud Run y BigQuery"],
-        ["SaaS / Aplicaciones", "Configuración de usuarios, datos y tableros", "Toda la plataforma, infraestructura y actualizaciones", "Looker y Google Workspace"]
+      "titular": "Elegir IaaS, PaaS o SaaS determina cuántas capas técnicas delegas en Google Cloud",
+      "leyenda_usuario": "Administrado por tu equipo",
+      "leyenda_proveedor": "Administrado por Google Cloud",
+      "columnas": [
+        {
+          "titulo": "Sitio propio",
+          "subtitulo": "On-Premises tradicional",
+          "capas_usuario": ["Aplicaciones y datos", "Tiempo de ejecución", "Sistema operativo", "Red y almacenamiento", "Servidores y centro físico"],
+          "capas_proveedor": []
+        },
+        {
+          "titulo": "IaaS",
+          "subtitulo": "Compute Engine",
+          "capas_usuario": ["Aplicaciones y datos", "Tiempo de ejecución", "Sistema operativo y parches"],
+          "capas_proveedor": ["Virtualización y almacenamiento", "Servidores y centro físico"]
+        },
+        {
+          "titulo": "PaaS / Serverless",
+          "subtitulo": "Cloud Run y App Engine",
+          "capas_usuario": ["Tu código o contenedor", "Configuración y variables"],
+          "capas_proveedor": ["Sistema operativo y parches", "Escalado a cero y balanceo", "Infraestructura física"]
+        },
+        {
+          "titulo": "SaaS",
+          "subtitulo": "Looker y Workspace",
+          "capas_usuario": ["Datos y permisos de usuario"],
+          "capas_proveedor": ["Aplicación completa", "Tiempo de ejecución y SO", "Actualizaciones y parches", "Infraestructura física"]
+        }
       ],
-      "micro_barra": "Criterio práctico al aprender: empieza por PaaS / Serverless y baja a IaaS solo si una aplicación legado lo exige.",
-      "notas": "Responsabilidad compartida en la nube: a mayor abstracción, menos tareas repetitivas de parches de sistema operativo."
+      "micro_barra": "Regla práctica: empieza en PaaS / Serverless (Cloud Run) y baja a IaaS solo si una aplicación legado lo exige.",
+      "notas": "Responsabilidad compartida en la nube: a mayor abstracción hacia la derecha, menos carga de mantenimiento operativo."
     },
     {
       "tipo": "pilares",
@@ -122,7 +143,7 @@
         {"pilar": "1. Región geográfica", "color_hex": "#4285F4", "vinetas": ["Ubicación física (ej. us-central1 o southamerica-east1).", "Eliges región por cercanía al usuario, costo y leyes locales."]},
         {"pilar": "2. Zonas independientes", "color_hex": "#34A853", "vinetas": ["Cada región agrupa tres o más zonas con energía y red aisladas.", "Desplegar en múltiples zonas evita caídas por un fallo eléctrico."]},
         {"pilar": "3. Red global de fibra", "color_hex": "#FBBC04", "vinetas": ["El tráfico entre servicios viaja por la red privada de Google.", "Reduce saltos públicos hasta el último tramo cercano al usuario."]},
-        {"pilar": "4. Huella libre de carbono", "color_hex": "#1F1F1F", "vinetas": ["La consola muestra métricas en Carbon Footprint sin costo extra.", "Puedes priorizar regiones con menor intensidad de carbono en cloud.google.com/sustainability."]}
+        {"pilar": "4. Huella libre de carbono", "color_hex": "#1A73E8", "vinetas": ["La consola muestra métricas en Carbon Footprint sin costo extra.", "Puedes priorizar regiones con menor intensidad en cloud.google.com/sustainability."]}
       ],
       "micro_barra": "Consulta disponibilidad actualizada de regiones y productos en cloud.google.com/about/locations",
       "notas": "Nunca memorices listas fijas de regiones porque Google abre nuevas zonas continuamente: consulta cloud.google.com/about/locations."
@@ -211,16 +232,17 @@
       "notas": "Portadilla del Capítulo 03: seguridad y FinOps aplicados al estudio diario."
     },
     {
-      "tipo": "pilares",
+      "tipo": "matriz_capas",
+      "variante": "torre_capas",
       "capitulo_idx": 3,
       "subsecciones": ["Seguridad base", "Control de costos", "Ruta práctica"],
       "subseccion_idx": 0,
-      "titular": "Cuatro hábitos de seguridad evitan brechas incluso en cuentas pequeñas de estudio",
-      "bloques": [
-        {"pilar": "1. IAM de menor privilegio", "color_hex": "#4285F4", "vinetas": ["Nunca asignes rol Owner o Editor a servicios automáticos.", "Usa roles predefinidos específicos (ej. roles/bigquery.dataViewer)."]},
-        {"pilar": "2. Red VPC y sin IP pública", "color_hex": "#34A853", "vinetas": ["Mantén bases de datos dentro de subredes privadas.", "Usa Identity-Aware Proxy o Private Google Access cuando aplique."]},
-        {"pilar": "3. Cero llaves en el código", "color_hex": "#FBBC04", "vinetas": ["Nunca descargues archivos JSON de llaves en repositorios Git.", "Usa Service Accounts adjuntas o Secret Manager para credenciales."]},
-        {"pilar": "4. Registros y Cloud Audit Logs", "color_hex": "#EA4335", "vinetas": ["Revisa quién creó o borró recursos en Cloud Logging.", "Activa verificación en dos pasos en tu cuenta administrativa."]}
+      "titular": "Cuatro capas de seguridad protegen incluso cuentas pequeñas de estudio",
+      "capas": [
+        {"numero": 4, "titulo": "Observabilidad y Cloud Audit Logs", "detalle": "Registra quién creó o modificó cada recurso y activa verificación en dos pasos en cuentas administrativas.", "color_hex": "#EA4335"},
+        {"numero": 3, "titulo": "Secretos y Cero Llaves en Código", "detalle": "Evita archivos JSON en Git y usa Service Accounts adjuntas o Secret Manager para credenciales.", "color_hex": "#FBBC04"},
+        {"numero": 2, "titulo": "Red Privada VPC sin IP Pública", "detalle": "Aísla bases de datos en subredes privadas usando Identity-Aware Proxy o Private Google Access.", "color_hex": "#34A853"},
+        {"numero": 1, "titulo": "Identidad IAM de Menor Privilegio", "detalle": "Evita asignar Owner o Editor a scripts y otorga roles predefinidos acotados por proyecto o dataset.", "color_hex": "#4285F4"}
       ],
       "micro_barra": "Consulta detalles de cumplimiento y seguridad oficial en cloud.google.com/trust-center",
       "notas": "Regla real de laboratorio: filtrar una llave JSON de cuenta de servicio en GitHub público puede generar abuso inmediato de minería en minutos."
@@ -263,7 +285,7 @@
         {"fase": "Fundamentos", "horizonte": "Semanas 1 a 2", "color_hex": "#4285F4", "entregable": "Conceptos cloud, Free Tier, alertas y ruta Cloud Digital Leader en cloudskillsboost.google."},
         {"fase": "Consola y CLI", "horizonte": "Semanas 3 a 5", "color_hex": "#34A853", "entregable": "Proyectos, IAM, VPC, Cloud Run y Storage operados con gcloud CLI en Cloud Shell."},
         {"fase": "Datos e IA", "horizonte": "Semanas 6 a 8", "color_hex": "#FBBC04", "entregable": "Consultas particionadas en BigQuery, Cloud SQL y pruebas con Vertex AI y Gemini."},
-        {"fase": "Certificación", "horizonte": "Semana 9+", "color_hex": "#1F1F1F", "entregable": "Simulacros oficiales y examen Associate Cloud Engineer o ruta profesional elegida."}
+        {"fase": "Certificación", "horizonte": "Semana 9+", "color_hex": "#1A73E8", "entregable": "Simulacros oficiales y examen Associate Cloud Engineer o ruta profesional elegida."}
       ],
       "micro_barra": "Guías oficiales de examen y rutas por perfil en cloud.google.com/learn/certification",
       "notas": "Ajusta los plazos de semanas a tu ritmo real: lo importante es no pasar de etapa sin ejecutar al menos un laboratorio práctico."
@@ -369,7 +391,7 @@
     },
     {
       "categoria": "Datos e IA",
-      "color_hex": "#FBBC04",
+      "color_hex": "#1A73E8",
       "terminos": [
         {"termino": "Cloud Storage", "definicion": "Almacenamiento ilimitado de objetos, media y respaldos."},
         {"termino": "Cloud SQL", "definicion": "Bases relacionales administradas PostgreSQL, MySQL o SQL Server."},

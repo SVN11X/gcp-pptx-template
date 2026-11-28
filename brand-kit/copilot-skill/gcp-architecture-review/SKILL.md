@@ -31,8 +31,9 @@ Organiza el flujo visual de entrada -> ejecución -> datos e IA usando contenedo
 
 ## 3. Reglas de densidad, 4 pilares de seguridad y respaldos
 
-- **Diagrama principal:** máximo 6 a 8 nodos para pasar la regla de los 5 segundos; subredes CIDR, puertos y comandos `gcloud` van en Notas del orador y al Anexo Q&A. Incluye botón discreto **`Glosario`**, franja inferior de subsecciones (`!!Sub active`) y revelación progresiva sobria (`Fade` por zona + `wipe_right` en flechas conectoras).
-- **Lámina principal de Seguridad (cuerpo):** reduce siempre a **4 pilares visuales limpios** (`1. Identidad y Acceso`, `2. Red y Perímetro`, `3. Cifrado y Secretos`, `4. Observabilidad y Auditoría`) con **1 idea clara de negocio/protección de máximo 2 líneas por pilar**.
+- **Diagrama principal y selección visual:** máximo 6 a 8 nodos para pasar la regla de los 5 segundos; subredes CIDR, puertos y comandos `gcloud` van en Notas del orador y al Anexo Q&A. Incluye botón discreto **`Glosario`**, subrayado deslizante de subsecciones (`!!Sub active`) y revelación progresiva sobria (`Fade` por zona + `wipe_right` en flechas conectoras).
+- **Prioriza diagramas reales sobre cajas repetidas:** usa **pila de responsabilidad en 2 colores** para IaaS/PaaS/SaaS (`Usuario administra` vs. `Google administra`), **torre vertical por capas** para seguridad (`1. Identidad`, `2. Red`, `3. Cifrado`, `4. Auditoría`), y **flujos geográficos** para regiones y acceso remoto en lugar de repetir tarjetas idénticas.
+- **Legibilidad proyectada e idioma:** cuerpo mínimo `14 pt` (etiquetas bajo icono `10–11 pt`), **título en español + nombre oficial en inglés en subtítulo o cuerpo**, y cero amarillo `#FBBC04` como texto sobre blanco `#FFFFFF`.
 - **Muros de siglas fuera de la lámina principal:** traslada los nombres técnicos avanzados (`WIF`, `IAP`, `Private Service Connect`, `VPC Service Controls`, `CMEK`, `Security Command Center`) al respaldo **R1** y a Notas del orador.
 - **Comparativas de alternativas (`R4..R6`):** nunca amontones 4 tecnologías en una sola lámina; usa comparaciones enfocadas **`1 vs. 1`** o **`1 vs. 2`** con badges **`ELEGIDO` / `DESCARTADO` / `MEJORA FUTURA`** y 1 criterio decisivo claro.
 

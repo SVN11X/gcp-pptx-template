@@ -36,11 +36,23 @@
     "failure": {"hex": "#EA4335", "width_pt": 2.0, "style": "solid", "usage": "Tráfico bloqueado o ruta de fallo"}
   },
   "typography": {
-    "primary_titles": {"family": "Roboto", "weights": ["Bold", "Medium"], "size_pt": "28-36"},
-    "secondary_body": {"family": "Roboto", "weights": ["Regular", "Medium"], "size_pt": "14-16"},
+    "cover_title": {"family": "Roboto", "weights": ["Bold"], "size_pt": "30-34"},
+    "primary_titles": {"family": "Roboto", "weights": ["Bold", "Medium"], "size_pt": "22-26"},
+    "card_titles": {"family": "Roboto", "weights": ["Bold"], "size_pt": "16-20"},
+    "secondary_body": {"family": "Roboto", "weights": ["Regular", "Medium"], "size_pt": "14-17"},
+    "labels_pills": {"family": "Roboto Mono", "weights": ["Bold", "Regular"], "size_pt": "11-13"},
+    "footer_reference": {"family": "Roboto Mono", "weights": ["Bold", "Regular"], "size_pt": "10"},
     "monospace_code": {"family": "Roboto Mono", "weights": ["Regular"], "size_pt": "12-14"},
     "web_fallback": ["Aptos", "Segoe UI"],
     "code_fallback": ["Consolas", "Cascadia Mono"]
+  },
+  "visual_audit_rules": {
+    "projected_readability": "Cuerpo minimo 14 pt (nunca 8-11 pt en contenido), titulos de tarjeta 16-20 pt, etiquetas 11-13 pt y pie 10 pt con margen inferior holgado.",
+    "contrast": "Nunca usar amarillo #FBBC04 como color de texto sobre blanco #FFFFFF (usar #9A6700 sobre blanco o #1F1F1F sobre relleno amarillo). Usar 1 color base (#4285F4) + 1 enfasis semantico (#34A853/#EA4335) y evitar tarjetas negras #1F1F1F en series iguales.",
+    "navigation_minimalism": "Maximo 2 pistas discretas (barra superior de avance + pie corto con modulo y pagina). Cero pestanas duplicadas tipo web, cero pie descriptivo en portada y cero bordes azules sobre etiquetas estaticas.",
+    "language_convention": "Titulo principal siempre en espanol claro; nombre oficial del producto o modulo en ingles en subtitulo o cuerpo.",
+    "icon_consistency": "Una sola familia, grosor y estilo visual por fila. Iconos GCP 2026 solo para productos GCP reales; Material Symbols solo para conceptos genericos.",
+    "one_topic_per_slide": "Un tema por lamina; priorizar diagramas (pila de responsabilidad IaaS/PaaS/SaaS, torre vertical de capas, flujos geograficos) sobre muros de cajas; revelar respuestas de repaso progresivamente al clic."
   },
   "logo_rules": [
     "Si la presentación incluye tu marca y Google Cloud, coloca tu logotipo primero y el de Google Cloud después, con el mismo peso visual y sin símbolos divisores (+ o |) entre ellos.",

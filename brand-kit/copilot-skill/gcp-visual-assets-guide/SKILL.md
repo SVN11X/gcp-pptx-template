@@ -94,7 +94,9 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
   - *Hardware, racks y conectividad:* `unsplash-server-rack-with-blinking-green-lights.jpg`, `unsplash-a-close-up-of-a-network-switch-box.jpg`, `wikimedia-nbn-co-fibre-optic-cable.jpg`, `nasa-discover-supercomputer-4.jpg`.
   - *Mapas globales, modelos cloud y equipos:* `unsplash-a-map-of-the-world-with-pins-on-it.jpg`, `wikimedia-cloud-service-and-deployment-models.jpg`, `unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg`.
 
-## 5. Etiquetas visibles sobre iconos e imágenes
+## 5. Consistencia iconográfica y etiquetas visibles sobre iconos e imágenes
 
-- En cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·`, `~` y comillas simples `'`**: usa siempre comillas dobles `"`, números exactos (`"5 lecciones"` en vez de `"~5 lecciones"`) y separadores limpios (`|` o `:`).
+- **Una sola familia, estilo y peso por fila:** nunca mezcles en una misma fila conceptual iconos planos monocromos (`Material Symbols`) con iconos oficiales a 4 colores (`03_Icons_PNG/`) ni reutilices genéricamente nube, servidor o check en todas las láminas.
+- **No disfraces conceptos genéricos con productos GCP:** usa `03_Icons_PNG/` exclusivamente cuando hables de ese producto oficial de Google Cloud (`Cloud Run`, `BigQuery`, etc.) y `Material Symbols` (`03_Icons_UI_SVG/`) para conceptos generales (usuarios, regiones, alertas, energía, dispositivos).
+- **Puntuación y cifras limpias:** en cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·`, `~` y comillas simples `'`**: usa siempre comillas dobles `"`, números exactos (`"5 lecciones"` en vez de `"~5 lecciones"`) y separadores limpios (`|` o `:`).
 - Prefiere fotos reales de centros de datos, hardware o escenas operativas concretas del caso antes que imágenes decorativas genéricas, y nunca inventes ubicaciones o especificaciones técnicas no verificadas en `assets/photos/manifest.json`.

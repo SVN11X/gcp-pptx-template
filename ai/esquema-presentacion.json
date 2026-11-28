@@ -86,6 +86,8 @@
               "comparativa",
               "pilares",
               "ruta_pasos",
+              "matriz_capas",
+              "repaso_progresivo",
               "cierre"
             ]
           },
@@ -213,6 +215,50 @@
           "conclusion": {"type": "string"},
           "acciones_encabezados": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
           "acciones": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+          "variante": {"type": "string", "enum": ["responsabilidad", "torre_capas"], "description": "Usado por matriz_capas."},
+          "leyenda_usuario": {"type": "string"},
+          "leyenda_proveedor": {"type": "string"},
+          "columnas": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "capas_usuario", "capas_proveedor"],
+              "properties": {
+                "titulo": {"type": "string"},
+                "subtitulo": {"type": "string"},
+                "capas_usuario": {"type": "array", "items": {"type": "string"}},
+                "capas_proveedor": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "capas": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "detalle"],
+              "properties": {
+                "numero": {"type": "integer"},
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "preguntas": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["pregunta", "respuesta"],
+              "properties": {
+                "etiqueta": {"type": "string"},
+                "pregunta": {"type": "string"},
+                "respuesta": {"type": "string"}
+              }
+            }
+          },
           "micro_barra": {"type": "string"},
           "notas": {"type": "string"}
         }

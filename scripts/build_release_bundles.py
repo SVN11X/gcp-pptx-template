@@ -144,6 +144,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van silenciosamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
 - Extensión flexible (20 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
+- Legibilidad proyectada y contraste: cuerpo mínimo 14 pt (tarjetas 16-20 pt, portada 30-34 pt, pie 10 pt sin pie en portada). Prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF o tarjetas negras en series iguales. Título en español + nombre oficial inglés en subtítulo, navegación minimalista sin etiquetas con borde azul y diagramas visuales (1 tema por lámina).
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
 ```
 
@@ -217,7 +218,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.2.1", help="Etiqueta de version (ej. v2.2.1).")
+    parser.add_argument("--version", default="v2.3.0", help="Etiqueta de version (ej. v2.3.0).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version

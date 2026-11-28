@@ -15,6 +15,7 @@ from pathlib import Path
 from lxml import etree
 from pptx import Presentation
 from pptx.enum.action import PP_ACTION
+from pptx.util import Pt
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -486,6 +487,50 @@ def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]
                 )
 
 
+def check_visual_hygiene(prs: Presentation, path: Path, errors: list[str]) -> None:
+    """Verifica contraste seguro (sin #FBBC04 sobre fondo claro), sin texto duplicado en !!Sub active y tipografia minima legible."""
+    for idx, slide in enumerate(prs.slides, 1):
+        bg_is_dark = False
+        try:
+            bg_fill = slide.background.fill
+            if bg_fill.type == 1 and str(bg_fill.fore_color.rgb).upper() == "1F1F1F":
+                bg_is_dark = True
+        except Exception:
+            bg_is_dark = False
+
+        for sh in slide.shapes:
+            if sh.name == "!!Sub active" and sh.has_text_frame and sh.text_frame.text.strip():
+                errors.append(
+                    f"{path.name} slide {idx}: '!!Sub active' no debe contener texto duplicado ('{sh.text_frame.text.strip()}')"
+                )
+
+            frames = []
+            if sh.has_text_frame:
+                frames.append(sh.text_frame)
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for cell in row.cells:
+                        frames.append(cell.text_frame)
+
+            for tf in frames:
+                for p in tf.paragraphs:
+                    for run in p.runs:
+                        if not (run.text or "").strip():
+                            continue
+                        if not bg_is_dark:
+                            try:
+                                if run.font.color.type == 1 and str(run.font.color.rgb).upper() == "FBBC04":
+                                    errors.append(
+                                        f"{path.name} slide {idx}: texto amarillo #FBBC04 prohibido sobre fondo claro ('{run.text.strip()[:30]}')"
+                                    )
+                            except Exception:
+                                pass
+                        if run.font.size is not None and run.font.size < Pt(9.0):
+                            errors.append(
+                                f"{path.name} slide {idx}: texto demasiado pequeno ({run.font.size.pt:.1f} pt < 9.0 pt) en '{run.text.strip()[:30]}'"
+                            )
+
+
 def check_pptx(
     path: Path,
     expected_slides: int,
@@ -545,6 +590,7 @@ def check_pptx(
                 )
 
     check_forbidden_slide_chars(prs, path, errors)
+    check_visual_hygiene(prs, path, errors)
     check_motion_and_sections(prs, path, errors)
 
     if verify_unified_master:
@@ -715,7 +761,7 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
             errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
         if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa", "gcp-learning-study-decks"):
             low = stext.lower()
-            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo", "20", "~"):
+            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo", "20", "~", "14 pt", "#fbbc04"):
                 if req_kw not in low:
                     errors.append(f"{s_md.relative_to(ROOT)} debe documentar la regla '{req_kw}'")
         szip = skills_dir / f"{sname}.zip"
@@ -789,6 +835,8 @@ def check_release_bundles(errors: list[str]) -> None:
                         "gcp-visual-assets-guide.zip",
                         "NO es una regla estricta",
                         "números exactos",
+                        "14 pt",
+                        "#FBBC04",
                         "Color name",
                         "Fondo claro 1",
                         "#FFFFFF",

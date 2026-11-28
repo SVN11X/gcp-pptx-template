@@ -101,11 +101,12 @@ E) Honestidad estratégica y defensa proactiva:
 ================================================================
 4. SISTEMA VISUAL, UX Y ORIENTACIÓN
 ================================================================
-- Regla de los 5 segundos: alto espacio en blanco (`#FFFFFF`), bordes sutiles (`#E3E3E3`), contraste `#1F1F1F`.
-- Orientación multinivel: barra superior de capítulos (`!!Nav active`), portadillas separadoras por capítulo, franja inferior de subsecciones (`!!Sub active`), secciones nativas de PowerPoint y stepper horizontal en procesos.
+- Legibilidad proyectada (Teams y proyector): portada 30–34 pt, titulares 22–26 pt, tarjetas 16–20 pt, cuerpo mínimo 14 pt (prohibido texto secundario de 8–11 pt), etiquetas 11–13 pt y pie 10 pt (cero pie descriptivo en portada).
+- Contraste y disciplina de color: base `#FFFFFF`, carbón `#1F1F1F`, `#4285F4` primario, `#34A853` ahorro/éxito, `#FBBC04` alerta/transición, `#EA4335` riesgo/crítico. PROHIBIDO usar amarillo `#FBBC04` como color de texto sobre blanco `#FFFFFF` (usa `#9A6700` sobre blanco o `#1F1F1F` sobre relleno amarillo) y evita tarjetas negras `#1F1F1F` en series iguales.
+- Navegación minimalista sin aspecto de objeto seleccionado: barra superior de capítulos (`!!Nav active`), portadillas limpias con barra real de progreso de capítulos, subrayado deslizante de subsecciones (`!!Sub active` sin texto duplicado) y secciones nativas de PowerPoint. Prohibido usar bordes azules en etiquetas estáticas.
+- Consistencia de idioma, iconos y diagramas (`laminas` en `ai/esquema-presentacion.json`): titular en español + nombre oficial inglés en subtítulo o cuerpo; una sola familia iconográfica por fila; prioriza diagramas (`matriz_capas` para IaaS/PaaS/SaaS y torre de seguridad, `repaso_progresivo` para quiz con respuesta al clic, grilla `3+2` para 5 bloques) con 1 tema por lámina.
 - Transiciones y animaciones funcionales: usa Transformación (`Morph`) entre láminas del cuerpo principal y `Fade` en portada/anexos, con revelación progresiva sobria al clic (`Fade` por tarjetas/zonas y barrido derecha en flechas; prohibidos rebotes, giros o efectos distractores).
-- Codificación cromática semántica fija: `#4285F4` arquitectura/primario, `#34A853` ahorro/éxito, `#FBBC04` alerta/transición, `#EA4335` riesgo/crítico.
-- Gráficos planos: barras o tablas limpias (nunca circulares ni 3D), etiquetas directas y diagramas GCP de izquierda a derecha.
+- Gráficos planos: barras o tablas limpias con cabecera azul `#4285F4` (nunca circulares ni 3D), etiquetas directas y diagramas GCP de izquierda a derecha.
 
 ================================================================
 5. ARQUITECTURA DE RESPALDOS PARA PREGUNTAS (Q&A)

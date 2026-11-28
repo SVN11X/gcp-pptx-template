@@ -79,6 +79,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). SKUs y fórmulas van únicamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
 - Extensión flexible (20 láminas NO es límite): usa la plantilla como base modular adaptable desde 6 hasta 40+ diapositivas para propuestas, estudio/aprendizaje GCP, certificaciones o temas abiertos definidos por el usuario.
+- Legibilidad proyectada y contraste: cuerpo mínimo 14 pt (tarjetas 16-20 pt, portada 30-34 pt, pie 10 pt sin pie descriptivo en portada). Prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF ni bloques negros en tarjetas iguales. Título en español + nombre oficial inglés en subtítulo, navegación limpia sin rótulos con borde azul y 1 tema por lámina con diagramas visuales.
 - Evita siempre: adjetivos vacíos ("revolucionario", "disruptivo", "sin fricciones") y signos de exclamación.
 ```
 
@@ -158,7 +159,7 @@ python scripts/fetch_gcp_images.py --rebuild-docs-only
 python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v2.2.1
+python scripts/build_release_bundles.py --version v2.3.0
 ```
 
 **Lectura complementaria opcional:** [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md) | [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

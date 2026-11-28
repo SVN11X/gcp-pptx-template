@@ -67,6 +67,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van únicamente a Notas del orador.
 - Terminología oficial: mantén en inglés los nombres de productos (Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub, Secret Manager).
 - Extensión flexible (20 láminas NO es límite): adapta el largo desde 6 hasta 40+ diapositivas según alcance y audiencia (propuestas, estudio/aprendizaje GCP, certificaciones o temas abiertos).
+- Legibilidad proyectada y contraste: cuerpo mínimo 14 pt (tarjetas 16-20 pt, portada 30-34 pt, pie 10 pt sin pie en portada). Prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF ni tarjetas negras en series iguales. Usa título en español + término oficial inglés en subtítulo, navegación minimalista sin etiquetas con borde azul y diagramas visuales (1 tema por lámina).
 - Evita siempre: adjetivos vacíos de marketing ("revolucionario", "disruptivo", "sin fricciones") y signos de exclamación.
 ```
 

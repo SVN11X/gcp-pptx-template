@@ -55,11 +55,11 @@ Adapta libremente la cantidad de diapositivas desde **6–8 láminas** (resumen 
 
 ## 4. Sistema visual, UX y orientación
 
-- **Regla de los 5 segundos:** Espacio en blanco amplio (`#FFFFFF`), tarjetas limpias (`#E3E3E3`) y alto contraste (`#1F1F1F`).
-- **Orientación multinivel:** Barra superior de capítulos (`!!Nav active`) con transición *Morph*, portadillas separadoras de capítulo (`01`, `02`), franja inferior de subsecciones (`!!Sub active`), secciones nativas de PowerPoint (`<p14:sectionLst>`) y *stepper* horizontal en procesos.
-- **Animaciones y transiciones sobrias:** *Transformación (Morph)* entre láminas del cuerpo principal y *Desvanecer (Fade)* en portada y anexos. Animaciones de entrada progresiva al clic (`Fade` por grupos lógicos y `Wipe derecha` en flechas) para dirigir la atención sin ruido ni efectos distractores (prohibidos rebotes y giros).
-- **Codificación cromática semántica:** `#4285F4` arquitectura/primario, `#34A853` ahorro/cumplimiento, `#FBBC04` alertas/transición, `#EA4335` riesgos/bloqueos.
-- **Gráficos planos:** Diagramas limpios sin sombras pesadas ni 3D, etiquetas directas y flujo de arquitectura de izquierda a derecha.
+- **Legibilidad proyectada y regla de los 5 segundos:** Espacio en blanco amplio (`#FFFFFF`), portada `30–34 pt`, titulares `22–26 pt`, tarjetas `16–20 pt`, cuerpo mínimo `14 pt`, pie `10 pt` (cero pie descriptivo en portada), bordes sutiles (`#E3E3E3`) y alto contraste (`#1F1F1F`).
+- **Orientación minimalista sin cajas seleccionadas:** Barra superior de capítulos (`!!Nav active`) con transición *Morph*, portadillas limpias con barra real de progreso de capítulos, subrayado deslizante de subsecciones (`!!Sub active` sin texto duplicado), secciones nativas de PowerPoint (`<p14:sectionLst>`) y *stepper* horizontal en procesos. Cero rótulos estáticos con borde azul tipo objeto seleccionado.
+- **Animaciones y transiciones sobrias:** *Transformación (Morph)* entre láminas del cuerpo principal y *Desvanecer (Fade)* en portada y anexos. Animaciones de entrada progresiva al clic (`Fade` por grupos lógicos o respuestas de quiz y `Wipe derecha` en flechas) para dirigir la atención sin ruido ni efectos distractores (prohibidos rebotes y giros).
+- **Codificación cromática semántica y contraste seguro:** `#4285F4` arquitectura/primario, `#34A853` ahorro/cumplimiento, `#FBBC04` alertas/transición, `#EA4335` riesgos/bloqueos. **Prohibido** usar amarillo `#FBBC04` como color de texto sobre blanco (`#9A6700` sobre blanco o `#1F1F1F` sobre relleno amarillo) ni asignar bloques negros `#1F1F1F` a tarjetas iguales.
+- **Diagramas visuales, idioma e iconografía:** Prioriza diagramas (`matriz_capas` para responsabilidad IaaS/PaaS/SaaS y torre de seguridad, `repaso_progresivo`, flujos izquierda a derecha y gráficos planos sin 3D ni circulares), usa título en español con término oficial inglés en subtítulo y mantén una sola familia iconográfica por fila.
 
 ---
 
