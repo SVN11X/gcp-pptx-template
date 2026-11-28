@@ -24,15 +24,15 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
 4. **Regla de organización opcional y cero placeholders forzados (10 pts — Bloqueante):**
    - Verifica que se respetó la decisión del usuario sobre incluir o no organización. Marca como **FALLO** cualquier `[Tu Organización]`, `[Tu Logotipo Primero]` o `[DD/MM/2026]` sin haber sido pedido.
 5. **Titulares *Assertion-Evidence* en secuencia (10 pts):**
-   - Leer únicamente los titulares del cuerpo principal (`01..10`) debe narrar el 100 % de la historia; cero títulos genéricos (*"Agenda"*, *"Arquitectura"*, *"Costos"*, *"Seguridad"*).
+   - Leer únicamente los titulares del cuerpo principal (`01..YY`) debe narrar el 100 % de la historia sin depender de que tenga exactamente 12 o 20 láminas (20 es solo la plantilla base, NO un límite estricto); cero títulos genéricos (*"Agenda"*, *"Arquitectura"*, *"Costos"*, *"Seguridad"*).
 6. **Regla de los 5 segundos y máx. 3 cifras ancla (10 pts):**
-   - Revisa que ninguna lámina mezcle 8–10 números entre párrafo, tarjetas KPI y pies, ni tenga muros de texto (> 5 puntos o > 12 palabras por punto). En Seguridad principal, exige **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**.
-7. **Madurez ejecutiva y entregables verificables (10 pts):**
-   - Verifica presencia de **Alcance, Riesgos y Mitigaciones** y que la lámina de Plan/Fases tenga **entregables verificables distintos por cada fase** (nunca texto repetido tipo *"Aprobación de fase X"*).
+   - Revisa que ninguna lámina mezcle 8–10 números entre párrafo, tarjetas KPI y pies, ni tenga muros de texto (> 5 puntos o > 12 palabras por punto). En Seguridad principal, exige **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**. Si la presentación es de estudio o aprendizaje GCP, evalúa claridad pedagógica, comparadores de elección (*cuándo usar X vs. Y*) y control de costos Free Tier sin exigir bloques comerciales FinOps innecesarios.
+7. **Madurez ejecutiva o didáctica y entregables verificables (10 pts):**
+   - Verifica presencia de **Alcance, Riesgos y Mitigaciones** (o **Errores frecuentes y práctica** en estudio GCP) y que la lámina de Plan/Fases tenga **entregables o hitos distintos por cada fase** (nunca texto repetido tipo *"Aprobación de fase X"*).
 8. **Iconografía 2026, funciones cotidianas y gráficos planos (5 pts):**
    - Bajo cada icono de arquitectura debe figurar su **función real en 3–5 palabras cotidianas**. Prohibido iconos azules legacy de 2 tonos y gráficos circulares (*pie/donut*) o 3D.
 9. **Ecosistema interactivo, capítulos, transiciones y numeración limpia (5 pts):**
-   - Verifica botones navegables reales: **`Respaldo ▸`** en cierre, **`ÍNDICE`** con enlaces reales a **`R1..Rn`**, **`◂ Volver al índice`**, **`Glosario`** y **`◂ Volver`** funcional. Verifica **secciones nativas**, **portadillas de capítulo**, barra de subsecciones con indicador móvil (`!!Nav active`, `!!Sub active`), transiciones **`Morph` / `Fade`** y animaciones sobrias (cero rebotes/giros). Numeración `XX / YY` **solo** en el cuerpo principal (`01 / 12`..`12 / 12`).
+   - Verifica botones navegables reales: **`Respaldo ▸`** / **`Respaldo ->`** en cierre, **`ÍNDICE`** con enlaces reales a **`R1..Rn`** (sin tope de 20 láminas en total), **`◂ Volver al índice`**, **`Glosario`** y **`◂ Volver`** funcional. Verifica **secciones nativas**, **portadillas de capítulo**, barra de subsecciones con indicador móvil (`!!Nav active`, `!!Sub active`), transiciones **`Morph` / `Fade`** y animaciones sobrias (cero rebotes/giros). Numeración `XX / YY` **solo** en el cuerpo principal (`01 / YY`..`YY / YY`, sea `YY = 6`, `12`, `17`, `30+`).
 10. **Separación Escenario vs. Notas del orador (5 pts):**
    - El 100 % de las diapositivas tiene Notas con contexto, supuestos reales o pendientes de confirmar y respuestas técnicas fuera de pantalla.
 

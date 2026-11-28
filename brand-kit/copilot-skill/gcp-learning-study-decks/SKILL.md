@@ -1,0 +1,53 @@
+---
+name: gcp-learning-study-decks
+description: Diseñador pedagógico de presentaciones para aprender, estudiar, enseñar y certificar Google Cloud (GCP) sin límite máximo de 20 láminas. Adapta la extensión desde 8 hasta 40+ diapositivas con arquetipos de estudio (jerarquía de recursos, comparativas IaaS/PaaS/SaaS, criterios Cloud Run vs. GKE vs. Compute Engine, control de costos Free Tier, errores comunes, laboratorios con gcloud CLI en Notas, flashcards Q&A R1..Rn y Glosario). Úsala cuando el usuario estudie GCP, prepare certificaciones o construya guías visuales de otros temas.
+---
+
+# Skill: Diseñador Pedagógico para Aprender y Enseñar Google Cloud (Sin límite de 20 láminas)
+
+Aplica esta Skill cuando el objetivo no sea vender un proyecto comercial ni defender un presupuesto FinOps, sino **aprender, estudiar, explicar un servicio o tema completo de Google Cloud (o cualquier tecnología relacionada)**.
+
+---
+
+## 1. Regla clave de extensión modular (CERO límite de 20 láminas)
+
+- La plantilla [`templates/plantilla-gcp-2026.pptx`](../../../templates/plantilla-gcp-2026.pptx) reúne **20 arquetipos base** solo como punto de partida modular. **20 láminas NO es una regla estricta ni un límite máximo.**
+- Ajusta la extensión según el alcance real del tema:
+  - **8 a 12 láminas:** un servicio puntual (ej. entender Cloud Run, Pub/Sub o BigQuery desde cero).
+  - **16 a 24+ láminas:** un bloque temático completo (redes VPC, IAM y seguridad, analítica e IA).
+  - **30 a 50+ láminas:** curso entero o preparación de certificación (*Cloud Digital Leader*, *Associate Cloud Engineer*, *Professional Cloud Architect*, *Data Engineer*, *Security*).
+- Duplica libremente portadillas de capítulo (`portadilla_capitulo`), comparativas de servicios (`comparativa`), tarjetas conceptuales (`concepto_tarjetas`), diagramas (`arquitectura`) y tarjetas de repaso Q&A (`R1..Rn`).
+
+## 2. Regla de organización opcional (Preguntar primero)
+
+- En estudio o apuntes personales, **nunca** agregues placeholders corporativos (`[Tu Organización]`, `[Cliente]`) salvo confirmación explícita.
+- En la **Fase 1** pregunta:
+  1. ¿Prefieres versión neutra de estudio o deseas incluir logotipo de institución/empresa?
+  2. ¿Qué nivel tiene la audiencia (cero experiencia cloud, desarrollador, examen CDL/ACE/PCA) y qué extensión aproximada buscas?
+
+## 3. Arquetipos pedagógicos para aprender Google Cloud con criterio
+
+En lugar de memorizar catálogos de servicios, cada módulo responde cuatro preguntas prácticas:
+
+1. **Problema y analogía humana:** qué necesidad real resuelve el servicio y cómo se conecta con la jerarquía `Organización -> Carpeta -> Proyecto -> Recursos`.
+2. **Comparador "¿Cuál elijo y qué descarto?":** tablas claras de 3 a 4 columnas (ej. `Cloud Run vs. GKE vs. Compute Engine`, `Cloud SQL vs. BigQuery vs. Cloud Storage`) tomando postura clara sin neutralidad tibia.
+3. **Diagrama de laboratorio reproducible (iconos 2026):** flujo entrada -> ejecución -> datos/IA con 3 a 5 palabras cotidianas debajo de cada icono y comandos reales `gcloud` o pasos de consola guardados en **Notas del orador** (sin ensuciar la pantalla).
+4. **Hábitos de seguridad y control de gastos Free Tier:** recuerda siempre crear presupuestos (`Budget`) con alertas al `50 %`, `80 %` y `100 %`, aclarar que las alertas notifican pero **no apagan recursos solas**, y verificar cuotas gratuitas en `cloud.google.com/free`.
+5. **Autoevaluación activa (`R1..Rn` y `GLOSARIO`):** convierte el anexo Q&A en **flashcards de examen** con un caso práctico, la opción elegida (`ELEGIDO`) y el motivo concreto por el cual se descartan las demás (`DESCARTADO`).
+
+## 4. Fuentes oficiales obligatorias de verificación (Cero alucinaciones)
+
+Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni comandos `gcloud`:
+
+- **Documentación y CLI:** `cloud.google.com/docs`, `cloud.google.com/products`, `cloud.google.com/sdk/docs` y `cloud.google.com/release-notes`
+- **Rutas de aprendizaje y exámenes:** `cloud.google.com/learn/training`, `www.cloudskillsboost.google` y `cloud.google.com/learn/certification`
+- **Free Tier, calculadora y precios:** `cloud.google.com/free`, `cloud.google.com/products/calculator` y `cloud.google.com/pricing`
+- **Arquitectura, regiones y sostenibilidad:** `cloud.google.com/architecture`, `cloud.google.com/about/locations` y `cloud.google.com/sustainability`
+- **Referencia compilable:** sigue el formato modular `laminas` de `ai/ejemplo-estudio-gcp.json` (24 diapositivas).
+
+## 5. Puntuación estricta, vocabulario claro y purga de meta-texto
+
+1. **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·` ni comillas simples `'` en textos visibles. Usa **siempre comillas dobles `"`** y párrafos cortos, tarjetas o tablas limpias.
+2. **Cero palabra `"cómputo"` / `"computo"`:** reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente `Compute Engine`).
+3. **Postura didáctica clara y ejemplos reales (sin neutralidad excesiva):** evita sonar a *"enciclopedia amable"* neutral; toma postura sobre cuándo usar cada servicio y aterriza cada bloque en errores típicos reales (dejar discos SSD tras apagar una VM, hacer `SELECT *` completo en BigQuery, filtrar llaves JSON en Git).
+4. **Cero meta-texto ni alucinaciones:** nunca imprimas reglas de prompt sobre la diapositiva; si falta verificar una cuota o fecha de examen, indícalo en Notas del orador para revisar en el portal oficial.

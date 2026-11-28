@@ -63,9 +63,9 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 
 ## Opción C: Flujo automatizado en Claude Code (compilar `.pptx` y validar)
 
-> Lee `ai/prompt-arquitecto-narrativo.md`, `ai/esquema-presentacion.json` y `ai/ejemplo-presentacion.json`.
-> 1. Completa la FASE 1 y FASE 2 para **[caso de uso en Google Cloud]** y espera mi confirmación sobre la tabla del guion.
-> 2. Una vez confirmada, guarda el archivo JSON resultante en `dist/deck.json` usando únicamente IDs reales de `assets/icons/catalog.json` y `assets/icons/material-symbols/catalog.json`.
+> Lee `ai/prompt-arquitecto-narrativo.md`, `ai/esquema-presentacion.json`, `ai/ejemplo-presentacion.json` (modo clásico) y `ai/ejemplo-estudio-gcp.json` (modo modular de 24 láminas sin tope de 20).
+> 1. Completa la FASE 1 y FASE 2 para **[caso de uso, aprendizaje/certificación GCP o tema abierto]** definiendo la cantidad exacta de láminas que requiera el tema (6 a 40+, sin límite de 20) y espera mi confirmación sobre la tabla del guion.
+> 2. Una vez confirmada, guarda el archivo JSON resultante en `dist/deck.json` usando el array modular `laminas` (sin límite de longitud) e IDs reales de `assets/icons/catalog.json` y `assets/icons/material-symbols/catalog.json`.
 > 3. Compila la presentación real ejecutando `python scripts/render_from_json.py --input dist/deck.json --output dist/presentacion-gcp.pptx`.
-> 4. Si necesitas diagramas o layouts no cubiertos por el compilador estándar, extiende `scripts/build_template.py` conservando los marcadores nativos, iconos 2026, cierre circular y Diccionario en Notas.
+> 4. Si necesitas diagramas o layouts adicionales, extiende `scripts/build_template.py` o `scripts/render_from_json.py` conservando los marcadores nativos, iconos 2026 y Notas del orador.
 > 5. Ejecuta `python scripts/validate_repo.py` y corrige cualquier advertencia de límites de caja, fuentes o enlaces antes de entregarme el `.pptx`.

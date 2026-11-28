@@ -16,11 +16,12 @@ MS_CODEPOINTS_PATH = ROOT / "assets" / "icons" / "material-symbols" / "material-
 BRAND_TOKENS_PATH = ROOT / "brand-kit" / "brand-tokens.json"
 PROMPT_PATH = ROOT / "ai" / "prompt-arquitecto-narrativo.md"
 EXAMPLE_JSON_PATH = ROOT / "ai" / "ejemplo-presentacion.json"
+EXAMPLE_STUDY_JSON_PATH = ROOT / "ai" / "ejemplo-estudio-gcp.json"
 IMAGES_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
 FETCH_SCRIPT_PATH = ROOT / "scripts" / "fetch_gcp_images.py"
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.2.0"}
+SERVER_INFO = {"name": "gcp-pptx-brand-kit", "version": "1.3.0"}
 
 OFFICIAL_GCP_RESOURCES: dict[str, list[dict[str, str]]] = {
     "documentacion": [
@@ -149,8 +150,18 @@ TOOLS = [
     },
     {
         "name": "get_example_deck_json",
-        "description": "Devuelve ai/ejemplo-presentacion.json y el comando python scripts/render_from_json.py para compilar presentaciones .pptx desde JSON.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "description": "Devuelve ejemplo JSON compilable ('ejecutivo' 15 láminas o 'estudio_gcp' modular de 24 láminas sin límite de 20) y el comando render_from_json.py.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ejemplo": {
+                    "type": "string",
+                    "enum": ["ejecutivo", "estudio_gcp"],
+                    "default": "ejecutivo",
+                    "description": "Selecciona 'ejecutivo' (propuesta clásica) o 'estudio_gcp' (guía de aprendizaje GCP modular de 24 láminas).",
+                }
+            },
+        },
     },
     {
         "name": "get_official_gcp_resources",
@@ -325,7 +336,12 @@ def tool_search_open_images(
     }
 
 
-def tool_get_example_deck_json() -> dict[str, Any]:
+def tool_get_example_deck_json(ejemplo: str = "ejecutivo") -> dict[str, Any]:
+    if ejemplo == "estudio_gcp":
+        return {
+            "render_command": "python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/mi-estudio-gcp.pptx",
+            "example_json": _load_json(EXAMPLE_STUDY_JSON_PATH),
+        }
     return {
         "render_command": "python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output dist/mi-presentacion.pptx",
         "example_json": _load_json(EXAMPLE_JSON_PATH),
@@ -389,7 +405,7 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                     str(args.get("color", "")),
                 )
             elif name == "get_example_deck_json":
-                payload = tool_get_example_deck_json()
+                payload = tool_get_example_deck_json(str(args.get("ejemplo", "ejecutivo")))
             elif name == "get_official_gcp_resources":
                 payload = tool_get_official_gcp_resources(str(args.get("category", "")))
             else:

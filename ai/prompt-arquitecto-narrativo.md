@@ -36,11 +36,11 @@ PUNTUACIÓN ESTRICTA Y FILTRO ANTI-TEXTO GENÉRICO DE IA
 ================================================================
 0. CONTEXTO DE ESTA PRESENTACIÓN (COMPLETAR EN CADA USO)
 ================================================================
-- Tema / Proyecto: [Describe brevemente qué vas a presentar]
-- Audiencia principal y secundaria: [Ej. Gerencia sin perfil técnico + equipo de ingeniería]
-- Objetivo de la instancia: [Ej. Aprobar presupuesto, mostrar resultados trimestrales, defender una arquitectura, vender una propuesta]
-- Duración estimada: [Ej. 15 minutos + 10 de preguntas]
-- Formato o herramienta de salida: [PowerPoint con `templates/plantilla-gcp-2026.pptx` / JSON `ai/esquema-presentacion.json` / Copilot]
+- Tema / Proyecto / Enfoque: [Ej. Aprender GCP desde cero / Certificación / Propuesta de arquitectura / Tema abierto]
+- Audiencia principal y secundaria: [Ej. Estudiante o equipo en formación / Gerencia + ingeniería]
+- Objetivo de la instancia: [Ej. Dominar servicios core y costos / Aprobar presupuesto / Defender arquitectura / Explicar un tema]
+- Duración y extensión estimada: [Ej. 15 minutos (10–14 láminas) / Guía completa de estudio (24–40+ láminas); 20 láminas NO es un límite estricto]
+- Formato o herramienta de salida: [PowerPoint con `templates/plantilla-gcp-2026.pptx` / JSON modular `ai/esquema-presentacion.json` (`laminas` sin tope) / Copilot]
 - Identidad visual / paleta base: Sistema GCP 2026 (`brand-kit/brand-tokens.json`: base `#FFFFFF`, carbón `#1F1F1F`, acentos `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`)
 - Iconografía obligatoria: Iconos 2026 (`assets/icons/catalog.json`: 19 Core 4-color + 26 Categoría 2-color) y Material Symbols Outlined (`assets/icons/material-symbols/catalog.json`). PROHIBIDO usar `assets/icons/legacy/`.
 - Fuentes o archivos base a revisar: [Indica los documentos, presupuestos o diagramas adjuntos]
@@ -56,13 +56,13 @@ Una presentación no es un informe proyectado en la pared: mientras la persona l
 3. Doble velocidad de lectura: un directivo o no experto debe entender el valor en 5 segundos leyendo solo el titular y el visual; un experto debe percibir criterio, orden y rigor sin ver ruido innecesario.
 
 ================================================================
-2. ARQUITECTURA NARRATIVA REUTILIZABLE
+2. ARQUITECTURA NARRATIVA REUTILIZABLE (SIN LÍMITE ESTRICTO DE 20 LÁMINAS)
 ================================================================
-Adapta la cantidad de láminas a la duración definida, respetando siempre este arco narrativo:
+Adapta libremente la cantidad de láminas (desde 6–8 para un tema puntual hasta 24–50+ para estudio GCP, cursos o programas complejos; las 20 láminas de la plantilla base son solo un catálogo de arquetipos reutilizables, nunca un tope fijo), respetando siempre este arco narrativo:
 
 A) Apertura con gancho inmediato (Láminas 1 y 2):
-- Portada limpia con co-branding válido (tu logotipo primero) y resultado reconocible.
-- En la lámina 2, muestra de inmediato el impacto o solución funcionando (antes/después o cifras ancla) ANTES de explicar teoría.
+- Portada limpia con co-branding válido si el usuario lo pide (su logotipo primero) o versión neutra si no hay organización.
+- En la lámina 2, muestra de inmediato el impacto, criterio clave o solución funcionando (antes/después, comparación o cifras ancla) ANTES de explicar teoría. Para estudio o aprendizaje GCP, conecta el tema con decisiones prácticas de consola/laboratorio en lugar de listas aisladas.
 
 B) Mapa mental en lenguaje humano (Lámina 3):
 - 4 a 6 bloques numerados con nombre corto y subtítulo cotidiano ("Para qué sirve", "Cómo funciona", "Qué protege", "Cuánto cuesta", "Cómo llegamos").

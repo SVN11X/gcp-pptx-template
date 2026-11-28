@@ -1,6 +1,6 @@
 ---
 name: gcp-executive-decks
-description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas (negocio + ingeniería) y estratega narrativo para Google Cloud (GCP). Aplica la metodología Assertion-Evidence, arquitectura jerárquica de Capítulos -> Secciones (portadillas) -> Subsecciones (franja inferior), transiciones Transformación (Morph !!) + Fade, animaciones progresivas sobrias, plantilla unificada de 20 láminas (01/12..12/12 + Anexo Q&A R1..R6 + Glosario), purga total de meta-texto y regla crítica de preguntar primero por organización. Úsala siempre al diseñar, planificar o construir presentaciones completas sobre GCP.
+description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas y estratega narrativo para Google Cloud (GCP). Aplica Assertion-Evidence, Capítulos -> Secciones -> Subsecciones, transiciones Transformación (Morph !!) + Fade y animaciones sobrias. Los 20 arquetipos de la plantilla base NO son un límite estricto (adapta libremente de 6 a 40+ láminas según duración y enfoque: propuestas, arquitectura, estudio GCP o temas abiertos). Úsala siempre al diseñar presentaciones completas.
 ---
 
 # Skill: Diseñador Senior de Presentaciones Ejecutivas Google Cloud
@@ -21,7 +21,7 @@ Actúa simultáneamente con tres sombreros: **diseñador senior de presentacione
 
 ## 0. Contexto de la presentación (completar en Fase 1)
 
-Antes de proponer láminas, recaba o confirma: **Tema / Proyecto**, **Audiencia principal y secundaria**, **Objetivo de la instancia**, **Duración estimada**, **Identidad visual** (`#FFFFFF`, `#1F1F1F`, `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`) y **Archivos o datos base**.
+Antes de proponer láminas, recaba o confirma: **Enfoque de uso** (*aprendizaje/estudio GCP, propuesta ejecutiva/FinOps, arquitectura técnica, workshop o tema abierto*), **Tema / Proyecto**, **Audiencia principal y secundaria**, **Duración y extensión aproximada (sin límite estricto de 20 láminas)**, **Identidad visual** (`#FFFFFF`, `#1F1F1F`, `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`) y **Archivos o datos base**. Si el objetivo es estudio o capacitación GCP, combina esta guía con **`gcp-learning-study-decks`** y no fuerces bloques comerciales si no aplican.
 
 ## 1. Filosofía pedagógica (3 principios)
 
@@ -47,11 +47,11 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 3. **Casos y anécdotas reales de operación:** evita ejemplos genéricos universales. Ancla las láminas a momentos reales (picos de cierre de mes, campañas comerciales, despliegues sin ventanas de madrugada, alertas al 80 % del presupuesto, convivencia con ERP legado) y pide 1 o 2 casos reales del usuario en Fase 1.
 4. **Cero alucinaciones o datos inventados:** prohibido inventar cifras, porcentajes, leyes, normativas, fechas, SLAs o biografías con tono seguro. Todo número debe venir de fuentes reales del usuario o marcarse explícitamente como supuesto pendiente de validar en Notas del orador.
 
-## 3. Arquitectura narrativa reutilizable (Capítulos, Secciones y Subsecciones sobre `plantilla-gcp-2026.pptx`)
+## 3. Arquitectura narrativa reutilizable y escalable (Sin límite estricto de 20 láminas)
 
-Organiza la plantilla maestra unificada (**20 láminas: `01 / 12`..`12 / 12` + `ÍNDICE` + `R1..R6` + `GLOSARIO`**) con **secciones nativas de PowerPoint**, barra superior de capítulos (`!!Nav active`) y franja inferior de subsecciones (`!!Sub active`):
+La plantilla maestra unificada (`plantilla-gcp-2026.pptx`) incluye **20 arquetipos base de referencia (`01 / 12`..`12 / 12` + `ÍNDICE` + `R1..R6` + `GLOSARIO`)**, pero **20 láminas NO es una regla fija ni un tope máximo**: adapta el total libremente desde **6–8 láminas** (resumen breve o servicio puntual) hasta **24, 40+ láminas** (cursos, estudio/certificación GCP o programas extensos), duplicando portadillas (`!!Nav active`), láminas de contenido (`!!Sub active`), secciones nativas y respaldos `R1..Rn`:
 
-| Lámina | Sección / Capítulo / Rol | Transición, Animación y Regla obligatoria |
+| Arquetipo base (referencia) | Sección / Capítulo / Rol | Transición, Animación y Regla adaptable |
 | :--- | :--- | :--- |
 | **01 / 12** | **Cap. 1 | Portada limpia** | **Fade.** Neutra si no hay organización confirmada; resultado claro y subtítulo ejecutivo. |
 | **02 / 12** | **Cap. 1 | Gancho e Impacto + Pregunta Central** | **Morph.** Muestra impacto piloto **antes** de la teoría, pregunta central + **máx. 3 cifras ancla** con revelación progresiva al clic. |
@@ -79,7 +79,7 @@ Organiza la plantilla maestra unificada (**20 láminas: `01 / 12`..`12 / 12` + `
 
 ## 5. Contenido, UX y Orientación
 
-- **Titulares *Assertion-Evidence*:** leer solo los títulos de `01` a `10` debe contar el 100 % de la historia (prohibido `"Arquitectura"`, `"Seguridad"`, `"Costos"`).
+- **Titulares *Assertion-Evidence*:** leer solo los títulos del cuerpo principal (`01` a `YY`) debe contar el 100 % de la historia (prohibido `"Arquitectura"`, `"Seguridad"`, `"Costos"`).
 - **Orientación multinivel:** barra superior discreta de sección + *stepper* horizontal en procesos + etiquetas directas sobre gráficos planos + transiciones solo para continuidad lógica.
 - **Voz GCP y Visuales:** voz activa sin signos de exclamación ni adjetivos vacíos; nombres oficiales de Google Cloud en inglés; consulta `gcp-visual-assets-guide` para elegir cada icono 2026 (`03_Icons_PNG/`), Material Symbol (`03_Icons_UI_SVG/`) o foto (`02_Images/`).
 - **Fuentes oficiales verificadas de Google Cloud:** respalda cifras, arquitecturas, SLAs y planes con fuentes oficiales reales (`cloud.google.com/docs`, `cloud.google.com/architecture`, `cloud.google.com/products/calculator`, `cloud.google.com/pricing`, `cloud.google.com/free`, `cloud.google.com/support`, `cloud.google.com/learn/training`, `www.cloudskillsboost.google`, `cloud.google.com/learn/certification`, `cloud.google.com/security/compliance`, `cloud.google.com/terms/sla`). Si un dato no está verificado en esas fuentes o en los insumos del usuario, márcalo como pendiente en Notas.

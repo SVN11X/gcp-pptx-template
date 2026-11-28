@@ -22,7 +22,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 ### Prompt 1: Flujo guiado en 4 fases (Diagnóstico + Plano narrativo)
 
 > Usa los archivos adjuntos (`prompt-arquitecto-narrativo.md`, `brand-tokens.json`, `catalog.json` y `material-symbols/catalog.json`) y respeta la **regla crítica de organización opcional** (pregunta primero si lleva logotipo/organización o versión neutra) más **cero meta-texto en pantalla**.
-> Necesito diseñar una presentación de **[10 diapositivas]** sobre **[tema en Google Cloud: ej. Migración y analítica con AlloyDB y BigQuery]** dirigida a **[audiencia: ej. Director de Tecnología y Finanzas]**.
+> Necesito diseñar una presentación de **[N diapositivas, sin límite de 20: ej. 12 para comité o 24–35 para estudio/certificación GCP]** sobre **[tema en Google Cloud o caso general]** dirigida a **[audiencia: ej. estudiante cloud, equipo técnico o directivos]**.
 >
 > Ejecuta primero la **FASE 1 (Diagnóstico)** y la **FASE 2 (Plano narrativo en tabla)**:
 > - Define la pregunta/tesis central y dónde se responde en el cierre circular.
@@ -63,4 +63,4 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 
 Si conectaste el servidor MCP del repositorio (`docs/mcp-integraciones.md`), pide a Gemini CLI:
 
-> Consulta `get_brand_tokens`, `lookup_gcp_icon`, `search_material_symbols` y `list_repository_images` vía MCP para diseñar un deck completo sobre **[tema GCP]**. Guarda el JSON validado contra `get_deck_schema` en `dist/deck.json`, compila el PowerPoint con `python scripts/render_from_json.py --input dist/deck.json --output dist/mi-deck-gcp.pptx` y verifica el repositorio con `python scripts/validate_repo.py`.
+> Consulta `get_brand_tokens`, `lookup_gcp_icon`, `search_material_symbols`, `get_example_deck_json` (`ejemplo="estudio_gcp"` para modo modular sin tope de 20 o `"ejecutivo"`) y `list_repository_images` vía MCP para diseñar un deck completo sobre **[tema GCP o aprendizaje]**. Guarda el JSON validado en `dist/deck.json`, compila el PowerPoint con `python scripts/render_from_json.py --input dist/deck.json --output dist/mi-deck-gcp.pptx` y verifica el repositorio con `python scripts/validate_repo.py`.

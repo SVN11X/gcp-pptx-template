@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convierte un JSON conforme a ai/esquema-presentacion.json en una presentacion .pptx GCP 2026 con Morph, animaciones y capitulos/subsecciones."""
+"""Convierte un JSON conforme a ai/esquema-presentacion.json (modo clasico 'diapositivas' o modo modular ilimitado 'laminas') en .pptx GCP 2026."""
 
 from __future__ import annotations
 
@@ -29,12 +29,31 @@ GCP_CATALOG_PATH = ROOT / "assets" / "icons" / "catalog.json"
 MS_CATALOG_PATH = ROOT / "assets" / "icons" / "material-symbols" / "catalog.json"
 TOKENS_PATH = ROOT / "brand-kit" / "brand-tokens.json"
 
+MODULAR_SLIDE_TYPES = {
+    "portada",
+    "resumen_impacto",
+    "mapa_mental",
+    "portadilla_capitulo",
+    "concepto_tarjetas",
+    "arquitectura",
+    "comparativa",
+    "pilares",
+    "ruta_pasos",
+    "cierre",
+}
 
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    clean = hex_str.strip().lstrip("#").upper()
+
+def _hex_to_rgb(hex_str: str | None, default: RGBColor | None = None) -> RGBColor:
+    fallback = default or bt.COLORS["blue"]
+    if not hex_str:
+        return fallback
+    clean = str(hex_str).strip().lstrip("#").upper()
     if len(clean) != 6:
-        return bt.COLORS["blue"]
-    return RGBColor(int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16))
+        return fallback
+    try:
+        return RGBColor(int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16))
+    except ValueError:
+        return fallback
 
 
 def _apply_motion(slide: Any, trans_cfg: dict[str, Any], kind: str, anim_steps: list[dict[str, Any]] | None = None) -> None:
@@ -51,8 +70,57 @@ def _apply_motion(slide: Any, trans_cfg: dict[str, Any], kind: str, anim_steps: 
         pm.set_slide_animations(slide, anim_steps)
 
 
+def _validate_services(
+    services: list[dict[str, Any]],
+    core_ids: set[str],
+    cat_ids: set[str],
+    ms_ids: set[str],
+    ctx: str,
+) -> None:
+    for svc in services:
+        itype = svc.get("icon_type")
+        iid = svc.get("icon_id")
+        if itype == "core" and iid not in core_ids:
+            raise ValueError(f"Icono core desconocido en {ctx}: '{iid}'")
+        if itype == "category" and iid not in cat_ids:
+            raise ValueError(f"Icono category desconocido en {ctx}: '{iid}'")
+        if itype == "material_symbol" and iid not in ms_ids:
+            raise ValueError(f"Icono material_symbol desconocido en {ctx}: '{iid}'")
+        if itype == "legacy":
+            raise ValueError(f"Los iconos legacy estan prohibidos en presentaciones nuevas ({ctx}): '{iid}'")
+
+
 def validate_spec(spec: dict[str, Any], gcp_catalog: dict[str, Any], ms_catalog: dict[str, Any]) -> None:
-    required_top = ("titulo_presentacion", "organizacion_autora", "tesis_central", "fecha_estimacion", "diapositivas")
+    if "titulo_presentacion" not in spec:
+        raise ValueError("Falta clave obligatoria en la raíz del JSON: 'titulo_presentacion'")
+
+    core_ids = {item["id"] for item in gcp_catalog["core_icons"]}
+    cat_ids = {item["id"] for item in gcp_catalog["category_icons"]}
+    ms_ids = {item["id"] for item in ms_catalog.get("bundled_icons", [])}
+
+    if "laminas" in spec:
+        laminas = spec["laminas"]
+        if not isinstance(laminas, list) or len(laminas) < 3:
+            raise ValueError("En modo modular, 'laminas' debe ser una lista con al menos 3 elementos.")
+        for idx, item in enumerate(laminas, 1):
+            tipo = item.get("tipo")
+            if tipo not in MODULAR_SLIDE_TYPES:
+                raise ValueError(f"Tipo de lamina no soportado en laminas[{idx - 1}]: '{tipo}'")
+            if not str(item.get("notas", "")).strip():
+                raise ValueError(f"Falta campo obligatorio 'notas' en laminas[{idx - 1}] ({tipo})")
+            if tipo == "arquitectura":
+                _validate_services(item.get("servicios_2026", []), core_ids, cat_ids, ms_ids, f"laminas[{idx - 1}]")
+            elif tipo == "resumen_impacto":
+                metrics = item.get("metricas", [])
+                if not (1 <= len(metrics) <= 3):
+                    raise ValueError(f"laminas[{idx - 1}].metricas debe tener entre 1 y 3 elementos")
+            elif tipo == "comparativa":
+                headers = item.get("encabezados", [])
+                if not (2 <= len(headers) <= 4):
+                    raise ValueError(f"laminas[{idx - 1}].encabezados debe tener entre 2 y 4 columnas")
+        return
+
+    required_top = ("organizacion_autora", "tesis_central", "fecha_estimacion", "diapositivas")
     for key in required_top:
         if key not in spec:
             raise ValueError(f"Falta clave obligatoria en la raíz del JSON: '{key}'")
@@ -72,25 +140,803 @@ def validate_spec(spec: dict[str, Any], gcp_catalog: dict[str, Any], ms_catalog:
         if skey not in slides:
             raise ValueError(f"Falta diapositiva obligatoria en 'diapositivas': '{skey}'")
 
-    core_ids = {item["id"] for item in gcp_catalog["core_icons"]}
-    cat_ids = {item["id"] for item in gcp_catalog["category_icons"]}
-    ms_ids = {item["id"] for item in ms_catalog.get("bundled_icons", [])}
-
-    for svc in slides["arquitectura"].get("servicios_2026", []):
-        itype = svc.get("icon_type")
-        iid = svc.get("icon_id")
-        if itype == "core" and iid not in core_ids:
-            raise ValueError(f"Icono core desconocido en arquitectura: '{iid}'")
-        if itype == "category" and iid not in cat_ids:
-            raise ValueError(f"Icono category desconocido en arquitectura: '{iid}'")
-        if itype == "material_symbol" and iid not in ms_ids:
-            raise ValueError(f"Icono material_symbol desconocido en arquitectura: '{iid}'")
-        if itype == "legacy":
-            raise ValueError(f"Los iconos legacy estan prohibidos en presentaciones nuevas: '{iid}'")
+    _validate_services(slides["arquitectura"].get("servicios_2026", []), core_ids, cat_ids, ms_ids, "arquitectura")
 
     metrics = slides["resumen_ejecutivo"].get("metricas", [])
     if not (1 <= len(metrics) <= 3):
         raise ValueError(f"resumen_ejecutivo.metricas debe tener entre 1 y 3 elementos (tiene {len(metrics)})")
+
+
+def _render_qa_and_glossary(
+    prs: Presentation,
+    qa_items: list[dict[str, Any]],
+    glossary_cols: list[dict[str, Any]] | None,
+    closing_slide: Any,
+    trans_cfg: dict[str, Any],
+    org: str,
+    start_page: int,
+    total_pages: int,
+) -> tuple[list[int], Any | None, Any | None]:
+    """Genera hojas de Indice Q&A (paginadas cada 6 tarjetas), respaldos R1..Rn y Glosario opcional al final."""
+    sec_qa: list[int] = []
+    glossary_slide = None
+    first_idx_slide = None
+    has_glossary = bool(glossary_cols)
+    pending_gl_btns: list[Any] = []
+
+    if qa_items:
+        # Paginamos hasta 6 tarjetas por lamina indice para soportar R1..Rn sin limites
+        chunks = [qa_items[i : i + 6] for i in range(0, len(qa_items), 6)]
+        page_num = start_page
+        global_r_offset = 0
+
+        for ch_i, chunk in enumerate(chunks):
+            idx_slide = bt.new_content_slide(prs)
+            if first_idx_slide is None:
+                first_idx_slide = idx_slide
+            sec_qa.append(len(prs.slides) - 1)
+            bt.set_slide_bg(idx_slide, bt.COLORS["white"])
+            suffix = f" (Parte {ch_i + 1})" if len(chunks) > 1 else ""
+            bt.add_header(idx_slide, f"Índice de preguntas clave y respaldos técnicos{suffix}", nav_label="ANEXO Q&A | ÍNDICE INTERACTIVO")
+
+            if closing_slide is not None:
+                bt.add_pill_button(
+                    idx_slide, left=8.45, top=0.11, width=2.68, height=0.29,
+                    label="<- Volver al cierre", fill_color=bt.COLORS["surface"],
+                    text_color=bt.COLORS["blue"], border_color=bt.COLORS["blue"],
+                    font_size=9.5, font_name=bt.FONT_MONO, target_slide=closing_slide,
+                )
+            if has_glossary:
+                pending_gl_btns.append(
+                    bt.add_pill_button(
+                        idx_slide, left=11.28, top=0.11, width=1.45, height=0.29,
+                        label="Glosario", fill_color=bt.COLORS["surface"],
+                        text_color=bt.COLORS["dark"], border_color=bt.COLORS["border"],
+                        font_size=9.5, font_name=bt.FONT_MONO,
+                    )
+                )
+
+            n_cards = len(chunk)
+            use_two_rows = n_cards > 3
+            cols_per_row = 3 if use_two_rows else max(1, n_cards)
+            q_gap = 0.24
+            q_w = (12.133 - q_gap * (cols_per_row - 1)) / cols_per_row
+            card_h = 2.40 if use_two_rows else 4.90
+            row_gap = 0.22
+            q_accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["red"], bt.COLORS["dark"], bt.COLORS["yellow"], bt.COLORS["link"]]
+
+            for local_i, item in enumerate(chunk):
+                r_num = global_r_offset + local_i + 1
+                row_i = local_i // cols_per_row
+                col_i = local_i % cols_per_row
+                qx = 0.6 + col_i * (q_w + q_gap)
+                qy = 1.38 + row_i * (card_h + row_gap)
+                acc = q_accents[(r_num - 1) % len(q_accents)]
+                bt.add_card(idx_slide, qx, qy, q_w, card_h, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                strip = idx_slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(qx), Inches(qy), Inches(q_w), Inches(0.10))
+                strip.fill.solid()
+                strip.fill.fore_color.rgb = acc
+                strip.line.fill.background()
+                bt.add_textbox(
+                    idx_slide, qx + 0.18, qy + 0.18, q_w - 0.36, 0.36,
+                    f"R{r_num}. {item['categoria']}", 13 if use_two_rows else 16, True,
+                    bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else acc,
+                )
+                bt.add_textbox(
+                    idx_slide, qx + 0.18, qy + 0.58, q_w - 0.36,
+                    card_h - 1.24, item["pregunta"], 11.5 if use_two_rows else 13, False, bt.COLORS["gray_text"],
+                )
+                btn = bt.add_card(
+                    idx_slide, qx + 0.18, qy + card_h - 0.56, q_w - 0.36, 0.42,
+                    fill_color=acc, border_color=acc,
+                )
+                bp = btn.text_frame.paragraphs[0]
+                bp.text = f"Abrir R{r_num} ->"
+                bp.font.name = bt.FONT_MAIN
+                bp.font.size = Pt(11)
+                bp.font.bold = True
+                bp.font.color.rgb = bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else bt.COLORS["white"]
+                bp.alignment = PP_ALIGN.CENTER
+
+                qs = bt.new_content_slide(prs)
+                sec_qa.append(len(prs.slides) - 1)
+                bt.set_slide_bg(qs, bt.COLORS["white"])
+                bt.add_header(qs, f"R{r_num}: {item['pregunta']}", nav_label=f"RESPALDO Q&A | {item['categoria'].upper()}")
+                back_q = bt.add_card(qs, 8.45 if has_glossary else 9.75, 0.11, 2.68 if has_glossary else 2.98, 0.29, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["blue"])
+                bbp = back_q.text_frame.paragraphs[0]
+                bbp.text = "<- Volver al índice Q&A"
+                bbp.font.name = bt.FONT_MONO
+                bbp.font.size = Pt(9.5)
+                bbp.font.bold = True
+                bbp.font.color.rgb = bt.COLORS["blue"]
+                bbp.alignment = PP_ALIGN.CENTER
+                back_q.click_action.target_slide = idx_slide
+
+                if has_glossary:
+                    pending_gl_btns.append(
+                        bt.add_pill_button(
+                            qs, left=11.28, top=0.11, width=1.45, height=0.29,
+                            label="Glosario", fill_color=bt.COLORS["surface"],
+                            text_color=bt.COLORS["dark"], border_color=bt.COLORS["border"],
+                            font_size=9.5, font_name=bt.FONT_MONO,
+                        )
+                    )
+
+                bt.add_card(qs, 0.6, 1.24, 12.13, 1.15, fill_color=bt.COLORS["zone_pod"], border_color=bt.COLORS["green"])
+                bt.add_textbox(qs, 0.85, 1.38, 8.2, 0.85, f"Criterio clave: {item['criterio_decision']}", 13, True, bt.COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
+                vb = bt.add_card(qs, 9.45, 1.48, 3.00, 0.60, fill_color=bt.COLORS["green"], border_color=bt.COLORS["green"])
+                vp = vb.text_frame.paragraphs[0]
+                vp.text = f"VEREDICTO: {item['veredicto']}"
+                vp.font.name = bt.FONT_MONO
+                vp.font.size = Pt(11)
+                vp.font.bold = True
+                vp.font.color.rgb = bt.COLORS["white"]
+                vp.alignment = PP_ALIGN.CENTER
+
+                alts = item.get("alternativas") or [
+                    {"estado": item["estado"], "titulo": item["veredicto"], "detalle": item["criterio_decision"]}
+                ]
+                na = min(len(alts), 3)
+                agap = 0.24
+                aw = (12.13 - agap * (na - 1)) / na
+                qs_anims = []
+                for a_idx, alt in enumerate(alts[:3]):
+                    ax = 0.6 + a_idx * (aw + agap)
+                    st_label = alt["estado"]
+                    if st_label in ("Actual", "Elegido"):
+                        a_col, a_fill = bt.COLORS["green"], bt.COLORS["zone_pod"]
+                    elif st_label == "Descartado":
+                        a_col, a_fill = bt.COLORS["red"], bt.COLORS["zone_fw"]
+                    else:
+                        a_col, a_fill = bt.COLORS["blue"], bt.COLORS["zone_group"]
+                    ac = bt.add_card(qs, ax, 2.72, aw, 3.60, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                    st_b = bt.add_card(qs, ax + 0.20, 2.94, 2.15, 0.32, fill_color=a_fill, border_color=a_col)
+                    stp = st_b.text_frame.paragraphs[0]
+                    stp.text = st_label.upper()
+                    stp.font.name = bt.FONT_MONO
+                    stp.font.size = Pt(9)
+                    stp.font.bold = True
+                    stp.font.color.rgb = a_col
+                    stp.alignment = PP_ALIGN.CENTER
+                    at = bt.add_textbox(qs, ax + 0.20, 3.44, aw - 0.40, 0.56, alt["titulo"], 15, True, bt.COLORS["dark"])
+                    ad = bt.add_textbox(qs, ax + 0.20, 4.10, aw - 0.40, 1.95, alt["detalle"], 13, False, bt.COLORS["gray_text"])
+                    qs_anims.append({"shapes": [ac, st_b, at, ad], "effect": "fade", "trigger": "click"})
+
+                bt.add_micro_bar(qs, "Usa el botón \"<- Volver al índice Q&A\" en la esquina superior derecha para regresar.")
+                bt.add_footer(qs, f"R{r_num}", author_org=org or None, section_ctx=f"Anexo | {item['categoria']}")
+                bt.set_notes(qs, item.get("notas") or f"Respaldo Q&A {item['categoria']}: {item['veredicto']}.")
+                _apply_motion(qs, trans_cfg, "fade", qs_anims)
+                btn.click_action.target_slide = qs
+
+            idx_footer = f"ÍNDICE {ch_i + 1}" if len(chunks) > 1 else "ÍNDICE"
+            bt.add_micro_bar(idx_slide, "Navegación directa desde cada tarjeta hacia su respaldo o ficha de repaso.")
+            bt.add_footer(idx_slide, idx_footer, author_org=org or None, section_ctx="Anexo | Índice de Respaldos")
+            bt.set_notes(idx_slide, "Índice interactivo generado desde JSON.")
+            _apply_motion(idx_slide, trans_cfg, "fade")
+            global_r_offset += len(chunk)
+            page_num += len(chunk) + 1
+
+    if glossary_cols:
+        glossary_slide = bt.new_content_slide(prs)
+        sec_qa.append(len(prs.slides) - 1)
+        bt.set_slide_bg(glossary_slide, bt.COLORS["white"])
+        bt.add_header(glossary_slide, "Glosario de términos clave en lenguaje sencillo", nav_label="GLOSARIO DE REFERENCIA")
+        back_btn = bt.add_pill_button(
+            glossary_slide, left=8.45, top=0.11, width=2.10, height=0.29,
+            label="<- Volver", fill_color=bt.COLORS["blue"], text_color=bt.COLORS["white"],
+            border_color=bt.COLORS["blue"], font_size=9.5, font_name=bt.FONT_MONO,
+        )
+        bt.set_last_viewed_action(back_btn)
+        if first_idx_slide is not None:
+            bt.add_pill_button(
+                glossary_slide, left=10.70, top=0.11, width=2.03, height=0.29,
+                label="Índice Q&A", fill_color=bt.COLORS["surface"],
+                text_color=bt.COLORS["dark"], border_color=bt.COLORS["border"],
+                font_size=9.5, font_name=bt.FONT_MONO, target_slide=first_idx_slide,
+            )
+
+        cols_n = max(2, min(4, len(glossary_cols)))
+        gap = 0.175
+        col_w = (12.133 - gap * (cols_n - 1)) / cols_n
+        default_cols = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["red"], bt.COLORS["dark"]]
+        for c_idx, col_data in enumerate(glossary_cols[:4]):
+            x = 0.6 + c_idx * (col_w + gap)
+            acc = _hex_to_rgb(col_data.get("color_hex"), default_cols[c_idx % len(default_cols)])
+            bt.add_card(glossary_slide, x, 1.32, col_w, 5.42, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+            hdr = glossary_slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(1.32), Inches(col_w), Inches(0.42))
+            hdr.fill.solid()
+            hdr.fill.fore_color.rgb = acc
+            hdr.line.fill.background()
+            bt.add_textbox(
+                glossary_slide, x + 0.10, 1.38, col_w - 0.20, 0.30,
+                col_data["categoria"], 11, True,
+                bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else bt.COLORS["white"],
+                bt.FONT_MONO, PP_ALIGN.CENTER,
+            )
+            terms = col_data.get("terminos", [])[:6]
+            step_y = 4.82 / max(1, len(terms))
+            for t_idx, td in enumerate(terms):
+                ty = 1.84 + t_idx * step_y
+                bt.add_textbox(glossary_slide, x + 0.14, ty, col_w - 0.28, 0.24, td["termino"], 10.5, True, acc, bt.FONT_MONO)
+                bt.add_textbox(glossary_slide, x + 0.14, ty + 0.23, col_w - 0.28, max(0.38, step_y - 0.26), td["definicion"], 9.5, False, bt.COLORS["gray_text"])
+
+        bt.add_footer(glossary_slide, "GLOSARIO", author_org=org or None, section_ctx="Referencia | Glosario de Términos")
+        bt.set_notes(glossary_slide, "GLOSARIO: Pulsa '<- Volver' para regresar automáticamente a la lámina previa.")
+        _apply_motion(glossary_slide, trans_cfg, "fade")
+
+        for gbtn in pending_gl_btns:
+            gbtn.click_action.target_slide = glossary_slide
+
+    return sec_qa, first_idx_slide, glossary_slide
+
+
+def _add_slide_footer_and_glossary(
+    slide: Any,
+    spec_item: dict[str, Any],
+    page_label: str,
+    org: str,
+    chapters: list[str],
+    glossary_enabled: bool,
+    glossary_buttons_pending: list[Any],
+    has_micro: bool = True,
+) -> None:
+    micro_txt = spec_item.get("micro_barra", "")
+    if micro_txt and has_micro:
+        bt.add_micro_bar(slide, micro_txt, kind="why", max_w=10.55 if glossary_enabled else 12.13)
+    if glossary_enabled and has_micro:
+        gb = bt.add_pill_button(
+            slide, left=11.30, top=6.56, width=1.43, height=0.36,
+            label="Glosario", fill_color=bt.COLORS["surface"], text_color=bt.COLORS["blue"],
+            border_color=bt.COLORS["blue"], font_size=10, font_name=bt.FONT_MONO,
+        )
+        glossary_buttons_pending.append(gb)
+
+    sub_list = spec_item.get("subsecciones")
+    sub_idx = spec_item.get("subseccion_idx")
+    ch_idx = spec_item.get("capitulo_idx", 0)
+    ch_lbl = spec_item.get("capitulo_etiqueta") or (chapters[ch_idx] if 0 <= ch_idx < len(chapters) else "Google Cloud")
+    if sub_list and sub_idx is not None:
+        bt.add_subsection_nav_footer(slide, ch_lbl, sub_list[:4], active_idx=sub_idx, page_label=page_label)
+    else:
+        bt.add_footer(slide, page_label, author_org=org or None, section_ctx=f"{ch_lbl} | {spec_item.get('tipo', '').replace('_', ' ').title()}")
+
+
+def render_modular_presentation(
+    spec: dict[str, Any],
+    tokens: dict[str, Any],
+    gcp_catalog: dict[str, Any],
+    ms_catalog: dict[str, Any],
+) -> Presentation:
+    """Compila cualquier numero de laminas modulares (6, 15, 24, 40+) sin tope de 20."""
+    prs = Presentation()
+    prs.slide_width = Inches(bt.SLIDE_W)
+    prs.slide_height = Inches(bt.SLIDE_H)
+    bt.apply_theme(prs, tokens)
+
+    laminas = spec["laminas"]
+    org = (spec.get("organizacion_autora") or "").strip()
+    trans_cfg = spec.get("transiciones") or {"modo": "morph_y_fade", "animaciones_progresivas": True}
+    chapters = spec.get("capitulos_nav") or bt.NAV_SECTIONS
+    qa_items = spec.get("anexo_qa") or []
+    glossary_cols = spec.get("glosario") or []
+    body_total = len(laminas)
+    qa_pages = len(qa_items) + ((len(qa_items) + 5) // 6) if qa_items else 0
+    total_pages = body_total + qa_pages
+
+    # Reservamos referencias para enlaces finales al Glosario e Indice Q&A
+    body_sections: dict[str, list[int]] = {}
+    slides_by_idx: list[Any] = []
+    closing_buttons_pending: list[Any] = []
+    glossary_buttons_pending: list[Any] = []
+
+    def _track_section(slide_idx: int, spec_item: dict[str, Any]) -> None:
+        c_idx = spec_item.get("capitulo_idx", 0)
+        c_name = chapters[c_idx] if 0 <= c_idx < len(chapters) else "General"
+        sec_key = f"{c_idx:02d}. {c_name}"
+        body_sections.setdefault(sec_key, []).append(slide_idx)
+
+    for idx, item in enumerate(laminas):
+        page_num = idx + 1
+        page_label = f"{page_num:02d} / {body_total}"
+        tipo = item["tipo"]
+        ch_idx = item.get("capitulo_idx", 0)
+        safe_ch = ch_idx if 0 <= ch_idx < len(chapters) else None
+
+        if tipo == "portada":
+            dark_cover = item.get("fondo", "#FFFFFF").upper() == "#1F1F1F"
+            s = prs.slides.add_slide(prs.slide_layouts[0])
+            bt.set_slide_bg(s, bt.COLORS["dark"] if dark_cover else bt.COLORS["white"])
+            bt.add_top_accent_bar(s, height=0.08)
+            bt.prune_unused_placeholders(s, {0, 1})
+
+            pilares_portada = item.get("pilares_portada") or []
+            title_w = 7.75 if pilares_portada else 11.60
+            top_offset = 0.0
+
+            if org:
+                slot_a = bt.add_card(
+                    s, 0.65, 0.50, 2.75, 0.56,
+                    fill_color=bt.COLORS["surface"] if not dark_cover else bt.COLORS["white"],
+                    border_color=bt.COLORS["border"],
+                )
+                slot_a.text_frame.paragraphs[0].text = org
+                slot_a.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
+                slot_a.text_frame.paragraphs[0].font.size = Pt(11)
+                slot_a.text_frame.paragraphs[0].font.bold = True
+                slot_a.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["dark"]
+                slot_a.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+
+                slot_b = bt.add_card(s, 3.55, 0.50, 2.30, 0.56, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                slot_b.text_frame.paragraphs[0].text = "Google Cloud"
+                slot_b.text_frame.paragraphs[0].font.name = bt.FONT_MAIN
+                slot_b.text_frame.paragraphs[0].font.size = Pt(11)
+                slot_b.text_frame.paragraphs[0].font.bold = True
+                slot_b.text_frame.paragraphs[0].font.color.rgb = bt.COLORS["gray_text"]
+                slot_b.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+                top_offset = 0.45
+
+            if pilares_portada:
+                panel = bt.add_card(
+                    s, 8.75, 0.72, 3.98, 5.55,
+                    fill_color=RGBColor(0x2B, 0x2B, 0x2B) if dark_cover else bt.COLORS["zone_region"],
+                    border_color=bt.COLORS["border"],
+                )
+                panel.line.width = Pt(1.0)
+                n_pp = min(4, len(pilares_portada))
+                step_p = 5.15 / max(1, n_pp)
+                for p_i, p_item in enumerate(pilares_portada[:4]):
+                    py = 0.94 + p_i * step_p
+                    p_col = _hex_to_rgb(p_item.get("color_hex"), bt.COLORS["blue"])
+                    bt.add_card(s, 9.00, py, 3.48, step_p - 0.22, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                    strip = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(9.00), Inches(py), Inches(0.10), Inches(step_p - 0.22))
+                    strip.fill.solid()
+                    strip.fill.fore_color.rgb = p_col
+                    strip.line.fill.background()
+                    bt.add_textbox(s, 9.22, py + 0.12, 3.12, 0.24, p_item["tag"], 9, True, p_col, bt.FONT_MONO)
+                    bt.add_textbox(s, 9.22, py + 0.40, 3.12, step_p - 0.68, p_item["desc"], 11.5, False, bt.COLORS["dark"])
+
+            etiqueta = item.get("etiqueta") or "GOOGLE CLOUD | PRESENTACIÓN MODULAR"
+            bt.add_textbox(
+                s, 0.65, 1.05 + top_offset, title_w, 0.34, etiqueta, 11, True,
+                bt.COLORS["yellow"] if dark_cover else bt.COLORS["blue"], bt.FONT_MONO,
+            )
+            bt.style_placeholder(
+                s.shapes.title, 0.65, 1.50 + top_offset, title_w, 1.85, item.get("titulo") or spec["titulo_presentacion"],
+                34, True, bt.COLORS["white"] if dark_cover else bt.COLORS["dark"],
+            )
+            bt.style_placeholder(
+                s.placeholders[1], 0.65, 3.55 + top_offset, title_w, 1.05, item.get("subtitulo", ""),
+                16, False, bt.COLORS["border"] if dark_cover else bt.COLORS["gray_text"],
+            )
+            bt.add_card(
+                s, 0.65, 5.45, title_w, 0.82,
+                fill_color=RGBColor(0x2B, 0x2B, 0x2B) if dark_cover else bt.COLORS["surface"],
+                border_color=bt.COLORS["border"],
+            )
+            pie_txt = item.get("pie_portada") or (f"{org} | {spec.get('fecha_estimacion', 'Edición 2026')}" if org else f"Google Cloud | {spec.get('fecha_estimacion', 'Edición 2026')}")
+            bt.add_textbox(
+                s, 0.90, 5.55, title_w - 0.50, 0.62, pie_txt,
+                13, True, bt.COLORS["border"] if dark_cover else bt.COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE,
+            )
+            bt.add_footer(s, page_label, dark_mode=dark_cover, author_org=org or None, section_ctx="Portada | Google Cloud")
+            _apply_motion(s, trans_cfg, "fade")
+
+        elif tipo == "portadilla_capitulo":
+            subs_raw = item.get("subsecciones", [])[:4]
+            subs_pairs: list[tuple[str, str]] = []
+            for sub in subs_raw:
+                if isinstance(sub, dict):
+                    subs_pairs.append((sub.get("titulo", ""), sub.get("detalle", "")))
+                else:
+                    subs_pairs.append((str(sub), "Tramo modular del capítulo"))
+            bt.build_chapter_divider(
+                prs,
+                chapter_idx=ch_idx,
+                chapter_num=item.get("numero", f"{ch_idx:02d}"),
+                chapter_title=item.get("titulo", ""),
+                chapter_subtitle=item.get("subtitulo", ""),
+                subsections=subs_pairs[:3],
+                page_num=page_num,
+                chapters=chapters,
+                body_total=body_total,
+                author_org=org or None,
+            )
+            s = prs.slides[-1]
+
+        elif tipo == "resumen_impacto":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+
+            tesis = item.get("tesis_central") or spec.get("tesis_central", "")
+            has_tesis = bool(tesis)
+            if has_tesis:
+                bt.add_card(s, 0.6, 1.24, 12.13, 0.88, fill_color=bt.COLORS["zone_group"], border_color=bt.COLORS["blue"], border_pt=1.5)
+                bt.add_textbox(s, 0.82, 1.30, 4.5, 0.24, item.get("etiqueta_tesis", "PREGUNTA CENTRAL"), 9.5, True, bt.COLORS["blue"], bt.FONT_MONO)
+                bt.add_textbox(s, 0.82, 1.56, 11.65, 0.48, tesis, 14, True, bt.COLORS["dark"])
+
+            top_y = 2.26 if has_tesis else 1.30
+            left_blk = item.get("bloques_izquierda") or {}
+            h_panel = 2.00 if has_tesis else 2.45
+            bt.add_card(s, 0.6, top_y, 5.85, h_panel, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["border"])
+            bt.add_textbox(s, 0.85, top_y + 0.14, 5.35, 0.32, left_blk.get("titulo_1", "Propósito clave"), 15, True, bt.COLORS["blue"])
+            bt.add_textbox(s, 0.85, top_y + 0.52, 5.35, h_panel - 0.62, left_blk.get("texto_1", ""), 13, False, bt.COLORS["dark"])
+
+            y2 = top_y + h_panel + 0.14
+            h2 = 6.46 - y2
+            bt.add_card(s, 0.6, y2, 5.85, h2, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+            bt.add_textbox(s, 0.85, y2 + 0.14, 5.35, 0.32, left_blk.get("titulo_2", "Qué resuelve en la práctica"), 15, True, bt.COLORS["dark"])
+            bt.add_textbox(s, 0.85, y2 + 0.52, 5.35, h2 - 0.62, left_blk.get("texto_2", ""), 13, False, bt.COLORS["gray_text"])
+
+            s_anims = []
+            metrics = item.get("metricas", [])[:3]
+            m_gap = 0.14
+            m_h = (6.46 - top_y - m_gap * max(0, len(metrics) - 1)) / max(1, len(metrics))
+            for m_i, met in enumerate(metrics):
+                my = top_y + m_i * (m_h + m_gap)
+                acc = _hex_to_rgb(met.get("color_hex"), bt.COLORS["blue"])
+                mc = bt.add_card(s, 6.72, my, 6.01, m_h, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                strip = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(6.72), Inches(my), Inches(0.12), Inches(m_h))
+                strip.fill.solid()
+                strip.fill.fore_color.rgb = acc
+                strip.line.fill.background()
+                mv = bt.add_textbox(s, 6.98, my + 0.12, 2.08, m_h - 0.24, met["valor"], 24, True, acc, anchor=MSO_ANCHOR.MIDDLE)
+                ml = bt.add_textbox(s, 9.15, my + 0.14, 3.42, 0.34, met["etiqueta"], 14, True, bt.COLORS["dark"])
+                mr = bt.add_textbox(s, 9.15, my + 0.50, 3.42, m_h - 0.58, met["comparativa"], 11.5, False, bt.COLORS["gray_text"])
+                s_anims.append({"shapes": [mc, strip, mv, ml, mr], "effect": "fade", "trigger": "click"})
+
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, bool(glossary_cols), glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", s_anims)
+
+        elif tipo == "mapa_mental":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            blocks = item.get("bloques", [])[:6]
+            n = max(1, len(blocks))
+            gap = 0.16
+            w = (12.133 - gap * (n - 1)) / n
+            accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["yellow"], bt.COLORS["red"], bt.COLORS["dark"], bt.COLORS["link"]]
+            sm_anims = []
+            for b_i, blk in enumerate(blocks):
+                bx = 0.6 + b_i * (w + gap)
+                acc = _hex_to_rgb(blk.get("color_hex"), accents[b_i % len(accents)])
+                bc = bt.add_card(s, bx, 1.42, w, 4.92, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                badge = bt.add_card(s, bx + 0.16, 1.66, 0.54, 0.54, fill_color=acc, border_color=acc)
+                badge.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+                bp = badge.text_frame.paragraphs[0]
+                bp.text = str(blk.get("numero", b_i + 1))
+                bp.font.name = bt.FONT_MAIN
+                bp.font.size = Pt(18)
+                bp.font.bold = True
+                bp.font.color.rgb = bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else bt.COLORS["white"]
+                bp.alignment = PP_ALIGN.CENTER
+                bt1 = bt.add_textbox(s, bx + 0.16, 2.40, w - 0.32, 0.54, blk.get("titulo", ""), 15, True, bt.COLORS["dark"])
+                bt2 = bt.add_textbox(s, bx + 0.16, 3.04, w - 0.32, 3.00, blk.get("detalle", ""), 12.5, False, bt.COLORS["gray_text"])
+                sm_anims.append({"shapes": [bc, badge, bt1, bt2], "effect": "fade", "trigger": "click"})
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, False, glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", sm_anims)
+
+        elif tipo == "concepto_tarjetas":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            idea = item.get("idea_clave") or {}
+            has_idea = bool(idea.get("texto"))
+            if has_idea:
+                bt.add_card(s, 0.6, 1.24, 12.13, 0.90, fill_color=bt.COLORS["zone_group"], border_color=bt.COLORS["blue"])
+                bt.add_textbox(s, 0.84, 1.32, 4.5, 0.24, idea.get("etiqueta", "IDEA CENTRAL"), 9.5, True, bt.COLORS["blue"], bt.FONT_MONO)
+                bt.add_textbox(s, 0.84, 1.58, 11.65, 0.48, idea["texto"], 13.5, True, bt.COLORS["dark"])
+
+            cards = item.get("tarjetas", [])[:4]
+            nc = max(1, len(cards))
+            top_y = 2.30 if has_idea else 1.32
+            card_h = 6.42 - top_y
+            gap = 0.20
+            cw = (12.133 - gap * (nc - 1)) / nc
+            def_accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["yellow"], bt.COLORS["red"]]
+            c_anims = []
+            for c_i, cd in enumerate(cards):
+                cx = 0.6 + c_i * (cw + gap)
+                acc = _hex_to_rgb(cd.get("color_hex"), def_accents[c_i % len(def_accents)])
+                mc = bt.add_card(s, cx, top_y, cw, card_h, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(top_y), Inches(cw), Inches(0.09))
+                bar.fill.solid()
+                bar.fill.fore_color.rgb = acc
+                bar.line.fill.background()
+                etq_txt = cd.get("etiqueta", f"BLOQUE {c_i + 1}")
+                ce = bt.add_textbox(s, cx + 0.18, top_y + 0.22, cw - 0.36, 0.26, etq_txt, 9.5, True, bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else acc, bt.FONT_MONO)
+                ct = bt.add_textbox(s, cx + 0.18, top_y + 0.54, cw - 0.36, 0.62, cd["titulo"], 15, True, bt.COLORS["dark"])
+                cb = bt.add_textbox(s, cx + 0.18, top_y + 1.24, cw - 0.36, card_h - 1.42, cd["detalle"], 12.5 if nc <= 3 else 11.5, False, bt.COLORS["gray_text"])
+                c_anims.append({"shapes": [mc, bar, ce, ct, cb], "effect": "fade", "trigger": "click"})
+
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, bool(glossary_cols), glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", c_anims)
+
+        elif tipo == "arquitectura":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            bt.add_card(s, 0.6, 1.24, 8.15, 5.20, fill_color=bt.COLORS["zone_project"], border_color=bt.COLORS["border"])
+            bt.add_textbox(
+                s, 0.80, 1.33, 7.8, 0.28,
+                item.get("titulo_canvas", "Proyecto Google Cloud | Flujo de servicios y datos"),
+                10, True, bt.COLORS["gray_text"], bt.FONT_MONO,
+            )
+            zones_order: list[str] = []
+            zones_map: dict[str, list[dict[str, Any]]] = {}
+            for svc in item.get("servicios_2026", []):
+                z = svc["zona"]
+                if z not in zones_map:
+                    zones_order.append(z)
+                    zones_map[z] = []
+                zones_map[z].append(svc)
+            zones_order = zones_order[:3]
+            z_fills = [bt.COLORS["zone_vpc"], bt.COLORS["zone_group"], bt.COLORS["zone_pod"]]
+            n_z = max(1, len(zones_order))
+            z_w = 2.25 if n_z == 3 else (3.65 if n_z == 2 else 7.6)
+            z_gap = 0.45 if n_z > 1 else 0.0
+            zone_groups: list[list[Any]] = []
+            arrows: list[Any] = []
+            for z_idx, z_name in enumerate(zones_order):
+                zx = 0.82 + z_idx * (z_w + z_gap)
+                z_shapes: list[Any] = [
+                    bt.add_card(s, zx, 1.72, z_w, 4.52, fill_color=z_fills[z_idx % len(z_fills)], border_color=bt.COLORS["border"]),
+                    bt.add_textbox(s, zx + 0.08, 1.80, z_w - 0.16, 0.30, z_name, 11, True, bt.COLORS["dark"], align=PP_ALIGN.CENTER),
+                ]
+                for s_idx, svc in enumerate(zones_map[z_name][:2]):
+                    sy = 2.20 + s_idx * 2.00
+                    tile_x = zx + (z_w - 1.44) / 2.0
+                    itype = svc["icon_type"]
+                    iid = svc["icon_id"]
+                    sub_fn = svc.get("funcion_cotidiana") or svc.get("rol_corto") or "Servicio gestionado"
+                    if itype in ("core", "category"):
+                        z_shapes.extend(bt.add_icon_tile(s, bt.icon_png(gcp_catalog, itype, iid), tile_x, sy, 1.44, svc["servicio"], sub_fn))
+                    else:
+                        z_shapes.append(bt.add_card(s, tile_x, sy, 1.44, 1.76, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"]))
+                        z_shapes.append(bt.add_textbox(s, tile_x + 0.08, sy + 0.48, 1.28, 0.45, svc["servicio"], 11, True, bt.COLORS["dark"], align=PP_ALIGN.CENTER))
+                        z_shapes.append(bt.add_textbox(s, tile_x + 0.08, sy + 0.98, 1.28, 0.38, sub_fn, 9, False, bt.COLORS["gray_text"], align=PP_ALIGN.CENTER))
+                zone_groups.append(z_shapes)
+                if z_idx < n_z - 1:
+                    arr = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(zx + z_w + 0.07), Inches(3.75), Inches(0.30), Inches(0.24))
+                    arr.fill.solid()
+                    arr.fill.fore_color.rgb = bt.COLORS["blue"]
+                    arr.line.fill.background()
+                    arrows.append(arr)
+
+            bt.add_card(s, 9.0, 1.24, 3.73, 5.20, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+            bt.add_textbox(s, 9.24, 1.40, 3.25, 0.36, "Cómo funciona paso a paso", 15, True, bt.COLORS["dark"])
+            flow_cards: list[list[Any]] = []
+            for f_i, pt_txt in enumerate(item.get("puntos_flujo", [])[:3]):
+                fy = 1.92 + f_i * 1.44
+                fc = bt.add_card(s, 9.22, fy, 3.28, 1.26, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["border"])
+                ft = bt.add_textbox(s, 9.36, fy + 0.10, 3.00, 1.06, pt_txt, 11.5, False, bt.COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
+                flow_cards.append([fc, ft])
+
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, bool(glossary_cols), glossary_buttons_pending)
+            sa_anims: list[dict[str, Any]] = []
+            for z_idx, z_shapes in enumerate(zone_groups):
+                if z_idx > 0 and z_idx - 1 < len(arrows):
+                    sa_anims.append({"shapes": [arrows[z_idx - 1]], "effect": "wipe_right", "trigger": "click"})
+                extra = flow_cards[z_idx] if z_idx < len(flow_cards) else []
+                sa_anims.append({"shapes": z_shapes + extra, "effect": "fade", "trigger": "after" if z_idx == 0 else "click"})
+            _apply_motion(s, trans_cfg, "morph", sa_anims)
+
+        elif tipo == "comparativa":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            headers = item["encabezados"][:4]
+            rows = item.get("filas", [])[:5]
+            n_cols = len(headers)
+            n_rows = 1 + len(rows)
+            tbl_shape = s.shapes.add_table(n_rows, n_cols, Inches(0.6), Inches(1.30), Inches(12.133), Inches(5.10))
+            tbl = tbl_shape.table
+            first_w = 2.40 if n_cols >= 3 else 4.00
+            rem_w = (12.133 - first_w) / max(1, n_cols - 1)
+            tbl.columns[0].width = Inches(first_w)
+            for c_i in range(1, n_cols):
+                tbl.columns[c_i].width = Inches(rem_w)
+            hi_col = item.get("col_destacada")
+            for c_i, htxt in enumerate(headers):
+                cell = tbl.cell(0, c_i)
+                cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                p = cell.text_frame.paragraphs[0]
+                p.text = htxt
+                p.font.name = bt.FONT_MAIN
+                p.font.size = Pt(12.5)
+                p.font.bold = True
+                cell.fill.solid()
+                if hi_col is not None and c_i == hi_col:
+                    cell.fill.fore_color.rgb = bt.COLORS["green"]
+                elif c_i == 0:
+                    cell.fill.fore_color.rgb = bt.COLORS["dark"]
+                else:
+                    cell.fill.fore_color.rgb = bt.COLORS["blue"]
+                p.font.color.rgb = bt.COLORS["white"]
+
+            for r_i, r_vals in enumerate(rows, 1):
+                for c_i in range(n_cols):
+                    val = r_vals[c_i] if c_i < len(r_vals) else ""
+                    cell = tbl.cell(r_i, c_i)
+                    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                    p = cell.text_frame.paragraphs[0]
+                    p.text = val
+                    p.font.name = bt.FONT_MAIN
+                    p.font.size = Pt(12)
+                    p.font.bold = (c_i == 0)
+                    cell.fill.solid()
+                    if hi_col is not None and c_i == hi_col:
+                        cell.fill.fore_color.rgb = bt.COLORS["zone_pod"]
+                    else:
+                        cell.fill.fore_color.rgb = bt.COLORS["surface"] if r_i % 2 == 0 else bt.COLORS["white"]
+                    p.font.color.rgb = bt.COLORS["dark"]
+
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, bool(glossary_cols), glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", [{"shapes": [tbl_shape], "effect": "fade", "trigger": "after"}])
+
+        elif tipo == "pilares":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            bloques = item.get("bloques", [])[:4]
+            nb = len(bloques)
+            p_accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["yellow"], bt.COLORS["red"]]
+            anims = []
+            if nb == 4:
+                coords = [(0.6, 1.26), (6.83, 1.26), (0.6, 3.92), (6.83, 3.92)]
+                for b_i, blk in enumerate(bloques):
+                    x, y = coords[b_i]
+                    acc = _hex_to_rgb(blk.get("color_hex"), p_accents[b_i])
+                    c = bt.add_card(s, x, y, 5.90, 2.50, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(5.90), Inches(0.08))
+                    bar.fill.solid()
+                    bar.fill.fore_color.rgb = acc
+                    bar.line.fill.background()
+                    pt = bt.add_textbox(s, x + 0.24, y + 0.24, 5.42, 0.38, blk.get("pilar") or blk.get("titulo", ""), 16, True, bt.COLORS["dark"])
+                    vinetas = blk.get("vinetas") or ([blk["detalle"]] if blk.get("detalle") else [])
+                    pp = bt.add_paragraphs(s, x + 0.24, y + 0.78, 5.42, 1.56, vinetas[:3], font_size=12.5, bold=False, color=bt.COLORS["gray_text"], space_after_pt=6)
+                    anims.append({"shapes": [c, bar, pt, pp], "effect": "fade", "trigger": "click"})
+            else:
+                gap = 0.24
+                cw = (12.133 - gap * max(0, nb - 1)) / max(1, nb)
+                for b_i, blk in enumerate(bloques):
+                    cx = 0.6 + b_i * (cw + gap)
+                    acc = _hex_to_rgb(blk.get("color_hex"), p_accents[b_i % len(p_accents)])
+                    c = bt.add_card(s, cx, 1.32, cw, 5.10, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(1.32), Inches(cw), Inches(0.09))
+                    bar.fill.solid()
+                    bar.fill.fore_color.rgb = acc
+                    bar.line.fill.background()
+                    pt = bt.add_textbox(s, cx + 0.20, 1.60, cw - 0.40, 0.56, blk.get("pilar") or blk.get("titulo", ""), 16, True, bt.COLORS["dark"])
+                    vinetas = blk.get("vinetas") or ([blk["detalle"]] if blk.get("detalle") else [])
+                    pp = bt.add_paragraphs(s, cx + 0.20, 2.34, cw - 0.40, 3.80, vinetas[:4], font_size=13, bold=False, color=bt.COLORS["gray_text"], space_after_pt=10)
+                    anims.append({"shapes": [c, bar, pt, pp], "effect": "fade", "trigger": "click"})
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, bool(glossary_cols), glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", anims)
+
+        elif tipo == "ruta_pasos":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            fases = item.get("fases", [])[:4]
+            nf = max(1, len(fases))
+            fgap = 0.28
+            fw = (12.133 - fgap * (nf - 1)) / nf
+            f_accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["yellow"], bt.COLORS["dark"]]
+            r_anims = []
+            for f_i, f in enumerate(fases):
+                fx = 0.6 + f_i * (fw + fgap)
+                acc = _hex_to_rgb(f.get("color_hex"), f_accents[f_i % len(f_accents)])
+                fc = bt.add_card(s, fx, 1.38, fw, 5.04, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
+                hdr = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(fx), Inches(1.38), Inches(fw), Inches(0.46))
+                hdr.fill.solid()
+                hdr.fill.fore_color.rgb = acc
+                hdr.line.fill.background()
+                t_h = bt.add_textbox(
+                    s, fx + 0.12, 1.46, fw - 0.24, 0.30, f"ETAPA {f_i + 1} | {f['horizonte']}", 10, True,
+                    bt.COLORS["dark"] if acc == bt.COLORS["yellow"] else bt.COLORS["white"], bt.FONT_MONO,
+                )
+                t_f = bt.add_textbox(s, fx + 0.16, 2.02, fw - 0.32, 0.56, f["fase"], 17, True, bt.COLORS["dark"])
+                t_e = bt.add_textbox(s, fx + 0.16, 2.70, fw - 0.32, 3.40, f["entregable"], 13, False, bt.COLORS["gray_text"])
+                if f_i > 0:
+                    arr = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(fx - fgap + 0.04), Inches(3.68), Inches(0.20), Inches(0.20))
+                    arr.fill.solid()
+                    arr.fill.fore_color.rgb = bt.COLORS["blue"]
+                    arr.line.fill.background()
+                    r_anims.append({"shapes": [arr], "effect": "wipe_right", "trigger": "click"})
+                    r_anims.append({"shapes": [fc, hdr, t_h, t_f, t_e], "effect": "fade", "trigger": "click"})
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, False, glossary_buttons_pending)
+            _apply_motion(s, trans_cfg, "morph", r_anims)
+
+        elif tipo == "cierre":
+            s = bt.new_content_slide(prs)
+            bt.set_slide_bg(s, bt.COLORS["white"])
+            bt.add_header(s, item["titular"], active_nav=safe_ch, chapters=chapters)
+            c_card = bt.add_card(s, 0.6, 1.24, 12.13, 1.10, fill_color=bt.COLORS["zone_pod"], border_color=bt.COLORS["green"], border_pt=1.5)
+            bt.add_textbox(s, 0.86, 1.33, 4.8, 0.24, item.get("etiqueta_conclusion", "SÍNTESIS Y RESPUESTA FINAL"), 9.5, True, bt.COLORS["green"], bt.FONT_MONO)
+            bt.add_textbox(s, 0.86, 1.60, 11.60, 0.62, item.get("conclusion", ""), 13.5, True, bt.COLORS["dark"])
+
+            acciones = item.get("acciones", [])[:4]
+            a_headers = item.get("acciones_encabezados") or ["Acción recomendada", "Enfoque / Área", "Horizonte"]
+            tbl_shape = s.shapes.add_table(1 + len(acciones), 3, Inches(0.6), Inches(2.50), Inches(12.13), Inches(2.90))
+            tbl = tbl_shape.table
+            tbl.columns[0].width = Inches(6.93)
+            tbl.columns[1].width = Inches(3.00)
+            tbl.columns[2].width = Inches(2.20)
+            for c_i, htxt in enumerate(a_headers[:3]):
+                cell = tbl.cell(0, c_i)
+                cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                p = cell.text_frame.paragraphs[0]
+                p.text = htxt
+                p.font.name = bt.FONT_MAIN
+                p.font.size = Pt(12)
+                p.font.bold = True
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = bt.COLORS["dark"]
+                p.font.color.rgb = bt.COLORS["white"]
+
+            for r_i, row_vals in enumerate(acciones, 1):
+                for c_i in range(3):
+                    val = row_vals[c_i] if c_i < len(row_vals) else ""
+                    cell = tbl.cell(r_i, c_i)
+                    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                    p = cell.text_frame.paragraphs[0]
+                    p.text = val
+                    p.font.name = bt.FONT_MAIN
+                    p.font.size = Pt(12.5)
+                    p.font.bold = (c_i == 0)
+                    cell.fill.solid()
+                    cell.fill.fore_color.rgb = bt.COLORS["surface"] if r_i % 2 == 0 else bt.COLORS["white"]
+                    p.font.color.rgb = bt.COLORS["dark"]
+
+            has_annex_btns = bool(qa_items or glossary_cols)
+            cred_w = 8.30 if has_annex_btns else 12.13
+            bt.add_card(s, 0.6, 5.60, cred_w, 0.88, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["border"])
+            credits_prefix = f"Co-branding: {org} primero | " if org else ""
+            bt.add_textbox(
+                s, 0.84, 5.68, cred_w - 0.48, 0.72,
+                f"{credits_prefix}Créditos: Iconos Google Cloud 2026 (cloud.google.com/icons), Material Symbols (Apache 2.0) y Roboto.",
+                11, False, bt.COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE,
+            )
+            if qa_items:
+                b_qa = bt.add_pill_button(
+                    s, left=9.12 if glossary_cols else 10.68, top=5.74, width=2.05, height=0.58,
+                    label="Respaldo ->", fill_color=bt.COLORS["blue"], text_color=bt.COLORS["white"], font_size=12,
+                )
+                closing_buttons_pending.append((b_qa, s))
+            if glossary_cols:
+                b_gl = bt.add_pill_button(
+                    s, left=11.30, top=5.74, width=1.43, height=0.58,
+                    label="Glosario", fill_color=bt.COLORS["surface"], text_color=bt.COLORS["blue"],
+                    border_color=bt.COLORS["blue"], font_size=11, font_name=bt.FONT_MONO,
+                )
+                glossary_buttons_pending.append(b_gl)
+            _add_slide_footer_and_glossary(s, item, page_label, org, chapters, False, glossary_buttons_pending, has_micro=False)
+            _apply_motion(s, trans_cfg, "morph", [{"shapes": [c_card], "effect": "pulse", "trigger": "after"}, {"shapes": [tbl_shape], "effect": "fade", "trigger": "click"}])
+
+        bt.set_notes(s, item["notas"])
+        slides_by_idx.append(s)
+        _track_section(len(prs.slides) - 1, item)
+
+    closing_slide = slides_by_idx[-1] if slides_by_idx else None
+    sec_qa, first_idx_slide, glossary_slide = _render_qa_and_glossary(
+        prs, qa_items, glossary_cols, closing_slide, trans_cfg, org, body_total + 1, total_pages
+    )
+
+    if first_idx_slide is not None:
+        for b_qa, _ in closing_buttons_pending:
+            b_qa.click_action.target_slide = first_idx_slide
+    if glossary_slide is not None:
+        for b_gl in glossary_buttons_pending:
+            if b_gl is not None:
+                b_gl.click_action.target_slide = glossary_slide
+
+    native_sections = [(sec_name, idxs) for sec_name, idxs in body_sections.items() if idxs]
+    if sec_qa:
+        native_sections.append(("Anexo Q&A y Glosario", sec_qa))
+    pm.add_native_sections(prs, native_sections)
+    return prs
 
 
 def render_presentation(spec: dict[str, Any]) -> Presentation:
@@ -98,6 +944,9 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     gcp_catalog = json.loads(GCP_CATALOG_PATH.read_text(encoding="utf-8"))
     ms_catalog = json.loads(MS_CATALOG_PATH.read_text(encoding="utf-8"))
     validate_spec(spec, gcp_catalog, ms_catalog)
+
+    if "laminas" in spec:
+        return render_modular_presentation(spec, tokens, gcp_catalog, ms_catalog)
 
     slides_data = spec["diapositivas"]
     org = (spec.get("organizacion_autora") or "").strip()
@@ -108,7 +957,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     has_ch1_div = bool(ch1_cfg and ch1_cfg.get("incluir_portadilla", True))
     has_ch2_div = bool(ch2_cfg and ch2_cfg.get("incluir_portadilla", True))
 
-    qa_items = slides_data.get("anexo_qa", [])
+    qa_items = slides_data.get("anexo_qa") or spec.get("anexo_qa") or []
     has_mental = bool(slides_data.get("mapa_mental"))
     has_honesty = bool(slides_data.get("alcance_y_objeciones"))
     body_total = (
@@ -118,20 +967,18 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         + (1 if has_ch2_div else 0)
         + (1 if has_honesty else 0)
     )
-    total_pages = body_total + ((1 + len(qa_items)) if qa_items else 0)
+    qa_pages = (len(qa_items) + ((len(qa_items) + 5) // 6)) if qa_items else 0
+    total_pages = body_total + qa_pages
 
     prs = Presentation()
     prs.slide_width = Inches(bt.SLIDE_W)
     prs.slide_height = Inches(bt.SLIDE_H)
     bt.apply_theme(prs, tokens)
 
-    # Guardamos indices (0-based) para secciones nativas
     sec_intro: list[int] = []
     sec_ch1: list[int] = []
     sec_ch2: list[int] = []
     sec_close: list[int] = []
-    sec_qa: list[int] = []
-
     page_num = 1
 
     # 1. Portada
@@ -182,8 +1029,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     )
     cover_meta = f"{org} | {spec['fecha_estimacion']}" if org else f"Google Cloud | {spec['fecha_estimacion']}"
     bt.add_textbox(
-        s1, 0.95, 5.55, 11.4, 0.65,
-        cover_meta,
+        s1, 0.95, 5.55, 11.4, 0.65, cover_meta,
         13, False, bt.COLORS["border"] if dark_cover else bt.COLORS["gray_text"], anchor=MSO_ANCHOR.MIDDLE,
     )
     bt.add_footer(s1, f"{page_num:02d} / {body_total}", dark_mode=dark_cover, author_org=org or None)
@@ -266,23 +1112,15 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         sec_intro.append(len(prs.slides) - 1)
         page_num += 1
 
-    # Portadilla Capítulo 01 opcional
+    # Portadilla Capitulo 01 opcional
     ch1_subs = ch1_cfg["subsecciones"] if ch1_cfg else bt.SUBSECTIONS_CH1
     if has_ch1_div:
-        subs_pairs = [(s, "Subsección del capítulo") for s in ch1_subs[:3]]
+        subs_pairs = [(s_t, "Subsección del capítulo") for s_t in ch1_subs[:3]]
         bt.build_chapter_divider(
-            prs,
-            chapter_idx=1,
-            chapter_num=ch1_cfg["numero"],
-            chapter_title=ch1_cfg["titulo"],
-            chapter_subtitle=ch1_cfg["subtitulo"],
-            subsections=subs_pairs,
-            page_num=page_num,
+            prs, chapter_idx=1, chapter_num=ch1_cfg["numero"], chapter_title=ch1_cfg["titulo"],
+            chapter_subtitle=ch1_cfg["subtitulo"], subsections=subs_pairs, page_num=page_num,
+            body_total=body_total, author_org=org or None,
         )
-        # Ajustar etiqueta de página al total dinámico del JSON
-        for sh in prs.slides[-1].shapes:
-            if sh.name == "Footer page" and sh.has_text_frame:
-                sh.text_frame.paragraphs[0].runs[0].text = f"{page_num:02d} / {body_total}"
         sec_ch1.append(len(prs.slides) - 1)
         page_num += 1
 
@@ -442,22 +1280,15 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     sec_ch1.append(len(prs.slides) - 1)
     page_num += 1
 
-    # Portadilla Capítulo 02 opcional
+    # Portadilla Capitulo 02 opcional
     ch2_subs = ch2_cfg["subsecciones"] if ch2_cfg else bt.SUBSECTIONS_CH2
     if has_ch2_div:
-        subs_pairs = [(s, "Subsección del capítulo") for s in ch2_subs[:3]]
+        subs_pairs = [(s_t, "Subsección del capítulo") for s_t in ch2_subs[:3]]
         bt.build_chapter_divider(
-            prs,
-            chapter_idx=2,
-            chapter_num=ch2_cfg["numero"],
-            chapter_title=ch2_cfg["titulo"],
-            chapter_subtitle=ch2_cfg["subtitulo"],
-            subsections=subs_pairs,
-            page_num=page_num,
+            prs, chapter_idx=2, chapter_num=ch2_cfg["numero"], chapter_title=ch2_cfg["titulo"],
+            chapter_subtitle=ch2_cfg["subtitulo"], subsections=subs_pairs, page_num=page_num,
+            body_total=body_total, author_org=org or None,
         )
-        for sh in prs.slides[-1].shapes:
-            if sh.name == "Footer page" and sh.has_text_frame:
-                sh.text_frame.paragraphs[0].runs[0].text = f"{page_num:02d} / {body_total}"
         sec_ch2.append(len(prs.slides) - 1)
         page_num += 1
 
@@ -582,7 +1413,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     sec_ch2.append(len(prs.slides) - 1)
     page_num += 1
 
-    # 9. Honestidad estratégica opcional
+    # 9. Honestidad estrategica opcional
     if has_honesty:
         alc = slides_data["alcance_y_objeciones"]
         sh = bt.new_content_slide(prs)
@@ -615,7 +1446,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
         sec_ch2.append(len(prs.slides) - 1)
         page_num += 1
 
-    # 10. Cierre circular y Próximos pasos
+    # 10. Cierre circular y Proximos pasos
     prox = slides_data["proximos_pasos"]
     sp = bt.new_content_slide(prs)
     bt.set_slide_bg(sp, bt.COLORS["white"])
@@ -664,105 +1495,9 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
     sec_close.append(len(prs.slides) - 1)
     page_num += 1
 
-    # 11+. Anexo Q&A interactivo opcional
-    if qa_items:
-        idx_slide = bt.new_content_slide(prs)
-        bt.set_slide_bg(idx_slide, bt.COLORS["white"])
-        bt.add_header(idx_slide, "Índice de respaldos Q&A para responder preguntas técnicas en profundidad", nav_label="ANEXO Q&A | ÍNDICE INTERACTIVO")
-        idx_page_num = page_num
-        sec_qa.append(len(prs.slides) - 1)
-        page_num += 1
-
-        n_q = min(len(qa_items), 3)
-        q_gap = 0.24
-        q_w = (12.13 - q_gap * (n_q - 1)) / n_q
-        q_accents = [bt.COLORS["blue"], bt.COLORS["green"], bt.COLORS["red"]]
-
-        for q_idx, item in enumerate(qa_items[:3]):
-            qx = 0.6 + q_idx * (q_w + q_gap)
-            acc = q_accents[q_idx % len(q_accents)]
-            bt.add_card(idx_slide, qx, 1.45, q_w, 4.85, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
-            strip = idx_slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(qx), Inches(1.45), Inches(q_w), Inches(0.10))
-            strip.fill.solid()
-            strip.fill.fore_color.rgb = acc
-            strip.line.fill.background()
-            bt.add_textbox(idx_slide, qx + 0.22, 1.72, q_w - 0.44, 0.45, f"R{q_idx + 1}. {item['categoria']}", 16, True, acc)
-            bt.add_textbox(idx_slide, qx + 0.22, 2.30, q_w - 0.44, 2.20, item["pregunta"], 13, False, bt.COLORS["gray_text"])
-
-            btn = bt.add_card(idx_slide, qx + 0.22, 5.45, q_w - 0.44, 0.56, fill_color=acc, border_color=acc)
-            bp = btn.text_frame.paragraphs[0]
-            bp.text = f"Abrir Respaldo R{q_idx + 1} ->"
-            bp.font.name = bt.FONT_MAIN
-            bp.font.size = Pt(12)
-            bp.font.bold = True
-            bp.font.color.rgb = bt.COLORS["white"]
-            bp.alignment = PP_ALIGN.CENTER
-
-            qs = bt.new_content_slide(prs)
-            bt.set_slide_bg(qs, bt.COLORS["white"])
-            bt.add_header(qs, f"R{q_idx + 1}: {item['pregunta']}", nav_label=f"RESPALDO Q&A | {item['categoria'].upper()}")
-            back_btn = bt.add_card(qs, 9.75, 0.13, 2.98, 0.28, fill_color=bt.COLORS["surface"], border_color=bt.COLORS["blue"])
-            bbp = back_btn.text_frame.paragraphs[0]
-            bbp.text = "<- Volver al índice Q&A"
-            bbp.font.name = bt.FONT_MONO
-            bbp.font.size = Pt(9)
-            bbp.font.bold = True
-            bbp.font.color.rgb = bt.COLORS["blue"]
-            bbp.alignment = PP_ALIGN.CENTER
-            back_btn.click_action.target_slide = idx_slide
-
-            bt.add_card(qs, 0.6, 1.24, 12.13, 1.15, fill_color=bt.COLORS["zone_pod"], border_color=bt.COLORS["green"])
-            bt.add_textbox(qs, 0.85, 1.38, 8.2, 0.85, f"Criterio de decisión: {item['criterio_decision']}", 13, True, bt.COLORS["dark"], anchor=MSO_ANCHOR.MIDDLE)
-            vb = bt.add_card(qs, 9.45, 1.48, 3.00, 0.60, fill_color=bt.COLORS["green"], border_color=bt.COLORS["green"])
-            vp = vb.text_frame.paragraphs[0]
-            vp.text = f"VEREDICTO: {item['veredicto']}"
-            vp.font.name = bt.FONT_MONO
-            vp.font.size = Pt(11)
-            vp.font.bold = True
-            vp.font.color.rgb = bt.COLORS["white"]
-            vp.alignment = PP_ALIGN.CENTER
-
-            alts = item.get("alternativas") or [
-                {"estado": item["estado"], "titulo": item["veredicto"], "detalle": item["criterio_decision"]}
-            ]
-            na = min(len(alts), 3)
-            agap = 0.24
-            aw = (12.13 - agap * (na - 1)) / na
-            qs_anims = []
-            for a_idx, alt in enumerate(alts[:3]):
-                ax = 0.6 + a_idx * (aw + agap)
-                st_label = alt["estado"]
-                if st_label == "Actual":
-                    a_col, a_fill = bt.COLORS["green"], bt.COLORS["zone_pod"]
-                elif st_label == "Descartado":
-                    a_col, a_fill = bt.COLORS["red"], bt.COLORS["zone_fw"]
-                else:
-                    a_col, a_fill = bt.COLORS["blue"], bt.COLORS["zone_group"]
-                ac = bt.add_card(qs, ax, 2.72, aw, 3.60, fill_color=bt.COLORS["white"], border_color=bt.COLORS["border"])
-                st_b = bt.add_card(qs, ax + 0.20, 2.94, 2.15, 0.32, fill_color=a_fill, border_color=a_col)
-                stp = st_b.text_frame.paragraphs[0]
-                stp.text = st_label.upper()
-                stp.font.name = bt.FONT_MONO
-                stp.font.size = Pt(9)
-                stp.font.bold = True
-                stp.font.color.rgb = a_col
-                stp.alignment = PP_ALIGN.CENTER
-                at = bt.add_textbox(qs, ax + 0.20, 3.44, aw - 0.40, 0.56, alt["titulo"], 15, True, bt.COLORS["dark"])
-                ad = bt.add_textbox(qs, ax + 0.20, 4.10, aw - 0.40, 1.95, alt["detalle"], 13, False, bt.COLORS["gray_text"])
-                qs_anims.append({"shapes": [ac, st_b, at, ad], "effect": "fade", "trigger": "click"})
-
-            bt.add_micro_bar(qs, "Usa el botón \"<- Volver al índice Q&A\" en la esquina superior derecha para regresar.")
-            bt.add_footer(qs, f"R{q_idx + 1}", author_org=org or None)
-            bt.set_notes(qs, f"Respaldo Q&A {item['categoria']}.")
-            _apply_motion(qs, trans_cfg, "fade", qs_anims)
-            btn.click_action.target_slide = qs
-            sec_qa.append(len(prs.slides) - 1)
-            page_num += 1
-
-        bt.add_micro_bar(idx_slide, "Navegación directa desde cada categoría hacia su respaldo Q&A.")
-        bt.add_footer(idx_slide, f"{idx_page_num:02d} / {total_pages}", author_org=org or None)
-        bt.set_notes(idx_slide, "Índice Q&A generado desde JSON.")
-        _apply_motion(idx_slide, trans_cfg, "fade")
+    sec_qa, _, _ = _render_qa_and_glossary(
+        prs, qa_items, spec.get("glosario"), None, trans_cfg, org, page_num, total_pages
+    )
 
     native_sections = [
         ("00. Inicio e Impacto", sec_intro),
@@ -779,7 +1514,7 @@ def render_presentation(spec: dict[str, Any]) -> Presentation:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Renderiza una presentación .pptx GCP 2026 desde un JSON conforme a ai/esquema-presentacion.json."
+        description="Renderiza una presentación .pptx GCP 2026 desde JSON (modo clásico o modular sin límite de láminas)."
     )
     parser.add_argument("--input", type=Path, required=True, help="Archivo JSON de entrada.")
     parser.add_argument("--output", type=Path, help="Ruta de salida .pptx.")

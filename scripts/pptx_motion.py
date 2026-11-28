@@ -320,7 +320,7 @@ def add_chapter_nav_bar(
         r = p.add_run()
         r.text = label.upper()
         r.font.name = font_mono
-        r.font.size = Pt(9)
+        r.font.size = Pt(8 if n >= 5 else 9)
         r.font.bold = is_active
         r.font.color.rgb = colors["blue"] if is_active else colors["tech_gray"]
         set_shape_name(lbl_box, f"!!Nav {idx}")
@@ -379,8 +379,16 @@ def add_subsection_footer(
 
     cur_x = 3.25
     active_geom = None
-    for idx, sub_name in enumerate(subsections):
-        w = max(1.30, min(2.35, 0.42 + len(sub_name) * 0.088))
+    pill_gap = 0.14
+    widths = [max(1.25, min(2.35, 0.40 + len(s) * 0.085)) for s in subsections]
+    total_needed = sum(widths) + pill_gap * max(0, len(widths) - 1)
+    max_span = 7.45
+    if total_needed > max_span and total_needed > 0:
+        scale = max_span / total_needed
+        widths = [w * scale for w in widths]
+        pill_gap *= scale
+
+    for idx, (sub_name, w) in enumerate(zip(subsections, widths)):
         is_active = idx == active_idx
         if is_active:
             active_geom = (cur_x, w)
@@ -403,7 +411,7 @@ def add_subsection_footer(
         bp.font.bold = is_active
         bp.font.color.rgb = colors["link"] if is_active else colors["tech_gray"]
         set_shape_name(box, f"!!Sub {idx}")
-        cur_x += w + 0.14
+        cur_x += w + pill_gap
 
     if active_geom is not None:
         ax, aw = active_geom

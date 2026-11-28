@@ -1,15 +1,48 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PresentacionGoogleCloud2026",
-  "description": "Esquema estructurado alineado con la metodología Assertion-Evidence, Números Ancla (máx. 3), Cierre Circular, Notas Diccionario y Anexos Q&A.",
+  "description": "Esquema dual sin límite de láminas: modo clásico ejecutivo ('diapositivas') y modo modular extensible ('laminas') para aprendizaje/estudio GCP, propuestas, arquitectura, capacitación o cualquier tema abierto (de 6 a 50+ diapositivas).",
   "type": "object",
-  "required": ["titulo_presentacion", "organizacion_autora", "tesis_central", "fecha_estimacion", "diapositivas", "creditos_incluidos"],
+  "required": ["titulo_presentacion", "creditos_incluidos"],
+  "anyOf": [
+    {"required": ["diapositivas"]},
+    {"required": ["laminas"]}
+  ],
   "properties": {
-    "titulo_presentacion": {"type": "string", "description": "Título principal orientado a resultado (máximo 8 palabras)."},
-    "organizacion_autora": {"type": "string", "description": "Nombre de tu organización (aparece primero en co-branding)."},
-    "tesis_central": {"type": "string", "description": "Pregunta o tesis central enunciada en el primer tercio y respondida directamente en el cierre."},
-    "fecha_estimacion": {"type": "string", "description": "Fecha de estimación para FinOps (ej. Noviembre 2026)."},
-    "creditos_incluidos": {"type": "boolean", "const": true},
+    "titulo_presentacion": {
+      "type": "string",
+      "description": "Título principal de la presentación."
+    },
+    "modo_uso": {
+      "type": "string",
+      "enum": ["aprendizaje_gcp", "propuesta_ejecutiva", "arquitectura_tecnica", "workshop_capacitacion", "general"],
+      "default": "propuesta_ejecutiva",
+      "description": "Enfoque de la presentación; la extensión en láminas se adapta libremente sin tope de 20."
+    },
+    "organizacion_autora": {
+      "type": "string",
+      "default": "",
+      "description": "Opcional. Déjalo vacío ('') para versión limpia y neutra; complétalo solo si el usuario confirmó organización."
+    },
+    "tesis_central": {
+      "type": "string",
+      "description": "Pregunta guía o tesis central respondida al cierre."
+    },
+    "fecha_estimacion": {
+      "type": "string",
+      "description": "Fecha real o mes/año de referencia."
+    },
+    "creditos_incluidos": {
+      "type": "boolean",
+      "const": true
+    },
+    "capitulos_nav": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {"type": "string"},
+      "description": "Etiquetas cortas de capítulos mostradas en la barra superior Morph."
+    },
     "transiciones": {
       "type": "object",
       "description": "Configuración opcional de transiciones Morph/Fade y animaciones progresivas OOXML.",
@@ -20,7 +53,7 @@
     },
     "estructura_capitulos": {
       "type": "array",
-      "description": "Capítulos opcionales con portadillas separadoras y subsecciones en el pie.",
+      "description": "Capítulos para el modo clásico ('diapositivas').",
       "items": {
         "type": "object",
         "required": ["numero", "titulo", "subtitulo", "subsecciones"],
@@ -33,8 +66,161 @@
         }
       }
     },
+    "laminas": {
+      "type": "array",
+      "minItems": 3,
+      "description": "Modo modular SIN LÍMITE máximo de láminas: puedes definir 6, 15, 24, 40 o más diapositivas combinando arquetipos reutilizables.",
+      "items": {
+        "type": "object",
+        "required": ["tipo", "notas"],
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "portada",
+              "resumen_impacto",
+              "mapa_mental",
+              "portadilla_capitulo",
+              "concepto_tarjetas",
+              "arquitectura",
+              "comparativa",
+              "pilares",
+              "ruta_pasos",
+              "cierre"
+            ]
+          },
+          "capitulo_idx": {"type": "integer"},
+          "capitulo_etiqueta": {"type": "string"},
+          "subsecciones": {"type": "array", "items": {"type": "string"}},
+          "subseccion_idx": {"type": "integer"},
+          "etiqueta": {"type": "string"},
+          "numero": {"type": "string"},
+          "titulo": {"type": "string"},
+          "subtitulo": {"type": "string"},
+          "titular": {"type": "string"},
+          "fondo": {"type": "string", "enum": ["#FFFFFF", "#1F1F1F"]},
+          "pie_portada": {"type": "string"},
+          "pilares_portada": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["tag", "desc"],
+              "properties": {
+                "tag": {"type": "string"},
+                "desc": {"type": "string"},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "tesis_central": {"type": "string"},
+          "etiqueta_tesis": {"type": "string"},
+          "bloques_izquierda": {
+            "type": "object",
+            "properties": {
+              "titulo_1": {"type": "string"},
+              "texto_1": {"type": "string"},
+              "titulo_2": {"type": "string"},
+              "texto_2": {"type": "string"}
+            }
+          },
+          "metricas": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["valor", "etiqueta", "comparativa"],
+              "properties": {
+                "valor": {"type": "string"},
+                "etiqueta": {"type": "string"},
+                "comparativa": {"type": "string"},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "bloques": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "numero": {"type": "integer"},
+                "titulo": {"type": "string"},
+                "pilar": {"type": "string"},
+                "etiqueta": {"type": "string"},
+                "detalle": {"type": "string"},
+                "vinetas": {"type": "array", "items": {"type": "string"}},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "idea_clave": {
+            "type": "object",
+            "properties": {
+              "etiqueta": {"type": "string"},
+              "texto": {"type": "string"}
+            }
+          },
+          "tarjetas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "detalle"],
+              "properties": {
+                "etiqueta": {"type": "string"},
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "titulo_canvas": {"type": "string"},
+          "servicios_2026": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["servicio", "icon_type", "icon_id", "zona"],
+              "properties": {
+                "servicio": {"type": "string"},
+                "funcion_cotidiana": {"type": "string"},
+                "icon_type": {"type": "string", "enum": ["core", "category", "material_symbol"]},
+                "icon_id": {"type": "string"},
+                "zona": {"type": "string"}
+              }
+            }
+          },
+          "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+          "encabezados": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string"}},
+          "filas": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+          "col_destacada": {"type": "integer"},
+          "fases": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["fase", "horizonte", "entregable"],
+              "properties": {
+                "fase": {"type": "string"},
+                "horizonte": {"type": "string"},
+                "entregable": {"type": "string"},
+                "color_hex": {"type": "string"}
+              }
+            }
+          },
+          "etiqueta_conclusion": {"type": "string"},
+          "conclusion": {"type": "string"},
+          "acciones_encabezados": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
+          "acciones": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+          "micro_barra": {"type": "string"},
+          "notas": {"type": "string"}
+        }
+      }
+    },
     "diapositivas": {
       "type": "object",
+      "description": "Modo clásico ejecutivo preestructurado (compatible con v2.1).",
       "required": ["portada", "resumen_ejecutivo", "arquitectura", "comparativa", "seguridad", "finops", "hoja_de_ruta", "proximos_pasos"],
       "properties": {
         "portada": {
@@ -50,7 +236,7 @@
           "type": "object",
           "required": ["titular_hallazgo", "tesis_central", "objetivo", "impacto", "metricas", "notas_diccionario"],
           "properties": {
-            "titular_hallazgo": {"type": "string", "description": "Titular Assertion-Evidence que declara el beneficio principal."},
+            "titular_hallazgo": {"type": "string"},
             "tesis_central": {"type": "string"},
             "objetivo": {"type": "string"},
             "impacto": {"type": "string"},
@@ -64,7 +250,7 @@
                 "properties": {
                   "valor": {"type": "string"},
                   "etiqueta": {"type": "string"},
-                  "referencia_comparativa": {"type": "string", "description": "Antes vs. Después o Meta vs. Real."},
+                  "referencia_comparativa": {"type": "string"},
                   "veredicto": {"type": "string"},
                   "color_hex": {"type": "string", "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]}
                 }
@@ -106,7 +292,7 @@
               }
             },
             "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
-            "micro_justificacion": {"type": "string", "description": "Franja de una línea: ¿Por qué elegimos esta opción?"},
+            "micro_justificacion": {"type": "string"},
             "glosario_siglas": {"type": "array", "items": {"type": "string"}},
             "notas_diccionario": {"type": "string"}
           }
@@ -166,7 +352,7 @@
             "costo_gcp": {"type": "array", "items": {"type": "number"}},
             "micro_justificacion": {"type": "string"},
             "fecha": {"type": "string"},
-            "notas_diccionario": {"type": "string", "description": "Supuestos finos, SKUs, regiones y enlaces de Pricing Calculator."}
+            "notas_diccionario": {"type": "string"}
           }
         },
         "hoja_de_ruta": {
@@ -217,7 +403,7 @@
           "required": ["titular_hallazgo", "cierre_circular", "acciones"],
           "properties": {
             "titular_hallazgo": {"type": "string"},
-            "cierre_circular": {"type": "string", "description": "Respuesta directa a la tesis central respaldada por la evidencia."},
+            "cierre_circular": {"type": "string"},
             "acciones": {
               "type": "array",
               "minItems": 3,
@@ -245,6 +431,59 @@
               "veredicto": {"type": "string"},
               "estado": {"type": "string", "enum": ["Actual", "Descartado", "Mejora futura"]},
               "criterio_decision": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "anexo_qa": {
+      "type": "array",
+      "description": "Respaldos Q&A o tarjetas de autoevaluación/estudio en modo modular (sin límite de cantidad).",
+      "items": {
+        "type": "object",
+        "required": ["categoria", "pregunta", "veredicto", "estado", "criterio_decision"],
+        "properties": {
+          "categoria": {"type": "string"},
+          "pregunta": {"type": "string"},
+          "veredicto": {"type": "string"},
+          "estado": {"type": "string", "enum": ["Actual", "Descartado", "Mejora futura", "Elegido"]},
+          "criterio_decision": {"type": "string"},
+          "notas": {"type": "string"},
+          "alternativas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["estado", "titulo", "detalle"],
+              "properties": {
+                "estado": {"type": "string"},
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "glosario": {
+      "type": "array",
+      "description": "Columnas opcionales del Glosario interactivo con retorno automático.",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["categoria", "terminos"],
+        "properties": {
+          "categoria": {"type": "string"},
+          "color_hex": {"type": "string"},
+          "terminos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["termino", "definicion"],
+              "properties": {
+                "termino": {"type": "string"},
+                "definicion": {"type": "string"}
+              }
             }
           }
         }

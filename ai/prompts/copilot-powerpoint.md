@@ -1,6 +1,6 @@
 # Flujo y prompts listos para Microsoft Copilot en PowerPoint
 
-Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **5 Skills nativas** (`07_Skills/`) dentro de **Copilot en PowerPoint** para generar, refinar y auditar presentaciones de nivel ejecutivo.
+Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **6 Skills nativas** (`07_Skills/`) dentro de **Copilot en PowerPoint** para generar, refinar y auditar presentaciones de cualquier extensión (sin límite estricto de 20 láminas), tanto para propuestas ejecutivas como para **aprender Google Cloud**, certificaciones o temas abiertos.
 
 ---
 
@@ -11,7 +11,8 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 3. En **PowerPoint**, abre el panel de **Copilot**:
    - Pulsa **`+` -> Select brand** y elige tu Brand Kit **GCP**.
    - Pulsa **`+` -> Choose skills** y selecciona la Skill según tu objetivo:
-     - `gcp-executive-decks`: construir una presentación completa de 10 láminas + Anexo Q&A `R1..R6` y Glosario (preguntando primero si lleva organización).
+     - `gcp-executive-decks`: construir una presentación completa de extensión adaptable (6 a 40+ láminas, preguntando primero si lleva organización y su enfoque).
+     - `gcp-learning-study-decks`: crear guías de estudio, apuntes visuales, preparación de certificaciones (*CDL/ACE/PCA*) y laboratorios GCP sin tope de 20 láminas.
      - `gcp-architecture-review`: diagramas, redes VPC, seguridad en 4 pilares y comparativas `1 vs. 1` o `1 vs. 2`.
      - `gcp-finops-business-case`: análisis de costos, TCO, ROI, CUDs y BigQuery FinOps.
      - `gcp-slide-auditor-qa`: purga de meta-texto, auditoría 5 segundos y reescritura de decks existentes.
@@ -19,9 +20,9 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 
 ---
 
-## Prompt 1: Crear presentación ejecutiva completa (Skill: `gcp-executive-decks`)
+## Prompt 1: Crear presentación completa adaptable (Skill: `gcp-executive-decks`)
 
-> Crea una presentación de **10 diapositivas** usando nuestro **Brand Kit de Google Cloud 2026** y la Skill **`gcp-executive-decks`** para presentar a **[Cargo de la audiencia, ej. Comité Directivo y CTO de Cliente]** una propuesta sobre **[caso de uso: ej. plataforma de analítica en tiempo real con Pub/Sub, Dataflow y BigQuery]**.
+> Crea una presentación de **[N diapositivas, ej. 12, 18, 28 o el largo necesario sin tope de 20]** usando nuestro **Brand Kit de Google Cloud 2026** y la Skill **`gcp-executive-decks`** para presentar a **[Audiencia]** sobre **[Tema, proyecto o caso de uso]**. Pregunta primero si lleva organización o versión neutra.
 >
 > Reglas obligatorias para cada diapositiva:
 > 1. **Titulares Assertion-Evidence:** cada título debe expresar una conclusión concreta en voz activa (nunca títulos genéricos como "Agenda", "Arquitectura", "Costos" o "Conclusiones").
@@ -76,3 +77,16 @@ Esta guía explica cómo combinar el **Brand Kit de Google Cloud 2026** y las **
 
 > Agrega al final de la presentación **1 diapositiva de índice Q&A ("Preguntas frecuentes para el comité")** y **2 láminas de respaldo ocultas/anexo** cubriendo las 4 objeciones principales: **1) Costos imprevistos / egress**, **2) Seguridad, residencia de datos y KMS**, **3) Dependencia de proveedor (*lock-in*)** y **4) Capacitación del equipo operativo**.
 > Mantén en pantalla respuestas de 2 líneas basadas en evidencia y mueve las especificaciones detalladas a las Notas del orador.
+
+---
+
+## Prompt 7: Guía de aprendizaje o certificación GCP sin límite de 20 láminas (Skill: `gcp-learning-study-decks`)
+
+> Diseña una guía visual de estudio de **[N diapositivas, ej. 24, 30 o las que necesite el temario]** aplicando la Skill **`gcp-learning-study-decks`** junto al **Brand Kit GCP 2026** sobre **[tema: ej. Fundamentos de GCP y preparación Associate Cloud Engineer]**, en versión neutra sin organización salvo confirmación previa.
+>
+> Incluye en el recorrido:
+> 1. **Jerarquía y modelos cloud:** `Organización -> Carpeta -> Proyecto`, `IaaS vs. PaaS vs. SaaS` y regiones/zonas con energía renovable.
+> 2. **Comparadores de decisión (sin tono tibio):** tablas limpias comparando `Cloud Run vs. GKE vs. Compute Engine` y `Cloud Storage vs. Cloud SQL vs. BigQuery`.
+> 3. **Diagrama de laboratorio con iconos 2026** y comandos `gcloud CLI` verificados únicamente en **Notas del orador** (nunca en pantalla).
+> 4. **Seguridad y control de gastos Free Tier:** alertas al `50 % / 80 % / 100 %`, aclarar que las alertas no apagan servidores automáticamente, y fuentes oficiales (`cloud.google.com/free`, `cloud.google.com/docs`, `cloudskillsboost.google`, `cloud.google.com/learn/certification`).
+> 5. **Anexo de autoevaluación (`R1..Rn`) y Glosario:** flashcards tipo examen con opción `ELEGIDO` y descartes fundamentados, cumpliendo cero `;`, `—`, `•`, `·`, `'` (solo `"`) y prohibiendo la palabra `"cómputo"`.

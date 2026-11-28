@@ -69,7 +69,9 @@
     "stage_vs_dictionary": "Lo visible va al escenario (lámina); SKUs, supuestos, fórmulas y tablas extensas van únicamente a Notas del orador.",
     "circular_closing": "Enunciar una pregunta o tesis central en el primer tercio y responderla directamente en la lámina de cierre.",
     "micro_aids": ["Micro-justificación: ¿Por qué elegimos esta opción?", "Glosario discreto de siglas al pie"],
-    "qa_appendix_rules": ["Índice temático con navegación directa", "Botón fijo 'Volver al índice' en cada respaldo", "Tarjetas Ejecutivas autocontenidas"]
+    "qa_appendix_rules": ["Índice temático con navegación directa", "Botón fijo 'Volver al índice' en cada respaldo", "Tarjetas Ejecutivas autocontenidas"],
+    "flexible_slide_count": "Las 20 láminas de plantilla-gcp-2026.pptx son arquetipos modulares reutilizables, NO una regla estricta ni un límite máximo. Adapta libremente la extensión (6 a 50+ láminas) agregando o quitando capítulos, láminas y respaldos R1..Rn.",
+    "supported_use_cases": ["Aprendizaje, estudio y certificación Google Cloud", "Propuestas ejecutivas y casos FinOps", "Arquitecturas técnicas y migraciones", "Workshops, capacitación interna y temas generales definidos por el usuario"]
   },
   "note_steering": [
     {

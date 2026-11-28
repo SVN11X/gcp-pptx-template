@@ -54,7 +54,7 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 ## Inicio rápido en 4 pasos
 
 1. **Instala las fuentes ya incluidas:** abre `assets/fonts/roboto/` y `assets/fonts/roboto-mono/`, selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra unificada:** `templates/plantilla-gcp-2026.pptx` (20 diapositivas: 12 de cuerpo principal con 2 portadillas de capítulo y franja de subsecciones, secciones nativas de PowerPoint, transiciones *Morph* y animaciones progresivas, `ÍNDICE` Q&A interactivo, 6 respaldos `R1..R6` y `GLOSARIO` dedicado).
+2. **Abre la plantilla maestra unificada:** `templates/plantilla-gcp-2026.pptx` (20 arquetipos modulares reutilizables de base —**20 láminas NO es un límite estricto**—: adáptala desde 6 hasta 40+ diapositivas para propuestas, estudio/aprendizaje GCP o temas abiertos, con capítulos, subsecciones, secciones nativas, *Morph*, animaciones, `ÍNDICE` Q&A, `R1..Rn` y `GLOSARIO`).
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**19** iconos Core a 4 colores).
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
@@ -102,7 +102,7 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx`
-   *(Plantilla maestra unificada de 20 diapositivas: 12 de cuerpo principal `01/12..12/12` con capítulos, subsecciones, *Morph* y animaciones, `ÍNDICE` Q&A, `R1..R6` y `GLOSARIO` interactivo).*
+   *(Plantilla maestra unificada con 20 arquetipos base —**20 diapositivas NO es una regla estricta ni un tope máximo**—: puedes generar decks de 6, 15, 24 o 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos, con capítulos, subsecciones, *Morph*, animaciones, `ÍNDICE` Q&A, `R1..Rn` y `GLOSARIO`).*
 2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/02_Images/` *(**34 imágenes 16:9**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y 27 fotos abiertas de centros de datos verdes/solar/eólico, TPUs, mapas globales, modelos cloud IaaS/PaaS/SaaS, fibra óptica, racks e ingeniería)*.
 3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
@@ -143,13 +143,15 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 puntos cortos (hasta 12 palabras por punto).
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van silenciosamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
+- Extensión flexible (20 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
 ```
 
-8. **Plugins -> Skills:** sube una a una las **5 Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
-   - `gcp-executive-decks.zip` *(diseño completo 10 láminas + Q&A `R1..R6` + Glosario, preguntando primero si lleva organización)*
+8. **Plugins -> Skills:** sube una a una las **6 Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
+   - `gcp-executive-decks.zip` *(decks ejecutivos o técnicos escalables sin límite de 20 láminas + `R1..Rn` + Glosario, preguntando primero si lleva organización)*
+   - `gcp-learning-study-decks.zip` *(estudio, aprendizaje paso a paso, certificaciones GCP CDL/ACE/PCA y laboratorios con Free Tier)*
    - `gcp-architecture-review.zip` *(diagramas con zonas HEX oficiales, funciones cotidianas bajo iconos y 4 pilares de seguridad)*
-   - `gcp-finops-business-case.zip` *(casos FinOps/TCO, CUDs, BigQuery FinOps y gráficos planos)*
+   - `gcp-finops-business-case.zip` *(casos TCO/ROI, CUDs, BigQuery FinOps y barras planas)*
    - `gcp-slide-auditor-qa.zip` *(purga de meta-texto, auditoría 5 segundos y verificación de hipervínculos)*
    - `gcp-visual-assets-guide.zip` *(guía completa "Cuándo usar" cada icono 2026, Material Symbol y fotografía de `02_Images/`, más equivalencias para TensorFlow, Transfer Appliance, Gemini e IaaS/PaaS/SaaS)*
 
@@ -175,11 +177,12 @@ Este paquete reúne el protocolo narrativo en 4 fases, regla de organización op
 
 ## Cómo usarlo en 3 pasos
 
-1. **Carga el contexto en tu modelo de IA:** adjunta `brand-kit/brand-tokens.json`, `assets/icons/catalog.json`, `assets/icons/material-symbols/catalog.json` y `ai/esquema-presentacion.json`.
-2. **Usa los prompts listos:** copia `ai/prompt-arquitecto-narrativo.md` (o `ai/instrucciones-sistema.md`) y los prompts ampliados en `ai/prompts/claude.md`, `ai/prompts/gemini.md` y `ai/prompts/copilot-powerpoint.md`.
-3. **Compila a PowerPoint real (opcional, requiere `python-pptx` y `lxml`):**
+1. **Carga el contexto en tu modelo de IA:** adjunta `brand-kit/brand-tokens.json`, `assets/icons/catalog.json`, `assets/icons/material-symbols/catalog.json` y `ai/esquema-presentacion.json` (soporta modo clásico y **modo modular `laminas` sin tope de 20**).
+2. **Usa los prompts listos:** copia `ai/prompt-arquitecto-narrativo.md` (o `ai/instrucciones-sistema.md`) y los prompts ampliados en `ai/prompts/claude.md`, `ai/prompts/gemini.md` y `ai/prompts/copilot-powerpoint.md` (incluye aprendizaje GCP).
+3. **Compila a PowerPoint real (sin límite de láminas, requiere `python-pptx` y `lxml`):**
 
 ```bash
+python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output estudio-gcp.pptx
 python scripts/render_from_json.py --input ai/ejemplo-presentacion.json --output presentacion.pptx
 ```
 
@@ -214,7 +217,7 @@ Descarga los paquetes principales del Release **{ver}**:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.1.2", help="Etiqueta de version (ej. v2.1.2).")
+    parser.add_argument("--version", default="v2.2.0", help="Etiqueta de version (ej. v2.2.0).")
     parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
     args = parser.parse_args()
     ver = args.version
@@ -271,6 +274,7 @@ def main() -> int:
             "ai/instrucciones-sistema.md",
             "ai/esquema-presentacion.json",
             "ai/ejemplo-presentacion.json",
+            "ai/ejemplo-estudio-gcp.json",
             "ai/prompts",
             "scripts/render_from_json.py",
             "scripts/build_template.py",
@@ -297,6 +301,7 @@ def main() -> int:
             "assets/photos/manifest.json",
             "ai/prompt-arquitecto-narrativo.md",
             "ai/ejemplo-presentacion.json",
+            "ai/ejemplo-estudio-gcp.json",
             "CREDITS.md",
             "LICENSE",
         ],

@@ -14,9 +14,9 @@ Una presentación no es un informe proyectado en la pared: mientras la audiencia
 
 ---
 
-## 2. Arquitectura narrativa reutilizable
+## 2. Arquitectura narrativa reutilizable y escalable (Sin límite estricto de 20 láminas)
 
-Adapta la cantidad de diapositivas según la duración de la reunión, conservando siempre este arco:
+Adapta libremente la cantidad de diapositivas desde **6–8 láminas** (resumen o servicio puntual) hasta **24–50+ láminas** (guías de estudio GCP, certificaciones, cursos o programas complejos) sin quedarte restringido a las **20 láminas base** de la plantilla maestra, conservando este arco según el propósito:
 
 | Tramo | Láminas sugeridas | Propósito |
 | :--- | :---: | :--- |

@@ -321,10 +321,10 @@ def set_last_viewed_action(shape) -> None:
     hlink.action = "ppaction://hlinkshowjump?jump=lastslideviewed"
 
 
-def add_section_nav(slide, active_idx: int | None, extra_label: str | None = None) -> None:
+def add_section_nav(slide, active_idx: int | None, extra_label: str | None = None, chapters: list[str] | None = None) -> None:
     pm.add_chapter_nav_bar(
         slide,
-        chapters=NAV_SECTIONS,
+        chapters=chapters or NAV_SECTIONS,
         active_idx=active_idx,
         colors=COLORS,
         font_mono=FONT_MONO,
@@ -332,9 +332,15 @@ def add_section_nav(slide, active_idx: int | None, extra_label: str | None = Non
     )
 
 
-def add_header(slide, assertion_title: str, active_nav: int | None = None, nav_label: str | None = None) -> None:
+def add_header(
+    slide,
+    assertion_title: str,
+    active_nav: int | None = None,
+    nav_label: str | None = None,
+    chapters: list[str] | None = None,
+) -> None:
     add_top_accent_bar(slide, height=0.05)
-    add_section_nav(slide, active_nav, extra_label=nav_label)
+    add_section_nav(slide, active_nav, extra_label=nav_label, chapters=chapters)
     prune_unused_placeholders(slide, {0})
     title_shape = style_placeholder(
         slide.shapes.title,
@@ -559,7 +565,10 @@ def build_slide_01_cover(prs: Presentation) -> None:
         slide,
         "APERTURA (20-30 s): Presenta el propósito de la reunión enfocándote en tres decisiones concretas: velocidad de entrega, "
         "seguridad operativa y ahorro mensual verificable. Nota de configuración: si el comité requiere co-branding con logotipo propio, "
-        "agrégalo en la zona superior izquierda antes del bloque de Google Cloud. Si prefieres versión neutra, conserva este diseño limpio.",
+        "agrégalo en la zona superior izquierda antes del bloque de Google Cloud. Si prefieres versión neutra, conserva este diseño limpio.\n"
+        "USO MODULAR (SIN LÍMITE DE 20 LÁMINAS): Esta plantilla de 20 diapositivas funciona como catálogo modular de arquetipos reutilizables "
+        "y no como una longitud fija ni un máximo obligatorio. Puedes eliminar láminas para charlas cortas (6 a 8) o duplicar portadillas, "
+        "láminas de contenido y respaldos R para cursos, estudio/aprendizaje de Google Cloud o presentaciones extensas (25, 40+ láminas).",
     )
 
 
@@ -697,12 +706,15 @@ def build_chapter_divider(
     chapter_subtitle: str,
     subsections: list[tuple[str, str]],
     page_num: int,
+    chapters: list[str] | None = None,
+    body_total: int | None = None,
+    author_org: str | None = None,
 ) -> None:
     """Portadilla separadora de capitulo con Morph sobre !!Nav active y barras laterales."""
     slide = new_content_slide(prs)
     set_slide_bg(slide, COLORS["white"])
     add_top_accent_bar(slide, height=0.05)
-    add_section_nav(slide, active_idx=chapter_idx)
+    add_section_nav(slide, active_idx=chapter_idx, chapters=chapters)
     prune_unused_placeholders(slide, {0})
 
     num_sh = add_textbox(slide, 0.80, 1.72, 4.5, 0.42, f"CAPÍTULO {chapter_num}", 14, True, COLORS["blue"], FONT_MONO)
@@ -753,7 +765,12 @@ def build_chapter_divider(
         sd = add_textbox(slide, 8.08, y + 0.42, 2.54, 0.46, s_desc, 10, False, COLORS["gray_text"])
         reveal_shapes.extend([sc, st, sd])
 
-    add_footer(slide, f"{page_num:02d} / {BODY_TOTAL}", section_ctx=f"Capítulo {chapter_num} | {chapter_title}")
+    add_footer(
+        slide,
+        f"{page_num:02d} / {body_total or BODY_TOTAL}",
+        author_org=author_org,
+        section_ctx=f"Capítulo {chapter_num} | {chapter_title}",
+    )
     pm.set_transition_morph(slide, speed="slow")
     pm.set_slide_animations(slide, [{"shapes": reveal_shapes, "effect": "fade", "trigger": "after"}])
     set_notes(
@@ -1170,7 +1187,11 @@ def _fill_slide_13_index(slide, closing_slide, glossary_slide, r_slides: list) -
             add_pill_button(slide, left=x + 0.28, top=y + card_h - 0.52, width=col_w - 0.56, height=0.40, label=f"{btn_title} ▸", fill_color=COLORS["blue"], text_color=COLORS["white"], font_size=10, target_slide=target)
     add_footer(slide, "ÍNDICE", section_ctx="Anexo Técnico | Índice de Respaldos")
     pm.set_transition_fade(slide, speed="med")
-    set_notes(slide, "ÍNDICE Q&A: Selecciona cualquier respaldo para saltar directamente y regresa arriba con \"◂ Volver al cierre\" o \"◂ Volver al índice\".")
+    set_notes(
+        slide,
+        "ÍNDICE Q&A: Selecciona cualquier respaldo para saltar directamente y regresa arriba con \"◂ Volver al cierre\" o \"◂ Volver al índice\".\n"
+        "ESCALABILIDAD MODULAR: 6 respaldos es solo un ejemplo base; puedes mantener 1 a 3 para presentaciones rápidas o duplicar tarjetas y láminas R7, R8... para estudio de certificaciones GCP y temas extensos.",
+    )
 
 
 def build_r1_security_layers(slide, index_slide, glossary_slide, catalog: dict) -> None:

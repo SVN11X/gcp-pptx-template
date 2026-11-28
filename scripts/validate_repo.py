@@ -23,6 +23,7 @@ LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 EXPECTED_SKILLS = [
     "gcp-executive-decks",
+    "gcp-learning-study-decks",
     "gcp-architecture-review",
     "gcp-finops-business-case",
     "gcp-slide-auditor-qa",
@@ -91,9 +92,10 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
     catalog_path = ROOT / "assets" / "icons" / "catalog.json"
     schema_path = ROOT / "ai" / "esquema-presentacion.json"
     example_path = ROOT / "ai" / "ejemplo-presentacion.json"
+    study_example_path = ROOT / "ai" / "ejemplo-estudio-gcp.json"
     mcp_cfg_path = ROOT / "mcp" / "mcp-config.example.json"
 
-    for p in (tokens_path, catalog_path, schema_path, example_path, mcp_cfg_path):
+    for p in (tokens_path, catalog_path, schema_path, example_path, study_example_path, mcp_cfg_path):
         try:
             json.loads(p.read_text(encoding="utf-8"))
         except Exception as exc:
@@ -571,6 +573,7 @@ def check_pptx(
 def check_json_renderer(tokens: dict, errors: list[str]) -> None:
     renderer = ROOT / "scripts" / "render_from_json.py"
     example = ROOT / "ai" / "ejemplo-presentacion.json"
+    study_example = ROOT / "ai" / "ejemplo-estudio-gcp.json"
     with tempfile.TemporaryDirectory(prefix="render_test_") as tmp_dir:
         out_pptx = Path(tmp_dir) / "rendered.pptx"
         proc = subprocess.run(
@@ -582,9 +585,27 @@ def check_json_renderer(tokens: dict, errors: list[str]) -> None:
             check=False,
         )
         if proc.returncode != 0 or not out_pptx.exists():
-            errors.append(f"render_from_json.py fallo: {proc.stderr.strip()}")
-            return
-        check_pptx(out_pptx, 15, tokens, errors, verify_qa_links=True, qa_pair=(12, 13))
+            errors.append(f"render_from_json.py (clasico) fallo: {proc.stderr.strip()}")
+        else:
+            check_pptx(out_pptx, 15, tokens, errors, verify_qa_links=True, qa_pair=(12, 13))
+
+        study_pptx = Path(tmp_dir) / "rendered_study.pptx"
+        proc_st = subprocess.run(
+            [sys.executable, str(renderer), "--input", str(study_example), "--output", str(study_pptx)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+            check=False,
+        )
+        if proc_st.returncode != 0 or not study_pptx.exists():
+            errors.append(f"render_from_json.py (estudio GCP) fallo: {proc_st.stderr.strip()}")
+        else:
+            check_pptx(study_pptx, 24, tokens, errors, verify_qa_links=True, qa_pair=(17, 18))
+            st_prs = Presentation(str(study_pptx))
+            gl_actions = {sh.click_action.action for sh in st_prs.slides[23].shapes}
+            if PP_ACTION.LAST_SLIDE_VIEWED not in gl_actions:
+                errors.append(f"{study_pptx.name}: Glosario (slide 24) requiere boton 'Volver' con LAST_SLIDE_VIEWED")
 
 
 def check_markdown_links(errors: list[str]) -> None:
@@ -692,9 +713,9 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         stext = s_md.read_text(encoding="utf-8")
         if not stext.startswith("---") or f"name: {sname}" not in stext or "description:" not in stext:
             errors.append(f"{s_md.relative_to(ROOT)} requiere frontmatter YAML valido con 'name: {sname}' y 'description:'")
-        if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa"):
+        if sname in ("gcp-executive-decks", "gcp-slide-auditor-qa", "gcp-learning-study-decks"):
             low = stext.lower()
-            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo"):
+            for req_kw in ("comillas dobles", "neutralidad excesiva", "alucinaciones", "cómputo", "20"):
                 if req_kw not in low:
                     errors.append(f"{s_md.relative_to(ROOT)} debe documentar la regla '{req_kw}'")
         szip = skills_dir / f"{sname}.zip"
@@ -761,10 +782,12 @@ def check_release_bundles(errors: list[str]) -> None:
                         "05_Fonts",
                         "07_Skills",
                         "gcp-executive-decks.zip",
+                        "gcp-learning-study-decks.zip",
                         "gcp-architecture-review.zip",
                         "gcp-finops-business-case.zip",
                         "gcp-slide-auditor-qa.zip",
                         "gcp-visual-assets-guide.zip",
+                        "NO es una regla estricta",
                         "Color name",
                         "Fondo claro 1",
                         "#FFFFFF",
@@ -840,9 +863,9 @@ def main() -> int:
         return 1
 
     print(
-        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (20 slides, Morph/Fade, animaciones, secciones y subsecciones), "
+        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (20 arquetipos base escalables sin limite, Morph/Fade, animaciones, secciones y subsecciones), "
         "8 fuentes TTF estaticas, 34 imagenes con contexto, 132 Material Symbols UI + 45 PNG 2026, "
-        "5 Skills Copilot, JSON->PPTX, MCP stdio (9 tools + fuentes GCP), Release ZIPs y enlaces verificados."
+        "6 Skills Copilot (incl. aprendizaje GCP), JSON->PPTX (clasico 15 + estudio GCP 24 slides), MCP stdio (9 tools + fuentes GCP), Release ZIPs y enlaces verificados."
     )
     return 0
 
