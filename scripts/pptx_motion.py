@@ -82,6 +82,21 @@ def set_transition_push(slide: Any, direction: str = "u", speed: str = "slow") -
     _insert_before_tags(sld, tr, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
 
 
+def set_transition_p14(slide: Any, effect: str, attrs: dict[str, str] | None = None, duration_ms: int = 1400) -> None:
+    """PowerPoint 2010+ transition (reveal, doors, prism, gallery, ripple, window...) with a Fade fallback."""
+    sld = slide._element
+    _remove_existing_transitions(sld)
+    alt = etree.Element(f"{{{MC_NS}}}AlternateContent", nsmap={"p": P_NS, "mc": MC_NS, "p14": P14_NS})
+    choice = etree.SubElement(alt, f"{{{MC_NS}}}Choice", Requires="p14")
+    tr = etree.SubElement(choice, f"{{{P_NS}}}transition", spd="slow")
+    tr.set(f"{{{P14_NS}}}dur", str(duration_ms))
+    etree.SubElement(tr, f"{{{P14_NS}}}{effect}", **(attrs or {}))
+    fallback = etree.SubElement(alt, f"{{{MC_NS}}}Fallback")
+    fb = etree.SubElement(fallback, f"{{{P_NS}}}transition", spd="slow")
+    etree.SubElement(fb, f"{{{P_NS}}}fade")
+    _insert_before_tags(sld, alt, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
+
+
 def _anim_prop(parent, ctn_id_gen, spid: int, attr: str, start: str, end: str, dur: str) -> None:
     anim = etree.SubElement(parent, f"{{{P_NS}}}anim", calcmode="lin", valueType="num")
     bhvr = etree.SubElement(anim, f"{{{P_NS}}}cBhvr", additive="base")
@@ -103,6 +118,11 @@ ENTRANCE_EFFECTS = {
     "wipe_right": ("22", "8", "wipe(left)", "380"),
     "wipe_up": ("22", "4", "wipe(down)", "450"),
     "zoom": ("53", "16", "fade", "500"),
+    "split": ("16", "21", "barn(outVertical)", "500"),
+    "circle": ("6", "32", "circle(out)", "550"),
+    "box": ("4", "32", "box(out)", "450"),
+    "wheel": ("21", "1", "wheel(1)", "650"),
+    "dissolve": ("9", "0", "dissolve", "600"),
     "fly_up": ("42", "0", "fade", "500"),
 }
 

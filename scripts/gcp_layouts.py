@@ -576,6 +576,7 @@ class Deck:
         self.anims: dict[int, list[dict[str, Any]]] = {}
         self.icon_sets: set[str] = set()
         self.credit_box: Any = None
+        self.photo_notes: dict[int, list[str]] = {}
         self.learning = spec.get("modo_uso") in LEARNING_MODES or spec.get("modo_visual") == "aprendizaje"
         self.reveal = spec.get("transiciones", {}).get("revelado") or ("clic" if self.learning else "cascada")
         self.chapter_icons = [c.get("icono") for c in spec.get("capitulos", [])]
@@ -666,9 +667,10 @@ class Deck:
         author = str(meta.get("author", "Autor sin registrar"))
         if "," in author and len(author) > 40:
             author = author.split(",")[0].strip() + " y otros"
-        cap = d.text(slide, x, y + h + 0.05, w, 0.26, f"Foto: {author} | {meta.get('license', 'licencia en manifest.json')}", 9.5, d.C["text_secondary"], "regular", label="Photo credit", wrap=False)
+        credit = f"Foto: {author}, {meta.get('license', 'licencia en manifest.json')}, {meta.get('source_url', 'ver assets/photos/manifest.json')}"
+        self.photo_notes.setdefault(id(slide), []).append(credit)
         self.photos_used.append(rel_path)
-        return [pic, cap]
+        return [pic]
 
     def icon(self, slide: Any, icon_type: str, icon_id: str, x: float, y: float, size: float, group: str) -> Any:
         path = icon_path(self.catalog, icon_type, icon_id)
@@ -777,8 +779,8 @@ def r_section(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     sub_t = d.text(slide, d.X0, 4.9, 7.4, 0.5, summary, 18, fg, "regular", label="Section summary") if summary else None
     d.text(slide, d.X0, d.Y_FOOTER, 8.0, 0.26, deck.brand, d.TYPE_SCALE["meta.footer"]["size_pt"], fg, "regular", anchor=MSO_ANCHOR.MIDDLE, label="!!Footer brand", wrap=False)
     d.text(slide, d.X1 - 1.5, d.Y_FOOTER, 1.5, 0.26, f"{n:02d}", d.TYPE_SCALE["meta.footer"]["size_pt"], fg, "mono", PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE, label="!!Footer number", wrap=False)
-    deck.anim(slide, [halo], "zoom", follow=True)
-    deck.anim(slide, [num, title], "fly_up", follow=True)
+    deck.anim(slide, [halo], "circle", follow=True)
+    deck.anim(slide, [num, title], "split", follow=True)
     deck.anim(slide, [sub_t], "fade", follow=True)
     _ = mark
 
@@ -803,7 +805,7 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             tx = d.X0 + 1.7
         t1 = d.text(slide, tx, y, 4.95 + d.X0 - tx - 0.1, row_h, ch["titulo"], 18, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Agenda item {i + 1}")
         t2 = d.text(slide, d.X0 + 4.95, y, 4.6, row_h, ch.get("resumen", ""), 13, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE)
-        deck.anim(slide, [chip, body, t1, t2] + extra, "fly_up", follow=True)
+        deck.anim(slide, [chip, body, t1, t2] + extra, "wipe_right", follow=True)
 
 
 def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -824,6 +826,7 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if i > 0:
             d.line(slide, d.X0 + i * col_w + 0.05, 3.2, d.X0 + i * col_w + 0.05, 5.75, d.C["border"], 1.0)
         deck.anim(slide, [v], "zoom")
+        deck.anims[id(slide)].append({"shapes": [v], "effect": "pulse", "trigger": "after"})
         deck.anim(slide, [lab, ev], "fade", follow=True)
     note = lam.get("nota_piloto")
     if note:
@@ -890,7 +893,8 @@ def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         size = d.fit_size(r.get("delta", ""), col_w - 0.44, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
         dv = d.text(slide, x + 0.22, 4.85, col_w - 0.44, 0.45, r.get("delta", ""), size, d.text_color(dcol, size, True), "semibold", spacing=1.0, label=f"Delta {i + 1}")
         c3 = d.text(slide, x + 0.22, 5.42, col_w - 0.44, 0.9, r["propuesta"], 13, d.C["text_primary"], "regular")
-        deck.anim(slide, [top, c1, c2, card, dv, c3], "fly_up")
+        deck.anim(slide, [top, c1, c2], "fade")
+        deck.anim(slide, [card, dv, c3], "split", follow=True)
 
 
 def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -918,7 +922,7 @@ def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             group.append(d.text(slide, xs[ci] + 0.15, y + 0.1, widths[ci] - 0.3, rh - 0.15, str(cell), 13, col, weight, label=f"Cell r{ri} c{ci}"))
         y += rh
         group.append(d.line(slide, d.X0, y, d.X1, y, d.C["border"], 0.75))
-        deck.anim(slide, group)
+        deck.anim(slide, group, "wipe_right")
 
 
 def _row_h(row: list[Any], widths: list[float]) -> float:
@@ -969,7 +973,7 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         group.append(d.text(slide, detail_x + 0.35, ry + 0.46, detail_w - 0.7, row_h - 0.5, detail, 13, d.C["text_secondary"], "regular"))
         if i < count - 1:
             group.append(d.line(slide, detail_x + 0.35, ry + row_h, detail_x + detail_w - 0.35, ry + row_h, d.C["border"], 0.75))
-        deck.anim(slide, group)
+        deck.anim(slide, group, "wipe_up")
     _ = card
     if lam.get("resumen"):
         d.text(slide, d.X0, 6.05, d.CONTENT_W, 0.4, lam["resumen"], 13, d.C["text_primary"], "regular", markup=True)
@@ -1010,14 +1014,14 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     vx, vy = d.X0, d.Y_BODY
     first: list[Any] = []
     if vis.get("imagen"):
-        first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh - 0.35)
+        first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh)
     elif vis.get("terminal"):
         first = terminal(slide, vx, vy, left_w, vh, vis["terminal"], vis.get("titulo", "Cloud Shell"))
     elif vis.get("icono"):
         first = [d.rect(slide, vx, vy, left_w, vh, fill=d.C["bg_architecture"], radius=0.16)]
         first += deck.symbol(slide, vis["icono"], vx + left_w / 2 - 0.9, vy + vh / 2 - 0.9, 1.8, color_name(vis.get("color"), "blue"))
     if first:
-        deck.anim(slide, first)
+        deck.anim(slide, first, "dissolve")
     rx = d.X0 + left_w + 0.45
     rw = d.X1 - rx
     step_h = vh / len(steps)
@@ -1033,9 +1037,10 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             group.append(d.line(slide, rx + 0.25, y + 0.58, rx + 0.25, y + step_h - 0.04, d.C["border"], 1.25, dash=True))
         group.append(d.text(slide, rx + 0.7, y + 0.02, rw - 0.7, 0.36, st["titulo"], 16, d.C["text_primary"], "semibold", label=f"Step {i + 1}"))
         group.append(d.text(slide, rx + 0.7, y + 0.4, rw - 0.7, step_h - 0.45, st.get("detalle", ""), 13, d.C["text_secondary"], "regular", markup=True))
-        deck.anim(slide, group)
+        deck.anim(slide, chip_shapes, "zoom")
+        deck.anim(slide, group[len(chip_shapes):], "wipe_right", follow=True)
     if key:
-        deck.anim(slide, band(slide, vy + vh + 0.15, 0.55, f"Concepto clave: {key}", 14, "green", "lightbulb"))
+        deck.anim(slide, band(slide, vy + vh + 0.15, 0.55, f"Concepto clave: {key}", 14, "green", "lightbulb"), "box")
 
 
 def r_responsibility(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1060,7 +1065,7 @@ def r_responsibility(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
             d.shape_text(b, lname, 12, d.C["text_primary"], "medium")
             group.append(b)
             y += lh + 0.08
-        deck.anim(slide, group)
+        deck.anim(slide, group, "wipe_up")
     ly = 6.12
     a = d.rect(slide, d.X0, ly + 0.06, 0.22, 0.22, fill=d.C["bg_current_state"], line=d.C["border"], radius=0.04)
     d.text(slide, d.X0 + 0.32, ly, 3.5, 0.34, lam.get("leyenda_usuario", "Administrado por tu equipo"), 12, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE)
@@ -1111,7 +1116,7 @@ def r_financial(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     blk.append(d.text(slide, rx, d.Y_BODY, rw, 0.3, "Ahorro neto mensual", 12, d.C["text_secondary"], "medium"))
     blk.append(d.text(slide, rx, d.Y_BODY + 0.28, rw, 0.62, f"{cur} {saving:,.0f}", 36, d.C["green"], "semibold", spacing=1.0, label="Net saving"))
     blk.append(d.text(slide, rx, d.Y_BODY + 0.95, rw, 0.3, f"-{pct} % frente a {cur} {a_val:,.0f}/mes", 13, d.C["text_primary"], "regular"))
-    deck.anim(slide, blk)
+    deck.anim(slide, blk, "zoom")
     d.line(slide, rx, 3.62, d.X1, 3.62, d.C["border"], 0.75)
     half = rw / 2
     k = [
@@ -1121,7 +1126,7 @@ def r_financial(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         d.text(slide, rx + half, 4.02, half, 0.5, f"{payback:.1f} meses", 24, d.C["blue"], "semibold", spacing=1.0, label="Payback"),
         d.text(slide, rx, 4.6, rw, 0.3, f"{_money(inv, cur)} / {_money(saving, cur)} por mes = {payback:.1f} meses", 12, d.C["text_secondary"], "regular", label="Payback formula"),
     ]
-    deck.anim(slide, k)
+    deck.anim(slide, k, "fade")
     levers = lam.get("palancas", [])[:3]
     if levers:
         d.line(slide, rx, 5.02, d.X1, 5.02, d.C["border"], 0.75)
@@ -1130,7 +1135,7 @@ def r_financial(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             y = 5.45 + i * 0.36
             grp.append(d.number_chip(slide, rx, y + 0.03, 0.26, str(i + 1), "green", 10))
             grp.append(d.text(slide, rx + 0.4, y, rw - 0.4, 0.32, lev, 13, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, wrap=False))
-        deck.anim(slide, grp)
+        deck.anim(slide, grp, "wipe_right")
     if lam.get("fuente"):
         d.text(slide, d.X0, 6.2, 6.0, 0.3, lam["fuente"], 11, d.C["text_secondary"], "regular", label="Source")
 
@@ -1228,7 +1233,7 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             ty += 0.36
         body = c.get("vinetas") or c.get("detalle", "")
         group.append(d.text(slide, x + 0.3, ty, col_w - 0.6, y_cards + h - ty - 0.2, body, 13, d.C["text_secondary"], "regular", para_gap_pt=5))
-        deck.anim(slide, group, "fly_up")
+        deck.anim(slide, group, "box")
 
 
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1276,10 +1281,10 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = d.text(slide, x + 0.92, ty, cw - 1.2, y + ch - ty - 0.15, it.get("detalle", ""), 13, d.C["text_secondary"], "regular")
         group.append(body)
         if tipo in ("repaso", "repaso_progresivo"):
-            deck.anim(slide, [card, chip, t] + chip_shapes[1:])
-            deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "fade", "trigger": "click"})
+            deck.anim(slide, [card, chip, t] + chip_shapes[1:], "fade")
+            deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "wheel", "trigger": "click"})
         else:
-            deck.anim(slide, group, "fly_up")
+            deck.anim(slide, group, ("circle" if tipo == "riesgos" else "zoom"))
 
 
 def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1299,7 +1304,7 @@ def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         go = d.text(slide, x + cw - 1.3, y + ch - 0.38, 1.05, 0.28, "Ver ▸", 11, d.C["text_blue"], "medium", PP_ALIGN.RIGHT, wrap=False)
         for shp in (card, code, t, s, go):
             shp.click_action.target_slide = target
-        deck.anim(slide, [card, code, t, s, go])
+        deck.anim(slide, [card, code, t, s, go], "dissolve")
 
 
 def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1356,8 +1361,8 @@ def r_closure(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         r1 = d.text(slide, x + 0.28, y + 1.7, cw - 0.56, 0.26, lam.get("etiqueta_responsable", "Responsable"), 11, d.C["text_secondary"], "medium")
         r2 = d.text(slide, x + 0.28, y + 1.94, cw - 0.56, 0.4, item["responsable"], 13, d.C["text_primary"], "regular")
         wk = d.pill(slide, x + cw - 0.28 - d.pill_width(item["semana"]), y + 0.35, item["semana"], d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], label_name=f"Week {i + 1}")
-        deck.anim(slide, [card, chip, t, r1, r2, wk], "fly_up")
-    deck.credit_box = d.text(slide, d.X0, 6.08, d.CONTENT_W, 0.45, "", 9.5, d.C["text_secondary"], "regular", label="Credits line")
+        deck.anim(slide, [card, chip, t, r1, r2, wk], "split")
+    deck.credit_box = slide
 
 
 RENDERERS: dict[str, Callable[..., None]] = {
@@ -1408,7 +1413,7 @@ ICON_CREDITS = {
     "legacy": "iconos Legacy aprobados",
 }
 MATERIAL_CREDIT = "Material Symbols (Apache 2.0)"
-PHOTO_CREDIT = "Fotografías con autor y licencia al pie de cada imagen"
+PHOTO_CREDIT = "Fotografías con autor, licencia y fuente en las notas de cada lámina y en CREDITS.md"
 
 
 def used_font_families(prs: Presentation) -> list[str]:
@@ -1581,14 +1586,18 @@ def render_deck(spec: dict[str, Any], catalog: dict[str, Any] | None = None) -> 
                 sub, accent = lam.get("subtema") or DEFAULT_SUBTOPIC.get(lam["tipo"], ""), deck.chapter_color(lam["capitulo"])
             content_chrome(deck, slide, lam, number, section, sub, accent)
         RENDERERS[lname](deck, slide, lam, number)
-        d.set_notes(slide, lam["notas"])
+        notes = lam["notas"]
+        if deck.photo_notes.get(id(slide)):
+            notes += "\n\nCRÉDITO DE FOTO (no se muestra en la lámina): " + " | ".join(deck.photo_notes[id(slide)])
+        d.set_notes(slide, notes)
 
     first_mention_footnotes(deck)
     for lam, slide in deck.slides:
         add_buttons(deck, slide, lam)
 
     if deck.credit_box is not None and spec.get("creditos_incluidos", True):
-        d.fill_text(deck.credit_box.text_frame, credits_text(used_font_families(prs), deck.icon_sets, bool(deck.photos_used)), 9.5, d.C["text_secondary"], "regular")
+        frame = deck.credit_box.notes_slide.notes_text_frame
+        frame.text = frame.text + "\n\nCRÉDITOS DEL ARCHIVO (detalle y fuentes en CREDITS.md): " + credits_text(used_font_families(prs), deck.icon_sets, bool(deck.photos_used))
 
     _motion_and_sections(deck, prs, spec)
     return prs
@@ -1601,12 +1610,18 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
     prev = None
     for lam, slide in deck.slides:
         tipo = lam["tipo"]
-        if prev is None or prev["tipo"] == "portada" or mode != "morph_y_fade":
+        if prev is None or mode != "morph_y_fade":
             pm.set_transition_fade(slide, speed="med")
+        elif prev["tipo"] == "portada":
+            pm.set_transition_p14(slide, "reveal", {"thruBlk": "0", "dir": "r"})  # smooth reveal out of the dark cover
+        elif tipo == "cierre":
+            pm.set_transition_p14(slide, "doors", {"dir": "vert"})  # doors open onto the decisions
         elif tipo == "indice_qa":
-            pm.set_transition_push(slide, direction="u")
+            pm.set_transition_p14(slide, "prism", {"dir": "u"})  # turn into the annex
+        elif lam.get("anexo"):
+            pm.set_transition_p14(slide, "gallery", {"dir": "l"})  # flip through the backups
         else:
-            pm.set_transition_morph(slide, speed="slow")
+            pm.set_transition_morph(slide, speed="slow")  # chapter icon and pill travel with Morph
         prev = lam
         steps = deck.anims.get(id(slide))
         if anims_on and steps:

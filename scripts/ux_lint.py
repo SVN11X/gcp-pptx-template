@@ -14,8 +14,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R6 links         internal links must target an existing slide; no generic "Volver" or last-viewed jumps.
   R7 money         payback or ROI claims need a declared initial investment; numeric columns need numbers.
   R8 contrast      WCAG AA contrast for every text run, never under 9 pt, body text >= 12 pt.
-  R9 credits       the closing credits line lists exactly the fonts and icon sets used in the file,
-                   and every photo carries its author and license caption.
+  R9 credits       credits never sit on a slide: the closing slide notes list exactly the fonts and icon
+                   sets used, and the notes of every slide with a photo carry its author, license and source.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -453,13 +453,17 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_overflow(i, rep)
         check_whitespace(i, rep)
 
-    # R9 credits line
+    # R9 credits: in the notes, never on the slide
+    for i in infos:
+        if any(s.name == "Credits line" or s.name == "Photo credit" for s in i.slide.shapes):
+            rep.err("R9", i.where, "los créditos van en las notas y en CREDITS.md, no en la lámina")
     if closing is not None:
-        credit = next((s for s in closing.slide.shapes if s.name == "Credits line"), None)
-        if credit is None or not credit.text_frame.text.strip():
-            rep.err("R9", closing.where, "falta la línea de créditos en el cierre")
+        notes = closing.slide.notes_slide.notes_text_frame.text if closing.slide.has_notes_slide else ""
+        marker = "CRÉDITOS DEL ARCHIVO"
+        if marker not in notes:
+            rep.err("R9", closing.where, "faltan los créditos del archivo en las notas del cierre")
         else:
-            ctext = credit.text_frame.text
+            ctext = notes.split(marker, 1)[1]
             fams: set[str] = set()
             icon_styles: set[str] = set()
             for i in infos:
@@ -489,8 +493,9 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
                 rep.err("R9", closing.where, "créditos desalineados para fotografías")
     for i in infos:
         names = [shp.name for shp in i.slide.shapes]
-        if any(n.startswith("Photo|") for n in names) and "Photo credit" not in names:
-            rep.err("R9", i.where, "foto sin crédito de autor y licencia al pie")
+        notes = i.slide.notes_slide.notes_text_frame.text if i.slide.has_notes_slide else ""
+        if any(n.startswith("Photo|") for n in names) and "CRÉDITO DE FOTO" not in notes:
+            rep.err("R9", i.where, "foto sin crédito (autor, licencia y fuente) en las notas de la lámina")
     return rep
 
 

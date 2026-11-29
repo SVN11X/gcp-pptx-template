@@ -81,6 +81,25 @@ Capturadas mediante [`scripts/fetch_gcp_images.py`](scripts/fetch_gcp_images.py)
 
 ---
 
+<!-- example-assets:start -->
+### Recursos usados en las presentaciones de ejemplo (generado por `scripts/generate_catalog_docs.py`)
+
+Las láminas no muestran créditos para no estorbar. Cada recurso queda registrado aquí con su origen y, en el caso de las fotos, también en las notas del orador de la lámina donde aparece.
+
+| Fotografía | Autor | Licencia | Fuente |
+| :--- | :--- | :--- | :--- |
+| `assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg` | Dimitri Karastelev | Unsplash License | https://unsplash.com/photos/a-close-up-of-a-network-switch-box-pl6My-v7gnE |
+| `assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg` | Compagnons | Unsplash License | https://unsplash.com/photos/people-coding-at-monitors-in-workspace-Im_cQ6hQo10 |
+| `assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg` | Visitor7 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Google_Data_Center,_The_Dalles.jpg |
+| `assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg` | Derrick Coetzee from Berkeley, CA, USA | CC0 | https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg |
+
+Iconos de concepto y de capítulo (Material Symbols, Apache 2.0, descargados de [github.com/google/material-design-icons](https://github.com/google/material-design-icons) con `scripts/fetch_material_symbols.py`): `analytics`, `architecture`, `attach_money`, `build`, `check_circle`, `checklist`, `corporate_fare`, `dataset`, `deployed_code`, `energy_savings_leaf`, `fact_check`, `flag`, `hard_drive`, `insights`, `lan`, `menu_book`, `public`, `query_stats`, `receipt_long`, `rocket_launch`, `savings`, `school`, `shield`, `shield_lock`, `sync`, `terminal`, `trending_up`, `vpn_key`, `warning`, `widgets`, `workspace_premium`.
+
+Iconos de producto (Google Cloud, [cloud.google.com/icons](https://cloud.google.com/icons)): `category/data-analytics`, `core/bigquery`, `core/cloud-run`, `core/cloud-storage`, `core/compute-engine`, `core/gke`, `core/vertex-ai`, `legacy/cloud_armor`, `legacy/cloud_monitoring`, `legacy/identity_and_access_management`, `legacy/key_management_service`.
+<!-- example-assets:end -->
+
+---
+
 ## 5. Marcos de comunicación ejecutiva y narrativa visual
 
 La metodología pedagógica documentada en [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) adapta principios consolidados de comunicación técnica y ejecutiva:
