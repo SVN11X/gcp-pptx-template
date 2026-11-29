@@ -78,13 +78,13 @@ Basada en la *Google Developer Documentation Style Guide* y en principios de com
 
 > **Masters disponibles:** M01_Cover_Dark, M02_Section_Break, M03_Executive_KPI_Hero, M04_Agenda_Pills, M05_Architecture_Flow, M06_Before_After_Split, M07_Layered_Stack_Detail, M08_Financial_Chart, M09_Phased_Pillars, M10_Risk_Cards_Grid, M11_Timeline_Roadmap y M12_Decision_Closure.
 2. **Gancho inmediato y Tesis central:** Impacto visible antes que teoría, pregunta/tesis central destacada y máximo 3 números ancla comparados.
-3. **Arquitectura de referencia:** Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y glosario de siglas.
+3. **Arquitectura de referencia:** Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y siglas explicadas en notas al pie.
 4. **Comparativa (Actual vs. GCP):** Titular conclusión + 2 columnas (4 filas) con veredicto claro.
-5. **Seguridad y Gobernanza:** Titular conclusión + 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras + glosario.
+5. **Seguridad y Gobernanza:** Titular conclusión + 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras + notas al pie en la primera mención.
 6. **Costos y FinOps:** Titular de ahorro/retorno + gráfico de barras o tabla (nunca pie/3D), costo `#4285F4`, ahorro `#34A853`, supuestos finos en notas.
 7. **Hoja de ruta de implementación:** Titular conclusión + stepper horizontal (`Descubrimiento -> Piloto -> Migración -> Operación`).
 8. **Cierre circular y Próximos pasos:** Respuesta directa a la Tesis central + 3 decisiones con responsable, fecha objetivo y créditos.
-9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** agenda sincronizada con los capítulos, alcance y riesgos en láminas separadas, índice Q&A en cuadrícula 2x3 y respaldos con enlaces explícitos *"◂ Índice Q&A"* y *"◂ Cierre"*.
+9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** agenda sincronizada con los capítulos, alcance y riesgos en láminas separadas, portadillas de color por capítulo (azul, verde, amarillo y rojo) con Morph desde la agenda, índice Q&A en cuadrícula 2x3 y respaldos con enlaces explícitos *"◂ Índice Q&A"* y *"◂ Cierre"*.
 
 ---
 

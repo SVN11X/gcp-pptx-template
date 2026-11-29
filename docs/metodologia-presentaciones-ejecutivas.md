@@ -46,7 +46,7 @@ Los atajos son simétricos: `Ver R1 ▸` en Seguridad, `Ver R2 ▸` en el caso f
 4. **Didáctica para audiencias mixtas:**
    - **Analogía o definición de 1 línea** para conceptos técnicos clave.
    - **Micro-justificación:** franja discreta al pie respondiendo *"¿Por qué elegimos esta opción?"* cuando se justifica un servicio o arquitectura.
-   - **Glosario sin fricción:** botón `Glosario` arriba a la derecha en toda lámina que use un término. Máximo 12 términos en 2 columnas y todos usados en el deck (sin huérfanos). Las siglas de láminas principales (`VPC`, `GKE`, `IAM`, `KMS`, `CUD`) deben estar definidas ahí (R3).
+   - **Notas al pie sin fricción:** no hay lámina de glosario ni botón `Glosario`. Cada sigla o concepto en inglés se explica una sola vez, al pie de la lámina donde aparece por primera vez (clave `terminos`, máx. 3 por lámina, nunca en portada ni cierre). Una tarjeta de arquitectura con el servicio y su función cuenta como explicación en el lugar. Toda sigla (`VPC`, `GKE`, `IAM`, `KMS`, `CUD`) debe estar explicada en la lámina donde aparece o antes (R2 y R3).
 5. **Separación Escenario vs. Diccionario:**
    - **Escenario (lámina):** titular, visual principal, máximo 3 números ancla, micro-franja.
    - **Diccionario (Notas del orador):** supuestos de cálculo, fórmulas, SKUs, regiones detalladas y tablas completas.
@@ -60,9 +60,13 @@ Los atajos son simétricos: `Ver R1 ▸` en Seguridad, `Ver R2 ▸` en el caso f
 ## 4. Sistema visual, UX y orientación
 
 - **Legibilidad proyectada y contraste:** cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde (`[[azul]]` o `{{verde}}`), portada de 52 a 60 pt y pie de 9 a 10 pt. Márgenes seguros de 0.65 in laterales, 0.50 in arriba y 0.45 in abajo, con al menos 30 % de espacio en blanco (50 % en portada y portadillas).
-- **Chrome mínimo:** una sola píldora de contexto `Sección | Subtema` arriba a la izquierda, `Glosario` arriba a la derecha y pie con marca a la izquierda y número limpio a la derecha. Sin pestañas superiores, subpestañas inferiores ni rótulos de capítulo duplicados.
+- **Chrome mínimo:** una sola píldora de contexto arriba a la izquierda con el nombre y el icono del capítulo padre, y pie con marca a la izquierda y número limpio a la derecha. Sin botón `Glosario`, pestañas superiores, subpestañas inferiores ni rótulos de capítulo duplicados.
+- **Color e icono por capítulo:** 1 azul `#1A73E8`, 2 verde `#188038`, 3 amarillo `#FBBC04` con texto oscuro y 4 rojo `#C5221F` (`color` en `capitulos` lo cambia). El color pinta la portadilla, la píldora y las palabras `[[...]]` del titular (`{{...}}` sigue en verde). Las láminas de detalle conservan fondo blanco. El `icono` del capítulo es un Material Symbol genérico recoloreado para fundirse con el fondo (blanco u oscuro en la píldora, color del capítulo sobre círculo tintado en la agenda y sobre círculo blanco en la portadilla). Los iconos GCP se reservan para productos y servicios.
+- **Portadillas de color:** `M02_Section_Break` muestra el número (01, 02...), el título, el resumen de una línea (`capitulos[].resumen`) y el icono grande. Ese icono viaja con Morph desde la agenda hasta la portadilla y se reduce dentro de la píldora de las láminas de detalle.
 - **Densidad (R4):** titulares de máx. 14 palabras, cuerpo de máx. 65 palabras en láminas principales y 85 en respaldos, máx. 4 tarjetas por fila.
-- **Animaciones y transiciones sobrias:** *Transformación (Morph)* entre láminas del cuerpo principal y *Desvanecer (Fade)* en portada y anexos. Entrada progresiva al clic (`Fade` por grupos lógicos y `Wipe derecha` en flechas). Prohibidos rebotes y giros.
+- **Animaciones y transiciones sobrias:** *Morph (Transformación)* en el cuerpo (de portada a agenda se usa *Fade*), *Push* al entrar al anexo Q&A, *Zoom* para cifras héroe y nodos de la línea de tiempo, *Float In* para tarjetas, pilares y pasos y *Wipe* para flujos, barras y el eje de la línea de tiempo. En modo aprendizaje el contenido aparece una idea por clic. Prohibidos rebotes y giros.
+- **Fotos reales:** láminas `concepto_visual` con foto, autor y licencia como leyenda ("Escenario actual", "Piloto" y, en el estudio, "Red privada"). Más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
+- **Herramientas:** `python scripts/inspect_deck.py` resume cada lámina en una línea (acepta `.pptx` o `.json`), `python scripts/preview_deck.py` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint) y `python scripts/fetch_material_symbols.py` baja más Material Symbols por nombre (hay 155 incluidos).
 - **Codificación cromática semántica y WCAG AA:** `#4285F4` arquitectura y primario, `#34A853` ahorro y cumplimiento, `#FBBC04` alertas y foco, `#EA4335` riesgos. `#4285F4` y `#34A853` solo en texto grande (18 pt o más, o 14 pt en negrita). En texto pequeño usa `#1A73E8`, `#188038`, `#9A6700` y `#C5221F`. **Prohibido** texto `#FBBC04` sobre blanco.
 - **Diagramas visuales, idioma e iconografía:** prioriza diagramas (pila de capas en `M07`, flujo en `M05`, línea de tiempo en `M11`, gráficos planos sin 3D ni circulares), título en español con término oficial inglés en subtítulo y una sola familia de iconos por grupo (nunca core con legacy).
 
@@ -72,7 +76,7 @@ Los atajos son simétricos: `Ver R1 ▸` en Seguridad, `Ver R2 ▸` en el caso f
 
 Para responder preguntas difíciles sin recargar el cuerpo principal:
 - **Índice Q&A:** cuadrícula simétrica de 2x3 (`M10_Risk_Cards_Grid`) con enlace directo a cada respaldo `R1..R6` (`"anexo": true`, `"codigo": "R1"`).
-- **Enlaces explícitos de regreso:** `◂ Índice Q&A` en cada respaldo y `◂ Cierre` en el índice y el glosario. Nunca un `"Volver"` genérico, porque se rompe al exportar a PDF (R6).
+- **Enlaces explícitos de regreso:** `◂ Índice Q&A` en cada respaldo y `◂ Cierre` en el índice, y el cierre lleva `Índice Q&A ▸`. Sin botón `Glosario`. Nunca un `"Volver"` genérico, porque se rompe al exportar a PDF (R6).
 - **Autocontención total:** cada respaldo responde una sola pregunta difícil sin exigir recordar láminas previas.
 - **Formato Tarjeta Ejecutiva:** badges `ELEGIDO`, `DESCARTADO` (desaturado al 60 %) y `MEJORA FUTURA`, y criterio claro de decisión.
 

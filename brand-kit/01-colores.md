@@ -66,3 +66,16 @@ Los degradados y arcos son 100 % originales, generados en `scripts/gcp_design.py
 - **Región:** `#ECEFF1`
 - **Firewall:** `#FBE9E7`
 - **On-premises / Otra nube:** `#EFEBE9`
+
+## Colores de capítulo
+
+Cada capítulo del deck tiene su color, en este orden. La clave `color` en `capitulos` puede cambiarlo.
+
+| Capítulo | Color | HEX | Texto sobre el color |
+| :---: | :--- | :---: | :--- |
+| 1 | Azul | `#1A73E8` | Blanco |
+| 2 | Verde | `#188038` | Blanco |
+| 3 | Amarillo | `#FBBC04` | Oscuro `#202124` |
+| 4 | Rojo | `#C5221F` | Blanco |
+
+Dónde se aplica: fondo de la portadilla de capítulo, píldora de contexto de las láminas de detalle (nombre e icono del capítulo) y palabras clave `[[...]]` del titular (`{{...}}` sigue en verde). Las láminas de detalle conservan fondo blanco.

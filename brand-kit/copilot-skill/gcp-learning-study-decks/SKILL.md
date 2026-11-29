@@ -33,7 +33,7 @@ En lugar de memorizar catálogos de servicios, cada módulo responde cuatro preg
 2. **Comparador "¿Cuál elijo y qué descarto?":** tablas claras de 3 a 4 columnas (ej. `Cloud Run vs. GKE vs. Compute Engine`, `Cloud SQL vs. BigQuery vs. Cloud Storage`) tomando postura clara sin neutralidad tibia.
 3. **Diagrama de laboratorio reproducible (iconos 2026):** flujo entrada -> ejecución -> datos/IA con 3 a 5 palabras cotidianas debajo de cada icono y comandos reales `gcloud` o pasos de consola guardados en **Notas del orador** (sin ensuciar la pantalla).
 4. **Hábitos de seguridad y control de gastos Free Tier:** recuerda siempre crear presupuestos (`Budget`) con alertas al `50 %`, `80 %` y `100 %`, aclarar que las alertas notifican pero **no apagan recursos solas**, y verificar cuotas gratuitas en `cloud.google.com/free`.
-5. **Autoevaluación activa (`R1..Rn` y `GLOSARIO`):** convierte el anexo Q&A en **flashcards de examen** con un caso práctico, la opción elegida (`ELEGIDO`) y el motivo concreto por el cual se descartan las demás (`DESCARTADO`).
+5. **Autoevaluación activa (`R1..Rn`):** convierte el anexo Q&A en **flashcards de examen** con un caso práctico, la opción elegida (`ELEGIDO`) y el motivo concreto por el cual se descartan las demás (`DESCARTADO`).
 
 ## 4. Fuentes oficiales obligatorias de verificación (Cero alucinaciones)
 
@@ -63,10 +63,13 @@ Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni co
 
 Pensado para estudiar con calma y para personas con dificultades de atención: **una idea a la vez**, anclas visuales fuertes y texto corto.
 
-- **Revelado por clic:** el contenido aparece una idea por clic (`transiciones.revelado` `"clic"`). Nunca muestres todo junto.
-- **Iconos de capítulo** junto a los títulos y en las portadillas, para ubicar al estudiante.
+- **Una idea por clic:** el contenido aparece una idea por clic (`transiciones.revelado` `"clic"`) con Float In, Zoom o Wipe según el visual. Nunca muestres todo junto.
+- **Color por capítulo:** 1 azul `#1A73E8`, 2 verde `#188038`, 3 amarillo `#FBBC04` con texto oscuro `#202124` y 4 rojo `#C5221F` (la clave `color` de `capitulos` puede cambiarlo). Pinta el fondo de la portadilla, la píldora de contexto y las palabras `[[...]]` del titular (`{{...}}` sigue en verde). Las láminas de detalle conservan fondo blanco.
+- **Iconos de capítulo:** `icono` en `capitulos` es un id de Material Symbols, genérico y recoloreable para fundirse con el fondo: blanco u oscuro sobre el color del capítulo dentro de la píldora, color del capítulo sobre círculo tintado en la agenda y color del capítulo sobre círculo blanco en la portadilla. Los iconos GCP (`icon_type` e `icon_id`) son opcionales en capítulos y mantienen sus colores oficiales sobre círculo blanco, y siguen siendo la regla para productos y servicios.
+- Portadillas de color con el mismo icono, que viaja con Morph desde la agenda.
 - **Lámina `concepto_visual` (master M07):** un visual a la izquierda, que es una **foto de `assets/photos` con autor y licencia como crédito automático** o una **terminal oscura con comandos `gcloud` reales**, más **2 a 4 pasos numerados con iconos que aparecen uno por clic** y una llamada **"Concepto clave"** con bombilla.
-- **Siglas al pie:** define cada sigla al pie de la lámina (`Siglas | IAM: gestión de identidades y accesos`), con glosario de máx. 12 términos sin huérfanos.
+- **Notas al pie en la primera aparición:** cada sigla o concepto en inglés se define una sola vez, al pie de la lámina donde aparece por primera vez (clave `terminos`, máx. 3 por lámina, sin glosario ni botón `Glosario`).
+- **Fotos reales:** láminas `concepto_visual` con foto, autor y licencia como leyenda (plantilla: "Escenario actual" con técnico en un rack de servidores y "Piloto" con equipo frente a pantallas, estudio: "Red privada" con un switch de red). Se pueden bajar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
 - **"Repaso rápido":** láminas `repaso` cuyas respuestas aparecen al clic (práctica de recuperación). Primero la pregunta, luego la respuesta.
 - **Un tema por lámina**, máx. 14 palabras en el titular, máx. 65 palabras de cuerpo y máx. 4 tarjetas por fila.
 - **Créditos:** la línea final enumera solo las fuentes, iconos, Material Symbols y fotos realmente usados (regla R9 del linter).

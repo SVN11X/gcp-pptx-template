@@ -29,11 +29,11 @@ Aplica esta auditoría cada vez que revises una presentación existente, un borr
    - Verifica mínimos de tipografía: cuerpo de **13 a 14 pt** (FALLO si hay texto de contenido bajo 12 pt, y recuerda que 14 pt en negrita o 18 pt son el mínimo para texto grande), titular de acción de 26 a 30 pt, portada de 52 a 60 pt, etiquetas de píldora de 10 a 11 pt y pie de 9 a 10 pt.
    - Verifica contraste: **FALLO CRÍTICO** si aparece amarillo `#FBBC04` como texto sobre blanco `#FFFFFF`, o si `#4285F4` o `#34A853` se usan en texto menor a 18 pt (exige `#1A73E8`, `#188038`, `#9A6700` o `#C5221F`). Exige al menos 30 % de espacio en blanco (50 % en portada y portadillas), 1 tema por lámina, diagramas visuales en lugar de cajas repetitivas y, en Seguridad, 4 pilares o torre de 4 capas. Si es deck de estudio GCP, evalúa claridad didáctica sin exigir bloques FinOps innecesarios.
 7. **Chrome mínimo, idioma consistente e hitos verificables (10 pts):**
-   - Una sola píldora de contexto (`Sección | Subtema`) arriba a la izquierda, `Glosario` arriba a la derecha y pie mínimo (marca a la izquierda, número a la derecha). Marca como **FALLO** pestañas superiores, subpestañas al pie, rótulos de capítulo duplicados, pie descriptivo en portada y etiquetas estáticas con borde tipo *"objeto seleccionado"*. Verifica título en español + término oficial inglés en subtítulo o cuerpo y entregables y riesgos distintos por fase.
+   - Una sola píldora de contexto (`Sección | Subtema`) arriba a la izquierda, color e icono del capítulo y pie mínimo (marca a la izquierda, número a la derecha). Marca como **FALLO** pestañas superiores, subpestañas al pie, rótulos de capítulo duplicados, pie descriptivo en portada y etiquetas estáticas con borde tipo *"objeto seleccionado"*. Verifica título en español + término oficial inglés en subtítulo o cuerpo y entregables y riesgos distintos por fase.
 8. **Iconografía 2026, funciones cotidianas y gráficos planos (5 pts):**
    - Una sola familia por grupo: productos GCP con icono 2026 (core de 4 colores, categoría de 2 colores) + función cotidiana (3 a 5 palabras), conceptos con Material Symbols dibujados como vectores nativos. Los iconos legacy solo valen si salen de `legacy_semantic` y cubren todo el grupo de tarjetas. **FALLO** si se mezclan core y legacy en un mismo grupo, o si hay gráficos circulares o 3D.
 9. **Ecosistema interactivo, capítulos, transiciones y numeración limpia (5 pts):**
-   - Verifica botones navegables reales (`Ver R1 ▸`, `Ver R2 ▸`, `Ver R3 ▸`, `Ver R4–R6 ▸`, índice Q&A, `◂ Índice Q&A`, `◂ Cierre`, `Glosario`), secciones nativas, transiciones `Morph` o `Fade`, animaciones sobrias y número de lámina limpio. **FALLO** si aparece un "Volver" genérico (se rompe en PDF).
+   - Verifica botones navegables reales (`Ver R1 ▸`, `Ver R2 ▸`, `Ver R3 ▸`, `Ver R4–R6 ▸`, índice Q&A, `◂ Índice Q&A`, `◂ Cierre`), sin botón `Glosario`, secciones nativas, portadillas con el color del capítulo, transiciones Morph (Fade de portada a agenda, Push al anexo), animaciones sobrias (Zoom, Float In, Wipe) y número de lámina limpio. **FALLO** si aparece un "Volver" genérico (se rompe en PDF).
 10. **Separación Escenario vs. Notas del orador (5 pts):**
    - El 100 % de las diapositivas tiene Notas con contexto, supuestos reales o pendientes de confirmar y respuestas técnicas fuera de pantalla.
 
@@ -49,8 +49,8 @@ Entrega siempre:
 Ejecuta `python scripts/ux_lint.py archivo.pptx` (o un `.json`, que se renderiza primero) y revisa estas reglas como checklist adicional. Cada una es un FALLO si no se cumple:
 
 1. **R1 Capítulos:** capítulos, portadillas y agenda coinciden, sin numeración cruzada (*"CAPÍTULO 01"* junto a *"CAPÍTULO 2 DE 4"*).
-2. **R2 Glosario sin huérfanos:** máx. 12 términos y todos usados en el deck.
-3. **R3 Siglas:** toda sigla en láminas principales tiene definición en el glosario y botón `Glosario`.
+2. **R2 Notas al pie:** cada término se define una sola vez, en la lámina donde aparece por primera vez (máx. 3 por lámina), y no existe lámina de glosario.
+3. **R3 Siglas:** toda sigla se explica (nota al pie o tarjeta en el lugar) en la lámina donde aparece por primera vez o antes.
 4. **R4 Densidad:** títulos de máx. 14 palabras, cuerpo de máx. 65 palabras en láminas principales y 85 en respaldos, máx. 4 tarjetas por fila.
 5. **R5 Iconos:** sin mezcla no declarada de core y legacy en un grupo de tarjetas.
 6. **R6 Enlaces:** los enlaces internos existen, sin "Volver" genérico ni saltos a la última lámina vista.
