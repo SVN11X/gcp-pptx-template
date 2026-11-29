@@ -1338,7 +1338,7 @@ DEFAULT_SUBTOPIC = {
 FONT_LICENSES = {
     "Plus Jakarta Sans": "Plus Jakarta Sans (SIL OFL 1.1)",
     "Roboto": "Roboto (SIL OFL 1.1)",
-    "Roboto Mono": "Roboto Mono (Apache 2.0)",
+    "Roboto Mono": "Roboto Mono (SIL OFL 1.1)",
 }
 ICON_CREDITS = {
     "core": "iconos Core 2026",
