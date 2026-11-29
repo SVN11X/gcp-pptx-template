@@ -198,7 +198,7 @@
         {"decision": "Validar presupuesto y compromisos CUD iniciales", "responsable": "Finanzas y FinOps", "semana": "Semana 2"},
         {"decision": "Iniciar piloto de APIs y bodega analítica", "responsable": "Plataforma y Producto", "semana": "Semana 3"}
       ],
-      "notas": "CIERRE CIRCULAR: responde la pregunta de la portada con las mismas cifras. Pide las tres decisiones con responsable y semana. La línea de créditos se genera sola con las tipografías y sets de iconos usados."
+      "notas": "CIERRE CIRCULAR: responde la pregunta de la portada con las mismas cifras. Pide las tres decisiones con responsable y semana. Los créditos del archivo se agregan solos al final de estas notas; en la lámina no se muestran."
     },
     {
       "tipo": "indice_qa",
