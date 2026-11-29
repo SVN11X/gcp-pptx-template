@@ -7,8 +7,8 @@ Usage:
 
 Rules (errors fail with exit code 1, warnings are printed only):
   R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
-  R2 glossary      every glossary term must appear somewhere else in the deck, max 12 terms.
-  R3 acronyms      acronyms on main slides need a glossary definition and a Glosario button.
+  R2 footnotes     each term is defined once, at the foot of the slide where it first appears (no glossary slide).
+  R3 acronyms      every acronym is explained (footnote or in-place tile) on the slide where it first appears.
   R4 density       titles <= 14 words, body <= 65 words (main) or <= 85 (annex), <= 4 cards per row.
   R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
   R6 links         internal links must target an existing slide; no generic "Volver" or last-viewed jumps.
@@ -68,7 +68,7 @@ PAYBACK_RE = re.compile(r"\b(payback|roi|amortiza\w*|se recupera en|recupera la 
 NUMERIC_HEADER_RE = re.compile(r"(descuento|costo|precio|ahorro|usd|%|monto|tarifa)", re.IGNORECASE)
 CROSS_NUM_RE = re.compile(r"CAP[IÍ]TULO\s+\d+\s+DE\s+\d+|CAP[IÍ]TULO\s+0\d", re.IGNORECASE)
 WORD_RE = re.compile(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
-NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "Link ", "Credits line", "Cover pill", "Siglas footnote", "Terminal code", "Photo credit")
+NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "!!Chapter", "Link ", "Credits line", "Cover pill", "Term footnote", "Terminal code", "Photo credit", "Section ")
 FONT_ROOTS = ("Plus Jakarta Sans", "Roboto Mono", "Roboto")
 ICON_SET_LABELS = {"core-4c": "Core 2026", "category-2c": "Categoría 2026", "legacy-mono": "Legacy aprobados"}
 
@@ -119,8 +119,8 @@ class SlideInfo:
                 self.section = shp.text_frame.text.strip()
             elif shp.name == "!!Context subtopic text":
                 self.subtopic = shp.text_frame.text.strip()
-        self.annex = self.section in ("Anexo", "Referencia")
-        self.is_glossary = self.section == "Referencia"
+        self.annex = self.section == "Anexo"
+        self.is_glossary = False
         self.kind = "cover" if self.layout == "M01_Cover_Dark" else "section" if self.layout == "M02_Section_Break" else "content"
         title = slide.shapes.title
         self.title = title.text_frame.text.strip() if title is not None else ""
@@ -140,6 +140,24 @@ class SlideInfo:
 
     def visible(self) -> str:
         return "\n".join(t for s, t in self.texts() if not s.name.startswith("Link "))
+
+    def content_text(self) -> str:
+        """Visible text without footnotes, footer, credits and buttons: where terms really appear."""
+        skip = ("Link ", "Term footnote", "!!Footer", "Credits line", "Photo credit")
+        return "\n".join(t for s, t in self.texts() if not s.name.startswith(skip))
+
+    def footnote_terms(self) -> list[str]:
+        terms = []
+        for shp in self.slide.shapes:
+            if shp.name == "Term footnote":
+                for p in shp.text_frame.paragraphs:
+                    for r in p.runs:
+                        if r.text.endswith(": ") and r.font.name and "SemiBold" in r.font.name:
+                            terms.append(r.text[:-2].strip())
+        return terms
+
+    def inplace_terms(self) -> list[str]:
+        return [shp.name.split("|", 1)[1] for shp in self.slide.shapes if shp.name.startswith("Defined|")]
 
     def links(self) -> list[tuple[Any, Any]]:
         out = []
@@ -334,7 +352,9 @@ def check_whitespace(info: SlideInfo, rep: Report) -> None:
         elif _solid_fill_hex(shp) or shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
             mark(x0, y0, x1, y1)
     used = sum(row.count(True) for row in ink) / (rows * cols)
-    need = 0.50 if info.kind in ("cover", "section") else 0.30
+    if info.kind == "section":
+        return  # colored chapter breaks are full-bleed on purpose
+    need = 0.50 if info.kind == "cover" else 0.30
     if 1 - used < need:
         rep.warn("W2", info.where, f"espacio en blanco estimado {100 * (1 - used):.0f} % (mínimo {int(need * 100)} %)")
 
@@ -359,36 +379,41 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         if m:
             rep.err("R1", i.where, f"numeración cruzada de capítulos: '{m.group(0)}'")
 
-    # R2 glossary
-    glossary = [i for i in infos if i.is_glossary]
-    terms: list[str] = []
-    for g in glossary:
-        terms += [s.text_frame.text.strip() for s in g.slide.shapes if s.name.startswith("Glossary term ")]
-    if len(terms) > LIMITS["glossary_terms_max"]:
-        rep.err("R2", name, f"el glosario tiene {len(terms)} términos (máximo {LIMITS['glossary_terms_max']})")
-    corpus = "\n".join(i.visible() for i in infos if not i.is_glossary)
-    for term in terms:
+    # R2 footnotes: one definition per term, on the slide where the term first appears
+    def hit(term: str, text: str) -> bool:
         variants = [v.strip() for v in re.split(r"\s*/\s*", term) if v.strip()]
-        if not any(re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", corpus, re.IGNORECASE) for v in variants):
-            rep.err("R2", name, f"término huérfano en el glosario: '{term}' no aparece en ninguna lámina")
+        return any(re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", text, re.IGNORECASE) for v in variants)
 
-    # R3 acronyms on main slides
+    seen_defs: dict[str, int] = {}
+    for i in infos:
+        for term in i.footnote_terms():
+            if term in seen_defs:
+                rep.err("R2", i.where, f"'{term}' ya se explicó en la lámina {seen_defs[term]}: la nota va solo la primera vez")
+                continue
+            seen_defs[term] = i.idx
+            first = next((j.idx for j in infos if j.kind != "cover" and j.layout != "M12_Decision_Closure" and hit(term, j.content_text())), None)
+            if first is None:
+                rep.err("R2", i.where, f"la nota define '{term}', que no aparece en ninguna lámina")
+            elif first != i.idx:
+                rep.err("R2", i.where, f"'{term}' aparece por primera vez en la lámina {first}: su nota debe ir allí")
+    if any(i.title.lower().startswith("glosario") for i in infos):
+        rep.err("R2", name, "no uses lámina de glosario: explica cada término al pie donde aparece por primera vez")
+
+    # R3 acronyms: explained where they first appear (footnote or a tile that describes the service)
     keywords = prs.core_properties.keywords or ""
     allow = COMMON_ACRONYMS | {k.strip() for k in keywords.replace("siglas_comunes:", "").split(",") if k.strip()}
-    defined = set()
-    for term in terms:
-        defined |= set(re.findall(r"[A-Za-z0-9&]+", term))
+    first_seen: dict[str, SlideInfo] = {}
     for i in infos:
-        if i.kind != "content" or i.annex:
+        if i.kind == "cover":
             continue
-        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES) and not shp.name.startswith("Link "))
-        found = acronyms(scan) - allow
-        missing = sorted(a for a in found if a not in defined)
-        if missing:
-            rep.err("R3", i.where, f"siglas sin definición en el glosario: {missing}")
-        has_button = any(s.name == "Link Glosario" for s in i.slide.shapes)
-        if (found & defined) and glossary and not has_button:
-            rep.err("R3", i.where, "usa siglas del glosario pero no tiene botón Glosario")
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit")))
+        for acr in sorted(acronyms(scan) - allow):
+            first_seen.setdefault(acr, i)
+    for acr, i in first_seen.items():
+        upto = [t for j in infos if j.idx <= i.idx for t in j.footnote_terms() + j.inplace_terms()]
+        explained = [t for t in upto if re.search(rf"(?<![\w]){re.escape(acr)}(?![\w])", t)]
+        if not explained:
+            rep.err("R3", i.where, f"la sigla '{acr}' aparece por primera vez aquí sin explicación al pie")
 
     # R6 links
     for i in infos:
@@ -404,7 +429,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
                 rep.err("R6", i.where, f"botón genérico '{label}': usa destinos explícitos como '◂ Índice Q&A' o '◂ Cierre'")
     index = next((i for i in infos if i.annex and i.subtopic == "Índice Q&A"), None)
     closing = next((i for i in infos if i.layout == "M12_Decision_Closure"), None)
-    annex_slides = [i for i in infos if i.annex and not i.is_glossary and i is not index]
+    annex_slides = [i for i in infos if i.annex and i is not index]
 
     def targets(info: SlideInfo) -> set[int]:
         return {ca.target_slide.slide_id for _, ca in info.links() if ca.action == PP_ACTION.NAMED_SLIDE and ca.target_slide is not None}
@@ -418,11 +443,6 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
                     rep.err("R6", a.where, f"el respaldo no tiene enlace explícito a {label}")
         if closing is not None and index.slide.slide_id not in targets(closing):
             rep.err("R6", closing.where, "el cierre no enlaza al Índice Q&A")
-    for g in glossary:
-        for need, label in ((index, "Índice Q&A"), (closing, "Cierre")):
-            if need is not None and need.slide.slide_id not in targets(g):
-                rep.err("R6", g.where, f"el glosario no tiene enlace explícito a {label}")
-
     # R4, R5, R7, R8, W1, W2 per slide
     deck_has_investment = any("Initial investment" in {s.name for s in i.slide.shapes} for i in infos)
     for i in infos:
@@ -444,7 +464,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
             icon_styles: set[str] = set()
             for i in infos:
                 for shp in i.slide.shapes:
-                    if shp.name.startswith("Icon|"):
+                    if shp.name.startswith(("Icon|", "!!Chapter icon")) and "|" in shp.name:
                         icon_styles.add(shp.name.split("|")[1])
                     if shp.has_text_frame and shp.name != "Credits line":
                         for p in shp.text_frame.paragraphs:
@@ -461,7 +481,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
                 listed = key in ctext.lower()
                 if listed != (style in icon_styles):
                     rep.err("R9", closing.where, f"créditos de iconos desalineados para el set '{label}'")
-            uses_symbols = any(shp.name.startswith("Symbol") for i in infos for shp in i.slide.shapes)
+            uses_symbols = any(shp.name.startswith("Symbol") or shp.name.endswith("|material") for i in infos for shp in i.slide.shapes)
             if uses_symbols != ("Material Symbols" in ctext):
                 rep.err("R9", closing.where, "créditos desalineados para Material Symbols")
             uses_photos = any(shp.name.startswith("Photo|") for i in infos for shp in i.slide.shapes)

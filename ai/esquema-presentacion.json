@@ -49,10 +49,18 @@
         "properties": {
           "titulo": {"type": "string", "description": "2 a 4 palabras. Es el texto del separador, de la agenda y de la píldora de contexto."},
           "resumen": {"type": "string"},
-          "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
+          "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+          "icon_type": {
+            "type": "string",
+            "enum": ["core", "category", "legacy"],
+            "default": "category",
+            "description": "Icono GCP del capítulo (se muestra en un círculo blanco en la agenda, el separador y la píldora de contexto, y viaja entre ellos con Morph)."
+          },
+          "icon_id": {"type": "string", "description": "Id del icono GCP en assets/icons/catalog.json (por ejemplo business-intelligence, security-identity, management-tools, migration)."},
+          "color": {"type": "string", "description": "Color del capítulo: azul, verde, amarillo o rojo. Por defecto rota en ese orden. Pinta el separador, la píldora y las palabras clave del titular."}
         }
       },
-      "description": "Fuente única de capítulos: la agenda y los separadores se generan desde aquí y siempre coinciden."
+      "description": "Fuente única de capítulos: la agenda, los separadores de color y la píldora de contexto se generan desde aquí, cada uno con su color e icono GCP."
     },
     "transiciones": {
       "type": "object",
@@ -108,7 +116,7 @@
               "ruta_pasos",
               "repaso_progresivo"
             ],
-            "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando."
+            "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
           "capitulo": {"type": "integer", "minimum": 1, "description": "Número de capítulo (1..N) según 'capitulos'. Obligatorio salvo portada, agenda, índice, glosario y anexo."},
           "subtema": {"type": "string", "description": "Texto derecho de la píldora de contexto (Sección | Subtema)."},
@@ -124,7 +132,7 @@
           "titulo": {"type": "string", "description": "Título de portada (máximo 2 líneas, admite [[énfasis]])."},
           "subtitulo": {"type": "string", "description": "Subtítulo de portada en 1 línea."},
           "etiqueta": {"type": "string", "description": "Píldora con contorno de la portada (por ejemplo 'Edición 2026')."},
-          "titular": {"type": "string", "maxLength": 140, "description": "Titular de acción de máximo 14 palabras. Resalta 2 o 3 palabras o cifras con [[azul]] o {{verde}}."},
+          "titular": {"type": "string", "maxLength": 140, "description": "Titular de acción de máximo 14 palabras. Resalta 2 o 3 palabras o cifras con [[...]] (color del capítulo) o {{...}} (verde)."},
           "pregunta": {"type": "string", "description": "Pregunta central en una línea (kpi_heroe) o pregunta del respaldo (pilares)."},
           "criterio": {"type": "string", "description": "Criterio de decisión del respaldo."},
           "kpis": {
@@ -980,7 +988,8 @@
               "termino": {"type": "string"},
               "definicion": {"type": "string"}
             }
-          }
+          },
+          "description": "Se convierte en el diccionario 'terminos' (notas al pie en la primera aparición)."
         }
       }
     },
@@ -1044,6 +1053,18 @@
               }
             }
           }
+        }
+      }
+    },
+    "terminos": {
+      "type": "array",
+      "description": "Diccionario de siglas y conceptos en inglés. Cada término se explica una sola vez, al pie de la lámina donde aparece por primera vez (máximo 3 notas por lámina). No hay lámina ni botón de glosario. Un término que nunca aparece hace fallar el render.",
+      "items": {
+        "type": "object",
+        "required": ["termino", "definicion"],
+        "properties": {
+          "termino": {"type": "string", "description": "Usa 'A / B' para variantes (por ejemplo 'Cloud IAM / IAM')."},
+          "definicion": {"type": "string"}
         }
       }
     }

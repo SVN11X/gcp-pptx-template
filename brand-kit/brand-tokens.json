@@ -78,7 +78,7 @@
   "visual_audit_rules": {
     "projected_readability": "Cuerpo de 13 a 14 pt (nunca menos de 12 pt en contenido principal), titular de acción de 26 a 30 pt, píldoras de 10 a 11 pt y pie de 9 a 10 pt en #5F6368.",
     "contrast": "WCAG 2.1 AA: 4.5:1 para texto normal y 3:1 para texto grande (>= 18 pt o >= 14 pt en negrita). #4285F4 y #34A853 solo como texto grande; en texto pequeño se usan #1A73E8, #188038, #9A6700 y #C5221F. Nunca #FBBC04 como texto sobre fondo claro.",
-    "navigation_minimalism": "Una sola píldora de contexto arriba a la izquierda (Sección | Subtema), botones de Glosario y respaldos arriba a la derecha y pie mínimo con marca a la izquierda y número a la derecha. Sin barras de pestañas ni etiquetas de capítulo duplicadas.",
+    "navigation_minimalism": "Píldora de contexto arriba a la izquierda con el color e icono GCP del capítulo (Sección | Subtema), botones de respaldo arriba a la derecha y pie mínimo. Sin pestañas ni botón de glosario: cada sigla o concepto en inglés se explica al pie la primera vez que aparece.",
     "language_convention": "Titulo principal siempre en espanol claro; nombre oficial del producto o modulo en ingles en subtitulo o cuerpo.",
     "icon_consistency": "Un solo estilo de icono por grupo de tarjetas: core (4 colores), category (2 colores) o legacy aprobado (monocromo azul). Legacy solo cuando no existe icono 2026 de esa función y siempre para el grupo completo.",
     "one_topic_per_slide": "Un tema por lamina; priorizar diagramas (pila de responsabilidad IaaS/PaaS/SaaS, torre vertical de capas, flujos geograficos) sobre muros de cajas; revelar respuestas de repaso progresivamente al clic."
@@ -125,7 +125,11 @@
     ]
   },
   "note_steering": [
-    {"slide": 1, "title": "Portada", "instruction": "Incluir siempre al inicio con M01_Cover_Dark (#202124). Tu logotipo primero, sin alterar proporciones. Título de máximo 2 líneas orientado al resultado en Google Cloud y subtítulo de 1 línea."},
+    {
+      "slide": 1,
+      "title": "Portada",
+      "instruction": "Incluir siempre al inicio con M01_Cover_Dark (#202124). Tu logotipo primero, sin alterar proporciones. Título de máximo 2 líneas orientado al resultado en Google Cloud y subtítulo de 1 línea."
+    },
     {
       "slide": 2,
       "title": "Gancho inmediato y Tesis central",
@@ -226,7 +230,7 @@
         "meta.footer": {"size_pt": 9.5, "range_pt": "9-10", "weight": "Regular", "color": "#5F6368"}
       }
     },
-    "density_limits": {"title_words": 14, "body_words_main": 65, "body_words_backup": 85, "cards_per_row": 4, "glossary_terms_max": 12},
+    "density_limits": {"title_words": 14, "body_words_main": 65, "body_words_backup": 85, "cards_per_row": 4, "footnote_terms_per_slide": 3},
     "layouts": [
       "M01_Cover_Dark",
       "M02_Section_Break",
@@ -240,6 +244,12 @@
       "M10_Risk_Cards_Grid",
       "M11_Timeline_Roadmap",
       "M12_Decision_Closure"
-    ]
+    ],
+    "chapter_colors": {
+      "order": ["blue", "green", "yellow", "red"],
+      "fills": {"blue": "#1A73E8", "green": "#188038", "yellow": "#FBBC04", "red": "#C5221F"},
+      "text_on_fill": {"blue": "#FFFFFF", "green": "#FFFFFF", "yellow": "#202124", "red": "#FFFFFF"},
+      "usage": "Cada capítulo tiene su color: fondo del separador, píldora de contexto y palabras clave del titular. El icono GCP del capítulo va en un círculo blanco y viaja con Morph desde la agenda hasta el separador y la píldora."
+    }
   }
 }

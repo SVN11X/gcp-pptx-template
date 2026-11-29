@@ -8,10 +8,10 @@
   "creditos_incluidos": true,
   "transiciones": {"modo": "morph_y_fade", "animaciones_progresivas": true},
   "capitulos": [
-    {"titulo": "Impacto", "resumen": "Qué gana el negocio y con qué evidencia"},
-    {"titulo": "Arquitectura y Seguridad", "resumen": "Cómo funciona y cómo se protege cada capa"},
-    {"titulo": "FinOps y Alcance", "resumen": "Cuánto cuesta, qué entra primero y qué riesgos acotamos"},
-    {"titulo": "Plan y Decisiones", "resumen": "Cómo llegamos en 14 semanas y qué aprobar hoy"}
+    {"titulo": "Impacto", "resumen": "Qué gana el negocio y con qué evidencia", "icon_type": "category", "icon_id": "business-intelligence"},
+    {"titulo": "Arquitectura y Seguridad", "resumen": "Cómo funciona y cómo se protege cada capa", "icon_type": "category", "icon_id": "security-identity"},
+    {"titulo": "FinOps y Alcance", "resumen": "Cuánto cuesta, qué entra primero y qué riesgos acotamos", "icon_type": "category", "icon_id": "management-tools"},
+    {"titulo": "Plan y Decisiones", "resumen": "Cómo llegamos en 14 semanas y qué aprobar hoy", "icon_type": "category", "icon_id": "migration"}
   ],
   "laminas": [
     {
@@ -39,6 +39,20 @@
         {"valor": "99.95 %", "etiqueta": "Disponibilidad multi-zona", "evidencia": "Conmutación automática entre zonas sin ventanas manuales", "color": "oscuro"}
       ],
       "notas": "GUION (30 s): tres cifras, cada una con su comparación. ESCENARIO: ancla un caso real, por ejemplo el cierre de mes. DICCIONARIO: EJEMPLO A PERSONALIZAR. 13,600 - 9,250 = 4,350 USD por mes, igual a 32 %. 310 / 120 = 2.58, redondeado a 2.6x. El 99.95 % es el objetivo de diseño multi-zona, confirma el SLA exacto por servicio en cloud.google.com/terms/sla."
+    },
+    {
+      "tipo": "concepto_visual",
+      "capitulo": 1,
+      "subtema": "Escenario actual",
+      "titular": "Hoy cada pico de demanda depende de [[horas manuales]] y capacidad fija",
+      "visual": {"imagen": "assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg"},
+      "pasos": [
+        {"titulo": "Picos de cierre de mes", "detalle": "Se compra capacidad para el peor día del año.", "icono": "trending_up"},
+        {"titulo": "Parches nocturnos", "detalle": "8.5 h por semana en tareas manuales del equipo.", "icono": "build"},
+        {"titulo": "Gasto fijo", "detalle": "USD 13,600 al mes aunque no haya tráfico.", "icono": "attach_money"}
+      ],
+      "hallazgo": "el problema no es la tecnología, es pagar y operar capacidad ociosa.",
+      "notas": "ESCENARIO ACTUAL: la foto real ancla el problema físico (servidores propios que alguien debe operar). Cada paso aparece en orden. EJEMPLO A PERSONALIZAR con el caso del cliente."
     },
     {"tipo": "portadilla_capitulo", "capitulo": 2, "notas": "SEPARADOR 2: cómo funciona la plataforma, qué mejora frente a hoy y cómo se protege."},
     {
@@ -160,6 +174,20 @@
       "notas": "HOJA DE RUTA: EJEMPLO A PERSONALIZAR. Ajusta semanas e hitos al calendario aprobado. El último tramo es continuo, por eso el eje termina en línea punteada."
     },
     {
+      "tipo": "concepto_visual",
+      "capitulo": 4,
+      "subtema": "Piloto",
+      "titular": "El piloto prueba cada servicio con el [[equipo real]] antes de mover producción",
+      "visual": {"imagen": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg"},
+      "pasos": [
+        {"titulo": "Semana 4", "detalle": "Primera API en Cloud Run con tráfico de prueba.", "icono": "rocket_launch"},
+        {"titulo": "Semanas 5 y 6", "detalle": "Bodega analítica en BigQuery con datos reales.", "icono": "analytics"},
+        {"titulo": "Semana 7", "detalle": "Latencia p95 bajo 120 ms e IAM validados.", "icono": "fact_check"}
+      ],
+      "hallazgo": "cada semana del piloto termina con un entregable medible.",
+      "notas": "PILOTO: detalla la fase 2 de la hoja de ruta (semanas 4 a 7) con el equipo que operará la plataforma."
+    },
+    {
       "tipo": "cierre",
       "capitulo": 4,
       "subtema": "Decisiones",
@@ -175,7 +203,7 @@
     {
       "tipo": "indice_qa",
       "titular": "Seis respaldos responden en detalle las preguntas del comité",
-      "notas": "ÍNDICE Q&A: cada tarjeta salta a su respaldo. Cada respaldo vuelve con '◂ Índice Q&A' o '◂ Cierre', enlaces fijos que también funcionan en PDF."
+      "notas": "ÍNDICE Q&A: cada tarjeta salta a su respaldo. Cada respaldo vuelve con '◂ Índice Q&A' o '◂ Cierre', enlaces fijos que también funcionan en PDF. Las siglas se explican al pie la primera vez que aparecen."
     },
     {
       "tipo": "capas",
@@ -319,25 +347,31 @@
         {"estado": "mejora futura", "titulo": "Híbrido o multi-nube selectivo", "detalle": "Si una regulación exige respaldo en otra nube, los mismos contenedores e IaC facilitan la réplica."}
       ],
       "notas": "RESPALDO R6: objeciones sobre dependencia de proveedor con decisiones concretas en código, contenedores y datos."
-    },
-    {
-      "tipo": "glosario",
-      "titular": "Glosario de los términos técnicos usados en esta presentación",
-      "terminos": [
-        {"termino": "Cloud IAM", "definicion": "Define quién accede a cada recurso y con qué rol."},
-        {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
-        {"termino": "Cloud Armor", "definicion": "Defensa web contra ataques externos."},
-        {"termino": "Cloud KMS / CMEK", "definicion": "Servicio de llaves y llaves propias del cliente."},
-        {"termino": "Cloud Run", "definicion": "Ejecuta APIs bajo demanda y escala a cero."},
-        {"termino": "GKE Autopilot", "definicion": "Kubernetes gestionado sin administrar nodos."},
-        {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
-        {"termino": "Blue / Green", "definicion": "Versión nueva en paralelo para cambiar sin cortes."},
-        {"termino": "SLO", "definicion": "Objetivo interno de nivel de servicio."},
-        {"termino": "p95", "definicion": "Tiempo máximo del 95 % de las solicitudes."},
-        {"termino": "FinOps", "definicion": "Disciplina que alinea el gasto cloud con el negocio."},
-        {"termino": "CUD", "definicion": "Descuento por compromiso de uso a 1 o 3 años."}
-      ],
-      "notas": "GLOSARIO: solo términos que aparecen en el mazo, máximo 12. Vuelve con '◂ Índice Q&A' o '◂ Cierre'."
     }
+  ],
+  "terminos": [
+    {"termino": "FinOps", "definicion": "Disciplina que alinea el gasto cloud con el negocio."},
+    {"termino": "p95", "definicion": "Tiempo máximo que tarda el 95 % de las solicitudes."},
+    {"termino": "Cloud Armor", "definicion": "Defensa web contra ataques externos."},
+    {"termino": "Cloud IAM / IAM", "definicion": "Define quién accede a cada recurso y con qué rol."},
+    {"termino": "Cloud Run", "definicion": "Ejecuta APIs bajo demanda y escala a cero."},
+    {"termino": "GKE", "definicion": "Kubernetes gestionado por Google."},
+    {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores."},
+    {"termino": "Vertex AI", "definicion": "Plataforma de modelos de IA de Google Cloud."},
+    {"termino": "CUD", "definicion": "Descuento por compromiso de uso a 1 o 3 años."},
+    {"termino": "Cloud KMS / CMEK", "definicion": "Llaves de cifrado administradas por el cliente."},
+    {"termino": "Cloud Monitoring", "definicion": "Métricas y alertas de la plataforma."},
+    {"termino": "Payback", "definicion": "Meses que tarda el ahorro en pagar la inversión."},
+    {"termino": "SLO", "definicion": "Objetivo interno de nivel de servicio."},
+    {"termino": "Rollback", "definicion": "Volver a la versión previa sin cortar el servicio."},
+    {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
+    {"termino": "Workload Identity Federation", "definicion": "Acceso de aplicaciones sin llaves fijas."},
+    {"termino": "Secret Manager", "definicion": "Guarda y rota contraseñas y credenciales."},
+    {"termino": "Autoclass", "definicion": "Mueve archivos fríos a clases más baratas."},
+    {"termino": "Blue / Green", "definicion": "Versión nueva en paralelo para cambiar sin cortes."},
+    {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
+    {"termino": "Transfer Appliance", "definicion": "Equipo físico cifrado para enviar datos masivos."},
+    {"termino": "IaC", "definicion": "Infraestructura definida como código."},
+    {"termino": "Terraform", "definicion": "Herramienta abierta de IaC."}
   ]
 }

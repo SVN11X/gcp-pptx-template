@@ -105,12 +105,7 @@
       "col_destacada": 1,
       "filas": [
         ["Cloud Run", "APIs y webhooks con tráfico variable", "Clústeres para una sola API", "Cero sin tráfico"],
-        [
-          "GKE",
-          "Muchos microservicios portables",
-          "Equipos sin práctica en Kubernetes",
-          "Pago por pod en Autopilot"
-        ],
+        ["GKE", "Muchos microservicios portables", "Equipos sin práctica en Kubernetes", "Pago por pod en Autopilot"],
         ["Compute Engine", "Software legado o kernel específico", "Apps web nuevas", "Por segundo encendida"],
         ["Cloud Run functions", "Tareas cortas por evento", "Lógica larga con estado", "Por ejecución"]
       ],
@@ -199,6 +194,20 @@
       "notas": "Regla real de laboratorio: filtrar una llave JSON de cuenta de servicio en GitHub público puede generar abuso inmediato de minería en minutos.",
       "capitulo": 3,
       "subtema": "Seguridad base"
+    },
+    {
+      "tipo": "concepto_visual",
+      "capitulo": 3,
+      "subtema": "Red privada",
+      "titular": "Una red privada [[VPC]] aísla tus bases de datos de internet",
+      "visual": {"imagen": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg"},
+      "pasos": [
+        {"titulo": "Subred privada", "detalle": "Las bases de datos no reciben IP pública.", "icono": "lan"},
+        {"titulo": "Reglas de firewall", "detalle": "Solo pasa el tráfico que autorizas.", "icono": "shield"},
+        {"titulo": "Entrada por identidad", "detalle": "Identity-Aware Proxy te deja entrar sin exponer puertos.", "icono": "vpn_key"}
+      ],
+      "hallazgo": "si nadie lo necesita desde internet, no le des IP pública.",
+      "notas": "RED PRIVADA: la foto de un switch real conecta la idea abstracta de red con el hardware. Laboratorio sugerido: crear una VPC con subred privada y entrar por IAP con gcloud compute ssh --tunnel-through-iap."
     },
     {
       "tipo": "tarjetas",
@@ -363,32 +372,35 @@
         {"estado": "descartado", "titulo": "Asumir corte automático sin configurar nada", "detalle": "El consumo sigue corriendo si no eliminas máquinas, clústeres o discos manualmente."}
       ],
       "notas": "Flashcard R5 sobre control práctico de facturas en cuentas de aprendizaje."
-    },
-    {
-      "tipo": "glosario",
-      "titular": "Glosario de los términos usados en esta guía",
-      "terminos": [
-        {"termino": "Proyecto", "definicion": "Contenedor base de APIs, permisos y factura."},
-        {"termino": "Región / Zona", "definicion": "Ubicación geográfica y centro de datos aislado."},
-        {"termino": "gcloud CLI", "definicion": "Herramienta oficial por comandos para operar Google Cloud."},
-        {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas dentro de límites oficiales."},
-        {"termino": "Compute Engine", "definicion": "Máquinas virtuales con control del sistema operativo."},
-        {"termino": "Cloud Run", "definicion": "Ejecuta contenedores y escala a cero solo."},
-        {"termino": "GKE", "definicion": "Kubernetes gestionado por Google."},
-        {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
-        {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores para SQL masivo."},
-        {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
-        {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
-        {"termino": "Pub/Sub", "definicion": "Mensajería que desacopla servicios por eventos."}
-      ],
-      "notas": "GLOSARIO: 12 términos, todos presentes en la guía. Vuelve con Índice Q&A o Cierre."
     }
   ],
   "pie_marca": "Guía de estudio Google Cloud | Edición 2026",
   "capitulos": [
-    {"titulo": "Fundamentos", "resumen": "Proyectos, modelos de servicio y regiones", "icono": "account_tree"},
-    {"titulo": "Servicios Core", "resumen": "Dónde corre el código y dónde viven los datos", "icono": "deployed_code"},
-    {"titulo": "Seguridad y Costos", "resumen": "Cuatro capas y tres alertas desde el día uno", "icono": "security"},
-    {"titulo": "Práctica y Certificación", "resumen": "Errores típicos y ruta de laboratorios", "icono": "rocket_launch"}
+    {"titulo": "Fundamentos", "resumen": "Proyectos, modelos de servicio y regiones", "icon_type": "category", "icon_id": "hybrid-multicloud"},
+    {"titulo": "Servicios Core", "resumen": "Dónde corre el código y dónde viven los datos", "icon_type": "category", "icon_id": "compute"},
+    {"titulo": "Seguridad y Costos", "resumen": "Cuatro capas y tres alertas desde el día uno", "icon_type": "category", "icon_id": "security-identity"},
+    {"titulo": "Práctica y Certificación", "resumen": "Errores típicos y ruta de laboratorios", "icon_type": "category", "icon_id": "developer-tools"}
+  ],
+  "terminos": [
+    {"termino": "IaaS / PaaS / SaaS", "definicion": "Infraestructura, plataforma o software como servicio."},
+    {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas dentro de límites oficiales."},
+    {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
+    {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
+    {"termino": "Carbon Footprint", "definicion": "Informe de emisiones de tu proyecto."},
+    {"termino": "Cloud Run", "definicion": "Ejecuta contenedores y escala a cero solo."},
+    {"termino": "GKE", "definicion": "Kubernetes gestionado por Google."},
+    {"termino": "Compute Engine", "definicion": "Máquinas virtuales con control del sistema operativo."},
+    {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores para SQL masivo."},
+    {"termino": "Pub/Sub", "definicion": "Mensajería que desacopla servicios por eventos."},
+    {"termino": "Cloud Shell", "definicion": "Terminal en el navegador con gcloud listo."},
+    {"termino": "Identity-Aware Proxy", "definicion": "Acceso por identidad sin abrir puertos."},
+    {"termino": "Secret Manager", "definicion": "Guarda y rota credenciales."},
+    {"termino": "Pricing Calculator", "definicion": "Simulador oficial de costos de Google Cloud."},
+    {"termino": "Budget", "definicion": "Presupuesto con alertas en Billing."},
+    {"termino": "gcloud CLI", "definicion": "Herramienta oficial por comandos."},
+    {"termino": "Cloud Skills Boost", "definicion": "Laboratorios y rutas oficiales de Google Cloud."},
+    {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
+    {"termino": "OLTP", "definicion": "Procesamiento de transacciones en línea."},
+    {"termino": "OLAP", "definicion": "Procesamiento analítico sobre grandes volúmenes."}
   ]
 }

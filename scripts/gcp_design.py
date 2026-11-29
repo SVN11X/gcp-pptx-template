@@ -377,8 +377,9 @@ def fill_text(
     markup: bool = False,
     emphasis_on: str = "bg_content",
     wrap: bool = True,
+    accent: str = "blue",
 ) -> None:
-    """Write one or more paragraphs into a text frame, with optional [[blue]]/{{green}} emphasis."""
+    """Write one or more paragraphs into a text frame, with optional [[accent]]/{{green}} emphasis."""
     tf.clear()
     tf.word_wrap = wrap
     tf.vertical_anchor = anchor
@@ -395,7 +396,8 @@ def fill_text(
         for seg_text, emph in segments:
             run = p.add_run()
             run.text = seg_text
-            seg_color = color if emph is None else text_color(emph, size, weight != "regular", emphasis_on)
+            emph_name = accent if emph == "blue" else emph
+            seg_color = color if emph is None else text_color(emph_name, size, weight != "regular", emphasis_on)
             if emph is not None and emphasis_on == "bg_cover":
                 seg_color = C["blue_light"] if emph == "blue" else C["green_light"]
             _style_run(run, size, seg_color, family)

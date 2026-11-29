@@ -73,6 +73,40 @@ def set_transition_fade(slide: Any, speed: str = "med") -> None:
     _insert_before_tags(sld, tr, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
 
 
+def set_transition_push(slide: Any, direction: str = "u", speed: str = "slow") -> None:
+    """Push transition: the new slide pushes the previous one (used to enter the annex)."""
+    sld = slide._element
+    _remove_existing_transitions(sld)
+    tr = etree.Element(f"{{{P_NS}}}transition", nsmap=NSMAP_P, spd=speed)
+    etree.SubElement(tr, f"{{{P_NS}}}push", dir=direction)
+    _insert_before_tags(sld, tr, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
+
+
+def _anim_prop(parent, ctn_id_gen, spid: int, attr: str, start: str, end: str, dur: str) -> None:
+    anim = etree.SubElement(parent, f"{{{P_NS}}}anim", calcmode="lin", valueType="num")
+    bhvr = etree.SubElement(anim, f"{{{P_NS}}}cBhvr", additive="base")
+    etree.SubElement(bhvr, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur, fill="hold")
+    tgt = etree.SubElement(bhvr, f"{{{P_NS}}}tgtEl")
+    etree.SubElement(tgt, f"{{{P_NS}}}spTgt", spid=str(spid))
+    names = etree.SubElement(bhvr, f"{{{P_NS}}}attrNameLst")
+    etree.SubElement(names, f"{{{P_NS}}}attrName").text = attr
+    tav_lst = etree.SubElement(anim, f"{{{P_NS}}}tavLst")
+    for tm, val in (("0", start), ("100000", end)):
+        tav = etree.SubElement(tav_lst, f"{{{P_NS}}}tav", tm=tm)
+        v = etree.SubElement(tav, f"{{{P_NS}}}val")
+        etree.SubElement(v, f"{{{P_NS}}}strVal", val=val)
+
+
+# effect -> (presetID, presetSubtype, animEffect filter or None, duration ms)
+ENTRANCE_EFFECTS = {
+    "fade": ("10", "0", "fade", "400"),
+    "wipe_right": ("22", "8", "wipe(left)", "380"),
+    "wipe_up": ("22", "4", "wipe(down)", "450"),
+    "zoom": ("53", "16", "fade", "500"),
+    "fly_up": ("42", "0", "fade", "500"),
+}
+
+
 def _build_entrance_anim_par(
     ctn_id_gen,
     spid: int,
@@ -80,10 +114,7 @@ def _build_entrance_anim_par(
     effect: str,
     delay_ms: int = 0,
 ) -> etree._Element:
-    if effect == "wipe_right":
-        preset_id, preset_subtype, filt, dur = "22", "8", "wipe(left)", "380"
-    else:
-        preset_id, preset_subtype, filt, dur = "10", "0", "fade", "400"
+    preset_id, preset_subtype, filt, dur = ENTRANCE_EFFECTS.get(effect, ENTRANCE_EFFECTS["fade"])
 
     par = etree.Element(f"{{{P_NS}}}par")
     ctn = etree.SubElement(
@@ -115,12 +146,21 @@ def _build_entrance_anim_par(
     to_el = etree.SubElement(s_el, f"{{{P_NS}}}to")
     etree.SubElement(to_el, f"{{{P_NS}}}strVal", val="visible")
 
-    # 2. Efecto visual de entrada
-    anim = etree.SubElement(children, f"{{{P_NS}}}animEffect", transition="in", filter=filt)
-    bhvr_a = etree.SubElement(anim, f"{{{P_NS}}}cBhvr")
-    etree.SubElement(bhvr_a, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur)
-    tgt_a = etree.SubElement(bhvr_a, f"{{{P_NS}}}tgtEl")
-    etree.SubElement(tgt_a, f"{{{P_NS}}}spTgt", spid=str(spid))
+    # 2. Movimiento o escala (Zoom crece desde 0, Fly In sube desde abajo)
+    if effect == "zoom":
+        _anim_prop(children, ctn_id_gen, spid, "ppt_w", "0", "#ppt_w", dur)
+        _anim_prop(children, ctn_id_gen, spid, "ppt_h", "0", "#ppt_h", dur)
+    elif effect == "fly_up":
+        _anim_prop(children, ctn_id_gen, spid, "ppt_x", "#ppt_x", "#ppt_x", dur)
+        _anim_prop(children, ctn_id_gen, spid, "ppt_y", "#ppt_y+0.08", "#ppt_y", dur)
+
+    # 3. Efecto visual de entrada
+    if filt:
+        anim = etree.SubElement(children, f"{{{P_NS}}}animEffect", transition="in", filter=filt)
+        bhvr_a = etree.SubElement(anim, f"{{{P_NS}}}cBhvr")
+        etree.SubElement(bhvr_a, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur)
+        tgt_a = etree.SubElement(bhvr_a, f"{{{P_NS}}}tgtEl")
+        etree.SubElement(tgt_a, f"{{{P_NS}}}spTgt", spid=str(spid))
 
     return par
 

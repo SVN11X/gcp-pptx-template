@@ -210,7 +210,7 @@ LAYOUT_SPECS: dict[str, dict[str, Any]] = {
         "bodies": [(d.X0, 4.4, 7.9, 0.5, "Subtítulo en una línea")],
         "deco": "cover",
     },
-    "M02_Section_Break": {"title": (d.X0, 2.35, 7.6, 2.6), "title_size": 52, "bodies": [], "deco": "section", "anchor": "ctr"},
+    "M02_Section_Break": {"dark": True, "bg": "text_blue", "title": (d.X0, 2.35, 7.4, 2.4), "title_size": 52, "bodies": [(d.X0, 4.9, 7.4, 0.5, "Resumen del capítulo en una línea")], "anchor": "ctr"},
     "M03_Executive_KPI_Hero": {"bodies": [(d.X0, 2.18, d.CONTENT_W, 0.62, "Pregunta central en una línea")] + [(d.X0 + i * 4.011 + 0.1, 3.1, 3.7, 2.6, "Cifra héroe y evidencia") for i in range(3)]},
     "M04_Agenda_Pills": {"bodies": [(d.X0 + 0.85, 2.2, 7.6, 3.9, "Capítulos de la agenda")]},
     "M05_Architecture_Flow": {"bodies": [(d.X0 + i * 4.218, 2.18, 3.598, 3.55, f"Zona {i + 1}") for i in range(3)] + [(d.X0, 5.98, d.CONTENT_W, 0.4, "Resumen en una línea")]},
@@ -301,7 +301,7 @@ def build_masters(prs: Presentation) -> dict[str, Any]:
             bg = etree.Element(qn("p:bg"))
             bg_pr = etree.SubElement(bg, qn("p:bgPr"))
             fill = etree.SubElement(bg_pr, qn("a:solidFill"))
-            etree.SubElement(fill, qn("a:srgbClr"), val=d.EDS["palette"]["bg_cover"].lstrip("#"))
+            etree.SubElement(fill, qn("a:srgbClr"), val=d.EDS["palette"][spec.get("bg", "bg_cover")].lstrip("#"))
             etree.SubElement(bg_pr, qn("a:effectLst"))
             c_sld.insert(0, bg)
         for sp in sp_tree.findall(qn("p:sp")):
@@ -344,10 +344,11 @@ def build_masters(prs: Presentation) -> dict[str, Any]:
 def _classic_to_modular(spec: dict[str, Any]) -> dict[str, Any]:
     ds = spec["diapositivas"]
     chapters = spec.get("capitulos") or [
-        {"titulo": c["titulo"], "resumen": c.get("subtitulo", ""), "diapositivas": c.get("diapositivas", [])} for c in spec.get("estructura_capitulos", [])
+        {"titulo": c["titulo"], "resumen": c.get("subtitulo", ""), "diapositivas": c.get("diapositivas", []), **{k: c[k] for k in ("icon_type", "icon_id", "icono", "color") if k in c}}
+        for c in spec.get("estructura_capitulos", [])
     ]
     out: dict[str, Any] = {k: v for k, v in spec.items() if k not in ("diapositivas", "estructura_capitulos")}
-    out["capitulos"] = [{"titulo": c["titulo"], "resumen": c.get("resumen", "")} for c in chapters]
+    out["capitulos"] = [{k: v for k, v in c.items() if k != "diapositivas"} for c in chapters]
     lam: list[dict[str, Any]] = []
     por = ds["portada"]
     lam.append({"tipo": "portada", "titulo": por["titulo"], "subtitulo": por.get("subtitulo", ""), "etiqueta": por.get("etiqueta", ""), "notas": por.get("notas", "Portada: presenta la tesis central en una frase.")})
@@ -441,9 +442,20 @@ def normalize_spec(spec: dict[str, Any]) -> dict[str, Any]:
                 "columnas": [{"estado": a["estado"].lower(), "titulo": a["titulo"], "detalle": a["detalle"]} for a in qa.get("alternativas", [])],
                 "notas": qa.get("notas", f"Respaldo R{i}."),
             })
-    if spec.get("glosario") and not any(l.get("tipo") == "glosario" for l in spec["laminas"]):
-        terms = [t for cat in spec.pop("glosario") for t in cat.get("terminos", [])]
-        spec["laminas"].append({"tipo": "glosario", "terminos": terms, "notas": "Glosario."})
+    # Definitions live at the foot of the slide where a term first appears (no glossary slide).
+    terms = list(spec.get("terminos", []))
+    if spec.get("glosario"):
+        for cat in spec.pop("glosario"):
+            terms.extend(cat.get("terminos", []) if isinstance(cat, dict) and "terminos" in cat else [cat])
+    kept = []
+    for lam in spec["laminas"]:
+        if lam.get("tipo") == "glosario":
+            terms.extend(lam.get("terminos", []))
+        else:
+            kept.append(lam)
+    spec["laminas"] = kept
+    seen: set[str] = set()
+    spec["terminos"] = [t for t in terms if not (t["termino"] in seen or seen.add(t["termino"]))]
     has_annex = any(l.get("anexo") for l in spec["laminas"])
     has_index = any(l.get("tipo") == "indice_qa" for l in spec["laminas"])
     if has_annex and not has_index:
@@ -511,10 +523,10 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             claim = PAYBACK_RE.search(d.strip_markup(lam.get("titular", "")))
             if claim and payback > float(claim.group(1)) + 1e-9:
                 raise ValueError(f"{where}: el titular promete {claim.group(1)} meses pero el payback calculado es {payback:.1f} meses")
-        if tipo == "glosario" and len(lam.get("terminos", [])) > d.EDS["density_limits"]["glossary_terms_max"]:
-            raise ValueError(f"{where}: el glosario admite máximo {d.EDS['density_limits']['glossary_terms_max']} términos")
     ms_ids = si.catalog_ids()
     for c in spec.get("capitulos", []):
+        if c.get("icon_id"):
+            icon_path(catalog, c.get("icon_type", "category"), c["icon_id"])
         if c.get("icono") and c["icono"] not in ms_ids:
             raise ValueError(f"Icono de capítulo desconocido: '{c['icono']}' (usa un id de assets/icons/material-symbols/catalog.json)")
     photos = {e["path"] for g in ("collected_open_web", "editorial_backgrounds", "unsplash_reference") for e in json.loads(PHOTO_MANIFEST.read_text(encoding="utf-8")).get(g, [])}
@@ -567,15 +579,41 @@ class Deck:
         self.learning = spec.get("modo_uso") in LEARNING_MODES or spec.get("modo_visual") == "aprendizaje"
         self.reveal = spec.get("transiciones", {}).get("revelado") or ("clic" if self.learning else "cascada")
         self.chapter_icons = [c.get("icono") for c in spec.get("capitulos", [])]
+        self.chapter_specs = spec.get("capitulos", [])
+        self.terms = {t["termino"]: t["definicion"] for t in spec.get("terminos", [])}
+        self.inplace: dict[int, set[str]] = {}
         self.photos_used: list[str] = []
-        self.glossary = {t["termino"]: t["definicion"] for l in spec["laminas"] if l.get("tipo") == "glosario" for t in l.get("terminos", [])}
         manifest = json.loads(PHOTO_MANIFEST.read_text(encoding="utf-8"))
         self.photo_meta = {e["path"]: e for g in ("collected_open_web", "editorial_backgrounds", "unsplash_reference") for e in manifest.get(g, [])}
 
-    def anim(self, slide: Any, shapes: list[Any], effect: str = "fade") -> None:
+    def chapter_color(self, ch: int | None) -> str:
+        if not isinstance(ch, int) or ch < 1:
+            return "green"
+        spec = self.chapter_specs[ch - 1] if ch <= len(self.chapter_specs) else {}
+        return color_name(spec.get("color"), CHAPTER_COLORS[(ch - 1) % 4])
+
+    def chapter_mark(self, slide: Any, ch: int, x: float, y: float, size: float, ring: Any = None) -> list[Any]:
+        """Chapter icon on a white circle. Same names on every slide so Morph moves it between them."""
+        spec = self.chapter_specs[ch - 1] if 0 < ch <= len(self.chapter_specs) else {}
+        circle = d.rect(slide, x, y, size, size, fill=d.C["bg_content"], line=ring, line_pt=1.5 if ring is not None else 1.0, shape_type=MSO_SHAPE.OVAL, label=f"!!Chapter icon {ch} circle")
+        shapes = [circle]
+        pad = size * 0.2
+        if spec.get("icon_id"):
+            itype = spec.get("icon_type", "category")
+            self.icon_sets.add(itype)
+            pic = d.picture(slide, icon_path(self.catalog, itype, spec["icon_id"]), x + pad, y + pad, size - 2 * pad)
+            d.name(pic, f"!!Chapter icon {ch}|{ICON_STYLE[itype]}")
+            shapes.append(pic)
+        elif spec.get("icono"):
+            tone = d.chip_colors(self.chapter_color(ch), 10.5)[0]
+            shapes += self.symbol(slide, spec["icono"], x + pad, y + pad, size - 2 * pad, chip=False, label=f"!!Chapter icon {ch}|material")
+            shapes[-1].fill.fore_color.rgb = tone
+        return shapes
+
+    def anim(self, slide: Any, shapes: list[Any], effect: str = "fade", follow: bool = False) -> None:
         shapes = [s for s in shapes if s is not None]
         if shapes:
-            trigger = "click" if self.reveal == "clic" else "after"
+            trigger = "click" if self.reveal == "clic" and not follow else "after"
             self.anims.setdefault(id(slide), []).append({"shapes": shapes, "effect": effect, "trigger": trigger})
 
     def symbol(self, slide: Any, icon_id: str, x: float, y: float, size: float, color: str = "blue", chip: bool = True, label: str | None = None) -> list[Any]:
@@ -626,7 +664,7 @@ class Deck:
         return pic
 
 
-def style_title(slide: Any, content: str, box: tuple[float, float, float, float] = TITLE_BOX, sizes: tuple[float, ...] = (28, 27, 26), color: Any = None, emphasis_on: str = "bg_content", max_lines: int = 2, spacing: float = 1.08, anchor: MSO_ANCHOR = MSO_ANCHOR.TOP) -> Any:
+def style_title(slide: Any, content: str, box: tuple[float, float, float, float] = TITLE_BOX, sizes: tuple[float, ...] = (28, 27, 26), color: Any = None, emphasis_on: str = "bg_content", max_lines: int = 2, spacing: float = 1.08, anchor: MSO_ANCHOR = MSO_ANCHOR.TOP, accent: str = "blue") -> Any:
     title = slide.shapes.title
     x, y, w, h = box
     title.left, title.top, title.width, title.height = Inches(x), Inches(y), Inches(w), Inches(h)
@@ -635,7 +673,7 @@ def style_title(slide: Any, content: str, box: tuple[float, float, float, float]
         if len(d.wrap_lines(content, s, w - 0.02, d.FONT["medium"])) <= max_lines:
             size = s
             break
-    d.fill_text(title.text_frame, content, size, color or d.C["text_primary"], "medium", PP_ALIGN.LEFT, anchor, spacing=spacing, markup=True, emphasis_on=emphasis_on)
+    d.fill_text(title.text_frame, content, size, color or d.C["text_primary"], "medium", PP_ALIGN.LEFT, anchor, spacing=spacing, markup=True, emphasis_on=emphasis_on, accent=accent)
     d.name(title, "!!Title")
     return title
 
@@ -646,21 +684,31 @@ def prune_placeholders(slide: Any) -> None:
             ph._element.getparent().remove(ph._element)
 
 
-def chapter_icon(deck: Deck, lam: dict[str, Any]) -> tuple[str | None, str]:
-    ch = lam.get("capitulo")
-    if lam.get("anexo") or not isinstance(ch, int) or ch < 1 or ch > len(deck.chapter_icons):
-        return None, "blue"
-    return deck.chapter_icons[ch - 1], CHAPTER_COLORS[(ch - 1) % 4]
+def chapter_pill(deck: Deck, slide: Any, section: str, subtopic: str, color: str, ch: int | None = None) -> list[Any]:
+    """Context pill 'Sección | Subtema' in the chapter color, with the chapter icon inside the solid half."""
+    fill, fg = d.chip_colors(color, 10.5)
+    size = float(d.TYPE_SCALE["label.pill"]["size_pt"])
+    h = d.PILL_H
+    has_icon = ch is not None and 0 < ch <= len(deck.chapter_specs) and (deck.chapter_specs[ch - 1].get("icon_id") or deck.chapter_specs[ch - 1].get("icono"))
+    icon_w = 0.3 if has_icon else 0.0
+    left_w = d.pill_width(section, size, pad=0.18) + icon_w
+    right_w = d.pill_width(subtopic, size, pad=0.18) if subtopic else 0.0
+    outer = d.rect(slide, d.X0, d.M_TOP, left_w + right_w, h, fill=d.C["bg_content"], line=fill, line_pt=1.5, radius=h / 2, label="!!Context pill")
+    inner = d.rect(slide, d.X0, d.M_TOP, left_w + (h / 2 if subtopic else 0), h, fill=fill, line=fill, line_pt=1.5, radius=h / 2, label="!!Context pill section")
+    shapes = [outer, inner]
+    if has_icon:
+        shapes += deck.chapter_mark(slide, ch, d.X0 + 0.05, d.M_TOP + 0.03, h - 0.06)
+    shapes.append(d.text(slide, d.X0 + icon_w, d.M_TOP, left_w - icon_w, h, section, size, fg, "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="!!Context section text", wrap=False))
+    if subtopic:
+        shapes.append(d.text(slide, d.X0 + left_w + 0.06, d.M_TOP, right_w, h, subtopic, size, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="!!Context subtopic text", wrap=False))
+    return shapes
 
 
 def content_chrome(deck: Deck, slide: Any, lam: dict[str, Any], number: int, section: str, subtopic: str, accent: str = "blue") -> None:
-    d.context_pill(slide, section, subtopic, accent)
-    icon, col = chapter_icon(deck, lam)
-    box = TITLE_BOX
-    if icon:
-        deck.symbol(slide, icon, d.X0, d.Y_TITLE + 0.02, 0.5, col, label="!!Title icon")
-        box = (d.X0 + 0.66, d.Y_TITLE, d.CONTENT_W - 0.66, 0.98)
-    style_title(slide, lam.get("titular") or lam.get("titulo", ""), box)
+    ch = lam.get("capitulo") if not lam.get("anexo") and lam["tipo"] != "indice_qa" else None
+    color = deck.chapter_color(ch) if ch else accent
+    chapter_pill(deck, slide, section, subtopic, color, ch)
+    style_title(slide, lam.get("titular") or lam.get("titulo", ""), accent=color)
     d.footer(slide, deck.brand, f"{number:02d}")
 
 
@@ -702,12 +750,23 @@ def r_cover(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 
 def r_section(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     ch = lam["capitulo"]
-    title = deck.chapters[ch - 1]
-    icon, col = chapter_icon(deck, lam)
-    if icon:
-        deck.symbol(slide, icon, d.X0, 1.35, 1.05, col, label="!!Section icon")
-    style_title(slide, title, (d.X0, 2.35, 7.6, 2.6), (52, 50, 48), d.C["text_primary"], max_lines=2, spacing=1.04, anchor=MSO_ANCHOR.MIDDLE)
-    d.footer(slide, deck.brand, f"{n:02d}")
+    color = deck.chapter_color(ch)
+    fill, fg = d.chip_colors(color, 10.5)
+    bg = slide.background.fill
+    bg.solid()
+    bg.fore_color.rgb = fill
+    halo = d.rect(slide, 8.55, 1.55, 3.6, 3.6, fill=d.tint(fill, 0.18), shape_type=MSO_SHAPE.OVAL, label="Section halo")
+    mark = deck.chapter_mark(slide, ch, 8.95, 1.95, 2.8)
+    num = d.text(slide, d.X0, 1.75, 3.0, 0.6, f"{ch:02d}", 30, fg, "medium", spacing=1.0, label="Section number")
+    title = style_title(slide, deck.chapters[ch - 1], (d.X0, 2.35, 7.4, 2.4), (52, 50, 48), fg, max_lines=2, spacing=1.04, anchor=MSO_ANCHOR.MIDDLE)
+    summary = deck.chapter_specs[ch - 1].get("resumen", "")
+    sub_t = d.text(slide, d.X0, 4.9, 7.4, 0.5, summary, 18, fg, "regular", label="Section summary") if summary else None
+    d.text(slide, d.X0, d.Y_FOOTER, 8.0, 0.26, deck.brand, d.TYPE_SCALE["meta.footer"]["size_pt"], fg, "regular", anchor=MSO_ANCHOR.MIDDLE, label="!!Footer brand", wrap=False)
+    d.text(slide, d.X1 - 1.5, d.Y_FOOTER, 1.5, 0.26, f"{n:02d}", d.TYPE_SCALE["meta.footer"]["size_pt"], fg, "mono", PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE, label="!!Footer number", wrap=False)
+    deck.anim(slide, [halo], "zoom", follow=True)
+    deck.anim(slide, [num, title], "fly_up", follow=True)
+    deck.anim(slide, [sub_t], "fade", follow=True)
+    _ = mark
 
 
 def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -720,17 +779,17 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     y0 = d.Y_BODY + max(0.0, (d.Y_BODY_END - d.Y_BODY - total) / 2) - 0.1
     for i, ch in enumerate(chapters):
         y = y0 + i * (row_h + gap)
-        col = CHAPTER_COLORS[i % 4]
+        col = deck.chapter_color(i + 1)
         chip = d.number_chip(slide, d.X0, y + 0.06, 0.62, str(i + 1), col, 18)
         body = d.rect(slide, d.X0 + 0.85, y, 8.9, row_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=row_h / 2)
         tx = d.X0 + 1.2
         extra = []
-        if ch.get("icono"):
-            extra = deck.symbol(slide, ch["icono"], d.X0 + 1.12, y + (row_h - 0.38) / 2, 0.38, col, chip=False)
-            tx = d.X0 + 1.66
+        if ch.get("icon_id") or ch.get("icono"):
+            extra = deck.chapter_mark(slide, i + 1, d.X0 + 1.05, y + (row_h - 0.5) / 2, 0.5, ring=d.C["border"])
+            tx = d.X0 + 1.7
         t1 = d.text(slide, tx, y, 4.95 + d.X0 - tx - 0.1, row_h, ch["titulo"], 18, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Agenda item {i + 1}")
         t2 = d.text(slide, d.X0 + 4.95, y, 4.6, row_h, ch.get("resumen", ""), 13, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE)
-        deck.anim(slide, [chip, body, t1, t2] + extra)
+        deck.anim(slide, [chip, body, t1, t2] + extra, "fly_up", follow=True)
 
 
 def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -750,7 +809,8 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         ev = d.text(slide, x, 4.9, w, 0.95, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
         if i > 0:
             d.line(slide, d.X0 + i * col_w + 0.05, 3.2, d.X0 + i * col_w + 0.05, 5.75, d.C["border"], 1.0)
-        deck.anim(slide, [v, lab, ev])
+        deck.anim(slide, [v], "zoom")
+        deck.anim(slide, [lab, ev], "fade", follow=True)
     note = lam.get("nota_piloto")
     if note:
         d.text(slide, d.X0, 6.05, d.CONTENT_W, 0.45, note, 12, d.C["text_secondary"], "regular", label="Pilot evidence")
@@ -782,10 +842,12 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             sy = top + 0.68 + vi * step
             card = d.rect(slide, x + 0.2, sy, col_w - 0.4, step - 0.14, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.1)
             ic = deck.icon(slide, svc["icon_type"], svc["icon_id"], x + 0.36, sy + (step - 0.14 - 0.56) / 2, 0.56, f"zone-{zi + 1}")
-            t1 = d.text(slide, x + 1.1, sy + 0.12, col_w - 1.4, 0.32, svc["servicio"], 14, d.C["text_primary"], "semibold", wrap=False)
+            t1 = d.text(slide, x + 1.1, sy + 0.12, col_w - 1.4, 0.32, svc["servicio"], 14, d.C["text_primary"], "semibold", wrap=False, label=f"Defined|{svc['servicio']}" if svc.get("funcion") else None)
+            if svc.get("funcion"):
+                deck.inplace.setdefault(id(slide), set()).add(svc["servicio"])
             t2 = d.text(slide, x + 1.1, sy + 0.46, col_w - 1.4, step - 0.62, svc.get("funcion", ""), 12, d.C["text_secondary"], "regular")
             group += [card, ic, t1, t2]
-        deck.anim(slide, group)
+        deck.anim(slide, group, "wipe_right")
         if zi < nz - 1:
             ay = top + h / 2
             d.line(slide, x + col_w + 0.1, ay, x + col_w + gap - 0.1, ay, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {zi + 1}")
@@ -814,7 +876,7 @@ def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         size = d.fit_size(r.get("delta", ""), col_w - 0.44, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
         dv = d.text(slide, x + 0.22, 4.85, col_w - 0.44, 0.45, r.get("delta", ""), size, d.text_color(dcol, size, True), "semibold", spacing=1.0, label=f"Delta {i + 1}")
         c3 = d.text(slide, x + 0.22, 5.42, col_w - 0.44, 0.9, r["propuesta"], 13, d.C["text_primary"], "regular")
-        deck.anim(slide, [top, c1, c2, card, dv, c3])
+        deck.anim(slide, [top, c1, c2, card, dv, c3], "fly_up")
 
 
 def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1029,7 +1091,7 @@ def r_financial(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     g1 = d.line(slide, xs[0] + bar_w, tops[0], guide_x, tops[0], d.C["border"], 1.0, dash=True)
     g2 = d.line(slide, xs[1] + bar_w, tops[1], guide_x, tops[1], d.C["border"], 1.0, dash=True)
     br = d.rect(slide, guide_x - 0.04, tops[0], 0.08, tops[1] - tops[0], fill=d.C["green"], label="Saving bracket")
-    deck.anim(slide, shapes)
+    deck.anim(slide, shapes, "wipe_up")
     rx, rw = 7.05, d.X1 - 7.05
     blk = [g1, g2, br]
     blk.append(d.text(slide, rx, d.Y_BODY, rw, 0.3, "Ahorro neto mensual", 12, d.C["text_secondary"], "medium"))
@@ -1074,7 +1136,7 @@ def r_financial_breakdown(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -
         bar = d.rect(slide, d.X0 + label_w, y + 0.05, bw, 0.32, fill=d.C["blue"], radius=0.08)
         d.set_gradient_fill(bar, "grad.gcp.blue", 0)
         v = d.text(slide, d.X0 + label_w + bw + 0.12, y, 1.2, 0.42, f"${float(it['valor']):,.0f}", 13, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False)
-        deck.anim(slide, [lab, bar, v])
+        deck.anim(slide, [lab, bar, v], "wipe_right")
     tab = lam.get("tabla")
     if tab:
         rx = d.X0 + left_w + 0.4
@@ -1152,15 +1214,13 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             ty += 0.36
         body = c.get("vinetas") or c.get("detalle", "")
         group.append(d.text(slide, x + 0.3, ty, col_w - 0.6, y_cards + h - ty - 0.2, body, 13, d.C["text_secondary"], "regular", para_gap_pt=5))
-        deck.anim(slide, group)
+        deck.anim(slide, group, "fly_up")
 
 
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     tipo = lam["tipo"]
     if tipo == "indice_qa":
         return r_index(deck, slide, lam, n)
-    if tipo == "glosario":
-        return r_glossary(deck, slide, lam, n)
     items = lam.get("tarjetas") or [{"titulo": q["pregunta"], "detalle": q["respuesta"], "etiqueta": q.get("etiqueta", "")} for q in lam.get("preguntas", [])]
     y0 = d.Y_BODY
     if lam.get("idea_clave"):
@@ -1205,7 +1265,7 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             deck.anim(slide, [card, chip, t] + chip_shapes[1:])
             deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "fade", "trigger": "click"})
         else:
-            deck.anim(slide, group)
+            deck.anim(slide, group, "fly_up")
 
 
 def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1226,20 +1286,6 @@ def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         for shp in (card, code, t, s, go):
             shp.click_action.target_slide = target
         deck.anim(slide, [card, code, t, s, go])
-
-
-def r_glossary(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
-    terms = lam["terminos"]
-    per_col = (len(terms) + 1) // 2
-    col_w = (d.CONTENT_W - 0.5) / 2
-    row_h = min(0.72, (d.Y_BODY_END - d.Y_BODY) / max(1, per_col))
-    for i, term in enumerate(terms):
-        cx = d.X0 + (i // per_col) * (col_w + 0.5)
-        y = d.Y_BODY + (i % per_col) * row_h
-        t = d.text(slide, cx, y + 0.08, 2.3, row_h - 0.1, term["termino"], 14, d.C["text_primary"], "semibold", label=f"Glossary term {i + 1}")
-        df = d.text(slide, cx + 2.4, y + 0.08, col_w - 2.4, row_h - 0.1, term["definicion"], 13, d.C["text_secondary"], "regular")
-        ln = d.line(slide, cx, y + row_h, cx + col_w, y + row_h, d.C["border"], 0.75)
-        deck.anim(slide, [t, df, ln])
 
 
 def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1272,7 +1318,9 @@ def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             ph = d.pill(slide, x, 4.62, hz, d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], 1.0, label_name=f"Horizon {i + 1}") if hz else None
             name_t = d.text(slide, nx, 5.04, cw - (nx - x), 0.36, f.get("fase", ""), 16, d.C["text_primary"], "semibold")
             body = d.text(slide, x, 5.4, cw, 0.9, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
-        deck.anim(slide, [axis, node, tick, ph, name_t, body] + sym)
+        deck.anim(slide, [axis], "wipe_right")
+        deck.anim(slide, [node], "zoom", follow=True)
+        deck.anim(slide, [tick, ph, name_t, body] + sym, "fade", follow=True)
 
 
 def r_closure(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1294,7 +1342,7 @@ def r_closure(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         r1 = d.text(slide, x + 0.28, y + 1.7, cw - 0.56, 0.26, lam.get("etiqueta_responsable", "Responsable"), 11, d.C["text_secondary"], "medium")
         r2 = d.text(slide, x + 0.28, y + 1.94, cw - 0.56, 0.4, item["responsable"], 13, d.C["text_primary"], "regular")
         wk = d.pill(slide, x + cw - 0.28 - d.pill_width(item["semana"]), y + 0.35, item["semana"], d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], label_name=f"Week {i + 1}")
-        deck.anim(slide, [card, chip, t, r1, r2, wk])
+        deck.anim(slide, [card, chip, t, r1, r2, wk], "fly_up")
     deck.credit_box = d.text(slide, d.X0, 6.08, d.CONTENT_W, 0.45, "", 9.5, d.C["text_secondary"], "regular", label="Credits line")
 
 
@@ -1383,11 +1431,14 @@ def credits_text(fonts: list[str], icon_sets: set[str], photos: bool = False) ->
     return "Créditos: " + " | ".join(parts) + "."
 
 
-def slide_visible_text(slide: Any) -> str:
+def slide_visible_text(slide: Any, footnotes: bool = True) -> str:
     chunks = []
     for shp in slide.shapes:
-        if shp.has_text_frame and not shp.name.startswith("Link "):
-            chunks.append(shp.text_frame.text)
+        if not shp.has_text_frame or shp.name.startswith(("Link ", "Credits line", "!!Footer")):
+            continue
+        if not footnotes and shp.name == "Term footnote":
+            continue
+        chunks.append(shp.text_frame.text)
     return "\n".join(chunks)
 
 
@@ -1402,58 +1453,76 @@ def term_in_text(term: str, text: str) -> bool:
     return False
 
 
-def acronym_footnote(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
-    """Learning mode: define on the slide itself the glossary acronyms it uses (no jump needed)."""
-    if not deck.glossary or lam["tipo"] in ("portada", "portadilla_capitulo", "agenda", "glosario", "indice_qa", "cierre"):
+def first_mention_footnotes(deck: Deck) -> None:
+    """Define each dictionary term (acronyms and English concepts) once, at the foot of the slide where it first appears."""
+    if not deck.terms:
         return
-    text = slide_visible_text(slide)
-    items = []
-    for term, definition in deck.glossary.items():
-        for tok in re.findall(r"[A-Za-z0-9]+", term):
-            upper = sum(ch.isupper() for ch in tok)
-            if 2 <= len(tok) <= 6 and upper >= 2 and upper / len(tok) >= 0.6 and re.search(rf"(?<![\w]){re.escape(tok)}(?![\w])", text):
-                items.append(f"{tok}: {definition.rstrip('.')}")
-                break
-    if not items:
-        return
-    note = "Siglas | " + " | ".join(items[:3])
-    size = d.fit_size(note, d.CONTENT_W, 0.24, (10.5, 10, 9.5), d.FONT["regular"], 1.0)
-    d.text(slide, d.X0, d.Y_FOOTER - 0.3, d.CONTENT_W, 0.26, note, size, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, label="Siglas footnote")
+    defined = set()
+    pending_order = list(deck.terms)
+    for idx, (lam, slide) in enumerate(deck.slides, 1):
+        if lam["tipo"] in ("portada", "cierre"):
+            continue
+        text = slide_visible_text(slide, footnotes=False)
+        new = [t for t in pending_order if t not in defined and term_in_text(t, text)]
+        inplace = [t for t in new if any(term_in_text(t, name) for name in deck.inplace.get(id(slide), set()))]
+        defined.update(inplace)
+        new = [t for t in new if t not in inplace][:3]
+        if not new:
+            continue
+        on_color = lam["tipo"] == "portadilla_capitulo"
+        fg = d.chip_colors(deck.chapter_color(lam.get("capitulo")), 10.5)[1] if on_color else d.C["text_secondary"]
+        box = slide.shapes.add_textbox(Inches(d.X0), Inches(d.Y_FOOTER - 0.32), Inches(d.CONTENT_W), Inches(0.28))
+        tf = box.text_frame
+        tf.word_wrap = False
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        full = "   |   ".join(f"{t}: {deck.terms[t].rstrip('.')}" for t in new)
+        size = 10.5 if d.text_width_in(full, 10.5) <= d.CONTENT_W else (10 if d.text_width_in(full, 10) <= d.CONTENT_W else 9.5)
+        p = tf.paragraphs[0]
+        for i, t in enumerate(new):
+            if i:
+                sep = p.add_run()
+                sep.text = "   |   "
+                d._style_run(sep, size, fg, d.FONT["regular"])
+            r1 = p.add_run()
+            r1.text = f"{t}: "
+            d._style_run(r1, size, fg, d.FONT["semibold"])
+            r2 = p.add_run()
+            r2.text = deck.terms[t].rstrip(".")
+            d._style_run(r2, size, fg, d.FONT["regular"])
+        d.name(box, "Term footnote")
+        defined.update(new)
+        deck.anim(slide, [box], "fade", follow=True)
+    used = [t for t in deck.terms if any(term_in_text(t, slide_visible_text(s, footnotes=False)) for _, s in deck.slides)]
+    missing = [t for t in used if t not in defined]
+    if missing:
+        raise ValueError(f"Términos sin nota al pie en su primera aparición (más de 3 nuevos en una lámina): {missing}")
+    orphans = [t for t in deck.terms if t not in used]
+    if orphans:
+        raise ValueError(f"Términos definidos en 'terminos' que no aparecen en ninguna lámina: {orphans}")
 
 
-def add_buttons(deck: Deck, slide: Any, lam: dict[str, Any], glossary_terms: list[str]) -> None:
+def add_buttons(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
     tipo = lam["tipo"]
+    if tipo in ("portada", "portadilla_capitulo", "agenda"):
+        return
     right = d.X1
-    gl = deck.special.get("glosario")
     idx = deck.special.get("indice_qa")
     close = deck.special.get("cierre")
     buttons: list[tuple[str, Any, bool]] = []
-    if tipo == "glosario":
-        if idx is not None:
-            buttons.append(("◂ Índice Q&A", idx, False))
+    if tipo == "cierre" and idx is not None:
+        buttons.append(("Índice Q&A ▸", idx, True))
+    if tipo == "indice_qa" and close is not None:
+        buttons.append(("◂ Cierre", close, False))
+    if lam.get("anexo"):
         if close is not None:
             buttons.append(("◂ Cierre", close, False))
-    elif tipo in ("portada", "portadilla_capitulo"):
-        return
-    else:
-        text_blob = slide_visible_text(slide)
-        if gl is not None and any(term_in_text(t, text_blob) for t in glossary_terms):
-            buttons.append(("Glosario", gl, False))
-        if tipo == "cierre" and idx is not None:
-            buttons.append(("Índice Q&A ▸", idx, True))
-        if tipo == "indice_qa" and close is not None:
-            buttons.append(("◂ Cierre", close, False))
-        if lam.get("anexo"):
-            if close is not None:
-                buttons.append(("◂ Cierre", close, False))
-            if idx is not None:
-                buttons.append(("◂ Índice Q&A", idx, False))
-        refs = lam.get("respaldos") or []
-        if refs:
-            label = f"Ver {refs[0]} ▸" if len(refs) == 1 else f"Ver {refs[0]}–{refs[-1]} ▸"
-            buttons.append((label, deck.by_code[refs[0]], True))
-    if tipo == "glosario":
-        buttons = list(reversed(buttons))
+        if idx is not None:
+            buttons.append(("◂ Índice Q&A", idx, False))
+    refs = lam.get("respaldos") or []
+    if refs:
+        label = f"Ver {refs[0]} ▸" if len(refs) == 1 else f"Ver {refs[0]}–{refs[-1]} ▸"
+        buttons.append((label, deck.by_code[refs[0]], True))
     for label, target, primary in buttons:
         _, right = d.link_button(slide, right, label, target, primary)
         right -= 0.12
@@ -1483,10 +1552,9 @@ def render_deck(spec: dict[str, Any], catalog: dict[str, Any] | None = None) -> 
         deck.slides.append((lam, slide))
         if lam.get("anexo"):
             deck.by_code[lam["codigo"]] = slide
-        if lam["tipo"] in ("glosario", "indice_qa", "cierre"):
+        if lam["tipo"] in ("indice_qa", "cierre"):
             deck.special[lam["tipo"]] = slide
 
-    glossary_terms = [t["termino"] for l, _ in deck.slides if l["tipo"] == "glosario" for t in l["terminos"]]
     for number, (lam, slide) in enumerate(deck.slides, 1):
         lname = TYPE_TO_LAYOUT[lam["tipo"]]
         if lname not in ("M01_Cover_Dark", "M02_Section_Break", "M04_Agenda_Pills"):
@@ -1494,21 +1562,16 @@ def render_deck(spec: dict[str, Any], catalog: dict[str, Any] | None = None) -> 
                 section, sub, accent = "Anexo", f"{lam['codigo']} {lam.get('titulo_indice', '')}".strip(), "green"
             elif lam["tipo"] == "indice_qa":
                 section, sub, accent = "Anexo", "Índice Q&A", "green"
-            elif lam["tipo"] == "glosario":
-                section, sub, accent = "Referencia", "Glosario", "green"
             else:
                 section = deck.chapters[lam["capitulo"] - 1]
-                sub, accent = lam.get("subtema") or DEFAULT_SUBTOPIC.get(lam["tipo"], ""), "blue"
-            if lam["tipo"] == "glosario" and not lam.get("titular"):
-                lam["titular"] = "Glosario de términos usados en esta presentación"
+                sub, accent = lam.get("subtema") or DEFAULT_SUBTOPIC.get(lam["tipo"], ""), deck.chapter_color(lam["capitulo"])
             content_chrome(deck, slide, lam, number, section, sub, accent)
         RENDERERS[lname](deck, slide, lam, number)
         d.set_notes(slide, lam["notas"])
 
+    first_mention_footnotes(deck)
     for lam, slide in deck.slides:
-        if deck.learning:
-            acronym_footnote(deck, slide, lam)
-        add_buttons(deck, slide, lam, glossary_terms)
+        add_buttons(deck, slide, lam)
 
     if deck.credit_box is not None and spec.get("creditos_incluidos", True):
         d.fill_text(deck.credit_box.text_frame, credits_text(used_font_families(prs), deck.icon_sets, bool(deck.photos_used)), 9.5, d.C["text_secondary"], "regular")
@@ -1521,15 +1584,16 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
     trans = spec.get("transiciones", {})
     mode = trans.get("modo", "morph_y_fade")
     anims_on = trans.get("animaciones_progresivas", True)
-    prev_ch = None
+    prev = None
     for lam, slide in deck.slides:
-        ch = lam.get("capitulo") if not lam.get("anexo") else "anexo"
-        same_chapter = ch is not None and ch == prev_ch and TYPE_TO_LAYOUT[lam["tipo"]] != "M02_Section_Break"
-        if mode == "morph_y_fade" and same_chapter:
-            pm.set_transition_morph(slide, speed="slow")
-        else:
+        tipo = lam["tipo"]
+        if prev is None or prev["tipo"] == "portada" or mode != "morph_y_fade":
             pm.set_transition_fade(slide, speed="med")
-        prev_ch = ch
+        elif tipo == "indice_qa":
+            pm.set_transition_push(slide, direction="u")
+        else:
+            pm.set_transition_morph(slide, speed="slow")
+        prev = lam
         steps = deck.anims.get(id(slide))
         if anims_on and steps:
             pm.set_slide_animations(slide, steps)
@@ -1537,8 +1601,8 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
     sections: list[tuple[str, list[int]]] = []
     current: tuple[str, list[int]] | None = None
     for i, (lam, _) in enumerate(deck.slides):
-        if lam.get("anexo") or lam["tipo"] in ("indice_qa", "glosario"):
-            label = "Anexo Q&A y Glosario"
+        if lam.get("anexo") or lam["tipo"] == "indice_qa":
+            label = "Anexo Q&A"
         elif lam["tipo"] in ("portada", "agenda", "mapa_mental"):
             label = "Inicio"
         else:
@@ -1549,3 +1613,5 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
             sections.append(current)
         current[1].append(i)
     pm.add_native_sections(prs, sections)
+
+

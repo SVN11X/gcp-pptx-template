@@ -10,25 +10,33 @@
       "numero": "1",
       "titulo": "Impacto",
       "subtitulo": "Qué gana el negocio con datos en tiempo real",
-      "diapositivas": ["resumen_ejecutivo"]
+      "diapositivas": ["resumen_ejecutivo"],
+      "icon_type": "category",
+      "icon_id": "business-intelligence"
     },
     {
       "numero": "2",
       "titulo": "Arquitectura y Seguridad",
       "subtitulo": "Cómo viaja el dato y cómo se protege",
-      "diapositivas": ["arquitectura", "comparativa", "seguridad"]
+      "diapositivas": ["arquitectura", "comparativa", "seguridad"],
+      "icon_type": "category",
+      "icon_id": "data-analytics"
     },
     {
       "numero": "3",
       "titulo": "FinOps y Alcance",
       "subtitulo": "Ahorro verificable y alcance por etapas",
-      "diapositivas": ["finops", "alcance_y_objeciones"]
+      "diapositivas": ["finops", "alcance_y_objeciones"],
+      "icon_type": "category",
+      "icon_id": "management-tools"
     },
     {
       "numero": "4",
       "titulo": "Plan y Decisiones",
       "subtitulo": "Doce semanas y tres acuerdos para empezar",
-      "diapositivas": ["hoja_de_ruta", "proximos_pasos"]
+      "diapositivas": ["hoja_de_ruta", "proximos_pasos"],
+      "icon_type": "category",
+      "icon_id": "migration"
     }
   ],
   "diapositivas": {
@@ -185,18 +193,21 @@
         "resumen_indice": "Qué pasa si el ERP deja de enviar eventos 6 horas.",
         "notas": "Respaldo R2: continuidad ante caídas del origen."
       }
-    ],
-    "glosario": [
-      {"termino": "Pub/Sub", "definicion": "Cola de mensajes que recibe eventos sin perderlos."},
-      {"termino": "Dataflow", "definicion": "Procesa y limpia datos en flujo continuo."},
-      {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores para SQL masivo."},
-      {"termino": "Vertex AI", "definicion": "Plataforma para entrenar y servir modelos de IA."},
-      {"termino": "Cloud IAM", "definicion": "Define quién accede a cada recurso y con qué rol."},
-      {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
-      {"termino": "Cloud KMS / CMEK", "definicion": "Servicio de llaves y llaves propias del cliente."},
-      {"termino": "Cloud Armor", "definicion": "Defensa web contra ataques externos."},
-      {"termino": "CUD", "definicion": "Descuento por compromiso de uso a 1 o 3 años."},
-      {"termino": "FinOps", "definicion": "Disciplina que alinea el gasto cloud con el negocio."}
     ]
-  }
+  },
+  "terminos": [
+    {"termino": "Pub/Sub", "definicion": "Cola de mensajes que recibe eventos sin perderlos."},
+    {"termino": "Dataflow", "definicion": "Procesa y limpia datos en flujo continuo."},
+    {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores para SQL masivo."},
+    {"termino": "Vertex AI", "definicion": "Plataforma para entrenar y servir modelos de IA."},
+    {"termino": "Cloud IAM", "definicion": "Define quién accede a cada recurso y con qué rol."},
+    {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
+    {"termino": "Cloud KMS / CMEK", "definicion": "Servicio de llaves y llaves propias del cliente."},
+    {"termino": "Cloud Armor", "definicion": "Defensa web contra ataques externos."},
+    {"termino": "CUD", "definicion": "Descuento por compromiso de uso a 1 o 3 años."},
+    {"termino": "FinOps", "definicion": "Disciplina que alinea el gasto cloud con el negocio."},
+    {"termino": "Payback", "definicion": "Meses que tarda el ahorro en pagar la inversión."},
+    {"termino": "Datastream", "definicion": "Replica cambios de bases de datos en tiempo real."},
+    {"termino": "CDC", "definicion": "Captura de cambios de una base de datos."}
+  ]
 }
