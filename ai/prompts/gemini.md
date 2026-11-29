@@ -22,7 +22,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 ### Prompt 1: Flujo guiado en 4 fases (Diagnóstico + Plano narrativo)
 
 > Usa los archivos adjuntos (`prompt-arquitecto-narrativo.md`, `brand-tokens.json`, `catalog.json` y `material-symbols/catalog.json`) y respeta la **regla crítica de organización opcional** (pregunta primero si lleva logotipo/organización o versión neutra) más **cero meta-texto en pantalla**.
-> Necesito diseñar una presentación de **[N diapositivas, sin límite: ej. 23 para comité (4 capítulos) o 28–35 para estudio/certificación GCP]** sobre **[tema en Google Cloud o caso general]** dirigida a **[audiencia: ej. estudiante cloud, equipo técnico o directivos]**.
+> Necesito diseñar una presentación de **[N diapositivas, sin límite: ej. 24 para comité (4 capítulos) o 28–35 para estudio/certificación GCP]** sobre **[tema en Google Cloud o caso general]** dirigida a **[audiencia: ej. estudiante cloud, equipo técnico o directivos]**.
 >
 > Ejecuta primero la **FASE 1 (Diagnóstico)** y la **FASE 2 (Plano narrativo en tabla)**:
 > - Define la pregunta/tesis central y dónde se responde en el cierre circular.
@@ -36,15 +36,15 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 ### Prompt 2: Exportar JSON estricto listo para PowerPoint (Fase 3)
 
 > Aprobado el plano narrativo. Genera el documento JSON completo en modo modular `laminas`, validando cada campo contra `ai/esquema-presentacion.json` v3 y usando `ai/ejemplo-plantilla-ejecutiva.json` (ejecutivo) o `ai/ejemplo-estudio-gcp.json` (aprendizaje) como modelo:
-> - `capitulos` es la única fuente de agenda y portadillas. Usa solo los tipos de lámina del esquema (`portada`, `agenda`, `portadilla_capitulo`, `kpi_heroe`, `arquitectura`, `antes_despues`, `tabla`, `capas`, `concepto_visual`, `caso_financiero`, `desglose_financiero`, `pilares`, `riesgos`, `tarjetas`, `repaso`, `hoja_de_ruta`, `cierre`, `indice_qa`, `glosario`, `matriz_responsabilidad`).
+> - `capitulos` es la única fuente de agenda y portadillas. Usa solo los tipos de lámina del esquema (`portada`, `agenda`, `portadilla_capitulo`, `kpi_heroe`, `arquitectura`, `antes_despues`, `tabla`, `capas`, `concepto_visual`, `caso_financiero`, `desglose_financiero`, `pilares`, `riesgos`, `tarjetas`, `repaso`, `hoja_de_ruta`, `cierre`, `indice_qa`, `matriz_responsabilidad`).
 > - Titular de máximo 14 palabras con 2 o 3 énfasis `[[azul]]` o `{{verde}}`, cuerpo de máximo 65 palabras (85 en respaldos) y máximo 4 tarjetas por fila.
-> - Respaldos `anexo: true` con `codigo`, atajos simétricos `respaldos` ("Ver R1 ▸"), enlaces "◂ Índice Q&A" y "◂ Cierre" (nunca "Volver") y glosario de máximo 12 términos que aparezcan en el deck.
+> - Respaldos `anexo: true` con `codigo`, atajos simétricos `respaldos` ("Ver R1 ▸"), enlaces "◂ Índice Q&A" y "◂ Cierre" (nunca "Volver") y siglas y conceptos en inglés en `terminos` (primer nivel), explicados una sola vez como nota al pie en su primera aparición (máximo 3 por lámina, nunca en portada ni cierre), sin lámina de glosario ni botón `Glosario`.
 > - Todo payback o ROI declara `inversion_inicial`. Las columnas numéricas llevan cifras o rangos reales.
-> - No inventes IDs de iconos: verifica cada `icon_id` en `assets/icons/catalog.json` (Core y Category 2026, `legacy_semantic` aprobado solo para grupos completos sin mezclar con Core) y cada `"icono"` en `assets/icons/material-symbols/catalog.json`.
+> - No inventes IDs de iconos: verifica cada `icon_id` en `assets/icons/catalog.json` (Core y Category 2026, `legacy_semantic` aprobado solo para grupos completos sin mezclar con Core) y cada `"icono"` en `assets/icons/material-symbols/catalog.json`. Los iconos GCP se reservan para productos. La identidad de cada capítulo la dan las portadillas a color y la píldora de contexto. Añade láminas `concepto_visual` con fotos registradas reales (o terminal `gcloud`), también en decks ejecutivos.
 > - Usa la paleta oficial HEX (`#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`, `#202124`, `#F8F9FA`). Texto pequeño con `#1A73E8`, `#188038`, `#9A6700` o `#C5221F`, y nunca amarillo `#FBBC04` sobre blanco.
 > - En todo texto visible de diapositiva respeta cero `;`, `—`, `•`, `·`, `~` y comillas simples `'` (usa siempre comillas dobles `"` y números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), sin la palabra "cómputo", evita neutralidad tibia, incluye casos operativos reales y nunca inventes datos, leyes ni fechas sin fuente verificada.
 > - Rellena `notas` en el 100 % de las láminas con Escenario y Diccionario (guion de 30 segundos, supuestos/fórmulas/SKUs y respuesta a 1 objeción esperada).
-> - Para estudio usa `"modo_uso": "aprendizaje_gcp"`, `transiciones.revelado: "clic"`, `icono` en cada capítulo, `concepto_visual` (foto registrada o terminal `gcloud`, `pasos` por clic y `hallazgo`) y láminas `repaso`.
+> - Para estudio usa `"modo_uso": "aprendizaje_gcp"`, `transiciones.revelado: "clic"`, `icono` en cada capítulo (Material Symbol genérico elegido por su significado, `color` opcional), `concepto_visual` (foto registrada o terminal `gcloud`, `pasos` por clic y `hallazgo`) y láminas `repaso`.
 > - El cierre genera la línea de créditos con lo que el archivo realmente usa. Pon al cliente primero si hay co-branding.
 > - Guarda el JSON y ejecuta `python scripts/ux_lint.py` sobre él. Corrige todos los errores antes de entregar.
 
@@ -63,7 +63,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 > 2. Marca las láminas que tengan más de 3 números ancla, titulares de más de 14 palabras, cuerpo de más de 65 palabras (85 en respaldos), más de 4 tarjetas por fila o párrafos largos.
 > 3. Separa claramente qué texto queda en pantalla y qué texto pasa al Diccionario de **Notas del orador**.
 > 4. Reemplaza cualquier icono legacy fuera de `legacy_semantic` por su equivalente vigente en `assets/icons/catalog.json`, y no mezcles Core con legacy en un mismo grupo.
-5. Revisa que no haya botones "Volver", glosario de más de 12 términos o con términos huérfanos, ni paybacks sin `inversion_inicial`.
+5. Revisa que no haya botones "Volver", más de 3 términos nuevos por lámina o términos que nunca aparecen, ni paybacks sin `inversion_inicial`.
 
 ---
 

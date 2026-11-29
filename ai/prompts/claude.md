@@ -37,16 +37,16 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 ### Prompt 2: Generar el JSON compilable para `render_from_json.py` (Fase 3)
 
 > Plano narrativo aprobado. Ahora genera **exclusivamente un JSON válido** en modo modular `laminas` que cumpla al 100 % con `ai/esquema-presentacion.json` v3. Usa `ai/ejemplo-plantilla-ejecutiva.json` como modelo ejecutivo o `ai/ejemplo-estudio-gcp.json` como modelo de aprendizaje:
-> - `capitulos` es la única fuente de capítulos: la agenda y las portadillas se generan desde ahí. Estructura ejecutiva de 4 capítulos: Impacto, Arquitectura y Seguridad, FinOps y Alcance, Plan y Decisiones.
-> - Usa solo los tipos de lámina del esquema (`portada`, `agenda`, `portadilla_capitulo`, `kpi_heroe`, `arquitectura`, `antes_despues`, `tabla`, `capas`, `concepto_visual`, `caso_financiero`, `desglose_financiero`, `pilares`, `riesgos`, `tarjetas`, `repaso`, `hoja_de_ruta`, `cierre`, `indice_qa`, `glosario`, `matriz_responsabilidad`).
+> - `capitulos` es la única fuente de capítulos: la agenda y las portadillas se generan desde ahí. Estructura ejecutiva de 4 capítulos: Impacto, Arquitectura y Seguridad, FinOps y Alcance, Plan y Decisiones. Cada capítulo lleva `icono` (Material Symbol genérico elegido por su significado) y `color` opcional. La identidad del capítulo la dan las portadillas a color y la píldora de contexto.
+> - Usa solo los tipos de lámina del esquema (`portada`, `agenda`, `portadilla_capitulo`, `kpi_heroe`, `arquitectura`, `antes_despues`, `tabla`, `capas`, `concepto_visual`, `caso_financiero`, `desglose_financiero`, `pilares`, `riesgos`, `tarjetas`, `repaso`, `hoja_de_ruta`, `cierre`, `indice_qa`, `matriz_responsabilidad`).
 > - Titulares de máximo 14 palabras con 2 o 3 énfasis `[[azul]]` o `{{verde}}`, cuerpo de máximo 65 palabras (85 en respaldos) y máximo 4 tarjetas por fila.
-> - Añade `respaldos` simétricos ("Ver R1 ▸"), respaldos con `anexo: true` y `codigo`, y enlaces "◂ Índice Q&A" y "◂ Cierre" (nunca "Volver"). Glosario de máximo 12 términos que sí aparecen en el deck.
+> - Añade `respaldos` simétricos ("Ver R1 ▸"), respaldos con `anexo: true` y `codigo`, y enlaces "◂ Índice Q&A" y "◂ Cierre" (nunca "Volver"). Siglas y conceptos en inglés en `terminos` (primer nivel), explicados una sola vez como nota al pie en su primera aparición (máximo 3 por lámina, nunca en portada ni cierre), sin lámina de glosario ni botón `Glosario`.
 > - Todo payback o ROI declara `inversion_inicial`. Las columnas numéricas llevan cifras o rangos reales.
-> - Iconos: 2026 por defecto (`catalog.json`), `legacy_semantic` aprobado solo para grupos completos y sin mezclar con Core, y ids `"icono"` de `assets/icons/material-symbols/catalog.json` para conceptos.
+> - Iconos: 2026 por defecto (`catalog.json`), `legacy_semantic` aprobado solo para grupos completos y sin mezclar con Core, y ids `"icono"` de `assets/icons/material-symbols/catalog.json` para conceptos y capítulos. Los iconos GCP se reservan para productos. Añade láminas `concepto_visual` con fotos registradas reales (o terminal `gcloud`), también en decks ejecutivos.
 > - Incluye `notas` en cada lámina con Escenario y Diccionario (supuestos, SKUs y objeción probable).
 > - Cumple cero `;`, `—`, `•`, `·`, `~` y comillas simples `'` en texto visible (usa siempre comillas dobles `"` y números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), sin la palabra "cómputo", postura técnica/comercial decidida sin neutralidad tibia, anclaje a casos operativos reales y cero cifras, fechas o normativas inventadas.
 > - Mantén máximo 3 cifras ancla por lámina con comparativa explícita (*Antes vs. Después*).
-> - Para estudio de GCP usa `"modo_uso": "aprendizaje_gcp"` con `transiciones.revelado: "clic"`, `icono` en cada capítulo, `concepto_visual` (foto registrada o terminal `gcloud`, `pasos` por clic y `hallazgo`) y láminas `repaso`.
+> - Para estudio de GCP usa `"modo_uso": "aprendizaje_gcp"` con `transiciones.revelado: "clic"`, `icono` en cada capítulo (y `color` opcional), `concepto_visual` (foto registrada o terminal `gcloud`, `pasos` por clic y `hallazgo`) y láminas `repaso`.
 > - Antes de entregar ejecuta `python scripts/ux_lint.py` sobre el JSON y corrige todos los errores.
 
 ### Prompt 3: Enfoque FinOps & Business Case (CFO / Compras)
@@ -62,7 +62,7 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 > 1. Evalúa el test secuencial leyendo únicamente los titulares y reescribe cualquier título genérico al formato *Assertion-Evidence*.
 > 2. Detecta violaciones a la regla de los 5 segundos (> 5 viñetas, > 12 palabras por viñeta o exceso de números ancla).
 > 3. Indica qué contenido técnico o fórmulas deben moverse a Notas del orador y marca cualquier icono o gráfico incompatible con el estándar GCP 2026 (iconos legacy fuera de `legacy_semantic`, mezcla de Core con legacy en un grupo, gráficos circulares/3D).
-> 4. Comprueba titulares de más de 14 palabras, cuerpo de más de 65 palabras (85 en respaldos), más de 4 tarjetas por fila, glosario de más de 12 términos o con términos huérfanos, botones "Volver" y paybacks sin `inversión inicial`.
+> 4. Comprueba titulares de más de 14 palabras, cuerpo de más de 65 palabras (85 en respaldos), más de 4 tarjetas por fila, más de 3 términos nuevos por lámina o términos que nunca aparecen, botones "Volver" y paybacks sin `inversión inicial`.
 >
 > **[Pega aquí tu guion o contenido por lámina]**
 
@@ -70,9 +70,9 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 
 ## Opción C: Flujo automatizado en Claude Code (compilar `.pptx` y validar)
 
-> Lee `ai/instrucciones-sistema.md`, `ai/prompt-arquitecto-narrativo.md`, `ai/esquema-presentacion.json` (v3), `ai/ejemplo-plantilla-ejecutiva.json` (modelo ejecutivo de 23 láminas) y `ai/ejemplo-estudio-gcp.json` (modelo de aprendizaje de 28 láminas).
+> Lee `ai/instrucciones-sistema.md`, `ai/prompt-arquitecto-narrativo.md`, `ai/esquema-presentacion.json` (v3), `ai/ejemplo-plantilla-ejecutiva.json` (modelo ejecutivo de 24 láminas) y `ai/ejemplo-estudio-gcp.json` (modelo de aprendizaje de 28 láminas).
 > 1. Completa la FASE 1 y FASE 2 para **[caso de uso, aprendizaje/certificación GCP o tema abierto]** definiendo la cantidad exacta de láminas que requiera el tema (6 a 40+, sin límite) y espera mi confirmación sobre la tabla del guion.
 > 2. Una vez confirmada, guarda el JSON en `dist/deck.json` usando el array modular `laminas` y `capitulos` como única fuente de agenda y portadillas, con IDs reales de `assets/icons/catalog.json` y `assets/icons/material-symbols/catalog.json`.
-> 3. Ejecuta `python scripts/ux_lint.py dist/deck.json` y corrige cada error (capítulos, glosario, densidad, iconos, enlaces, payback sin `inversion_inicial`, contraste y créditos) hasta que no quede ninguno.
+> 3. Ejecuta `python scripts/ux_lint.py dist/deck.json` y corrige cada error (capítulos, notas al pie, densidad, iconos, enlaces, payback sin `inversion_inicial`, contraste y créditos) hasta que no quede ninguno.
 > 4. Compila con `python scripts/render_from_json.py --input dist/deck.json --output dist/presentacion-gcp.pptx` (añade `--tipografia roboto` si falta Plus Jakarta Sans).
 > 5. Ejecuta `python scripts/validate_repo.py` y corrige cualquier error antes de entregarme el `.pptx`. No modifiques `scripts/` ni `templates/` para resolver un deck concreto.

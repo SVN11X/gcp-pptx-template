@@ -27,7 +27,7 @@ Copilot construye las láminas con los layouts de la plantilla (Inicio -> Nueva 
 | Master | Úsalo para |
 |---|---|
 | `M01_Cover_Dark` | Portada oscura `#202124` con título grande, subtítulo de una línea y píldora "Edición 2026" |
-| `M02_Section_Break` | Portadilla de capítulo (solo el título del capítulo) |
+| `M02_Section_Break` | Portadilla de capítulo: usa el color del capítulo como fondo, con número, título, resumen e icono grande |
 | `M03_Executive_KPI_Hero` | Titular bicolor, pregunta central y 3 números héroe con evidencia |
 | `M04_Agenda_Pills` | Agenda con píldoras numeradas, una por capítulo |
 | `M05_Architecture_Flow` | Arquitectura en 3 columnas con flechas e iconos oficiales |
@@ -35,7 +35,7 @@ Copilot construye las láminas con los layouts de la plantilla (Inicio -> Nueva 
 | `M07_Layered_Stack_Detail` | Pila de 4 capas con tarjeta de detalle, concepto visual y matriz IaaS/PaaS/SaaS |
 | `M08_Financial_Chart` | Barras actual vs. propuesta, inversión inicial explícita, payback y 3 palancas FinOps |
 | `M09_Phased_Pillars` | 3 columnas con insignia HOY, ESCALAMIENTO, EVOLUCIÓN o ELEGIDO, DESCARTADO, MEJORA FUTURA |
-| `M10_Risk_Cards_Grid` | Tarjetas 2x2, riesgos, quiz, índice Q&A y glosario |
+| `M10_Risk_Cards_Grid` | Tarjetas 2x2, riesgos, quiz, índice Q&A y quiz |
 | `M11_Timeline_Roadmap` | Hoja de ruta con eje continuo, hitos y entregables |
 | `M12_Decision_Closure` | Conclusión de 2 líneas y 3 tarjetas de decisión con responsable y semana |
 
@@ -43,9 +43,9 @@ Reglas comunes a todos los masters:
 
 - **Estructura:** 4 capítulos ejecutivos (Impacto, Arquitectura y Seguridad, FinOps y Alcance, Plan y Decisiones). La agenda y las portadillas deben coincidir 1 a 1 con esos capítulos. Los riesgos van en su propia lámina (`M10_Risk_Cards_Grid`).
 - **Texto:** titular de acción de máximo 14 palabras con 2 o 3 palabras clave en azul o verde, cuerpo de máximo 65 palabras (85 en respaldos), máximo 4 tarjetas por fila.
-- **Navegación:** una sola píldora de contexto (Sección | Subtema) arriba a la izquierda y botón Glosario arriba a la derecha. Atajos simétricos a respaldos ("Ver R1 ▸") y regreso con "◂ Índice Q&A" y "◂ Cierre", nunca "Volver". Glosario de máximo 12 términos que aparezcan en el deck.
+- **Navegación:** una sola píldora de contexto (Sección | Subtema) arriba a la izquierda sin botón Glosario. Atajos simétricos a respaldos ("Ver R1 ▸") y regreso con "◂ Índice Q&A" y "◂ Cierre", nunca "Volver". Siglas y conceptos en inglés en `terminos` (primer nivel), explicados una sola vez como nota al pie en su primera aparición (máximo 3 por lámina, nunca en portada ni cierre), sin lámina de glosario ni botón `Glosario`.
 - **Datos:** todo payback o ROI muestra la inversión inicial en pantalla. Las columnas numéricas usan cifras o rangos reales (CUD: 0 %, 28 a 37 % a 1 año, 46 a 55 % a 3 años).
-- **Iconos:** iconos 2026 por defecto, `legacy_semantic` aprobado (Cloud Armor, Cloud KMS, IAM, Secret Manager, Cloud Monitoring, Cloud Audit Logs, Security Command Center, IAP) solo si ninguno 2026 expresa la función y para el grupo completo. Nunca mezcles Core de 4 colores con legacy azul en un grupo. Para conceptos usa Material Symbols.
+- **Iconos:** iconos 2026 por defecto, `legacy_semantic` aprobado (Cloud Armor, Cloud KMS, IAM, Secret Manager, Cloud Monitoring, Cloud Audit Logs, Security Command Center, IAP) solo si ninguno 2026 expresa la función y para el grupo completo. Nunca mezcles Core de 4 colores con legacy azul en un grupo. Para conceptos y para el `icono` de cada capítulo usa Material Symbols genéricos elegidos por su significado. Los iconos GCP se reservan para productos. La identidad del capítulo la dan `M02_Section_Break`, que usa el color del capítulo, y la píldora de contexto. Usa láminas de concepto visual con fotos reales registradas (o terminal `gcloud`) para mostrar ejemplos, también en decks ejecutivos.
 - **Estudio de GCP:** una idea por clic, `M07_Layered_Stack_Detail` para conceptos visuales (foto registrada o terminal `gcloud`, 2 a 4 pasos, "Concepto clave") y láminas de "Repaso rápido" con la respuesta al clic en `M10_Risk_Cards_Grid`.
 - **Contraste y tipografía:** cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de 26 a 30 pt, portada de 52 a 60 pt y pie de 9 a 10 pt. Prohibido texto amarillo `#FBBC04` sobre blanco. Texto pequeño en `#1A73E8`, `#188038`, `#9A6700` o `#C5221F`. Fuente principal Plus Jakarta Sans y respaldo Roboto.
 
@@ -53,7 +53,7 @@ Reglas comunes a todos los masters:
 
 ## Prompt 1: Crear presentación completa adaptable (Skill: `gcp-executive-decks`)
 
-> Crea una presentación de **[N diapositivas, ej. 12, 18, 28 o el largo necesario sin tope]** usando nuestro **Brand Kit de Google Cloud 2026** y la Skill **`gcp-executive-decks`** para presentar a **[Audiencia]** sobre **[Tema, proyecto o caso de uso]**. Pregunta primero si lleva organización o versión neutra.
+> Crea una presentación de **[N diapositivas, ej. 12, 18, 24 o el largo necesario sin tope]** usando nuestro **Brand Kit de Google Cloud 2026** y la Skill **`gcp-executive-decks`** para presentar a **[Audiencia]** sobre **[Tema, proyecto o caso de uso]**. Pregunta primero si lleva organización o versión neutra.
 >
 > Reglas obligatorias para cada diapositiva:
 > 1. **Titulares Assertion-Evidence:** cada título debe expresar una conclusión concreta en voz activa (nunca títulos genéricos como "Agenda", "Arquitectura", "Costos" o "Conclusiones").
@@ -122,4 +122,4 @@ Reglas comunes a todos los masters:
 > 2. **Comparadores de decisión (sin tono tibio):** tablas limpias comparando `Cloud Run vs. GKE vs. Compute Engine` y `Cloud Storage vs. Cloud SQL vs. BigQuery`.
 > 3. **Diagrama de laboratorio con iconos 2026** y comandos `gcloud CLI` verificados únicamente en **Notas del orador** (nunca en pantalla).
 > 4. **Seguridad y control de gastos Free Tier:** alertas al `50 % / 80 % / 100 %`, aclarar que las alertas no apagan servidores automáticamente, y fuentes oficiales (`cloud.google.com/free`, `cloud.google.com/docs`, `cloudskillsboost.google`, `cloud.google.com/learn/certification`).
-> 5. **Anexo de autoevaluación (`R1..Rn`) y Glosario:** flashcards tipo examen con opción `ELEGIDO` y descartes fundamentados, cumpliendo cero `;`, `—`, `•`, `·`, `~` (números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), cero `'` (solo `"`) y prohibiendo la palabra `"cómputo"`.
+> 5. **Anexo de autoevaluación (`R1..Rn`) y notas al pie:** flashcards tipo examen con opción `ELEGIDO` y descartes fundamentados, con cada sigla explicada una sola vez como nota al pie (sin lámina de glosario), cumpliendo cero `;`, `—`, `•`, `·`, `~` (números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), cero `'` (solo `"`) y prohibiendo la palabra `"cómputo"`.
