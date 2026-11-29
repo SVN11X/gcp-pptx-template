@@ -81,7 +81,7 @@ TOOLS = [
     },
     {
         "name": "search_material_symbols",
-        "description": "Busca iconos Material Symbols Outlined (48px) en los 132 SVGs incluidos y en el índice oficial de 4,304 codepoints.",
+        "description": "Busca iconos Material Symbols Outlined (48px) en los 155 SVGs incluidos y en el índice oficial de 4,304 codepoints (amplía con scripts/fetch_material_symbols.py).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -152,7 +152,7 @@ TOOLS = [
     },
     {
         "name": "get_example_deck_json",
-        "description": "Devuelve un ejemplo JSON compilable ('plantilla_ejecutiva' modular de 23 láminas con los 12 masters, 'ejecutivo' clásico de 19 o 'estudio_gcp' de aprendizaje con 28) y el comando render_from_json.py.",
+        "description": "Devuelve un ejemplo JSON compilable ('plantilla_ejecutiva' modular de 24 láminas con los 12 masters, 'ejecutivo' clásico de 18 o 'estudio_gcp' de aprendizaje con 28) y el comando render_from_json.py.",
         "inputSchema": {
             "type": "object",
             "properties": {

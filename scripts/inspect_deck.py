@@ -27,7 +27,6 @@ if str(SCRIPT_DIR) not in sys.path:
 import ux_lint  # noqa: E402
 
 
-
 def transition(slide) -> str:
     xml = slide._element.xml
     for key in ("p159:morph", "p:push", "p:fade", "p:wipe"):

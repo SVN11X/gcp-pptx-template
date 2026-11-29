@@ -67,11 +67,11 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 ## Inicio rápido en 4 pasos
 
 1. **Instala las fuentes ya incluidas:** abre `assets/fonts/plus-jakarta-sans/` (principal), `assets/fonts/roboto/` (respaldo) y `assets/fonts/roboto-mono/` (cifras y código), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 23 láminas de ejemplo en 4 capítulos. El total de 23 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A, `R1..Rn` y Glosario.
+2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 24 láminas de ejemplo en 4 capítulos. El total de 23 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A, `R1..Rn` y Glosario.
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**19** iconos Core a 4 colores).
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
-   - `assets/icons/material-symbols/svg/` (**132** símbolos UI Outlined curados; para la colección completa de 4,304 descarga `gcp-material-symbols-completo-{ver}.zip`).
+   - `assets/icons/material-symbols/svg/` (**155** símbolos UI Outlined curados, ampliables con `python scripts/fetch_material_symbols.py <nombre>`; para la colección completa de 4,304 descarga `gcp-material-symbols-completo-{ver}.zip`).
    - `assets/photos/` (**34** imágenes 16:9 con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
 4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `brand-kit/01-colores.md`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
 
@@ -102,12 +102,12 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx`
-   *(Plantilla con **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) y 23 láminas de ejemplo. El total de 23 láminas **NO es una regla estricta ni un tope máximo**: Copilot puede generar decks de 6 a 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos).*
+   *(Plantilla con **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) y 24 láminas de ejemplo. El total de 24 láminas **NO es una regla estricta ni un tope máximo**: Copilot puede generar decks de 6 a 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos).*
 2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/02_Images/` *(**34 imágenes 16:9**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y 27 fotos abiertas de centros de datos verdes/solar/eólico, TPUs, mapas globales, modelos cloud IaaS/PaaS/SaaS, fibra óptica, racks e ingeniería)*.
 3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/03_Icons_PNG/` *(**45 iconos PNG oficiales GCP 2026**: 19 `core-*` + 26 `category-*`)*.
-   *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los 4,300+ SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
+   *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **155 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los 4,300+ SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
 4. **Logos (opcional):** súbelo únicamente si tu presentación requiere logotipo corporativo/cliente; de lo contrario déjalo vacío. No subas el logotipo aislado de Google Cloud aquí.
 5. **Colors:** ingresa manualmente cada **`Color name`** y **`Hex code`** en el formulario de **Colors** (referencia completa en `brand-kit/01-colores.md`). Son los 12 espacios XML del tema de PowerPoint:
 
@@ -130,13 +130,13 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 puntos cortos (hasta 12 palabras por punto).
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van silenciosamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
-- Extensión flexible (23 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
+- Extensión flexible (24 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
 - Legibilidad proyectada y contraste: cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF. Una sola píldora de contexto (Sección | Subtema) arriba a la izquierda, Glosario arriba a la derecha y diagramas visuales (1 tema por lámina).
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
 ```
 
 8. **Plugins -> Skills:** sube una a una las **6 Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
-   - `gcp-executive-decks.zip` *(decks ejecutivos o técnicos escalables sin límite de 20 láminas + `R1..Rn` + Glosario, preguntando primero si lleva organización)*
+   - `gcp-executive-decks.zip` *(decks ejecutivos o técnicos escalables sin límite de 20 láminas + `R1..Rn` + notas al pie de siglas en su primera aparición, preguntando primero si lleva organización)*
    - `gcp-learning-study-decks.zip` *(estudio, aprendizaje paso a paso, certificaciones GCP CDL/ACE/PCA y laboratorios con Free Tier)*
    - `gcp-architecture-review.zip` *(diagramas con zonas HEX oficiales, funciones cotidianas bajo iconos y 4 pilares de seguridad)*
    - `gcp-finops-business-case.zip` *(casos TCO/ROI, CUDs, BigQuery FinOps y barras planas)*
