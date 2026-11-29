@@ -98,7 +98,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Alertas, operación y Q&A | `history` | Trazabilidad histórica, auditoría o versión previa | `assets/icons/material-symbols/svg/history.svg` |
 | Alertas, operación y Q&A | `update` | Actualización continua, parches o modernización | `assets/icons/material-symbols/svg/update.svg` |
 | Alertas, operación y Q&A | `arrow_forward` | Dirección principal de flujo izquierda a derecha | `assets/icons/material-symbols/svg/arrow_forward.svg` |
-| Alertas, operación y Q&A | `arrow_back` | Botón 'Volver al índice Q&A' en tarjetas de respaldo | `assets/icons/material-symbols/svg/arrow_back.svg` |
+| Alertas, operación y Q&A | `arrow_back` | Enlace '◂ Índice Q&A' en láminas de respaldo | `assets/icons/material-symbols/svg/arrow_back.svg` |
 | Alertas, operación y Q&A | `home` | Retorno al índice principal o portada | `assets/icons/material-symbols/svg/home.svg` |
 | Alertas, operación y Q&A | `compare_arrows` | Comparativa Antes vs. Después o migración | `assets/icons/material-symbols/svg/compare_arrows.svg` |
 | Alertas, operación y Q&A | `alt_route` | Rutas alternativas, failover o plan de contingencia | `assets/icons/material-symbols/svg/alt_route.svg` |

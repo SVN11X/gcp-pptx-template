@@ -9,7 +9,7 @@ La plantilla maestra unificada ([`templates/plantilla-gcp-2026.pptx`](../templat
 
 | Diapositiva | Instrucción exacta para Copilot en las Notas del orador |
 | :--- | :--- |
-| **1. Portada** | *"Incluir siempre al inicio. Fondo blanco limpio o carbón `#1F1F1F`. Tu logotipo primero, sin alterar proporciones. Título de máximo 8 palabras orientado al resultado en Google Cloud."* |
+| **1. Portada** | *"Incluir siempre al inicio. Portada M01_Cover_Dark sobre `#202124`. Tu logotipo primero, sin alterar proporciones. Título de máximo 2 líneas orientado al resultado en Google Cloud."* |
 | **2. Gancho inmediato y Tesis central** | *"Titular Assertion-Evidence. Mostrar impacto antes que teoría, recuadro con la Pregunta/Tesis central y máximo 3 números ancla comparados (Antes vs. Después / Meta vs. Real). Guardar parámetros detallados en el Diccionario de notas del orador."* |
 | **3. Arquitectura de referencia** | *"Titular como conclusión. Flujo izquierda a derecha con iconos 2026 (nunca legacy) dentro de zonas GCP, máximo 3 puntos breves a la derecha, micro-justificación de por qué se eligieron los servicios y glosario discreto de siglas (VPC, GKE, LB)."* |
 | **4. Comparativa (Actual vs. GCP)** | *"Titular como conclusión. Estructura de 2 columnas con máximo 4 filas concisas aplicando Dato -> Significado -> Impacto y veredicto claro por fila."* |

@@ -84,7 +84,7 @@ Basada en la *Google Developer Documentation Style Guide* y en principios de com
 6. **Costos y FinOps:** Titular de ahorro/retorno + gráfico de barras o tabla (nunca pie/3D), costo `#4285F4`, ahorro `#34A853`, supuestos finos en notas.
 7. **Hoja de ruta de implementación:** Titular conclusión + stepper horizontal (`Descubrimiento -> Piloto -> Migración -> Operación`).
 8. **Cierre circular y Próximos pasos:** Respuesta directa a la Tesis central + 3 decisiones con responsable, fecha objetivo y créditos.
-9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** Mapa mental en lenguaje humano, Honestidad estratégica (alcance + 2 objeciones anticipadas) e Índice/Tarjetas de respaldo Q&A con botón fijo *"Volver al índice"*.
+9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** agenda sincronizada con los capítulos, alcance y riesgos en láminas separadas, índice Q&A en cuadrícula 2x3 y respaldos con enlaces explícitos *"◂ Índice Q&A"* y *"◂ Cierre"*.
 
 ---
 

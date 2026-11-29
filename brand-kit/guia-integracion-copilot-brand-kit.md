@@ -32,22 +32,22 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 
 ## 2. Paleta lista para copiar en **Colors** (`Color name` + `Código HEX`)
 
-Los 12 colores asignados no cambian. Completa ambos campos en Copilot (**`Color name`** y **`Hex code`**; los primeros 9 son la base/UI principal y los 3 últimos completan los 12 slots XML de PowerPoint):
+Paleta ejecutiva v3 (idéntica a `powerpoint_theme_colors` en `brand-tokens.json`). Completa ambos campos en Copilot (**`Color name`** y **`Hex code`**) para los 12 slots XML de PowerPoint. Colores extra del sistema: `#F1F3F4` (situación actual) y `#FF7AF5` (degradado cálido).
 
 | Color name | Código HEX | Referencia y uso en presentaciones GCP |
 | :--- | :--- | :--- |
-| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
-| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
-| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
-| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
-| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
-| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
-| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
-| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
-| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
-| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
-| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
-| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
+| `Fondo claro 1` | `#FFFFFF` | Blanco puro (Fondo de contenido y separadores) |
+| `Texto oscuro 1` | `#202124` | Carbón Google (Texto principal y fondo de portada oscura) |
+| `Fondo claro 2` | `#F8F9FA` | Gris arquitectura (Zonas de arquitectura y paneles suaves) |
+| `Texto oscuro 2` | `#5F6368` | Gris secundario (Texto secundario, evidencia y pie de página) |
+| `Acento 1 (Primario)` | `#4285F4` | Google Blue (Acento primario, capas activas y serie 1) |
+| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Green (KPIs positivos, validado y serie 2) |
+| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Yellow (Fases y alertas (nunca como texto sobre blanco)) |
+| `Acento 4 (Crítico)` | `#EA4335` | Google Red (Acento puntual de riesgo) |
+| `Acento 5 (Neutro UI)` | `#DADCE0` | Gris borde (Bordes finos de 1 pt y líneas punteadas) |
+| `Acento 6 (Soporte)` | `#8AB4F8` | Azul claro degradado (Final del degradado azul y énfasis sobre fondo oscuro) |
+| `Hipervínculo` | `#1A73E8` | Azul enlace (Enlaces y texto azul pequeño con contraste AA) |
+| `Hipervínculo visitado` | `#5F6368` | Gris secundario (Referencias secundarias) |
 
 ---
 

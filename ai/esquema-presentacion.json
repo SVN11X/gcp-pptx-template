@@ -711,7 +711,7 @@
                   "veredicto": {"type": "string"},
                   "color_hex": {
                     "type": "string",
-                    "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]
+                    "enum": ["#4285F4", "#34A853", "#202124", "#1F1F1F", "#FBBC04"]
                   }
                 }
               }

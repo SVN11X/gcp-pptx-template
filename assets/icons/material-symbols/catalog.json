@@ -514,7 +514,7 @@
     {
       "id": "arrow_back",
       "domain": "Alertas, operación y Q&A",
-      "usage_es": "Botón 'Volver al índice Q&A' en tarjetas de respaldo",
+      "usage_es": "Enlace '◂ Índice Q&A' en láminas de respaldo",
       "svg": "assets/icons/material-symbols/svg/arrow_back.svg"
     },
     {

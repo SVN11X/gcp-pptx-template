@@ -85,7 +85,7 @@
   },
   "logo_rules": [
     "Si la presentación incluye tu marca y Google Cloud, coloca tu logotipo primero y el de Google Cloud después, con el mismo peso visual y sin símbolos divisores (+ o |) entre ellos.",
-    "Usa el logotipo a todo color únicamente sobre fondo blanco puro (#FFFFFF); sobre fondos oscuros (#1F1F1F) utiliza exclusivamente la versión invertida (blanca).",
+    "Usa el logotipo a todo color únicamente sobre fondo blanco puro (#FFFFFF); sobre fondos oscuros (#202124) utiliza exclusivamente la versión invertida (blanca).",
     "No alteres proporciones, no cambies colores, no apliques sombras paralelas y no uses el icono de la nube (Super Cloud) de forma aislada como reemplazo del logotipo completo."
   ],
   "voice_rules": {
@@ -113,10 +113,10 @@
     "micro_aids": ["Micro-justificación: ¿Por qué elegimos esta opción?", "Glosario discreto de siglas al pie"],
     "qa_appendix_rules": [
       "Índice temático con navegación directa",
-      "Botón fijo 'Volver al índice' en cada respaldo",
+      "Enlaces explícitos '◂ Índice Q&A' y '◂ Cierre' en cada respaldo y en el glosario",
       "Tarjetas Ejecutivas autocontenidas"
     ],
-    "flexible_slide_count": "Las 20 láminas de plantilla-gcp-2026.pptx son arquetipos modulares reutilizables, NO una regla estricta ni un límite máximo. Adapta libremente la extensión (6 a 50+ láminas) agregando o quitando capítulos, láminas y respaldos R1..Rn.",
+    "flexible_slide_count": "Las 23 láminas de plantilla-gcp-2026.pptx (12 masters M01 a M12) son ejemplos modulares reutilizables, NO una regla estricta ni un límite máximo. Adapta libremente la extensión (6 a 50+ láminas) agregando o quitando capítulos, láminas y respaldos R1..Rn.",
     "supported_use_cases": [
       "Aprendizaje, estudio y certificación Google Cloud",
       "Propuestas ejecutivas y casos FinOps",
@@ -125,7 +125,7 @@
     ]
   },
   "note_steering": [
-    {"slide": 1, "title": "Portada", "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. Tu logotipo primero, sin alterar proporciones. Título de máximo 8 palabras orientado al resultado en Google Cloud."},
+    {"slide": 1, "title": "Portada", "instruction": "Incluir siempre al inicio con M01_Cover_Dark (#202124). Tu logotipo primero, sin alterar proporciones. Título de máximo 2 líneas orientado al resultado en Google Cloud y subtítulo de 1 línea."},
     {
       "slide": 2,
       "title": "Gancho inmediato y Tesis central",
