@@ -71,6 +71,7 @@ Pensado para estudiar con calma y para personas con dificultades de atención: *
 - **Notas al pie en la primera aparición:** cada sigla o concepto en inglés se define una sola vez, al pie de la lámina donde aparece por primera vez (clave `terminos`, máx. 3 por lámina, sin glosario ni botón `Glosario`).
 - **Fotos reales:** láminas `concepto_visual` con foto, sin leyenda en la lámina (autor, licencia y fuente en las notas y en `CREDITS.md`) (plantilla: "Escenario actual" con técnico en un rack de servidores y "Piloto" con equipo frente a pantallas, estudio: "Red privada" con un switch de red). Se pueden bajar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
 - **"Repaso rápido":** láminas `repaso` cuyas respuestas aparecen al clic (práctica de recuperación). Primero la pregunta, luego la respuesta.
+- **Quiz tipo examen:** láminas `quiz` con el enunciado y las alternativas tal como en la fuente, la explicación en español y `referencias` a los `id` de las láminas del concepto. El clic 1 marca la correcta y el clic 2 muestra la explicación con el botón "Repasa lámina N".
 - **Un tema por lámina**, máx. 14 palabras en el titular, máx. 65 palabras de cuerpo y máx. 4 tarjetas por fila.
 - **Créditos:** la línea final enumera solo las fuentes, iconos, Material Symbols y fotos realmente usados (regla R9 del linter).
 - **Validación:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx` y `python scripts/ux_lint.py` sobre el resultado.

@@ -230,7 +230,7 @@
         "meta.footer": {"size_pt": 9.5, "range_pt": "9-10", "weight": "Regular", "color": "#5F6368"}
       }
     },
-    "density_limits": {"title_words": 14, "body_words_main": 65, "body_words_backup": 85, "cards_per_row": 4, "footnote_terms_per_slide": 3},
+    "density_limits": {"title_words": 14, "body_words_main": 65, "body_words_backup": 85, "body_words_quiz": 130, "cards_per_row": 4, "footnote_terms_per_slide": 3},
     "layouts": [
       "M01_Cover_Dark",
       "M02_Section_Break",
