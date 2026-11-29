@@ -64,7 +64,7 @@ La plantilla `plantilla-gcp-2026.pptx` (y `.potx`) se construye desde `ai/ejempl
 | **M09_Phased_Pillars** | Alcance por etapas o decisión | 3 columnas con píldora centrada en el borde superior: `HOY`, `ESCALAMIENTO`, `EVOLUCIÓN` o `ELEGIDO`, `DESCARTADO` (desaturado 60 %), `MEJORA FUTURA`. |
 | **M10_Risk_Cards_Grid** | Riesgos, tarjetas, quiz e índice Q&A | Cuadrícula 2x2 (máx. 4 tarjetas por fila). Los riesgos tienen lámina propia, separada del alcance. |
 | **M11_Timeline_Roadmap** | Hoja de ruta | Eje continuo, nodos de color, entregables alternados arriba y abajo y tramo final punteado para trabajo continuo. |
-| **M12_Decision_Closure** | Cierre | Conclusión de 2 líneas, 3 tarjetas de decisión con responsable y semana, y línea de créditos generada con lo que el archivo realmente usa. |
+| **M12_Decision_Closure** | Cierre | Conclusión de 2 líneas, 3 tarjetas de decisión con responsable y semana. Los créditos del archivo van en sus notas, no en la lámina. |
 
 Estructura de 4 capítulos y anexo:
 
@@ -90,7 +90,7 @@ Estructura de 4 capítulos y anexo:
 - **Densidad:** títulos de máx. 14 palabras, cuerpo de máx. 65 palabras en láminas principales y 85 en respaldos, máx. 4 tarjetas por fila.
 - **Datos:** payback o ROI solo con la inversión inicial visible en la lámina (payback = inversión inicial / ahorro mensual, p. ej. USD 36,000 / USD 4,350 = 8.3 meses). Toda columna numérica lleva cifras reales (descuentos CUD de referencia: 0 %, 28 a 37 % a 1 año y 46 a 55 % a 3 años).
 - **Movimiento:** Morph en el cuerpo (de portada a agenda se usa Fade), Push al entrar al anexo Q&A, Zoom para cifras héroe y nodos de la hoja de ruta, Float In para tarjetas, pilares y pasos, y Wipe para flujos, barras y el eje de la línea de tiempo. En modo aprendizaje el contenido aparece una idea por clic. **Prohibido** giros, rebotes, zoom exagerado y animación letra por letra.
-- **Fotos reales:** láminas `concepto_visual` con foto, autor y licencia como leyenda (plantilla: "Escenario actual" con técnico en un rack de servidores y "Piloto" con equipo frente a pantallas, estudio: "Red privada" con un switch de red). Se pueden bajar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
+- **Fotos reales:** láminas `concepto_visual` con foto, sin leyenda en la lámina (autor, licencia y fuente en las notas y en `CREDITS.md`) (plantilla: "Escenario actual" con técnico en un rack de servidores y "Piloto" con equipo frente a pantallas, estudio: "Red privada" con un switch de red). Se pueden bajar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
 - **Un tema por lámina:** diagramas explicativos (pila de responsabilidad, torre de capas, flujos) antes que cajas repetitivas, títulos en español y término oficial en inglés en subtítulo o cuerpo.
 
 ## 4. Anexo interactivo Q&A (`R1..R6`) y notas al pie

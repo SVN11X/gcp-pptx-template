@@ -56,6 +56,6 @@ Ejecuta `python scripts/ux_lint.py archivo.pptx` (o un `.json`, que se renderiza
 6. **R6 Enlaces:** los enlaces internos existen, sin "Volver" genérico ni saltos a la última lámina vista.
 7. **R7 Datos:** payback o ROI exige la inversión inicial en pantalla y las columnas numéricas llevan cifras.
 8. **R8 Contraste y tamaños:** contraste WCAG AA y tamaños mínimos de texto.
-9. **R9 Créditos:** la línea de créditos del cierre lista exactamente las fuentes, sets de iconos, Material Symbols y fotos usados, y cada foto lleva su leyenda.
+9. **R9 Créditos:** ninguna lámina muestra créditos; las notas del cierre listan exactamente las fuentes, sets de iconos, Material Symbols y fotos usados, y las notas de cada lámina con foto llevan su autor, licencia y fuente.
 
 Avisos (no bloquean): **W1** desborde de texto y **W2** espacio en blanco insuficiente.

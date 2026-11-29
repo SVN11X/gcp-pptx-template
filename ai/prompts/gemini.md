@@ -45,7 +45,7 @@ Guía práctica para configurar un **Gem dedicado en Gemini** o trabajar con **G
 > - En todo texto visible de diapositiva respeta cero `;`, `—`, `•`, `·`, `~` y comillas simples `'` (usa siempre comillas dobles `"` y números exactos como `"5 lecciones"`, nunca `"~5 lecciones"`), sin la palabra "cómputo", evita neutralidad tibia, incluye casos operativos reales y nunca inventes datos, leyes ni fechas sin fuente verificada.
 > - Rellena `notas` en el 100 % de las láminas con Escenario y Diccionario (guion de 30 segundos, supuestos/fórmulas/SKUs y respuesta a 1 objeción esperada).
 > - Para estudio usa `"modo_uso": "aprendizaje_gcp"`, `transiciones.revelado: "clic"`, `icono` en cada capítulo (Material Symbol genérico elegido por su significado, `color` opcional), `concepto_visual` (foto registrada o terminal `gcloud`, `pasos` por clic y `hallazgo`) y láminas `repaso`.
-> - El cierre genera la línea de créditos con lo que el archivo realmente usa. Pon al cliente primero si hay co-branding.
+> - Los créditos no van en las láminas: se generan en las notas del orador y en `CREDITS.md`. Pon al cliente primero si hay co-branding.
 > - Guarda el JSON y ejecuta `python scripts/ux_lint.py` sobre él. Corrige todos los errores antes de entregar.
 
 ### Prompt 3: Diseñar arquitectura técnica de referencia GCP 2026

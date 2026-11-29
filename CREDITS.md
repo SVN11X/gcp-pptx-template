@@ -38,9 +38,9 @@ Este repositorio combina plantillas propias, scripts de automatización y recurs
 
 Los arcos, degradados y formas geométricas decorativas del sistema *Google Cloud Executive* son **100 % originales** y se generan en código (`scripts/gcp_design.py`: `cover_decoration` y `section_decoration`) bajo la licencia [MIT](LICENSE). Se inspiran únicamente en principios generales del diseño moderno en la nube y de Material Design. No se copió ni extrajo ninguna imagen de presentaciones de terceros ni de plantillas "Proprietary".
 
-### Línea de créditos de la lámina final
+### Créditos fuera de las láminas
 
-La línea de créditos de la lámina de cierre (`M12_Decision_Closure`) se genera automáticamente con las tipografías, conjuntos de iconos, Material Symbols y fotografías que el archivo realmente usa, y `scripts/ux_lint.py` (regla R9) comprueba que coincida. Cada fotografía lleva al pie su autor y su licencia. Los iconos de capítulo son Material Symbols recoloreados como vectores, y las fotos mostradas en las láminas conservan siempre el pie con autor y licencia.
+Las láminas no muestran créditos porque estorban. El render escribe en las notas del orador del cierre (`M12_Decision_Closure`) las tipografías, conjuntos de iconos, Material Symbols y fotografías que el archivo realmente usa, y en las notas de cada lámina con foto su autor, licencia y fuente. `scripts/ux_lint.py` (regla R9) lo comprueba. El bloque siguiente, generado por `scripts/generate_catalog_docs.py`, registra en el repositorio el origen de cada recurso usado por las presentaciones de ejemplo. Los iconos de capítulo son Material Symbols recoloreados como vectores.
 
 ---
 
