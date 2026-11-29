@@ -411,7 +411,13 @@
             },
             "description": "repaso: la respuesta aparece con un clic (práctica de recuperación)."
           },
-          "pregunta": {"type": "string", "description": "quiz: enunciado de la pregunta tal como aparece en la fuente o en el examen (puede quedar en inglés). Los saltos de línea separan párrafos."},
+          "pregunta": {
+            "anyOf": [
+              {"type": "string"},
+              {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object", "required": ["imagen"], "properties": {"imagen": {"type": "string"}}}]}}
+            ],
+            "description": "quiz: enunciado tal como aparece en la fuente o en el examen (puede quedar en inglés). Los saltos de línea separan párrafos. Como lista mezcla texto y {\"imagen\": ruta} para dejar cada imagen en su lugar."
+          },
           "alternativas": {
             "type": "array",
             "minItems": 2,
@@ -421,7 +427,8 @@
               "required": ["letra", "texto"],
               "properties": {
                 "letra": {"type": "string", "description": "Letra de la alternativa (A, B, C...)."},
-                "texto": {"type": "string", "description": "Texto de la alternativa tal como en la fuente."},
+                "texto": {"type": "string", "description": "Texto de la alternativa tal como en la fuente. Puede quedar vacío si la alternativa es una imagen."},
+                "imagen": {"type": "string", "description": "Imagen de la alternativa (por ejemplo un fragmento de código)."},
                 "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."}
               }
             },
@@ -430,7 +437,7 @@
           "explicacion": {"type": "string", "description": "quiz: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
           "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
-          "imagen": {"type": "string", "description": "quiz: imagen del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
+          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
           "notas_respuesta": {"type": "string", "description": "quiz: notas del orador para la lámina de respuesta cuando la pregunta no cabe en una sola lámina."},
           "fases": {

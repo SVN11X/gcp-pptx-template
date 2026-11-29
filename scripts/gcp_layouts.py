@@ -561,8 +561,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
 
 def _validate_quiz(lam: dict[str, Any], where: str) -> None:
     alts = lam.get("alternativas") or []
-    if not str(lam.get("pregunta", "")).strip():
-        raise ValueError(f"{where}: falta 'pregunta'")
+    if not any(kind == "text" for kind, _ in quiz_stem_blocks(lam)):
+        raise ValueError(f"{where}: falta el texto de 'pregunta'")
     if not 2 <= len(alts) <= 6:
         raise ValueError(f"{where}: usa entre 2 y 6 'alternativas'")
     letters = [a.get("letra") for a in alts]
@@ -572,8 +572,13 @@ def _validate_quiz(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: marca al menos una alternativa con 'correcta': true")
     if not str(lam.get("explicacion", "")).strip():
         raise ValueError(f"{where}: falta 'explicacion'")
-    if lam.get("imagen") and not quiz_image_path(lam["imagen"]).exists():
-        raise ValueError(f"{where}: no existe la imagen '{lam['imagen']}'")
+    images = [v for kind, v in quiz_stem_blocks(lam) if kind == "image"] + [i for a in alts for i in _as_list(a.get("imagen"))]
+    missing = [i for i in images if not quiz_image_path(i).exists()]
+    if missing:
+        raise ValueError(f"{where}: no existen las imágenes {missing}")
+    empty = [a.get("letra") for a in alts if not _quiz_paras(a.get("texto", "")) and not a.get("imagen")]
+    if empty:
+        raise ValueError(f"{where}: las alternativas {empty} no tienen texto ni imagen")
     if len(d.wrap_lines(lam.get("titular", ""), QUIZ_TITLE_SIZES[-1], d.CONTENT_W, d.FONT["medium"])) > 1:
         raise ValueError(f"{where}: el titular debe caber en una línea: '{lam.get('titular', '')}'")
 
@@ -821,6 +826,8 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     style_title(slide, lam.get("titular", "Agenda"))
     d.footer(slide, deck.brand, f"{n:02d}")
     chapters = deck.spec.get("capitulos", [])
+    if len(chapters) > 5:
+        return _agenda_two_columns(deck, slide, chapters)
     row_h, gap = 0.74, 0.22
     total = len(chapters) * row_h + (len(chapters) - 1) * gap
     y0 = d.Y_BODY + max(0.0, (d.Y_BODY_END - d.Y_BODY - total) / 2) - 0.1
@@ -836,6 +843,30 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             tx = d.X0 + 1.7
         t1 = d.text(slide, tx, y, 4.95 + d.X0 - tx - 0.1, row_h, ch["titulo"], 18, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Agenda item {i + 1}")
         t2 = d.text(slide, d.X0 + 4.95, y, 4.6, row_h, ch.get("resumen", ""), 13, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE)
+        deck.anim(slide, [chip, body, t1, t2] + extra, "wipe_right", follow=True)
+
+
+def _agenda_two_columns(deck: Deck, slide: Any, chapters: list[dict[str, Any]]) -> None:
+    """Agenda for 6 to 10 chapters: two columns read top to bottom, title over its summary."""
+    rows = (len(chapters) + 1) // 2
+    col_gap, gap = 0.4, 0.16
+    col_w = (d.CONTENT_W - col_gap) / 2
+    row_h = min(0.74, (d.Y_BODY_END - d.Y_BODY - gap * (rows - 1)) / rows)
+    y0 = d.Y_BODY + max(0.0, (d.Y_BODY_END - d.Y_BODY - rows * row_h - gap * (rows - 1)) / 2) - 0.05
+    for i, ch in enumerate(chapters):
+        x = d.X0 + (i // rows) * (col_w + col_gap)
+        y = y0 + (i % rows) * (row_h + gap)
+        col = deck.chapter_color(i + 1)
+        chip = d.number_chip(slide, x, y + (row_h - 0.52) / 2, 0.52, str(i + 1), col, 16)
+        body = d.rect(slide, x + 0.68, y, col_w - 0.68, row_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=row_h / 2)
+        tx = x + 0.98
+        extra = []
+        if ch.get("icon_id") or ch.get("icono"):
+            extra = deck.chapter_mark(slide, i + 1, x + 0.86, y + (row_h - 0.44) / 2, 0.44, context="agenda")
+            tx = x + 1.42
+        tw = x + col_w - tx - 0.3
+        t1 = d.text(slide, tx, y + 0.07, tw, 0.32, ch["titulo"], 15, d.C["text_primary"], "semibold", label=f"Agenda item {i + 1}", wrap=False)
+        t2 = d.text(slide, tx, y + 0.38, tw, 0.28, ch.get("resumen", ""), 12, d.C["text_secondary"], "regular", wrap=False)
         deck.anim(slide, [chip, body, t1, t2] + extra, "wipe_right", follow=True)
 
 
@@ -1330,6 +1361,9 @@ QUIZ_GAP = 0.25
 QUIZ_LEFT_W = 6.15
 QUIZ_PAD = 0.2
 QUIZ_IMG_MAX_H = 2.4
+QUIZ_OPT_IMG_MAX_H = 1.3
+QUIZ_IMG_MAX_H_WIDE = 3.0  # a stem drawn at full width has the slide to itself
+QUIZ_BLOCK_GAP = 0.1
 QUIZ_SIZES = (13.0, 12.5, 12.0)
 QUIZ_TITLE_SIZES = (24, 22, 20)
 QUIZ_OPT_GAP = 0.1
@@ -1354,15 +1388,48 @@ def _paras_h(paras: list[str], size: float, width: float, gap_pt: float = 4.0, f
     return lines * d.line_height_in(size) + max(0, len(paras) - 1) * gap_pt / 72.0
 
 
-def _quiz_image_box(p: str, w: float) -> tuple[float, float]:
+def _quiz_image_box(p: str, w: float, max_h: float = QUIZ_IMG_MAX_H) -> tuple[float, float]:
+    """Fit the image to the width, never enlarged past 96 dpi and never taller than max_h."""
     from PIL import Image
 
     with Image.open(quiz_image_path(p)) as im:
         iw, ih = im.size
-    sw, sh = w, w * ih / iw
-    if sh > QUIZ_IMG_MAX_H:
-        sh, sw = QUIZ_IMG_MAX_H, QUIZ_IMG_MAX_H * iw / ih
+    sw = min(w, iw / 96)
+    sh = sw * ih / iw
+    if sh > max_h:
+        sh, sw = max_h, max_h * iw / ih
     return sw, sh
+
+
+def _as_list(value: Any) -> list[Any]:
+    if not value:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def quiz_stem_blocks(lam: dict[str, Any]) -> list[tuple[str, Any]]:
+    """The stem as ordered blocks: ("text", paragraphs) and ("image", path).
+
+    'pregunta' is a string or a list that mixes strings and {"imagen": path}, so an image keeps its place
+    in the question. Images listed in 'imagen' go after the text.
+    """
+    blocks: list[tuple[str, Any]] = []
+    for seg in _as_list(lam.get("pregunta")) + [{"imagen": i} for i in _as_list(lam.get("imagen"))]:
+        if isinstance(seg, dict):
+            blocks.append(("image", seg["imagen"]))
+        elif _quiz_paras(seg):
+            blocks.append(("text", _quiz_paras(seg)))
+    return blocks
+
+
+def _blocks_h(blocks: list[tuple[str, Any]], size: float, w: float, max_img_h: float) -> float:
+    parts = [_paras_h(v, size, w) if kind == "text" else _quiz_image_box(v, w, max_img_h)[1] for kind, v in blocks]
+    return sum(parts) + QUIZ_BLOCK_GAP * max(0, len(parts) - 1)
+
+
+def _option_blocks(opt: dict[str, Any]) -> list[tuple[str, Any]]:
+    blocks: list[tuple[str, Any]] = [("text", _quiz_paras(opt["texto"]))] if _quiz_paras(opt.get("texto", "")) else []
+    return blocks + [("image", i) for i in _as_list(opt.get("imagen"))]
 
 
 def _quiz_right() -> tuple[float, float]:
@@ -1370,20 +1437,52 @@ def _quiz_right() -> tuple[float, float]:
     return rx, d.X1 - rx
 
 
+def _stem_img_max(w: float) -> float:
+    return QUIZ_IMG_MAX_H_WIDE if w >= d.CONTENT_W - 0.01 else QUIZ_IMG_MAX_H
+
+
 def _stem_h(lam: dict[str, Any], size: float, w: float) -> float:
-    h = QUIZ_PAD + 0.36 + _paras_h(_quiz_paras(lam["pregunta"]), size, w - 2 * QUIZ_PAD) + QUIZ_PAD
-    if lam.get("imagen"):
-        h += 0.12 + _quiz_image_box(lam["imagen"], w - 2 * QUIZ_PAD)[1]
-    return h
+    return QUIZ_PAD + 0.36 + _blocks_h(quiz_stem_blocks(lam), size, w - 2 * QUIZ_PAD, _stem_img_max(w)) + QUIZ_PAD
+
+
+def _prefers_wide(lam: dict[str, Any]) -> bool:
+    """True when a stem image would shrink below 60 % in the left column but reads clearly larger at full width."""
+    from PIL import Image
+
+    for kind, path in quiz_stem_blocks(lam):
+        if kind != "image":
+            continue
+        with Image.open(quiz_image_path(path)) as im:
+            iw, ih = im.size[0] / 96, im.size[1] / 96
+        narrow = min(1.0, (QUIZ_LEFT_W - 2 * QUIZ_PAD) / iw, QUIZ_IMG_MAX_H / ih)
+        wide = min(1.0, (d.CONTENT_W - 2 * QUIZ_PAD) / iw, QUIZ_IMG_MAX_H_WIDE / ih)
+        if narrow < 0.6 and wide > narrow * 1.2:
+            return True
+    return False
 
 
 def _opt_h(opt: dict[str, Any], size: float, w: float) -> float:
-    return max(0.5, _paras_h(_quiz_paras(opt["texto"]), size, w - 0.95) + 0.22)
+    return max(0.5, _blocks_h(_option_blocks(opt), size, w - 0.95, QUIZ_OPT_IMG_MAX_H) + 0.22)
 
 
 def _opts_h(lam: dict[str, Any], size: float, w: float) -> float:
     alts = lam["alternativas"]
     return sum(_opt_h(o, size, w) for o in alts) + QUIZ_OPT_GAP * (len(alts) - 1)
+
+
+def _grid_w() -> float:
+    return (d.CONTENT_W - 0.3) / 2
+
+
+def _grid_h(lam: dict[str, Any], size: float) -> float:
+    hs = [_opt_h(o, size, _grid_w()) for o in lam["alternativas"]]
+    rows = [max(hs[i:i + 2]) for i in range(0, len(hs), 2)]
+    return sum(rows) + QUIZ_OPT_GAP * (len(rows) - 1)
+
+
+def _correct_h(lam: dict[str, Any], size: float) -> float:
+    right = [o for o in lam["alternativas"] if o.get("correcta")]
+    return sum(_opt_h(o, size, _quiz_right()[1]) for o in right) + QUIZ_OPT_GAP * (len(right) - 1)
 
 
 def _source_note(lam: dict[str, Any]) -> str:
@@ -1403,28 +1502,35 @@ def _expl_h(lam: dict[str, Any], size: float, w: float) -> float:
     return h + QUIZ_PAD
 
 
-def quiz_plan(lam: dict[str, Any]) -> dict[str, Any]:
+def quiz_plan(lam: dict[str, Any], allow_narrow: bool | None = None) -> dict[str, Any]:
     """Choose one slide, or two when the explanation or a long question does not fit at 12 pt or more.
 
     uno: question, options and explanation on one slide.
     dos: question and options, then an answer slide with the options marked and the explanation.
     largo: the question alone at full width, then options and explanation.
+    rejilla: the question at full width, the options in two columns, then the explanation with the right option.
     """
     room = QUIZ_BOTTOM - QUIZ_TOP
     _, rw = _quiz_right()
-    for s in QUIZ_SIZES:
+    wide = _prefers_wide(lam) if allow_narrow is None else not allow_narrow
+    for s in () if wide else QUIZ_SIZES:
         stem, opts = _stem_h(lam, s, QUIZ_LEFT_W), _opts_h(lam, s, rw)
         if stem <= room and opts <= room:
             if stem + QUIZ_GAP + _expl_h(lam, s, QUIZ_LEFT_W) <= room:
                 return {"mode": "uno", "size": s, "expl": "left"}
             if opts + QUIZ_GAP + _expl_h(lam, s, rw) <= room:
                 return {"mode": "uno", "size": s, "expl": "right"}
-    for s in QUIZ_SIZES:
+    for s in () if wide else QUIZ_SIZES:
         if _stem_h(lam, s, QUIZ_LEFT_W) <= room and _opts_h(lam, s, rw) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room:
             return {"mode": "dos", "size": s}
     for s in QUIZ_SIZES:
         if _stem_h(lam, s, d.CONTENT_W) <= room and _opts_h(lam, s, rw) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room:
             return {"mode": "largo", "size": s}
+    for s in QUIZ_SIZES:
+        if _stem_h(lam, s, d.CONTENT_W) <= room and _grid_h(lam, s) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room and _correct_h(lam, s) <= room:
+            return {"mode": "rejilla", "size": s}
+    if wide:
+        return quiz_plan(lam, allow_narrow=True)
     raise ValueError(f"La pregunta '{d.strip_markup(lam.get('titular', ''))}' no cabe a 12 pt: acorta la explicación o divide la imagen")
 
 
@@ -1440,6 +1546,11 @@ def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
             out.append({**lam, "_quiz": {**plan, "part": "full"}})
             continue
         out.append({**lam, "_quiz": {**plan, "part": "question"}})
+        if plan["mode"] == "rejilla":
+            options = {k: v for k, v in lam.items() if k != "id"}
+            options["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Alternativas"
+            options["_quiz"] = {**plan, "part": "options"}
+            out.append(options)
         answer = {k: v for k, v in lam.items() if k != "id"}
         answer["notas"] = lam.get("notas_respuesta") or lam["notas"]
         answer["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Respuesta"
@@ -1462,16 +1573,26 @@ def _draw_stem(deck: Deck, slide: Any, lam: dict[str, Any], x: float, y: float, 
     bar = d.rect(slide, x, y + 0.14, 0.07, h - 0.28, fill=d.C[accent], label="!!Quiz stem bar")
     label = f"{lam.get('etiqueta_pregunta') or 'Pregunta'}  |  Elige {k}"
     head = d.text(slide, x + QUIZ_PAD, y + QUIZ_PAD - 0.02, w - 2 * QUIZ_PAD, 0.3, label, 12, d.C["text_secondary"], "semibold", label="Quiz label")
-    paras = _quiz_paras(lam["pregunta"])
-    th = _paras_h(paras, size, w - 2 * QUIZ_PAD)
-    ty = y + QUIZ_PAD + 0.36
-    body = d.text(slide, x + QUIZ_PAD, ty, w - 2 * QUIZ_PAD, th + 0.04, paras, size, d.C["text_primary"], "regular", para_gap_pt=4, label="!!Quiz source stem")
-    shapes = [card, bar, head, body]
-    if lam.get("imagen"):
-        iw, ih = _quiz_image_box(lam["imagen"], w - 2 * QUIZ_PAD)
-        pic = slide.shapes.add_picture(str(quiz_image_path(lam["imagen"])), Inches(x + QUIZ_PAD), Inches(ty + th + 0.12), Inches(iw), Inches(ih))
-        d.name(pic, "!!Quiz source image")
-        shapes.append(pic)
+    shapes = [card, bar, head]
+    shapes += _draw_blocks(slide, quiz_stem_blocks(lam), x + QUIZ_PAD, y + QUIZ_PAD + 0.36, w - 2 * QUIZ_PAD, size, _stem_img_max(w), "stem")
+    return shapes
+
+
+def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, w: float, size: float, max_img_h: float, tag: str) -> list[Any]:
+    """Draw text and image blocks top to bottom. Every shape is named '!!Quiz source ...' so the source rules skip it."""
+    shapes = []
+    for i, (kind, value) in enumerate(blocks, 1):
+        if kind == "text":
+            h = _paras_h(value, size, w)
+            shapes.append(d.text(slide, x, y, w, h + 0.04, value, size, d.C["text_primary"], "regular", para_gap_pt=4, label=f"!!Quiz source {tag} {i}"))
+        else:
+            iw, h = _quiz_image_box(value, w, max_img_h)
+            pic = slide.shapes.add_picture(str(quiz_image_path(value)), Inches(x), Inches(y), Inches(iw), Inches(h))
+            pic.line.color.rgb = d.C["border"]
+            pic.line.width = Pt(0.75)
+            d.name(pic, f"!!Quiz source {tag} image {i}")
+            shapes.append(pic)
+        y += h + QUIZ_BLOCK_GAP
     return shapes
 
 
@@ -1485,9 +1606,9 @@ def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float,
         chip_y = cy + 0.1 if h > 0.62 else cy + (h - 0.4) / 2
         chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, "blue", 13)
         d.name(chip, f"!!Quiz option chip {letter}")
-        paras = _quiz_paras(o["texto"])
-        t = d.text(slide, x + 0.75, cy + 0.11, w - 0.95, h - 0.22, paras, size, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, para_gap_pt=4, label=f"!!Quiz source option {letter}")
-        rows.append({"letter": letter, "shapes": [box, chip, t], "correct": bool(o.get("correcta")), "y": cy, "h": h, "chip_y": chip_y})
+        content_h = _blocks_h(_option_blocks(o), size, w - 0.95, QUIZ_OPT_IMG_MAX_H)
+        parts = _draw_blocks(slide, _option_blocks(o), x + 0.75, cy + (h - content_h) / 2, w - 0.95, size, QUIZ_OPT_IMG_MAX_H, f"option {letter}")
+        rows.append({"letter": letter, "shapes": [box, chip, *parts], "correct": bool(o.get("correcta")), "y": cy, "h": h, "chip_y": chip_y})
         cy += h + QUIZ_OPT_GAP
     return rows
 
@@ -1558,7 +1679,7 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     style_title(slide, lam["titular"], box=(d.X0, d.Y_TITLE, d.CONTENT_W, 0.6), sizes=QUIZ_TITLE_SIZES, max_lines=1, accent=deck.chapter_color(lam.get("capitulo")))
     rx, rw = _quiz_right()
     if part in ("full", "question"):
-        if mode == "largo":
+        if mode in ("largo", "rejilla"):
             _after(deck, slide, _draw_stem(deck, slide, lam, d.X0, QUIZ_TOP, d.CONTENT_W, size), "fade")
             return
         stem = _draw_stem(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size)
@@ -1576,8 +1697,38 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
                 ex, ey, ew = rx, QUIZ_TOP + _opts_h(lam, size, rw) + QUIZ_GAP, rw
             _click(deck, slide, _draw_explanation(deck, slide, lam, ex, ey, ew, size), "wipe_right")
         return
-    question_slide = deck.slides[n - 2][1]
-    d.link_button(slide, d.X1, "◂ Ver pregunta", question_slide, False)
+    back = 3 if mode == "rejilla" and part == "answer" else 2
+    d.link_button(slide, d.X1, "◂ Ver pregunta", deck.slides[n - back][1], False)
+    if mode == "rejilla":
+        if part == "options":
+            gw = _grid_w()
+            rows = []
+            hs = [_opt_h(o, size, gw) for o in lam["alternativas"]]
+            y = QUIZ_TOP
+            for i in range(0, len(lam["alternativas"]), 2):
+                pair = lam["alternativas"][i:i + 2]
+                for j, o in enumerate(pair):
+                    x = d.X0 + j * (gw + 0.3)
+                    r = _draw_options(slide, {"alternativas": [o]}, x, y, gw, size)[0]
+                    r["x"], r["w"] = x, gw
+                    rows.append(r)
+                y += max(hs[i:i + 2]) + QUIZ_OPT_GAP
+            for r in rows:
+                _after(deck, slide, r["shapes"], "fly_up")
+            marks: list[Any] = []
+            boxes: list[Any] = []
+            for r in rows:
+                m, b = _draw_marks(slide, [r], r["x"], r["w"])
+                marks += m
+                boxes += b
+            _click(deck, slide, marks, "fade")
+            _after(deck, slide, boxes, "pulse")
+            return
+        right = [o for o in lam["alternativas"] if o.get("correcta")]
+        rows = _draw_options(slide, {"alternativas": right}, rx, QUIZ_TOP, rw, size)
+        _draw_marks(slide, rows, rx, rw)
+        _after(deck, slide, _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size), "wipe_right")
+        return
     rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size)
     marks, boxes = _draw_marks(slide, rows, rx, rw)
     expl = _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size)
@@ -1927,7 +2078,7 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
             pm.set_transition_p14(slide, "prism", {"dir": "u"})  # turn into the annex
         elif lam.get("anexo"):
             pm.set_transition_p14(slide, "gallery", {"dir": "l"})  # flip through the backups
-        elif tipo == "quiz" and lam["_quiz"]["part"] == "answer":
+        elif tipo == "quiz" and lam["_quiz"]["part"] in ("options", "answer"):
             pm.set_transition_morph(slide, speed="med")  # the options stay and the explanation replaces the question
         elif tipo == "quiz":
             pm.set_transition_p14(slide, "gallery", {"dir": "r"})  # turn the page to the next question
