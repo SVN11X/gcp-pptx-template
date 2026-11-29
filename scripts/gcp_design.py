@@ -174,7 +174,14 @@ def wrap_lines(text: str, size_pt: float, width_in: float, family: str | None = 
             else:
                 current = trial
         lines.append(current)
-    return lines
+    # A single word (or number joined to its unit by a no-break space) wider than the box
+    # still wraps in PowerPoint, so count the extra lines it will take.
+    out: list[str] = []
+    for line in lines:
+        out.append(line)
+        extra = math.ceil(text_width_in(line, size_pt, family) / width_in) - 1 if width_in > 0 else 0
+        out.extend([""] * max(0, extra))
+    return out
 
 
 def line_height_in(size_pt: float, spacing: float = 1.18) -> float:
