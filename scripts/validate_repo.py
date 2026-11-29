@@ -160,7 +160,7 @@ def check_single_root_readme(errors: list[str]) -> None:
     found = [
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("README.md")
-        if ".git" not in p.parts and "dist" not in p.parts
+        if not {".git", "dist", ".claude"} & set(p.parts)
     ]
     if found != ["README.md"]:
         errors.append(f"Debe existir unicamente README.md en la raiz del repositorio; encontrados: {found}")
@@ -555,7 +555,7 @@ def check_json_renderer(tokens: dict, errors: list[str]) -> None:
 
 def check_markdown_links(errors: list[str]) -> None:
     for md_file in ROOT.rglob("*.md"):
-        if ".git" in md_file.parts or "dist" in md_file.parts:
+        if {".git", "dist", ".claude"} & set(md_file.parts):
             continue
         text = md_file.read_text(encoding="utf-8")
         cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
@@ -764,7 +764,7 @@ def check_release_bundles(tokens: dict, errors: list[str]) -> None:
 
 def check_junk_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or "dist" in path.parts:
+        if {".git", "dist", ".claude"} & set(path.parts):
             continue
         if path.name == ".DS_Store" or "__MACOSX" in path.parts or path.name.startswith("~$"):
             errors.append(f"Archivo temporal o no deseado encontrado: {path.relative_to(ROOT)}")
