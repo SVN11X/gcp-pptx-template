@@ -698,7 +698,7 @@ def check_release_bundles(tokens: dict, errors: list[str]) -> None:
             capture_output=True,
             text=True,
             encoding="utf-8",
-            timeout=60,
+            timeout=300,
             check=False,
         )
         if proc.returncode != 0:
@@ -756,6 +756,24 @@ def check_release_bundles(tokens: dict, errors: list[str]) -> None:
                 elif zip_name.startswith("gcp-pptx-humano-"):
                     if "brand-kit/01-colores.md" not in names:
                         errors.append(f"{zip_name} debe incluir brand-kit/01-colores.md")
+                    if not any(n.startswith("assets/fonts/plus-jakarta-sans/") for n in names):
+                        errors.append(f"{zip_name} debe incluir assets/fonts/plus-jakarta-sans/")
+
+        # The AI pack must compile decks on its own: extract it and render the executive example.
+        ia_zip = Path(tmp_dir) / f"gcp-ia-pack-gemini-claude-{ver}.zip"
+        if ia_zip.exists():
+            unpack = Path(tmp_dir) / "ia-pack"
+            with zipfile.ZipFile(ia_zip) as zf:
+                zf.extractall(unpack)
+            out = unpack / "check.pptx"
+            run = subprocess.run(
+                [sys.executable, str(unpack / "scripts" / "render_from_json.py"), "--input", str(unpack / "ai" / "ejemplo-plantilla-ejecutiva.json"), "--output", str(out)],
+                capture_output=True, text=True, encoding="utf-8", timeout=120, check=False, cwd=unpack,
+            )
+            if run.returncode != 0 or not out.exists():
+                errors.append(f"El paquete IA no compila por si solo: {(run.stderr or run.stdout).strip()[-300:]}")
+        else:
+            errors.append("No se genero el paquete IA en la prueba de Release")
 
     # Verificar sintaxis y presencia del empaquetador completo de Material Symbols
     ms_bundler = ROOT / "scripts" / "build_material_symbols_release.py"

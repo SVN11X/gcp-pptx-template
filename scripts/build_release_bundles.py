@@ -67,7 +67,7 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 ## Inicio rápido en 4 pasos
 
 1. **Instala las fuentes ya incluidas:** abre `assets/fonts/plus-jakarta-sans/` (principal), `assets/fonts/roboto/` (respaldo) y `assets/fonts/roboto-mono/` (cifras y código), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 24 láminas de ejemplo en 4 capítulos. El total de 23 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A, `R1..Rn` y Glosario.
+2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 24 láminas de ejemplo en 4 capítulos con color e icono propio. El total de 24 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A y `R1..Rn`. Las siglas se explican al pie la primera vez que aparecen.
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**19** iconos Core a 4 colores).
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
@@ -237,6 +237,7 @@ def main() -> int:
             "assets/icons/material-symbols/svg",
             "assets/icons/material-symbols/LICENSE-APACHE-2.0.txt",
             "assets/photos",
+            "assets/fonts/plus-jakarta-sans",
             "assets/fonts/roboto",
             "assets/fonts/roboto-mono",
             "CREDITS.md",
@@ -252,6 +253,7 @@ def main() -> int:
             "brand-kit/copilot-upload/03_Icons_UI_SVG",
             "brand-kit/copilot-upload/05_Fonts",
             "brand-kit/copilot-upload/07_Skills",
+            "assets/fonts/plus-jakarta-sans/LICENSE.txt",
             "assets/fonts/roboto/LICENSE.txt",
             "assets/fonts/roboto-mono/LICENSE.txt",
             "CREDITS.md",
@@ -263,12 +265,35 @@ def main() -> int:
             "ai/esquema-presentacion.json",
             "ai/ejemplo-presentacion.json",
             "ai/ejemplo-estudio-gcp.json",
+            "ai/ejemplo-plantilla-ejecutiva.json",
             "ai/prompts",
             "scripts/render_from_json.py",
             "scripts/build_template.py",
             "scripts/pptx_motion.py",
+            "scripts/gcp_design.py",
+            "scripts/gcp_layouts.py",
+            "scripts/svg_icons.py",
+            "scripts/ux_lint.py",
+            "scripts/inspect_deck.py",
+            "scripts/preview_deck.py",
+            "scripts/fetch_material_symbols.py",
             "brand-kit/brand-tokens.json",
+            "assets/fonts",
+            "assets/photos",
+            "assets/icons/core",
+            "assets/icons/category",
+            "assets/icons/legacy/cloud_armor",
+            "assets/icons/legacy/identity_and_access_management",
+            "assets/icons/legacy/key_management_service",
+            "assets/icons/legacy/secret_manager",
+            "assets/icons/legacy/cloud_monitoring",
+            "assets/icons/legacy/cloud_audit_logs",
+            "assets/icons/legacy/security_command_center",
+            "assets/icons/legacy/identity_aware_proxy",
             "assets/icons/catalog.json",
+            "assets/icons/material-symbols/svg",
+            "assets/icons/material-symbols/material-symbols-outlined.codepoints",
+            "assets/icons/material-symbols/LICENSE-APACHE-2.0.txt",
             "assets/icons/material-symbols/catalog.json",
             "docs/metodologia-presentaciones-ejecutivas.md",
             "docs/fuentes-oficiales-gcp.md",
