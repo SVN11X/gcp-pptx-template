@@ -109,12 +109,31 @@ def generate_gcp_catalog() -> None:
             f"| {svc['service']} | {svc['category']} | {tipo} | `{icon['png']}` |"
         )
 
+    legacy = data.get("legacy_semantic", {})
+    if legacy.get("icons"):
+        lines.extend(
+            [
+                "",
+                "---",
+                "",
+                "## 5. Legacy aprobados para uso semántico",
+                "",
+                f"> {legacy['rule']}",
+                f"> {data['policy'].get('style_group_rule', '')}",
+                "",
+                "| Icono | Servicio | Función que representa | Archivo PNG |",
+                "| :--- | :--- | :--- | :--- |",
+            ]
+        )
+        for item in legacy["icons"]:
+            lines.append(f"| `{item['id']}` | {item['name']} | {item['function']} | `{item['png']}` |")
+
     lines.extend(
         [
             "",
             "---",
             "",
-            "## 5. Créditos",
+            "## 6. Créditos",
             "",
             "Consulta los créditos completos y términos de marca en [CREDITS.md](../CREDITS.md).",
             "",
@@ -189,9 +208,75 @@ def generate_material_symbols_catalog() -> None:
     print(f"Catalogo Material Symbols generado en {MS_OUT_PATH}")
 
 
+CREDITS_PATH = ROOT / "CREDITS.md"
+PHOTO_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
+EXAMPLES = ("ejemplo-plantilla-ejecutiva.json", "ejemplo-presentacion.json", "ejemplo-estudio-gcp.json")
+START, END = "<!-- example-assets:start -->", "<!-- example-assets:end -->"
+
+
+def _walk(node, photos: set[str], symbols: set[str], products: set[tuple[str, str]]) -> None:
+    if isinstance(node, dict):
+        if isinstance(node.get("imagen"), str):
+            photos.add(node["imagen"])
+        if isinstance(node.get("icono"), str):
+            symbols.add(node["icono"])
+        if node.get("icon_type") and node.get("icon_id"):
+            products.add((node["icon_type"], node["icon_id"]))
+        for value in node.values():
+            _walk(value, photos, symbols, products)
+    elif isinstance(node, list):
+        for value in node:
+            _walk(value, photos, symbols, products)
+
+
+def update_credits_assets() -> None:
+    """Write in CREDITS.md where every photo and icon used by the example decks was obtained.
+
+    Slides never show credits (they get in the way); the repository keeps them here and in
+    the speaker notes of each slide with a photo.
+    """
+    photos: set[str] = set()
+    symbols: set[str] = set()
+    products: set[tuple[str, str]] = set()
+    for name in EXAMPLES:
+        _walk(json.loads((ROOT / "ai" / name).read_text(encoding="utf-8")), photos, symbols, products)
+    manifest = json.loads(PHOTO_MANIFEST_PATH.read_text(encoding="utf-8"))
+    meta = {e["path"]: e for group in manifest.values() if isinstance(group, list) for e in group if isinstance(e, dict) and "path" in e}
+    lines = [
+        START,
+        "### Recursos usados en las presentaciones de ejemplo (generado por `scripts/generate_catalog_docs.py`)",
+        "",
+        "Las láminas no muestran créditos para no estorbar. Cada recurso queda registrado aquí con su origen y, en el caso de las fotos, también en las notas del orador de la lámina donde aparece.",
+        "",
+        "| Fotografía | Autor | Licencia | Fuente |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for path in sorted(photos):
+        e = meta.get(path, {})
+        lines.append(f"| `{path}` | {e.get('author', 'sin registrar')} | {e.get('license', 'sin registrar')} | {e.get('source_url', 'sin registrar')} |")
+    lines += [
+        "",
+        f"Iconos de concepto y de capítulo (Material Symbols, Apache 2.0, descargados de [github.com/google/material-design-icons](https://github.com/google/material-design-icons) con `scripts/fetch_material_symbols.py`): {', '.join(f'`{s}`' for s in sorted(symbols))}.",
+        "",
+        f"Iconos de producto (Google Cloud, [cloud.google.com/icons](https://cloud.google.com/icons)): {', '.join(f'`{t}/{i}`' for t, i in sorted(products))}.",
+        END,
+    ]
+    block = "\n".join(lines)
+    text = CREDITS_PATH.read_text(encoding="utf-8")
+    if START in text:
+        before, rest = text.split(START, 1)
+        text = before + block + rest.split(END, 1)[1]
+    else:
+        anchor = "## 5. Marcos de comunicación ejecutiva"
+        text = text.replace(anchor, block + "\n\n---\n\n" + anchor, 1)
+    CREDITS_PATH.write_text(text, encoding="utf-8", newline="\n")
+    print(f"CREDITS.md actualizado: {len(photos)} fotos, {len(symbols)} Material Symbols, {len(products)} iconos de producto")
+
+
 def main() -> int:
     generate_gcp_catalog()
     generate_material_symbols_catalog()
+    update_credits_assets()
     return 0
 
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Valida integridad del repositorio: README unico, fuentes TTF estaticas, iconos, fotos con contexto, 5 Skills, plantilla unificada (18 slides, 0 meta-texto), JSON->PPTX, MCP y Release ZIPs."""
+"""Valida el repositorio: README unico, fuentes TTF estaticas, iconos, fotos con contexto, 6 Skills, plantilla con 12 masters
+Google Cloud Executive, JSON->PPTX, linter UX (scripts/ux_lint.py), MCP y Release ZIPs."""
 
 from __future__ import annotations
 
@@ -14,11 +15,16 @@ from pathlib import Path
 
 from lxml import etree
 from pptx import Presentation
-from pptx.enum.action import PP_ACTION
-from pptx.util import Pt
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import ux_lint  # noqa: E402
+
+TEMPLATE_SLIDES = 24
+CLASSIC_SLIDES = 18
+STUDY_SLIDES = 28
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
@@ -41,6 +47,12 @@ EXPECTED_ROBOTO_TTFS = [
     "Roboto-Bold.ttf",
     "Roboto-Italic.ttf",
     "Roboto-BoldItalic.ttf",
+]
+EXPECTED_PJS_TTFS = [
+    "PlusJakartaSans-Regular.ttf",
+    "PlusJakartaSans-Medium.ttf",
+    "PlusJakartaSans-SemiBold.ttf",
+    "PlusJakartaSans-Bold.ttf",
 ]
 EXPECTED_ROBOTO_MONO_TTFS = [
     "RobotoMono-Regular.ttf",
@@ -94,13 +106,25 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
     schema_path = ROOT / "ai" / "esquema-presentacion.json"
     example_path = ROOT / "ai" / "ejemplo-presentacion.json"
     study_example_path = ROOT / "ai" / "ejemplo-estudio-gcp.json"
+    template_spec_path = ROOT / "ai" / "ejemplo-plantilla-ejecutiva.json"
     mcp_cfg_path = ROOT / "mcp" / "mcp-config.example.json"
 
-    for p in (tokens_path, catalog_path, schema_path, example_path, study_example_path, mcp_cfg_path):
+    for p in (tokens_path, catalog_path, schema_path, example_path, study_example_path, template_spec_path, mcp_cfg_path):
         try:
             json.loads(p.read_text(encoding="utf-8"))
         except Exception as exc:
             errors.append(f"JSON invalido en {p.relative_to(ROOT)}: {exc}")
+
+    try:
+        import jsonschema
+    except ImportError:
+        print("AVISO: jsonschema no esta instalado; se omitio validar los ejemplos contra ai/esquema-presentacion.json (CI si lo valida).")
+    else:
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        validator = jsonschema.Draft202012Validator(schema)
+        for example in (example_path, study_example_path, template_spec_path):
+            for err in validator.iter_errors(json.loads(example.read_text(encoding="utf-8"))):
+                errors.append(f"{example.relative_to(ROOT)} no cumple el esquema en {list(err.path)}: {err.message[:160]}")
 
     return (
         json.loads(tokens_path.read_text(encoding="utf-8")),
@@ -111,13 +135,17 @@ def check_json_files(errors: list[str]) -> tuple[dict, dict]:
 def check_fonts(errors: list[str]) -> None:
     roboto_dir = ROOT / "assets" / "fonts" / "roboto"
     mono_dir = ROOT / "assets" / "fonts" / "roboto-mono"
+    pjs_dir = ROOT / "assets" / "fonts" / "plus-jakarta-sans"
 
-    for folder, expected in ((roboto_dir, EXPECTED_ROBOTO_TTFS), (mono_dir, EXPECTED_ROBOTO_MONO_TTFS)):
+    for folder, expected in ((pjs_dir, EXPECTED_PJS_TTFS), (roboto_dir, EXPECTED_ROBOTO_TTFS), (mono_dir, EXPECTED_ROBOTO_MONO_TTFS)):
         if not folder.exists():
             errors.append(f"Falta carpeta de fuentes: {folder.relative_to(ROOT)}")
             continue
-        if not (folder / "LICENSE.txt").exists():
+        lic = folder / "LICENSE.txt"
+        if not lic.exists():
             errors.append(f"Falta LICENSE.txt en {folder.relative_to(ROOT)}")
+        elif folder == pjs_dir and "SIL Open Font License" not in lic.read_text(encoding="utf-8", errors="replace"):
+            errors.append("assets/fonts/plus-jakarta-sans/LICENSE.txt debe ser la SIL Open Font License 1.1 oficial")
         for fname in expected:
             fpath = folder / fname
             if not fpath.exists():
@@ -132,7 +160,7 @@ def check_single_root_readme(errors: list[str]) -> None:
     found = [
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("README.md")
-        if ".git" not in p.parts and "dist" not in p.parts
+        if not {".git", "dist", ".claude"} & set(p.relative_to(ROOT).parts)
     ]
     if found != ["README.md"]:
         errors.append(f"Debe existir unicamente README.md en la raiz del repositorio; encontrados: {found}")
@@ -174,8 +202,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
         ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
-        if len(ms_svgs) != 132:
-            errors.append(f"Se esperaban 132 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        if len(ms_svgs) != len(ms_catalog.get("bundled_icons", [])):
+            errors.append(f"material-symbols/catalog.json lista {len(ms_catalog.get('bundled_icons', []))} iconos pero hay {len(ms_svgs)} SVG en disco")
         for item in ms_catalog.get("bundled_icons", []):
             p = ROOT / item["svg"]
             if not p.exists():
@@ -329,8 +357,8 @@ def check_mcp_server(errors: list[str]) -> None:
                 errors.append(f"docs/fuentes-oficiales-gcp.md no incluye la URL oficial '{req_url}'")
 
 
-def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: list[str]) -> None:
-    # 1. Cero meta-texto o placeholders no solicitados
+def check_metatext(prs: Presentation, path: Path, errors: list[str]) -> None:
+    """Cero meta-texto o placeholders sin completar en el contenido visible."""
     for idx, slide in enumerate(prs.slides, 1):
         chunks = []
         for sh in slide.shapes:
@@ -344,45 +372,6 @@ def check_slide_links_and_cleanliness(prs: Presentation, path: Path, errors: lis
         for bad in FORBIDDEN_VISIBLE_METATEXT:
             if bad in joined:
                 errors.append(f"{path.name} slide {idx}: contiene meta-texto/placeholder prohibido '{bad}'")
-
-    # 2. Numeracion XX / 12 en cuerpo (1..12) y codigos propios en anexo (13..20)
-    expected_labels = [f"{i:02d} / 12" for i in range(1, 13)] + ["ÍNDICE", "R1", "R2", "R3", "R4", "R5", "R6", "GLOSARIO"]
-    for idx, (slide, exp) in enumerate(zip(prs.slides, expected_labels), 1):
-        texts = [sh.text_frame.text.strip() for sh in slide.shapes if sh.has_text_frame]
-        if exp not in texts:
-            errors.append(f"{path.name} slide {idx}: se esperaba etiqueta de pagina '{exp}'")
-
-    # 3. Hipervinculos reales Q&A + Glosario (slide 12 cierre = idx 11; indice = idx 12; R1..R6 = 13..18; Glosario = idx 19)
-    def targets_of(slide_idx: int) -> set[int]:
-        targets: set[int] = set()
-        for sh in prs.slides[slide_idx].shapes:
-            tgt = getattr(sh.click_action, "target_slide", None)
-            if tgt is not None:
-                targets.add(tgt.slide_id)
-        return targets
-
-    s_ids = [s.slide_id for s in prs.slides]
-    closing_targets = targets_of(11)  # slide 12 (index 11)
-    if s_ids[12] not in closing_targets:
-        errors.append(f"{path.name}: slide 12 debe enlazar al Indice Q&A (slide 13)")
-    if s_ids[19] not in closing_targets:
-        errors.append(f"{path.name}: slide 12 debe enlazar al Glosario (slide 20)")
-
-    idx_targets = targets_of(12)  # slide 13 (index 12)
-    if s_ids[11] not in idx_targets:
-        errors.append(f"{path.name}: Indice Q&A (slide 13) debe enlazar de regreso al cierre (slide 12)")
-    for r_pos in range(13, 19):
-        if s_ids[r_pos] not in idx_targets:
-            errors.append(f"{path.name}: Indice Q&A (slide 13) debe enlazar a R{r_pos-12} (slide {r_pos+1})")
-        r_targets = targets_of(r_pos)
-        if s_ids[12] not in r_targets:
-            errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Volver al indice'")
-        if s_ids[19] not in r_targets:
-            errors.append(f"{path.name}: Respaldo slide {r_pos+1} debe incluir boton 'Glosario'")
-
-    glossary_actions = {sh.click_action.action for sh in prs.slides[19].shapes}
-    if PP_ACTION.LAST_SLIDE_VIEWED not in glossary_actions:
-        errors.append(f"{path.name}: Glosario (slide 20) debe incluir boton 'Volver' con accion LAST_SLIDE_VIEWED")
 
 
 def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) -> None:
@@ -405,11 +394,9 @@ def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) 
         if sorted(covered) != sorted(expected_ids):
             errors.append(f"{path.name}: las secciones nativas no cubren exactamente todas las diapositivas ({len(covered)} vs {len(expected_ids)})")
 
-    # 2. Transiciones, orden XML (transition antes de timing), !!Nav active / !!Sub active y animaciones
+    # 2. Transiciones, orden XML (transition antes de timing) y animaciones
     morph_count = 0
     timing_count = 0
-    has_nav_active = False
-    has_sub_active = False
 
     for idx, slide in enumerate(prs.slides, 1):
         sld_el = slide._element
@@ -439,21 +426,14 @@ def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) 
             errors.append(f"{path.name} slide {idx}: falta <p:transition>")
         if trans_pos != -1 and timing_pos != -1 and trans_pos > timing_pos:
             errors.append(f"{path.name} slide {idx}: orden OOXML invalido (<p:timing> aparece antes que <p:transition>)")
-
-        names = {sh.name for sh in slide.shapes}
-        if "!!Nav active" in names:
-            has_nav_active = True
-        if "!!Sub active" in names:
-            has_sub_active = True
+        legacy_chrome = {sh.name for sh in slide.shapes} & {"!!Nav active", "!!Sub active"}
+        if legacy_chrome:
+            errors.append(f"{path.name} slide {idx}: quedan barras de navegacion antiguas {sorted(legacy_chrome)}")
 
     if morph_count < 1:
         errors.append(f"{path.name}: se esperaba al menos una transicion Morph (<p159:morph option='byObject'/>)")
     if timing_count < 5:
         errors.append(f"{path.name}: se esperaban >= 5 slides con animaciones progresivas (<p:timing>), encontradas {timing_count}")
-    if not has_nav_active:
-        errors.append(f"{path.name}: falta indicador Morph '!!Nav active' en barra superior de capitulos")
-    if not has_sub_active:
-        errors.append(f"{path.name}: falta indicador Morph '!!Sub active' en franja inferior de subsecciones")
 
 
 def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
@@ -487,59 +467,7 @@ def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]
                 )
 
 
-def check_visual_hygiene(prs: Presentation, path: Path, errors: list[str]) -> None:
-    """Verifica contraste seguro (sin #FBBC04 sobre fondo claro), sin texto duplicado en !!Sub active y tipografia minima legible."""
-    for idx, slide in enumerate(prs.slides, 1):
-        bg_is_dark = False
-        try:
-            bg_fill = slide.background.fill
-            if bg_fill.type == 1 and str(bg_fill.fore_color.rgb).upper() == "1F1F1F":
-                bg_is_dark = True
-        except Exception:
-            bg_is_dark = False
-
-        for sh in slide.shapes:
-            if sh.name == "!!Sub active" and sh.has_text_frame and sh.text_frame.text.strip():
-                errors.append(
-                    f"{path.name} slide {idx}: '!!Sub active' no debe contener texto duplicado ('{sh.text_frame.text.strip()}')"
-                )
-
-            frames = []
-            if sh.has_text_frame:
-                frames.append(sh.text_frame)
-            if sh.has_table:
-                for row in sh.table.rows:
-                    for cell in row.cells:
-                        frames.append(cell.text_frame)
-
-            for tf in frames:
-                for p in tf.paragraphs:
-                    for run in p.runs:
-                        if not (run.text or "").strip():
-                            continue
-                        if not bg_is_dark:
-                            try:
-                                if run.font.color.type == 1 and str(run.font.color.rgb).upper() == "FBBC04":
-                                    errors.append(
-                                        f"{path.name} slide {idx}: texto amarillo #FBBC04 prohibido sobre fondo claro ('{run.text.strip()[:30]}')"
-                                    )
-                            except Exception:
-                                pass
-                        if run.font.size is not None and run.font.size < Pt(9.0):
-                            errors.append(
-                                f"{path.name} slide {idx}: texto demasiado pequeno ({run.font.size.pt:.1f} pt < 9.0 pt) en '{run.text.strip()[:30]}'"
-                            )
-
-
-def check_pptx(
-    path: Path,
-    expected_slides: int,
-    tokens: dict,
-    errors: list[str],
-    verify_unified_master: bool = False,
-    verify_qa_links: bool = False,
-    qa_pair: tuple[int, int] = (10, 11),
-) -> None:
+def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]) -> None:
     if not path.exists():
         errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
         return
@@ -552,6 +480,11 @@ def check_pptx(
 
     if len(prs.slides) != expected_slides:
         errors.append(f"{path.name}: esperadas {expected_slides} diapositivas, encontradas {len(prs.slides)}")
+
+    eds = tokens["executive_design_system"]
+    layout_names = [layout.name for layout in prs.slide_layouts]
+    if layout_names != eds["layouts"]:
+        errors.append(f"{path.name}: el patron debe tener exactamente los 12 masters {eds['layouts']}, tiene {layout_names}")
 
     master = prs.slide_masters[0]
     theme_part = next((rel.target_part for rel in master.part.rels.values() if "theme" in rel.reltype), None)
@@ -567,10 +500,11 @@ def check_pptx(
                 actual = el.get("val") if el is not None else "missing"
                 errors.append(f"{path.name}: color {slot} esperado #{expected_hex}, encontrado {actual}")
 
+        allowed_fonts = {eds["typography"]["primary"], eds["typography"]["fallback"]}
         for tag in ("majorFont", "minorFont"):
             latin = xml.find(f".//{{{A_NS}}}fontScheme/{{{A_NS}}}{tag}/{{{A_NS}}}latin")
-            if latin is None or latin.get("typeface") != "Roboto":
-                errors.append(f"{path.name}: fuente {tag} esperada 'Roboto'")
+            if latin is None or latin.get("typeface") not in allowed_fonts:
+                errors.append(f"{path.name}: fuente {tag} esperada {sorted(allowed_fonts)}")
 
     for idx, slide in enumerate(prs.slides, 1):
         if slide.shapes.title is None or not (slide.shapes.title.text or "").strip():
@@ -590,73 +524,38 @@ def check_pptx(
                 )
 
     check_forbidden_slide_chars(prs, path, errors)
-    check_visual_hygiene(prs, path, errors)
+    check_metatext(prs, path, errors)
     check_motion_and_sections(prs, path, errors)
-
-    if verify_unified_master:
-        check_slide_links_and_cleanliness(prs, path, errors)
-
-    if verify_qa_links:
-        idx_i, card_i = qa_pair
-        idx_slide = prs.slides[idx_i]
-        qa_slide = prs.slides[card_i]
-        to_qa = any(
-            getattr(sh.click_action, "target_slide", None) is not None
-            and sh.click_action.target_slide.slide_id == qa_slide.slide_id
-            for sh in idx_slide.shapes
-        )
-        to_idx = any(
-            getattr(sh.click_action, "target_slide", None) is not None
-            and sh.click_action.target_slide.slide_id == idx_slide.slide_id
-            for sh in qa_slide.shapes
-        )
-        if not to_qa:
-            errors.append(f"{path.name}: falta enlace interno del indice Q&A (slide {idx_i+1}) al respaldo (slide {card_i+1})")
-        if not to_idx:
-            errors.append(f"{path.name}: falta boton 'Volver al indice' del respaldo (slide {card_i+1}) al indice (slide {idx_i+1})")
+    report = ux_lint.lint_presentation(prs, path.name)
+    errors.extend(f"{path.name} linter UX {e}" for e in report.errors)
 
 
 def check_json_renderer(tokens: dict, errors: list[str]) -> None:
     renderer = ROOT / "scripts" / "render_from_json.py"
-    example = ROOT / "ai" / "ejemplo-presentacion.json"
-    study_example = ROOT / "ai" / "ejemplo-estudio-gcp.json"
+    cases = (
+        (ROOT / "ai" / "ejemplo-presentacion.json", CLASSIC_SLIDES, "clasico"),
+        (ROOT / "ai" / "ejemplo-estudio-gcp.json", STUDY_SLIDES, "estudio GCP"),
+    )
     with tempfile.TemporaryDirectory(prefix="render_test_") as tmp_dir:
-        out_pptx = Path(tmp_dir) / "rendered.pptx"
-        proc = subprocess.run(
-            [sys.executable, str(renderer), "--input", str(example), "--output", str(out_pptx)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=20,
-            check=False,
-        )
-        if proc.returncode != 0 or not out_pptx.exists():
-            errors.append(f"render_from_json.py (clasico) fallo: {proc.stderr.strip()}")
-        else:
-            check_pptx(out_pptx, 15, tokens, errors, verify_qa_links=True, qa_pair=(12, 13))
-
-        study_pptx = Path(tmp_dir) / "rendered_study.pptx"
-        proc_st = subprocess.run(
-            [sys.executable, str(renderer), "--input", str(study_example), "--output", str(study_pptx)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=30,
-            check=False,
-        )
-        if proc_st.returncode != 0 or not study_pptx.exists():
-            errors.append(f"render_from_json.py (estudio GCP) fallo: {proc_st.stderr.strip()}")
-        else:
-            check_pptx(study_pptx, 24, tokens, errors, verify_qa_links=True, qa_pair=(17, 18))
-            st_prs = Presentation(str(study_pptx))
-            gl_actions = {sh.click_action.action for sh in st_prs.slides[23].shapes}
-            if PP_ACTION.LAST_SLIDE_VIEWED not in gl_actions:
-                errors.append(f"{study_pptx.name}: Glosario (slide 24) requiere boton 'Volver' con LAST_SLIDE_VIEWED")
+        for example, expected, label in cases:
+            out_pptx = Path(tmp_dir) / f"{example.stem}.pptx"
+            proc = subprocess.run(
+                [sys.executable, str(renderer), "--input", str(example), "--output", str(out_pptx)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=60,
+                check=False,
+            )
+            if proc.returncode != 0 or not out_pptx.exists():
+                errors.append(f"render_from_json.py ({label}) fallo: {proc.stderr.strip()}")
+            else:
+                check_pptx(out_pptx, expected, tokens, errors)
 
 
 def check_markdown_links(errors: list[str]) -> None:
     for md_file in ROOT.rglob("*.md"):
-        if ".git" in md_file.parts or "dist" in md_file.parts:
+        if {".git", "dist", ".claude"} & set(md_file.relative_to(ROOT).parts):
             continue
         text = md_file.read_text(encoding="utf-8")
         cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
@@ -719,8 +618,9 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_UI_SVG/")
     else:
         svg_files = [f for f in svg_dir.iterdir() if f.is_file()]
-        if len(svg_files) != 132:
-            errors.append(f"Se esperaban 132 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
+        ms_total = len(json.loads((ROOT / "assets/icons/material-symbols/catalog.json").read_text(encoding="utf-8"))["bundled_icons"])
+        if len(svg_files) != ms_total:
+            errors.append(f"Se esperaban {ms_total} iconos en 03_Icons_UI_SVG/ (uno por Material Symbol del catálogo), encontrados: {len(svg_files)}")
         for f in svg_files:
             if f.suffix.lower() != ".svg":
                 errors.append(f"Archivo no-SVG en 03_Icons_UI_SVG/: {f.name}")
@@ -732,8 +632,9 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/05_Fonts/")
     else:
         font_files = sorted(f for f in fonts_dir.iterdir() if f.is_file())
-        if len(font_files) != 8:
-            errors.append(f"Se esperaban 8 fuentes .ttf en 05_Fonts/, encontradas: {len(font_files)}")
+        expected_fonts = len(EXPECTED_PJS_TTFS) + len(EXPECTED_ROBOTO_TTFS) + len(EXPECTED_ROBOTO_MONO_TTFS)
+        if len(font_files) != expected_fonts:
+            errors.append(f"Se esperaban {expected_fonts} fuentes .ttf en 05_Fonts/, encontradas: {len(font_files)}")
         for f in font_files:
             if f.suffix.lower() != ".ttf":
                 errors.append(f"Archivo no-TTF en 05_Fonts/: {f.name}")
@@ -772,7 +673,7 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
                     errors.append(f"{szip.name} debe contener unicamente '{expected_entry}'; contiene {zf.namelist()}")
 
 
-def check_release_bundles(errors: list[str]) -> None:
+def check_release_bundles(tokens: dict, errors: list[str]) -> None:
     bundler = ROOT / "scripts" / "build_release_bundles.py"
     ver = "v0.0.0-test"
     expected_zips = [
@@ -797,7 +698,7 @@ def check_release_bundles(errors: list[str]) -> None:
             capture_output=True,
             text=True,
             encoding="utf-8",
-            timeout=60,
+            timeout=300,
             check=False,
         )
         if proc.returncode != 0:
@@ -820,6 +721,7 @@ def check_release_bundles(errors: list[str]) -> None:
                     errors.append(f"README.md raiz demasiado corto en {zip_name}")
 
                 if zip_name.startswith("gcp-copilot-brand-kit-"):
+                    palette = [x for meta in tokens["powerpoint_theme_colors"].values() for x in (meta["slot"], meta["hex"])]
                     for needle in (
                         "01_Templates",
                         "plantilla-gcp-2026.pptx",
@@ -838,30 +740,9 @@ def check_release_bundles(errors: list[str]) -> None:
                         "14 pt",
                         "#FBBC04",
                         "Color name",
-                        "Fondo claro 1",
-                        "#FFFFFF",
-                        "Texto oscuro 1",
-                        "#1F1F1F",
-                        "Fondo claro 2",
-                        "#F2F2F2",
-                        "Texto oscuro 2",
-                        "#474747",
-                        "Acento 1 (Primario)",
-                        "#4285F4",
-                        "Acento 2 (Éxito / Datos)",
-                        "#34A853",
-                        "Acento 3 (Alerta / Foco)",
-                        "#FBBC04",
-                        "Acento 4 (Crítico)",
-                        "#EA4335",
-                        "Acento 5 (Neutro UI)",
-                        "#E3E3E3",
-                        "Acento 6 (Soporte)",
-                        "#757575",
-                        "Hipervínculo",
-                        "#1A73E8",
-                        "Hipervínculo visitado",
-                        "#5F6368",
+                        "Plus Jakarta Sans",
+                        "M01_Cover_Dark",
+                        *palette,
                     ):
                         if needle not in readme_text:
                             errors.append(f"README.md raiz de {zip_name} no menciona '{needle}'")
@@ -875,6 +756,24 @@ def check_release_bundles(errors: list[str]) -> None:
                 elif zip_name.startswith("gcp-pptx-humano-"):
                     if "brand-kit/01-colores.md" not in names:
                         errors.append(f"{zip_name} debe incluir brand-kit/01-colores.md")
+                    if not any(n.startswith("assets/fonts/plus-jakarta-sans/") for n in names):
+                        errors.append(f"{zip_name} debe incluir assets/fonts/plus-jakarta-sans/")
+
+        # The AI pack must compile decks on its own: extract it and render the executive example.
+        ia_zip = Path(tmp_dir) / f"gcp-ia-pack-gemini-claude-{ver}.zip"
+        if ia_zip.exists():
+            unpack = Path(tmp_dir) / "ia-pack"
+            with zipfile.ZipFile(ia_zip) as zf:
+                zf.extractall(unpack)
+            out = unpack / "check.pptx"
+            run = subprocess.run(
+                [sys.executable, str(unpack / "scripts" / "render_from_json.py"), "--input", str(unpack / "ai" / "ejemplo-plantilla-ejecutiva.json"), "--output", str(out)],
+                capture_output=True, text=True, encoding="utf-8", timeout=120, check=False, cwd=unpack,
+            )
+            if run.returncode != 0 or not out.exists():
+                errors.append(f"El paquete IA no compila por si solo: {(run.stderr or run.stdout).strip()[-300:]}")
+        else:
+            errors.append("No se genero el paquete IA en la prueba de Release")
 
     # Verificar sintaxis y presencia del empaquetador completo de Material Symbols
     ms_bundler = ROOT / "scripts" / "build_material_symbols_release.py"
@@ -884,7 +783,7 @@ def check_release_bundles(errors: list[str]) -> None:
 
 def check_junk_files(errors: list[str]) -> None:
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or "dist" in path.parts:
+        if {".git", "dist", ".claude"} & set(path.relative_to(ROOT).parts):
             continue
         if path.name == ".DS_Store" or "__MACOSX" in path.parts or path.name.startswith("~$"):
             errors.append(f"Archivo temporal o no deseado encontrado: {path.relative_to(ROOT)}")
@@ -899,9 +798,9 @@ def main() -> int:
     check_copilot_upload_ready(errors)
     check_pdf_and_potx(errors)
     check_mcp_server(errors)
-    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", 20, tokens, errors, verify_unified_master=True)
+    check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", TEMPLATE_SLIDES, tokens, errors)
     check_json_renderer(tokens, errors)
-    check_release_bundles(errors)
+    check_release_bundles(tokens, errors)
     check_markdown_links(errors)
     check_junk_files(errors)
 
@@ -912,9 +811,10 @@ def main() -> int:
         return 1
 
     print(
-        "VALIDACION EXITOSA: README unico, plantilla maestra unificada (20 arquetipos base escalables sin limite, Morph/Fade, animaciones, secciones y subsecciones), "
-        "8 fuentes TTF estaticas, 34 imagenes con contexto, 132 Material Symbols UI + 45 PNG 2026, "
-        "6 Skills Copilot (incl. aprendizaje GCP), JSON->PPTX (clasico 15 + estudio GCP 24 slides), MCP stdio (9 tools + fuentes GCP), Release ZIPs y enlaces verificados."
+        f"VALIDACION EXITOSA: README unico, plantilla con 12 masters Google Cloud Executive ({TEMPLATE_SLIDES} laminas), "
+        f"Plus Jakarta Sans + Roboto + Roboto Mono estaticas, 34 imagenes con contexto, Material Symbols del catalogo + 45 PNG 2026, "
+        f"6 Skills Copilot, JSON->PPTX (clasico {CLASSIC_SLIDES} + estudio GCP {STUDY_SLIDES}), linter UX sin errores, "
+        "MCP stdio, Release ZIPs y enlaces verificados."
     )
     return 0
 

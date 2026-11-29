@@ -19,7 +19,7 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 | :--- | :--- | :--- |
 | **1. Templates** | [`copilot-upload/01_Templates/plantilla-gcp-2026.pptx`](copilot-upload/01_Templates/plantilla-gcp-2026.pptx) | Sube **solo 1 archivo** (`.pptx`, 20 arquetipos modulares reutilizables escalables de 6 a 40+ láminas —**no es límite estricto**— con capítulos, subsecciones, *Morph*/*Fade*, animaciones y secciones nativas). Borra plantillas previas si ves duplicados. |
 | **2. Images** | [`copilot-upload/02_Images/`](copilot-upload/02_Images) (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales, **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (eco/solar/eólico, TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y DevOps). |
-| **3. Icons** | [`copilot-upload/03_Icons_PNG/`](copilot-upload/03_Icons_PNG) (`Ctrl+A`) | **45 PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: [`03_Icons_UI_SVG/`](copilot-upload/03_Icons_UI_SVG) incluye **132 Material Symbols SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por lo que los 4,300+ completos van en `gcp-material-symbols-completo-<ver>.zip`)*. |
+| **3. Icons** | [`copilot-upload/03_Icons_PNG/`](copilot-upload/03_Icons_PNG) (`Ctrl+A`) | **45 PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: [`03_Icons_UI_SVG/`](copilot-upload/03_Icons_UI_SVG) incluye **155 Material Symbols SVG** con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por lo que los 4,300+ completos van en `gcp-material-symbols-completo-<ver>.zip`)*. |
 | **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | Opcional: súbelo únicamente si tu presentación requiere marca corporativa. No subas el símbolo aislado de Google Cloud aquí. |
 | **5. Colors** | Ingreso manual con `Color name` y `Código HEX` (Sección 2 o [`01-colores.md`](01-colores.md)) | Copilot solicita **`Color name`** y **`Hex code`** en el formulario de **Colors** (los 12 colores asignados no cambian). |
 | **6. Fonts** | [`copilot-upload/05_Fonts/`](copilot-upload/05_Fonts) (`Ctrl+A`) | **8 archivos `.ttf` estáticos ya descargados** (`Roboto` y `Roboto Mono`), verificados sin tabla `fvar` (**nunca** `VariableFont`). |
@@ -32,22 +32,22 @@ Las subcarpetas de `brand-kit/copilot-upload/` contienen **únicamente archivos 
 
 ## 2. Paleta lista para copiar en **Colors** (`Color name` + `Código HEX`)
 
-Los 12 colores asignados no cambian. Completa ambos campos en Copilot (**`Color name`** y **`Hex code`**; los primeros 9 son la base/UI principal y los 3 últimos completan los 12 slots XML de PowerPoint):
+Paleta ejecutiva v3 (idéntica a `powerpoint_theme_colors` en `brand-tokens.json`). Completa ambos campos en Copilot (**`Color name`** y **`Hex code`**) para los 12 slots XML de PowerPoint. Colores extra del sistema: `#F1F3F4` (situación actual) y `#FF7AF5` (degradado cálido).
 
 | Color name | Código HEX | Referencia y uso en presentaciones GCP |
 | :--- | :--- | :--- |
-| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
-| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
-| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
-| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
-| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
-| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
-| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
-| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
-| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
-| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
-| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
-| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
+| `Fondo claro 1` | `#FFFFFF` | Blanco puro (Fondo de contenido y separadores) |
+| `Texto oscuro 1` | `#202124` | Carbón Google (Texto principal y fondo de portada oscura) |
+| `Fondo claro 2` | `#F8F9FA` | Gris arquitectura (Zonas de arquitectura y paneles suaves) |
+| `Texto oscuro 2` | `#5F6368` | Gris secundario (Texto secundario, evidencia y pie de página) |
+| `Acento 1 (Primario)` | `#4285F4` | Google Blue (Acento primario, capas activas y serie 1) |
+| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Green (KPIs positivos, validado y serie 2) |
+| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Yellow (Fases y alertas (nunca como texto sobre blanco)) |
+| `Acento 4 (Crítico)` | `#EA4335` | Google Red (Acento puntual de riesgo) |
+| `Acento 5 (Neutro UI)` | `#DADCE0` | Gris borde (Bordes finos de 1 pt y líneas punteadas) |
+| `Acento 6 (Soporte)` | `#8AB4F8` | Azul claro degradado (Final del degradado azul y énfasis sobre fondo oscuro) |
+| `Hipervínculo` | `#1A73E8` | Azul enlace (Enlaces y texto azul pequeño con contraste AA) |
+| `Hipervínculo visitado` | `#5F6368` | Gris secundario (Referencias secundarias) |
 
 ---
 
@@ -78,9 +78,9 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 1. Haz clic en **Publish** (esquina superior derecha del Brand Kit).
 2. En **PowerPoint**, abre **Copilot**, pulsa **`+` -> Select brand** y selecciona tu Brand Kit **GCP**.
 3. Pulsa **`+` -> Choose skills** y activa las Skills según tu objetivo:
-   - `gcp-executive-decks`: presentaciones ejecutivas o técnicas escalables sin tope de 20 láminas + Anexo `R1..Rn` + Glosario (preguntando primero si lleva organización).
+   - `gcp-executive-decks`: presentaciones ejecutivas o técnicas escalables sin tope de 20 láminas + Anexo `R1..Rn` + términos explicados al pie, sin lámina de glosario (preguntando primero si lleva organización).
    - `gcp-learning-study-decks`: guías de estudio, aprendizaje paso a paso, certificaciones (*CDL/ACE/PCA*) y laboratorios GCP sin límite de diapositivas.
    - `gcp-architecture-review`: diagramas con zonas HEX oficiales, funciones cotidianas bajo iconos y 4 pilares de seguridad.
    - `gcp-finops-business-case`: casos TCO/ROI, CUDs, BigQuery FinOps y barras planas.
    - `gcp-slide-auditor-qa`: purga de meta-texto, auditoría 5 segundos y validación de hipervínculos.
-   - `gcp-visual-assets-guide`: guía **"Cuándo usar"** para elegir entre 45 iconos 2026, 132 Material Symbols, equivalencias (`TensorFlow`, `Transfer Appliance`, `Gemini`, `IaaS/PaaS/SaaS`) y las 34 fotos de `02_Images/`.
+   - `gcp-visual-assets-guide`: guía **"Cuándo usar"** para elegir entre 45 iconos 2026, 155 Material Symbols, equivalencias (`TensorFlow`, `Transfer Appliance`, `Gemini`, `IaaS/PaaS/SaaS`) y las 34 fotos de `02_Images/`.

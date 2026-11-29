@@ -17,6 +17,7 @@ BRAND_TOKENS_PATH = ROOT / "brand-kit" / "brand-tokens.json"
 PROMPT_PATH = ROOT / "ai" / "prompt-arquitecto-narrativo.md"
 EXAMPLE_JSON_PATH = ROOT / "ai" / "ejemplo-presentacion.json"
 EXAMPLE_STUDY_JSON_PATH = ROOT / "ai" / "ejemplo-estudio-gcp.json"
+EXAMPLE_TEMPLATE_JSON_PATH = ROOT / "ai" / "ejemplo-plantilla-ejecutiva.json"
 IMAGES_MANIFEST_PATH = ROOT / "assets" / "photos" / "manifest.json"
 FETCH_SCRIPT_PATH = ROOT / "scripts" / "fetch_gcp_images.py"
 
@@ -58,7 +59,8 @@ OFFICIAL_GCP_RESOURCES: dict[str, list[dict[str, str]]] = {
     "marca_e_iconos": [
         {"title": "Google Cloud Product Icons", "url": "https://cloud.google.com/icons", "use": "Iconos Core y Category vigentes 2025/2026."},
         {"title": "Material Symbols Outlined", "url": "https://fonts.google.com/icons", "use": "Símbolos UI complementarios bajo licencia Apache 2.0."},
-        {"title": "Tipografía Roboto", "url": "https://fonts.google.com/specimen/Roboto", "use": "Fuente oficial corporativa en versión estática TTF."},
+        {"title": "Tipografía Plus Jakarta Sans", "url": "https://fonts.google.com/specimen/Plus+Jakarta+Sans", "use": "Fuente principal de la plantilla (SIL OFL 1.1, TTF estáticas en assets/fonts/plus-jakarta-sans/)."},
+        {"title": "Tipografía Roboto", "url": "https://fonts.google.com/specimen/Roboto", "use": "Fuente de respaldo (SIL OFL 1.1) en versión estática TTF."},
     ],
 }
 
@@ -79,7 +81,7 @@ TOOLS = [
     },
     {
         "name": "search_material_symbols",
-        "description": "Busca iconos Material Symbols Outlined (48px) en los 132 SVGs incluidos y en el índice oficial de 4,304 codepoints.",
+        "description": "Busca iconos Material Symbols Outlined (48px) en los 155 SVGs incluidos y en el índice oficial de 4,304 codepoints (amplía con scripts/fetch_material_symbols.py).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -98,7 +100,7 @@ TOOLS = [
     },
     {
         "name": "get_brand_tokens",
-        "description": "Devuelve brand-tokens.json completo: 12 colores PowerPoint, 9 zonas de diagramas GCP, tipografías Roboto, reglas de voz y narrativa.",
+        "description": "Devuelve brand-tokens.json completo: 12 colores PowerPoint, sistema Google Cloud Executive (degradados, escala tipográfica Plus Jakarta Sans, 12 masters y límites de densidad), zonas de diagramas, reglas de voz y narrativa.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -150,15 +152,15 @@ TOOLS = [
     },
     {
         "name": "get_example_deck_json",
-        "description": "Devuelve ejemplo JSON compilable ('ejecutivo' 15 láminas o 'estudio_gcp' modular de 24 láminas sin límite de 20) y el comando render_from_json.py.",
+        "description": "Devuelve un ejemplo JSON compilable ('plantilla_ejecutiva' modular de 24 láminas con los 12 masters, 'ejecutivo' clásico de 18 o 'estudio_gcp' de aprendizaje con 28) y el comando render_from_json.py.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "ejemplo": {
                     "type": "string",
-                    "enum": ["ejecutivo", "estudio_gcp"],
-                    "default": "ejecutivo",
-                    "description": "Selecciona 'ejecutivo' (propuesta clásica) o 'estudio_gcp' (guía de aprendizaje GCP modular de 24 láminas).",
+                    "enum": ["plantilla_ejecutiva", "ejecutivo", "estudio_gcp"],
+                    "default": "plantilla_ejecutiva",
+                    "description": "'plantilla_ejecutiva' (recomendado, fuente de la plantilla), 'ejecutivo' (formato clásico) o 'estudio_gcp' (modo aprendizaje con fotos, terminal y repasos).",
                 }
             },
         },
@@ -336,7 +338,13 @@ def tool_search_open_images(
     }
 
 
-def tool_get_example_deck_json(ejemplo: str = "ejecutivo") -> dict[str, Any]:
+def tool_get_example_deck_json(ejemplo: str = "plantilla_ejecutiva") -> dict[str, Any]:
+    if ejemplo == "plantilla_ejecutiva":
+        return {
+            "render_command": "python scripts/render_from_json.py --input ai/ejemplo-plantilla-ejecutiva.json --output dist/mi-presentacion.pptx",
+            "lint_command": "python scripts/ux_lint.py dist/mi-presentacion.pptx",
+            "example_json": _load_json(EXAMPLE_TEMPLATE_JSON_PATH),
+        }
     if ejemplo == "estudio_gcp":
         return {
             "render_command": "python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/mi-estudio-gcp.pptx",
@@ -405,7 +413,7 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
                     str(args.get("color", "")),
                 )
             elif name == "get_example_deck_json":
-                payload = tool_get_example_deck_json(str(args.get("ejemplo", "ejecutivo")))
+                payload = tool_get_example_deck_json(str(args.get("ejemplo", "plantilla_ejecutiva")))
             elif name == "get_official_gcp_resources":
                 payload = tool_get_official_gcp_resources(str(args.get("category", "")))
             else:

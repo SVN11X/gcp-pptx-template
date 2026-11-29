@@ -24,7 +24,7 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 - **Lámina FinOps principal (cuerpo):**
   - **Gráfico de barras planas** (*Actual vs. Google Cloud* por dominio: Servidores y Apps, Bases de datos, Almacenamiento, Red y Seguridad) con colores `#4285F4` y `#34A853` y ejes legibles en proyector (`>= 11 pt`). **Prohibido** gráficos circulares (*pie/donut*) o 3D.
   - **Tabla resumen compacta** (máx. 4 filas × 2–3 columnas, cabecera azul `#4285F4` en vez de negro pesado, texto `>= 12.5–13 pt`) resaltando el ahorro neto en `#34A853`. Nunca uses amarillo `#FBBC04` como color de texto sobre fondo blanco `#FFFFFF`.
-  - **3 palancas claras** (`>= 13.5–14 pt`) de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y botón **`Glosario`**.
+  - **3 palancas claras** (`de 13 a 14 pt`) de protección presupuestaria + micro-justificación limpia (`"¿Por qué CUDs + auto-escalado?..."`) y siglas explicadas en notas al pie la primera vez que aparecen.
 - **Respaldo `R2` (Anexo Q&A):** desglose del ahorro por palanca y comparativa enfocada **`Bajo demanda vs. CUD 1 año vs. CUD 3 años`**, más regla de cobertura (cubrir solo el piso estable de `60 %` y dejar holgura elástica con tope de cuota).
 
 ## 3. Palancas FinOps oficiales de Google Cloud a evaluar
@@ -42,3 +42,10 @@ Cada métrica financiera en pantalla responde en una lectura rápida:
 - **Puntuación estricta y cifras exactas en diapositivas:** prohibido incluir `;`, `—`, `•`, `·`, `~` o comillas simples `'` en texto visible (usa siempre comillas dobles `"`, separa puntos en párrafos cortos sin `•` y usa números exactos como `"5 lecciones"` o `"60 %"` en lugar de `"~5 lecciones"` o `"~60 %"`).
 - **Postura FinOps decidida y cero cifras inventadas:** evita frases tibias sin recomendación; explica con casos reales (alertas al 80 %, apagado nocturno en desarrollo, CUD 1 año antes de comprometer a 3 años) por qué conviene cada palanca. Prohibido inventar precios, descuentos CUD exactos o fechas sin respaldo del *Google Cloud Pricing Calculator* (`cloud.google.com/products/calculator`), las tarifas oficiales (`cloud.google.com/pricing`), el nivel gratuito (`cloud.google.com/free`), los planes de soporte (`cloud.google.com/support`) o la factura real del cliente.
 - En **Notas del orador** documenta SIEMPRE: fuente verificada del costo actual, región GCP, supuestos de horas/mes, instancias, egresos estimados y sensibilidad `±15 %` del *Google Cloud Pricing Calculator*.
+
+## 5. Reglas de datos del master M08_Financial_Chart
+
+- **Payback o ROI solo con inversión inicial visible:** el renderizador calcula `payback = inversión inicial / ahorro mensual` (ejemplo: USD 36,000 / USD 4,350 = 8.3 meses). Sin la inversión inicial en pantalla, el linter marca FALLO (R7).
+- **Columnas numéricas con cifras:** descuentos CUD de referencia 0 %, 28 a 37 % (1 año) y 46 a 55 % (3 años), según `docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview`.
+- **Antes y después con números:** "-6 h por semana" se muestra como 8.5 h a 2.5 h (-71 %). Verifica que las palancas sumen lo que dices (las 3 palancas de R2 explican 70 % del ahorro).
+- **Gráfico:** barras redondeadas, actual en gris `#F1F3F4` o `#DADCE0` y propuesta con `grad.gcp.blue`, líneas guía hasta el ahorro neto y 3 palancas FinOps. Enlace simétrico `Ver R2 ▸` al respaldo.

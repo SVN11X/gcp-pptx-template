@@ -7,15 +7,15 @@
   <style>
     :root {
       --lt1: #FFFFFF;
-      --dk1: #1F1F1F;
-      --lt2: #F2F2F2;
-      --dk2: #474747;
+      --dk1: #202124;
+      --lt2: #F8F9FA;
+      --dk2: #5F6368;
       --blue: #4285F4;
       --green: #34A853;
       --yellow: #FBBC04;
       --red: #EA4335;
-      --border: #E3E3E3;
-      --tech-gray: #757575;
+      --border: #DADCE0;
+      --tech-gray: #5F6368;
       --link: #1A73E8;
     }
 
@@ -26,7 +26,7 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: "Roboto", "Aptos", "Segoe UI", Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", "Roboto", "Aptos", "Segoe UI", Arial, sans-serif;
       color: var(--dk1);
       background: #F8F9FA;
       line-height: 1.42;
@@ -283,15 +283,15 @@
 
     <div class="swatch-grid">
       <div class="swatch-card"><div class="swatch-color" style="background:#FFFFFF;"></div><div class="swatch-meta"><strong>Fondo claro 1 (lt1)</strong><code>#FFFFFF</code> · Base principal</div></div>
-      <div class="swatch-card"><div class="swatch-color" style="background:#1F1F1F;"></div><div class="swatch-meta"><strong>Texto oscuro 1 (dk1)</strong><code>#1F1F1F</code> · Títulos</div></div>
-      <div class="swatch-card"><div class="swatch-color" style="background:#F2F2F2;"></div><div class="swatch-meta"><strong>Fondo claro 2 (lt2)</strong><code>#F2F2F2</code> · Contenedores</div></div>
-      <div class="swatch-card"><div class="swatch-color" style="background:#474747;"></div><div class="swatch-meta"><strong>Texto oscuro 2 (dk2)</strong><code>#474747</code> · Subtítulos</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#202124;"></div><div class="swatch-meta"><strong>Texto oscuro 1 (dk1)</strong><code>#202124</code> · Texto y portada</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#F8F9FA;"></div><div class="swatch-meta"><strong>Fondo claro 2 (lt2)</strong><code>#F8F9FA</code> · Arquitectura</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#5F6368;"></div><div class="swatch-meta"><strong>Texto oscuro 2 (dk2)</strong><code>#5F6368</code> · Secundario</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#4285F4;"></div><div class="swatch-meta"><strong>Acento 1 (Primario)</strong><code>#4285F4</code> · Blue</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#34A853;"></div><div class="swatch-meta"><strong>Acento 2 (Éxito)</strong><code>#34A853</code> · Green</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#FBBC04;"></div><div class="swatch-meta"><strong>Acento 3 (Alerta)</strong><code>#FBBC04</code> · Yellow</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#EA4335;"></div><div class="swatch-meta"><strong>Acento 4 (Crítico)</strong><code>#EA4335</code> · Red</div></div>
-      <div class="swatch-card"><div class="swatch-color" style="background:#E3E3E3;"></div><div class="swatch-meta"><strong>Acento 5 (UI)</strong><code>#E3E3E3</code> · Bordes</div></div>
-      <div class="swatch-card"><div class="swatch-color" style="background:#757575;"></div><div class="swatch-meta"><strong>Acento 6 (Soporte)</strong><code>#757575</code> · Metadatos</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#DADCE0;"></div><div class="swatch-meta"><strong>Acento 5 (UI)</strong><code>#DADCE0</code> · Bordes 1 pt</div></div>
+      <div class="swatch-card"><div class="swatch-color" style="background:#8AB4F8;"></div><div class="swatch-meta"><strong>Acento 6 (Soporte)</strong><code>#8AB4F8</code> · Degradado</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#1A73E8;"></div><div class="swatch-meta"><strong>Hipervínculo</strong><code>#1A73E8</code> · Enlace</div></div>
       <div class="swatch-card"><div class="swatch-color" style="background:#5F6368;"></div><div class="swatch-meta"><strong>Visitado</strong><code>#5F6368</code> · Secundario</div></div>
     </div>
@@ -301,9 +301,9 @@
       <div class="card">
         <h3>Jerarquía tipográfica</h3>
         <ul>
-          <li><strong>Títulos:</strong> <code>Roboto</code> Bold / Medium (28–36 pt).</li>
-          <li><strong>Cuerpo y tarjetas:</strong> <code>Roboto</code> Regular / Medium (14–16 pt).</li>
-          <li><strong>Código, CLI y APIs:</strong> <code>Roboto Mono</code> Regular (12–14 pt).</li>
+          <li><strong>Familia principal:</strong> <code>Plus Jakarta Sans</code> (SIL OFL 1.1), respaldo <code>Roboto</code>. Portada 52 a 60 pt, titular de acción 26 a 30 pt Medium con 2 o 3 palabras clave en azul o verde.</li>
+          <li><strong>Cuerpo:</strong> 13 a 14 pt (nunca menos de 12 pt). Píldoras 10 a 11 pt. Pie 9 a 10 pt.</li>
+          <li><strong>Cifras y comandos gcloud:</strong> <code>Roboto Mono</code>.</li>
           <li><strong>Respaldo PowerPoint Web:</strong> <code>Aptos</code> o <code>Segoe UI</code>.</li>
           <li><strong>Restricción:</strong> No usar <code>Google Sans</code> en plantillas editables.</li>
         </ul>
@@ -312,7 +312,7 @@
         <h3>Reglas de logotipos (co-branding)</h3>
         <ul>
           <li>Coloca <strong>tu logotipo primero</strong> y el de Google Cloud después, sin signos <code>+</code> ni <code>|</code>.</li>
-          <li>Versión a todo color solo sobre <code>#FFFFFF</code>; sobre <code>#1F1F1F</code> usar solo versión blanca invertida.</li>
+          <li>Versión a todo color solo sobre <code>#FFFFFF</code>; sobre <code>#202124</code> usar solo versión blanca invertida.</li>
           <li>No distorsionar, recolorear ni aplicar sombras paralelas.</li>
           <li>No usar el símbolo de la nube aislado como logotipo completo.</li>
         </ul>
@@ -369,7 +369,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>1. Portada</td><td>Fondo <code>#FFFFFF</code> o <code>#1F1F1F</code>. Título &le; 8 palabras orientado a resultado. Co-branding válido.</td></tr>
+        <tr><td>1. Portada</td><td><code>M01_Cover_Dark</code> sobre <code>#202124</code>, título de 2 líneas como máximo, subtítulo de 1 línea y arcos originales. Masters disponibles: M01_Cover_Dark, M02_Section_Break, M03_Executive_KPI_Hero, M04_Agenda_Pills, M05_Architecture_Flow, M06_Before_After_Split, M07_Layered_Stack_Detail, M08_Financial_Chart, M09_Phased_Pillars, M10_Risk_Cards_Grid, M11_Timeline_Roadmap y M12_Decision_Closure.</td></tr>
         <tr><td>2. Gancho y Tesis</td><td>Impacto visible primero, recuadro de Tesis central y máximo 3 números ancla comparados.</td></tr>
         <tr><td>3. Arquitectura</td><td>Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y glosario de siglas.</td></tr>
         <tr><td>4. Comparativa</td><td>Titular conclusión + dos columnas (4 filas) con veredicto explícito por fila.</td></tr>
@@ -383,7 +383,7 @@
     <p style="font-size:8.5pt;"><strong>Extras en <code>plantilla-gcp-2026.pptx</code>:</strong> Mapa mental en lenguaje humano, Honestidad estratégica (alcance + 2 objeciones anticipadas) y Anexo Q&amp;A interactivo con botón de retorno.</p>
 
     <h2>5. Créditos obligatorios</h2>
-    <p>Iconos de productos y guía de arquitectura: Google LLC (<code>cloud.google.com/icons</code>, <code>docs.cloud.google.com/architecture</code>). Iconos complementarios: Material Symbols (<code>github.com/google/material-design-icons</code>, Apache 2.0). Fuentes: Roboto y Roboto Mono (Google Fonts). Ver lista completa en <code>CREDITS.md</code>.</p>
+    <p>Iconos de productos y guía de arquitectura: Google LLC (<code>cloud.google.com/icons</code>, <code>docs.cloud.google.com/architecture</code>). Iconos complementarios: Material Symbols (<code>github.com/google/material-design-icons</code>, Apache 2.0). Fuentes: Plus Jakarta Sans, Roboto y Roboto Mono (SIL OFL 1.1). Arcos y degradados decorativos originales generados en código (MIT). Ver lista completa en <code>CREDITS.md</code>.</p>
 
     <div class="footer">
       <span>gcp-pptx-template · Sistema 2026</span>

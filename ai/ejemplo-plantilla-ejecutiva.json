@@ -1,0 +1,377 @@
+{
+  "titulo_presentacion": "Modernización en Google Cloud con menor costo operativo",
+  "modo_uso": "propuesta_ejecutiva",
+  "organizacion_autora": "",
+  "pie_marca": "Modernización en Google Cloud | Evaluación ejecutiva 2026",
+  "tesis_central": "¿Es viable migrar cargas críticas sin cortes y recuperar la inversión en el primer año?",
+  "fecha_estimacion": "Noviembre 2026",
+  "creditos_incluidos": true,
+  "transiciones": {"modo": "morph_y_fade", "animaciones_progresivas": true},
+  "capitulos": [
+    {"titulo": "Impacto", "resumen": "Qué gana el negocio y con qué evidencia", "icono": "insights"},
+    {"titulo": "Arquitectura y Seguridad", "resumen": "Cómo funciona y cómo se protege cada capa", "icono": "architecture"},
+    {"titulo": "FinOps y Alcance", "resumen": "Cuánto cuesta, qué entra primero y qué riesgos acotamos", "icono": "savings"},
+    {"titulo": "Plan y Decisiones", "resumen": "Cómo llegamos en 14 semanas y qué aprobar hoy", "icono": "flag"}
+  ],
+  "laminas": [
+    {
+      "tipo": "portada",
+      "etiqueta": "Edición 2026",
+      "titulo": "Modernización con [[Google Cloud]]",
+      "subtitulo": "Menor costo operativo, APIs más rápidas y seguridad por capas",
+      "notas": "APERTURA (30 s): presenta el propósito de la reunión en una frase y anuncia las tres decisiones que pedirás al cierre. ESCENARIO: el comité necesita saber si migrar es viable sin cortes. DICCIONARIO: si el comité exige co-branding, agrega tu logotipo primero y luego el de Google Cloud con el mismo peso visual."
+    },
+    {
+      "tipo": "agenda",
+      "titular": "Cuatro capítulos responden si conviene migrar y cómo hacerlo sin cortes",
+      "notas": "AGENDA: 15 minutos para los cuatro capítulos y 10 minutos para el anexo de respaldos. La agenda se genera desde 'capitulos', así siempre coincide con los separadores."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 1, "notas": "SEPARADOR 1: abrimos con el impacto medido antes de entrar al detalle técnico."},
+    {
+      "tipo": "kpi_heroe",
+      "capitulo": 1,
+      "subtema": "Resumen ejecutivo",
+      "titular": "Google Cloud reduce [[32 %]] el gasto operativo y acelera [[2.6x]] las APIs",
+      "pregunta": "¿Es viable migrar cargas críticas sin cortes y recuperar la inversión en el primer año?",
+      "kpis": [
+        {"valor": "-32 %", "etiqueta": "Gasto mensual en plataforma", "evidencia": "De USD 13,600 a USD 9,250 por mes en el piloto", "color": "verde"},
+        {"valor": "2.6x", "etiqueta": "APIs más rápidas", "evidencia": "Latencia p95 de 310 ms a 120 ms en prueba controlada", "color": "azul"},
+        {"valor": "99.95 %", "etiqueta": "Disponibilidad multi-zona", "evidencia": "Conmutación automática entre zonas sin ventanas manuales", "color": "oscuro"}
+      ],
+      "notas": "GUION (30 s): tres cifras, cada una con su comparación. ESCENARIO: ancla un caso real, por ejemplo el cierre de mes. DICCIONARIO: EJEMPLO A PERSONALIZAR. 13,600 - 9,250 = 4,350 USD por mes, igual a 32 %. 310 / 120 = 2.58, redondeado a 2.6x. El 99.95 % es el objetivo de diseño multi-zona, confirma el SLA exacto por servicio en cloud.google.com/terms/sla."
+    },
+    {
+      "tipo": "concepto_visual",
+      "capitulo": 1,
+      "subtema": "Escenario actual",
+      "titular": "Hoy cada pico de demanda depende de [[horas manuales]] y capacidad fija",
+      "visual": {"imagen": "assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg"},
+      "pasos": [
+        {"titulo": "Picos de cierre de mes", "detalle": "Se compra capacidad para el peor día del año.", "icono": "trending_up"},
+        {"titulo": "Parches nocturnos", "detalle": "8.5 h por semana en tareas manuales del equipo.", "icono": "build"},
+        {"titulo": "Gasto fijo", "detalle": "USD 13,600 al mes aunque no haya tráfico.", "icono": "attach_money"}
+      ],
+      "hallazgo": "el problema no es la tecnología, es pagar y operar capacidad ociosa.",
+      "notas": "ESCENARIO ACTUAL: la foto real ancla el problema físico (servidores propios que alguien debe operar). Cada paso aparece en orden. EJEMPLO A PERSONALIZAR con el caso del cliente."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 2, "notas": "SEPARADOR 2: cómo funciona la plataforma, qué mejora frente a hoy y cómo se protege."},
+    {
+      "tipo": "arquitectura",
+      "capitulo": 2,
+      "subtema": "Vista lógica",
+      "titular": "Una plataforma gestionada reduce [[71 %]] la carga operativa de infraestructura",
+      "zonas": [
+        {
+          "titulo": "1. Borde y Acceso",
+          "servicios": [
+            {"servicio": "Cloud Armor", "funcion": "Defensa web en el borde", "icon_type": "legacy", "icon_id": "cloud_armor"},
+            {"servicio": "Cloud IAM", "funcion": "Acceso por rol mínimo", "icon_type": "legacy", "icon_id": "identity_and_access_management"}
+          ]
+        },
+        {
+          "titulo": "2. Ejecución Elástica",
+          "servicios": [
+            {"servicio": "Cloud Run", "funcion": "APIs sin servidor", "icon_type": "core", "icon_id": "cloud-run"},
+            {"servicio": "GKE", "funcion": "Contenedores escalables", "icon_type": "core", "icon_id": "gke"}
+          ]
+        },
+        {
+          "titulo": "3. Datos e IA",
+          "servicios": [
+            {"servicio": "BigQuery", "funcion": "Bodega analítica", "icon_type": "core", "icon_id": "bigquery"},
+            {"servicio": "Vertex AI", "funcion": "Modelos de IA", "icon_type": "core", "icon_id": "vertex-ai"}
+          ]
+        }
+      ],
+      "resumen": "Por qué esta combinación: [[Cloud Run]] evita administrar servidores en APIs y GKE aporta portabilidad.",
+      "respaldos": ["R4", "R5", "R6"],
+      "notas": "POSTURA TÉCNICA: cada zona aparece en orden. El 71 % sale de bajar la operación manual de 8.5 h a 2.5 h por semana (6 / 8.5 = 70.6 %). ICONOS: la zona de borde usa iconos legacy aprobados (Cloud Armor e IAM no tienen icono 2026 propio) y las otras zonas usan iconos core 2026, cada zona homogénea."
+    },
+    {
+      "tipo": "antes_despues",
+      "capitulo": 2,
+      "subtema": "Comparativa",
+      "titular": "Servicios administrados reemplazan capacidad fija por [[escala automática]] y gasto variable",
+      "criterios": [
+        {"criterio": "Escalabilidad", "actual": "Capacidad fija para el pico", "propuesta": "Escala con la demanda real", "delta": "Pago por segundo", "delta_color": "azul"},
+        {"criterio": "Operación diaria", "actual": "8.5 h por semana manuales", "propuesta": "2.5 h por semana (-71 %)", "delta": "-6 h / semana"},
+        {"criterio": "Seguridad", "actual": "Controles aislados y llaves manuales", "propuesta": "Políticas centralizadas y cifrado", "delta": "Auditoría continua", "delta_color": "azul"},
+        {"criterio": "Control del gasto", "actual": "Gasto fijo sin tráfico", "propuesta": "CUD en la base y alertas", "delta": "-32 % mensual"}
+      ],
+      "notas": "COMPARATIVA: arriba la situación actual en gris, abajo la propuesta con su delta. ESCENARIO: conecta cada columna con un incidente real del equipo. DICCIONARIO: 8.5 h a 2.5 h por semana = -6 h (-71 %)."
+    },
+    {
+      "tipo": "capas",
+      "capitulo": 2,
+      "subtema": "Seguridad",
+      "titular": "Cuatro capas de defensa protegen [[identidad, red, llaves]] y auditoría por defecto",
+      "capas": [
+        {"titulo": "Identidad y Acceso", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Permiso mínimo por rol y cero llaves fijas."},
+        {"titulo": "Red y Perímetro", "icon_type": "legacy", "icon_id": "cloud_armor", "detalle": "Backends sin IP pública y Cloud Armor."},
+        {"titulo": "Cifrado y Llaves", "icon_type": "legacy", "icon_id": "key_management_service", "detalle": "Cloud KMS con llaves del cliente."},
+        {"titulo": "Detección y Auditoría", "icon_type": "legacy", "icon_id": "cloud_monitoring", "detalle": "Cloud Monitoring y Cloud Audit Logs registran cada cambio."}
+      ],
+      "respaldos": ["R1"],
+      "notas": "CONTROLES TÉCNICOS: Cloud IAM, Workload Identity Federation, Identity-Aware Proxy, Cloud Armor, VPC Service Controls, Cloud KMS, Secret Manager, Cloud Monitoring, Cloud Audit Logs y Security Command Center. Detalle en R1. No cites normativas de cumplimiento sin confirmarlas. ICONOS: grupo homogéneo legacy monocromo aprobado."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 3, "notas": "SEPARADOR 3: retorno financiero, alcance de la primera ola y riesgos acotados."},
+    {
+      "tipo": "caso_financiero",
+      "capitulo": 3,
+      "subtema": "Caso financiero",
+      "titular": "[[USD 4,350]] de ahorro mensual recuperan la inversión en menos de 9 meses",
+      "moneda": "USD",
+      "titulo_grafico": "Gasto mensual (USD por mes)",
+      "actual": {"etiqueta": "Infraestructura actual", "valor": 13600},
+      "propuesta": {"etiqueta": "Google Cloud optimizado", "valor": 9250},
+      "inversion_inicial": 36000,
+      "palancas": [
+        "CUD de 1 año en cargas estables",
+        "Escala a cero fuera de horario",
+        "Alertas de presupuesto al 50, 80 y 100 %"
+      ],
+      "respaldos": ["R2"],
+      "notas": "FINOPS: EJEMPLO A PERSONALIZAR con la factura real y el Pricing Calculator (cloud.google.com/products/calculator). Cálculo en pantalla: 13,600 - 9,250 = 4,350 USD por mes. Inversión inicial de migración USD 36,000. Payback = 36,000 / 4,350 = 8.3 meses."
+    },
+    {
+      "tipo": "pilares",
+      "capitulo": 3,
+      "subtema": "Alcance",
+      "titular": "El alcance por etapas acota la exposición inicial sin tocar el [[ERP central]]",
+      "columnas": [
+        {"estado": "hoy", "titulo": "Etapa inicial", "horizonte": "Semanas 1 a 7", "detalle": "Portales web, APIs sin estado y analítica prioritaria. El ERP central queda intacto."},
+        {"estado": "escalamiento", "titulo": "Olas siguientes", "horizonte": "Semanas 8 a 14", "detalle": "Bases transaccionales críticas tras validar latencia p95 y ensayos de reversa."},
+        {"estado": "evolucion", "titulo": "Mediano plazo", "horizonte": "Desde el mes 4", "detalle": "Automatización multi-región y asistentes de IA sobre datos gobernados."}
+      ],
+      "notas": "ALCANCE: presenta los límites iniciales como rigor profesional. ESCENARIO: el ERP no se toca en la primera ola, eso baja el riesgo percibido."
+    },
+    {
+      "tipo": "riesgos",
+      "capitulo": 3,
+      "subtema": "Riesgos",
+      "titular": "Cuatro riesgos reales tienen [[mitigación activa]] desde la primera semana",
+      "tarjetas": [
+        {"titulo": "Conectividad y latencia híbrida", "detalle": "Pruebas sintéticas p95 y enlace privado antes de mover tráfico productivo."},
+        {"titulo": "Desvíos de consumo", "detalle": "Topes de escalado, etiquetas obligatorias y alertas tempranas de presupuesto."},
+        {"titulo": "Curva de adopción del equipo", "detalle": "Acompañamiento en las primeras olas y guías operativas claras."},
+        {"titulo": "Convivencia con sistemas legados", "detalle": "Integración desacoplada por APIs y colas, sin reescritura inmediata."}
+      ],
+      "notas": "RIESGOS: cada tarjeta muestra el riesgo y su mitigación. Anticipa las objeciones del comité antes de que aparezcan."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 4, "notas": "SEPARADOR 4: plan de 14 semanas y decisiones para iniciar el piloto."},
+    {
+      "tipo": "hoja_de_ruta",
+      "capitulo": 4,
+      "subtema": "Hoja de ruta",
+      "titular": "Cuatro fases en [[14 semanas]] migran cargas críticas sin corte operativo",
+      "fases": [
+        {"fase": "Descubrimiento", "horizonte": "Sem 1–3", "entregable": "Inventario y línea base FinOps cerrados.", "color": "azul"},
+        {"fase": "Piloto", "horizonte": "Sem 4–7", "entregable": "Latencia p95 bajo 120 ms e IAM validados.", "color": "verde"},
+        {"fase": "Migración", "horizonte": "Sem 8–14", "entregable": "Rollback probado y corte sin interrupción.", "color": "amarillo"},
+        {"fase": "Operación", "horizonte": "Continuo", "entregable": "Gobierno FinOps mensual y SLO activos.", "color": "rojo"}
+      ],
+      "respaldos": ["R3"],
+      "notas": "HOJA DE RUTA: EJEMPLO A PERSONALIZAR. Ajusta semanas e hitos al calendario aprobado. El último tramo es continuo, por eso el eje termina en línea punteada."
+    },
+    {
+      "tipo": "concepto_visual",
+      "capitulo": 4,
+      "subtema": "Piloto",
+      "titular": "El piloto prueba cada servicio con el [[equipo real]] antes de mover producción",
+      "visual": {"imagen": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg"},
+      "pasos": [
+        {"titulo": "Semana 4", "detalle": "Primera API en Cloud Run con tráfico de prueba.", "icono": "rocket_launch"},
+        {"titulo": "Semanas 5 y 6", "detalle": "Bodega analítica en BigQuery con datos reales.", "icono": "analytics"},
+        {"titulo": "Semana 7", "detalle": "Latencia p95 bajo 120 ms e IAM validados.", "icono": "fact_check"}
+      ],
+      "hallazgo": "cada semana del piloto termina con un entregable medible.",
+      "notas": "PILOTO: detalla la fase 2 de la hoja de ruta (semanas 4 a 7) con el equipo que operará la plataforma."
+    },
+    {
+      "tipo": "cierre",
+      "capitulo": 4,
+      "subtema": "Decisiones",
+      "titular": "Sí, la migración es viable: tres decisiones habilitan el piloto este mes",
+      "conclusion": "Migrar sin cortes es viable: el gasto baja [[32 %]] (USD 4,350 al mes) y la inversión se recupera en 8.3 meses.",
+      "decisiones": [
+        {"decision": "Aprobar cuentas base, red privada y permisos", "responsable": "Arquitectura y Seguridad", "semana": "Semana 1"},
+        {"decision": "Validar presupuesto y compromisos CUD iniciales", "responsable": "Finanzas y FinOps", "semana": "Semana 2"},
+        {"decision": "Iniciar piloto de APIs y bodega analítica", "responsable": "Plataforma y Producto", "semana": "Semana 3"}
+      ],
+      "notas": "CIERRE CIRCULAR: responde la pregunta de la portada con las mismas cifras. Pide las tres decisiones con responsable y semana. Los créditos del archivo se agregan solos al final de estas notas; en la lámina no se muestran."
+    },
+    {
+      "tipo": "indice_qa",
+      "titular": "Seis respaldos responden en detalle las preguntas del comité",
+      "notas": "ÍNDICE Q&A: cada tarjeta salta a su respaldo. Cada respaldo vuelve con '◂ Índice Q&A' o '◂ Cierre', enlaces fijos que también funcionan en PDF. Las siglas se explican al pie la primera vez que aparecen."
+    },
+    {
+      "tipo": "capas",
+      "anexo": true,
+      "codigo": "R1",
+      "titulo_indice": "Seguridad por capas",
+      "resumen_indice": "Identidad federada, perímetro privado, llaves del cliente y auditoría continua.",
+      "titular": "Identidad federada, perímetro privado y llaves propias blindan cada capa",
+      "capas": [
+        {"titulo": "Identidad y Acceso", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Cloud IAM por Organización y Proyecto. Workload Identity Federation sin llaves fijas."},
+        {"titulo": "Red y Perímetro", "icon_type": "legacy", "icon_id": "cloud_armor", "detalle": "Subredes VPC sin IP pública. Cloud Armor contra ataques web. VPC Service Controls."},
+        {"titulo": "Cifrado y Llaves", "icon_type": "legacy", "icon_id": "key_management_service", "detalle": "Llaves del cliente en Cloud KMS. Secret Manager con rotación automática."},
+        {"titulo": "Detección y Auditoría", "icon_type": "legacy", "icon_id": "cloud_monitoring", "detalle": "Cloud Monitoring alerta desvíos. Cloud Audit Logs inmutables. Security Command Center."}
+      ],
+      "notas": "RESPALDO R1: preguntas de seguridad sobre federación de identidad, aislamiento de red y custodia de llaves. Mismos nombres de capa que la lámina de Seguridad."
+    },
+    {
+      "tipo": "desglose_financiero",
+      "anexo": true,
+      "codigo": "R2",
+      "titulo_indice": "Desglose y CUD",
+      "resumen_indice": "Aporte de cada palanca y descuentos bajo demanda, a 1 año y a 3 años.",
+      "titular": "Compromisos CUD y escala a cero explican el [[70 %]] del ahorro mensual",
+      "moneda": "USD",
+      "titulo_grafico": "Aporte mensual al ahorro (USD 4,350 por mes)",
+      "desglose": [
+        {"etiqueta": "CUD base fija", "valor": 1950},
+        {"etiqueta": "Escala a cero", "valor": 1100},
+        {"etiqueta": "Cloud Storage Autoclass", "valor": 650},
+        {"etiqueta": "Ajuste de tamaño en bases", "valor": 650}
+      ],
+      "tabla": {
+        "titulo": "Cómo funcionan los compromisos CUD",
+        "encabezados": ["Modalidad", "Descuento ref.", "Flexibilidad"],
+        "filas": [
+          ["Bajo demanda", "0 %", "Total por segundo"],
+          ["CUD 1 año (elegido)", "28 a 37 %", "Equilibrio riesgo y ahorro"],
+          ["CUD 3 años", "46 a 55 %", "Solo carga fija"]
+        ],
+        "fila_destacada": 1
+      },
+      "regla": "Regla de protección: cubrimos solo el 60 % del piso estable medido en la fase 1 y el resto escala con topes de cuota.",
+      "notas": "RESPALDO R2: 1,950 + 1,100 = 3,050 de 4,350 = 70 %. Descuentos de referencia de Compute Engine: CUD flexibles 28 % (1 año) y 46 % (3 años), CUD por recurso hasta 37 % (1 año) y hasta 55 % (3 años) en tipos de uso general. Fuente: docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview y cloud.google.com/products/compute/pricing. Varían por serie de máquina y servicio."
+    },
+    {
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R3",
+      "titulo_indice": "Continuidad y rollback",
+      "resumen_indice": "Blue/Green por oleadas y reversa en menos de 15 min.",
+      "titular": "Blue/Green y replicación continua permiten reversa en menos de 15 minutos",
+      "pregunta": "¿Qué pasa si cae una zona, sube 3x la demanda o falla un corte?",
+      "criterio": "Continuidad automática y retorno inmediato al entorno previo.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "Blue/Green y multi-zona", "detalle": "Redirección gradual en el balanceador. Reversa completa en menos de 15 min si falla una métrica SLO."},
+        {"estado": "descartado", "titulo": "Corte nocturno único", "detalle": "Mayor riesgo de indisponibilidad prolongada ante incompatibilidades en producción."},
+        {"estado": "mejora futura", "titulo": "Activo-activo multi-región", "detalle": "Se activa si el negocio exige perder menos de 5 s de datos ante una caída regional."}
+      ],
+      "notas": "RESPALDO R3: explica la doble escritura temporal o CDC durante la ventana de transición antes de apagar el origen."
+    },
+    {
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R4",
+      "titulo_indice": "Ejecución de apps",
+      "resumen_indice": "Cloud Run y GKE frente a VMs.",
+      "titular": "Cloud Run y GKE superan a las máquinas virtuales en agilidad operativa",
+      "criterio": "Menos administración del sistema operativo con contenedores portables.",
+      "columnas": [
+        {
+          "estado": "elegido",
+          "titulo": "Cloud Run",
+          "horizonte": "APIs y eventos",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "vinetas": ["Escala a cero sin tráfico.", "Despliegue directo desde contenedor OCI."]
+        },
+        {
+          "estado": "elegido",
+          "titulo": "GKE Autopilot",
+          "horizonte": "Cargas núcleo",
+          "icon_type": "core",
+          "icon_id": "gke",
+          "vinetas": ["Kubernetes administrado por Google.", "Portabilidad multi-nube real."]
+        },
+        {
+          "estado": "descartado",
+          "titulo": "Compute Engine (VMs)",
+          "horizonte": "Uso base",
+          "icon_type": "core",
+          "icon_id": "compute-engine",
+          "vinetas": ["Exige parches del sistema operativo.", "Solo para software legado sin contenedor."]
+        }
+      ],
+      "notas": "RESPALDO R4: Cloud Run y GKE frente a Compute Engine. Postura: usar VMs solo para software heredado sin contenedor. ICONOS: grupo homogéneo core 2026."
+    },
+    {
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R5",
+      "titulo_indice": "Datos e ingesta",
+      "resumen_indice": "BigQuery frente a una bodega en VMs y carga histórica.",
+      "titular": "BigQuery gestionado elimina el mantenimiento de clústeres frente a bodegas en VMs",
+      "columnas": [
+        {
+          "estado": "elegido",
+          "titulo": "BigQuery y Cloud Storage",
+          "icon_type": "core",
+          "icon_id": "bigquery",
+          "vinetas": ["Separa procesamiento y almacenamiento.", "Particiones y clustering controlan el costo por consulta."]
+        },
+        {
+          "estado": "descartado",
+          "titulo": "Bodega propia en VMs",
+          "icon_type": "core",
+          "icon_id": "compute-engine",
+          "vinetas": ["Costo fijo 24/7 en discos y servidores.", "Índices, vacuum y respaldos manuales."]
+        },
+        {
+          "badge": "CARGA INICIAL",
+          "color": "azul",
+          "titulo": "Transferencia histórica",
+          "icon_type": "core",
+          "icon_id": "cloud-storage",
+          "vinetas": ["Storage Transfer Service por red.", "Transfer Appliance si el volumen supera el enlace."]
+        }
+      ],
+      "notas": "RESPALDO R5: arquitectura analítica y carga inicial de grandes volúmenes históricos."
+    },
+    {
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R6",
+      "titulo_indice": "Portabilidad",
+      "resumen_indice": "Estándares OCI, PostgreSQL y Terraform.",
+      "titular": "Estándares OCI y PostgreSQL acotan la dependencia de un único proveedor",
+      "criterio": "Portabilidad de aplicaciones, datos e infraestructura sin perder servicios gestionados.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "OCI, PostgreSQL y Terraform", "detalle": "Imágenes estándar en Cloud Run o GKE, datos en PostgreSQL abierto y red versionada en Terraform."},
+        {"estado": "descartado", "titulo": "Lógica en APIs propietarias", "detalle": "Reglas de negocio dentro de bases o disparadores cerrados elevan el costo de salida."},
+        {"estado": "mejora futura", "titulo": "Híbrido o multi-nube selectivo", "detalle": "Si una regulación exige respaldo en otra nube, los mismos contenedores e IaC facilitan la réplica."}
+      ],
+      "notas": "RESPALDO R6: objeciones sobre dependencia de proveedor con decisiones concretas en código, contenedores y datos."
+    }
+  ],
+  "terminos": [
+    {"termino": "FinOps", "definicion": "Disciplina que alinea el gasto cloud con el negocio."},
+    {"termino": "p95", "definicion": "Tiempo máximo que tarda el 95 % de las solicitudes."},
+    {"termino": "Cloud Armor", "definicion": "Defensa web contra ataques externos."},
+    {"termino": "Cloud IAM / IAM", "definicion": "Define quién accede a cada recurso y con qué rol."},
+    {"termino": "Cloud Run", "definicion": "Ejecuta APIs bajo demanda y escala a cero."},
+    {"termino": "GKE", "definicion": "Kubernetes gestionado por Google."},
+    {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores."},
+    {"termino": "Vertex AI", "definicion": "Plataforma de modelos de IA de Google Cloud."},
+    {"termino": "CUD", "definicion": "Descuento por compromiso de uso a 1 o 3 años."},
+    {"termino": "Cloud KMS / CMEK", "definicion": "Llaves de cifrado administradas por el cliente."},
+    {"termino": "Cloud Monitoring", "definicion": "Métricas y alertas de la plataforma."},
+    {"termino": "Payback", "definicion": "Meses que tarda el ahorro en pagar la inversión."},
+    {"termino": "SLO", "definicion": "Objetivo interno de nivel de servicio."},
+    {"termino": "Rollback", "definicion": "Volver a la versión previa sin cortar el servicio."},
+    {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
+    {"termino": "Workload Identity Federation", "definicion": "Acceso de aplicaciones sin llaves fijas."},
+    {"termino": "Secret Manager", "definicion": "Guarda y rota contraseñas y credenciales."},
+    {"termino": "Autoclass", "definicion": "Mueve archivos fríos a clases más baratas."},
+    {"termino": "Blue / Green", "definicion": "Versión nueva en paralelo para cambiar sin cortes."},
+    {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
+    {"termino": "Transfer Appliance", "definicion": "Equipo físico cifrado para enviar datos masivos."},
+    {"termino": "IaC", "definicion": "Infraestructura definida como código."},
+    {"termino": "Terraform", "definicion": "Herramienta abierta de IaC."}
+  ]
+}

@@ -37,8 +37,16 @@ repositorio, los cuales conservan sus propios terminos de uso y licencias:
    Google Cloud (https://cloud.google.com/icons y Brand Resource Center).
 2. Material Symbols / Material Design Icons (`google/material-design-icons`):
    Licenciados por Google LLC bajo Apache License 2.0.
-3. Tipografias Roboto y Roboto Mono: licenciadas bajo Apache License 2.0 /
-   SIL Open Font License 1.1 segun distribucion oficial en Google Fonts.
+3. Tipografias Plus Jakarta Sans (Copyright 2020 The Plus Jakarta Sans Project
+   Authors), Roboto y Roboto Mono: licenciadas bajo SIL Open Font License 1.1
+   (ver assets/fonts/*/LICENSE.txt).
 4. Fotografias de referencia (`assets/photos/*.jpg`): sujetas a las licencias y
    derechos de autor indicados en `CREDITS.md` y a las reglas de marca de Google
    cuando muestran logotipos de Google Cloud.
+5. Marcas: Google Cloud, BigQuery, Vertex AI, Cloud Run, GKE y los logotipos
+   relacionados son marcas de Google LLC. Este repositorio es independiente y
+   no esta afiliado ni respaldado por Google.
+
+Los graficos decorativos originales (arcos, degradados y formas generados en
+codigo por scripts/gcp_design.py) SI estan cubiertos por la licencia MIT
+anterior.

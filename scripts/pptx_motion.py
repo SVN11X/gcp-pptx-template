@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Helpers OOXML puros para transiciones (Morph/Fade), animaciones, secciones nativas y barras de capitulos/subsecciones."""
+"""OOXML helpers for transitions (Morph and Fade), progressive animations and native sections."""
 
 from __future__ import annotations
 
@@ -9,10 +9,6 @@ from typing import Any
 
 from lxml import etree
 from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches, Pt
 
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -77,6 +73,60 @@ def set_transition_fade(slide: Any, speed: str = "med") -> None:
     _insert_before_tags(sld, tr, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
 
 
+def set_transition_push(slide: Any, direction: str = "u", speed: str = "slow") -> None:
+    """Push transition: the new slide pushes the previous one (used to enter the annex)."""
+    sld = slide._element
+    _remove_existing_transitions(sld)
+    tr = etree.Element(f"{{{P_NS}}}transition", nsmap=NSMAP_P, spd=speed)
+    etree.SubElement(tr, f"{{{P_NS}}}push", dir=direction)
+    _insert_before_tags(sld, tr, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
+
+
+def set_transition_p14(slide: Any, effect: str, attrs: dict[str, str] | None = None, duration_ms: int = 1400) -> None:
+    """PowerPoint 2010+ transition (reveal, doors, prism, gallery, ripple, window...) with a Fade fallback."""
+    sld = slide._element
+    _remove_existing_transitions(sld)
+    alt = etree.Element(f"{{{MC_NS}}}AlternateContent", nsmap={"p": P_NS, "mc": MC_NS, "p14": P14_NS})
+    choice = etree.SubElement(alt, f"{{{MC_NS}}}Choice", Requires="p14")
+    tr = etree.SubElement(choice, f"{{{P_NS}}}transition", spd="slow")
+    tr.set(f"{{{P14_NS}}}dur", str(duration_ms))
+    etree.SubElement(tr, f"{{{P14_NS}}}{effect}", **(attrs or {}))
+    fallback = etree.SubElement(alt, f"{{{MC_NS}}}Fallback")
+    fb = etree.SubElement(fallback, f"{{{P_NS}}}transition", spd="slow")
+    etree.SubElement(fb, f"{{{P_NS}}}fade")
+    _insert_before_tags(sld, alt, (f"{{{P_NS}}}timing", f"{{{P_NS}}}extLst"))
+
+
+def _anim_prop(parent, ctn_id_gen, spid: int, attr: str, start: str, end: str, dur: str) -> None:
+    anim = etree.SubElement(parent, f"{{{P_NS}}}anim", calcmode="lin", valueType="num")
+    bhvr = etree.SubElement(anim, f"{{{P_NS}}}cBhvr", additive="base")
+    etree.SubElement(bhvr, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur, fill="hold")
+    tgt = etree.SubElement(bhvr, f"{{{P_NS}}}tgtEl")
+    etree.SubElement(tgt, f"{{{P_NS}}}spTgt", spid=str(spid))
+    names = etree.SubElement(bhvr, f"{{{P_NS}}}attrNameLst")
+    etree.SubElement(names, f"{{{P_NS}}}attrName").text = attr
+    tav_lst = etree.SubElement(anim, f"{{{P_NS}}}tavLst")
+    for tm, val in (("0", start), ("100000", end)):
+        tav = etree.SubElement(tav_lst, f"{{{P_NS}}}tav", tm=tm)
+        v = etree.SubElement(tav, f"{{{P_NS}}}val")
+        etree.SubElement(v, f"{{{P_NS}}}strVal", val=val)
+
+
+# effect -> (presetID, presetSubtype, animEffect filter or None, duration ms)
+ENTRANCE_EFFECTS = {
+    "fade": ("10", "0", "fade", "400"),
+    "wipe_right": ("22", "8", "wipe(left)", "380"),
+    "wipe_up": ("22", "4", "wipe(down)", "450"),
+    "zoom": ("53", "16", "fade", "500"),
+    "split": ("16", "21", "barn(outVertical)", "500"),
+    "circle": ("6", "32", "circle(out)", "550"),
+    "box": ("4", "32", "box(out)", "450"),
+    "wheel": ("21", "1", "wheel(1)", "650"),
+    "dissolve": ("9", "0", "dissolve", "600"),
+    "fly_up": ("42", "0", "fade", "500"),
+}
+
+
 def _build_entrance_anim_par(
     ctn_id_gen,
     spid: int,
@@ -84,10 +134,7 @@ def _build_entrance_anim_par(
     effect: str,
     delay_ms: int = 0,
 ) -> etree._Element:
-    if effect == "wipe_right":
-        preset_id, preset_subtype, filt, dur = "22", "8", "wipe(left)", "380"
-    else:
-        preset_id, preset_subtype, filt, dur = "10", "0", "fade", "400"
+    preset_id, preset_subtype, filt, dur = ENTRANCE_EFFECTS.get(effect, ENTRANCE_EFFECTS["fade"])
 
     par = etree.Element(f"{{{P_NS}}}par")
     ctn = etree.SubElement(
@@ -119,12 +166,21 @@ def _build_entrance_anim_par(
     to_el = etree.SubElement(s_el, f"{{{P_NS}}}to")
     etree.SubElement(to_el, f"{{{P_NS}}}strVal", val="visible")
 
-    # 2. Efecto visual de entrada
-    anim = etree.SubElement(children, f"{{{P_NS}}}animEffect", transition="in", filter=filt)
-    bhvr_a = etree.SubElement(anim, f"{{{P_NS}}}cBhvr")
-    etree.SubElement(bhvr_a, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur)
-    tgt_a = etree.SubElement(bhvr_a, f"{{{P_NS}}}tgtEl")
-    etree.SubElement(tgt_a, f"{{{P_NS}}}spTgt", spid=str(spid))
+    # 2. Movimiento o escala (Zoom crece desde 0, Fly In sube desde abajo)
+    if effect == "zoom":
+        _anim_prop(children, ctn_id_gen, spid, "ppt_w", "0", "#ppt_w", dur)
+        _anim_prop(children, ctn_id_gen, spid, "ppt_h", "0", "#ppt_h", dur)
+    elif effect == "fly_up":
+        _anim_prop(children, ctn_id_gen, spid, "ppt_x", "#ppt_x", "#ppt_x", dur)
+        _anim_prop(children, ctn_id_gen, spid, "ppt_y", "#ppt_y+0.08", "#ppt_y", dur)
+
+    # 3. Efecto visual de entrada
+    if filt:
+        anim = etree.SubElement(children, f"{{{P_NS}}}animEffect", transition="in", filter=filt)
+        bhvr_a = etree.SubElement(anim, f"{{{P_NS}}}cBhvr")
+        etree.SubElement(bhvr_a, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur=dur)
+        tgt_a = etree.SubElement(bhvr_a, f"{{{P_NS}}}tgtEl")
+        etree.SubElement(tgt_a, f"{{{P_NS}}}spTgt", spid=str(spid))
 
     return par
 
@@ -269,180 +325,3 @@ def add_native_sections(prs: Presentation, sections: list[tuple[str, list[int]]]
         for s_idx in slide_indices:
             sld_id = prs.slides[s_idx].slide_id
             etree.SubElement(sld_id_lst, f"{{{P14_NS}}}sldId", id=str(sld_id))
-
-
-def add_chapter_nav_bar(
-    slide: Any,
-    chapters: list[str],
-    active_idx: int | None,
-    colors: dict[str, RGBColor],
-    font_mono: str,
-    extra_label: str | None = None,
-) -> None:
-    """Barra superior de capitulos con indicador deslizante '!!Nav active' para Morph y kicker sin bordes."""
-    if extra_label is not None:
-        accent_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(0.60), Inches(0.11), Inches(0.06), Inches(0.25)
-        )
-        accent_bar.fill.solid()
-        accent_bar.fill.fore_color.rgb = colors["blue"]
-        accent_bar.line.fill.background()
-        set_shape_name(accent_bar, "!!Extra nav bar")
-
-        lbl = slide.shapes.add_textbox(Inches(0.72), Inches(0.10), Inches(5.60), Inches(0.27))
-        tf = lbl.text_frame
-        tf.word_wrap = False
-        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        tf.margin_left = Inches(0.02)
-        tf.margin_right = Inches(0.02)
-        tf.margin_top = Inches(0.0)
-        tf.margin_bottom = Inches(0.0)
-        p = tf.paragraphs[0]
-        p.alignment = PP_ALIGN.LEFT
-        r = p.add_run()
-        r.text = extra_label
-        r.font.name = font_mono
-        r.font.size = Pt(10.5)
-        r.font.bold = True
-        r.font.color.rgb = colors["blue"]
-        set_shape_name(lbl, "!!Extra nav label")
-        return
-
-    n = len(chapters)
-    gap = 0.14
-    pill_w = (12.133 - gap * (n - 1)) / n
-    inactive_col = colors.get("gray_text", colors["tech_gray"])
-    for idx, label in enumerate(chapters):
-        x = 0.6 + idx * (pill_w + gap)
-        is_active = idx == active_idx
-
-        lbl_box = slide.shapes.add_textbox(Inches(x), Inches(0.09), Inches(pill_w), Inches(0.24))
-        tf = lbl_box.text_frame
-        tf.word_wrap = False
-        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        tf.margin_left = Inches(0.02)
-        tf.margin_right = Inches(0.02)
-        tf.margin_top = Inches(0.0)
-        tf.margin_bottom = Inches(0.0)
-        p = tf.paragraphs[0]
-        p.alignment = PP_ALIGN.CENTER
-        r = p.add_run()
-        r.text = label.upper()
-        r.font.name = font_mono
-        r.font.size = Pt(9.0 if n >= 5 else 9.5)
-        r.font.bold = is_active
-        r.font.color.rgb = colors["blue"] if is_active else inactive_col
-        set_shape_name(lbl_box, f"!!Nav {idx}")
-
-        base_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(x + 0.06), Inches(0.35), Inches(pill_w - 0.12), Inches(0.032)
-        )
-        base_bar.fill.solid()
-        base_bar.fill.fore_color.rgb = colors["border"]
-        base_bar.line.fill.background()
-        set_shape_name(base_bar, f"!!Nav bar {idx}")
-
-    if active_idx is not None and 0 <= active_idx < n:
-        ax = 0.6 + active_idx * (pill_w + gap) + 0.06
-        act_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(ax), Inches(0.345), Inches(pill_w - 0.12), Inches(0.048)
-        )
-        act_bar.fill.solid()
-        act_bar.fill.fore_color.rgb = colors["blue"]
-        act_bar.line.fill.background()
-        set_shape_name(act_bar, "!!Nav active")
-
-
-def add_subsection_footer(
-    slide: Any,
-    chapter_label: str,
-    subsections: list[str],
-    active_idx: int,
-    page_label: str,
-    colors: dict[str, RGBColor],
-    font_main: str,
-    font_mono: str,
-) -> None:
-    """Franja inferior limpia de subsecciones sin cajas web ni texto duplicado, con subrayado deslizante '!!Sub active' para Morph."""
-    rule = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(6.94), Inches(12.133), Inches(0.012))
-    rule.fill.solid()
-    rule.fill.fore_color.rgb = colors["border"]
-    rule.line.fill.background()
-    set_shape_name(rule, "!!Footer rule")
-
-    foot_gray = colors.get("gray_text", colors["tech_gray"])
-    lbl = slide.shapes.add_textbox(Inches(0.6), Inches(6.98), Inches(2.45), Inches(0.28))
-    tf = lbl.text_frame
-    tf.word_wrap = False
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.margin_left = Inches(0.02)
-    tf.margin_top = Inches(0.0)
-    tf.margin_bottom = Inches(0.0)
-    p = tf.paragraphs[0]
-    r = p.add_run()
-    r.text = chapter_label
-    r.font.name = font_main
-    r.font.size = Pt(10)
-    r.font.bold = True
-    r.font.color.rgb = foot_gray
-    set_shape_name(lbl, "!!Sub label")
-
-    cur_x = 3.15
-    active_geom = None
-    pill_gap = 0.16
-    widths = [max(1.25, min(2.45, 0.34 + len(s) * 0.095)) for s in subsections]
-    total_needed = sum(widths) + pill_gap * max(0, len(widths) - 1)
-    max_span = 7.60
-    if total_needed > max_span and total_needed > 0:
-        scale = max_span / total_needed
-        widths = [w * scale for w in widths]
-        pill_gap *= scale
-
-    for idx, (sub_name, w) in enumerate(zip(subsections, widths)):
-        is_active = idx == active_idx
-        if is_active:
-            active_geom = (cur_x, w)
-        box = slide.shapes.add_textbox(Inches(cur_x), Inches(6.98), Inches(w), Inches(0.28))
-        btf = box.text_frame
-        btf.word_wrap = False
-        btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        btf.margin_left = Inches(0.04)
-        btf.margin_right = Inches(0.04)
-        btf.margin_top = Inches(0.0)
-        btf.margin_bottom = Inches(0.0)
-        bp = btf.paragraphs[0]
-        bp.alignment = PP_ALIGN.CENTER
-        br = bp.add_run()
-        br.text = sub_name
-        br.font.name = font_mono
-        br.font.size = Pt(10)
-        br.font.bold = is_active
-        br.font.color.rgb = colors["blue"] if is_active else foot_gray
-        set_shape_name(box, f"!!Sub {idx}")
-        cur_x += w + pill_gap
-
-    if active_geom is not None:
-        ax, aw = active_geom
-        act_bar = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(ax + 0.08), Inches(7.27), Inches(max(0.40, aw - 0.16)), Inches(0.04)
-        )
-        act_bar.fill.solid()
-        act_bar.fill.fore_color.rgb = colors["blue"]
-        act_bar.line.fill.background()
-        set_shape_name(act_bar, "!!Sub active")
-
-    pg = slide.shapes.add_textbox(Inches(11.0), Inches(6.98), Inches(1.73), Inches(0.28))
-    ptf = pg.text_frame
-    ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    ptf.margin_right = Inches(0.02)
-    ptf.margin_top = Inches(0.0)
-    ptf.margin_bottom = Inches(0.0)
-    pp = ptf.paragraphs[0]
-    pp.alignment = PP_ALIGN.RIGHT
-    pr = pp.add_run()
-    pr.text = page_label
-    pr.font.name = font_mono
-    pr.font.size = Pt(10)
-    pr.font.bold = True
-    pr.font.color.rgb = foot_gray
-    set_shape_name(pg, "Footer page")

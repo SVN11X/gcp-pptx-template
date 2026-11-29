@@ -6,8 +6,9 @@
     "default_system": "2025/2026 (19 iconos Core a 4 colores + 26 iconos de Categoría a 2 colores)",
     "legacy_status": "deprecado_desde_2026",
     "legacy_folder": "assets/icons/legacy/",
-    "legacy_rule": "No usar iconos legacy de 2 tonos azul en presentaciones nuevas salvo compatibilidad explícita con diagramas heredados.",
-    "label_rule": "Acompañar siempre cada icono con el nombre oficial del producto de Google Cloud debajo o al lado."
+    "legacy_rule": "Legacy solo cuando ningún icono 2026 expresa la función (por ejemplo Cloud Armor, Cloud KMS o Cloud Monitoring), solo desde 'legacy_semantic' y siempre para el grupo de tarjetas completo.",
+    "label_rule": "Acompañar siempre cada icono con el nombre oficial del producto de Google Cloud debajo o al lado.",
+    "style_group_rule": "Un estilo por grupo de tarjetas del mismo nivel: nunca mezclar core (4 colores) con legacy (monocromo azul) en la misma zona, stack o fila. core y category pueden convivir porque forman el sistema oficial 2026."
   },
   "core_icons": [
     {
@@ -214,7 +215,6 @@
     {"service": "Conversational Agents", "category": "AI Applications & Agents", "icon_type": "category", "icon_id": "agents"},
     {"service": "Conversational Insights", "category": "AI Applications & Agents", "icon_type": "category", "icon_id": "agents"},
     {"service": "Contact Center as a Service", "category": "AI Applications & Agents", "icon_type": "category", "icon_id": "agents"},
-
     {"service": "AI Hypercomputer", "category": "AI / Machine Learning", "icon_type": "core", "icon_id": "ai-hypercomputer"},
     {"service": "Vertex AI", "category": "AI / Machine Learning", "icon_type": "core", "icon_id": "vertex-ai"},
     {"service": "Advanced Agent Modeling", "category": "AI / Machine Learning", "icon_type": "category", "icon_id": "ai-machine-learning"},
@@ -232,13 +232,10 @@
     {"service": "Recommendations AI", "category": "AI / Machine Learning", "icon_type": "category", "icon_id": "ai-machine-learning"},
     {"service": "Speech-to-Text", "category": "AI / Machine Learning", "icon_type": "category", "icon_id": "ai-machine-learning"},
     {"service": "Text-to-Speech", "category": "AI / Machine Learning", "icon_type": "category", "icon_id": "ai-machine-learning"},
-
     {"service": "Looker", "category": "Business Intelligence", "icon_type": "core", "icon_id": "looker"},
     {"service": "Looker Studio", "category": "Business Intelligence", "icon_type": "core", "icon_id": "looker"},
     {"service": "Looker Studio Pro", "category": "Business Intelligence", "icon_type": "core", "icon_id": "looker"},
-
     {"service": "Google Workspace", "category": "Collaboration", "icon_type": "category", "icon_id": "collaboration"},
-
     {"service": "Compute Engine", "category": "Compute", "icon_type": "core", "icon_id": "compute-engine"},
     {"service": "Batch", "category": "Compute", "icon_type": "category", "icon_id": "compute"},
     {"service": "Container-Optimized OS", "category": "Compute", "icon_type": "category", "icon_id": "compute"},
@@ -247,12 +244,10 @@
     {"service": "OS Patch Management", "category": "Compute", "icon_type": "category", "icon_id": "compute"},
     {"service": "Google Cloud VMware Engine", "category": "Compute", "icon_type": "category", "icon_id": "compute"},
     {"service": "Migrate to Virtual Machines", "category": "Compute", "icon_type": "category", "icon_id": "compute"},
-
     {"service": "Google Kubernetes Engine (GKE)", "category": "Containers", "icon_type": "core", "icon_id": "gke"},
     {"service": "Backup for GKE", "category": "Containers", "icon_type": "category", "icon_id": "containers"},
     {"service": "Knative serving", "category": "Containers", "icon_type": "category", "icon_id": "containers"},
     {"service": "Migrate to Containers", "category": "Containers", "icon_type": "category", "icon_id": "containers"},
-
     {"service": "BigQuery", "category": "Data Analytics", "icon_type": "core", "icon_id": "bigquery"},
     {"service": "BigQuery Functions", "category": "Data Analytics", "icon_type": "core", "icon_id": "bigquery"},
     {"service": "BigQuery Omni", "category": "Data Analytics", "icon_type": "core", "icon_id": "bigquery"},
@@ -269,7 +264,6 @@
     {"service": "Dataproc Metastore", "category": "Data Analytics", "icon_type": "category", "icon_id": "data-analytics"},
     {"service": "Datastream", "category": "Data Analytics", "icon_type": "category", "icon_id": "data-analytics"},
     {"service": "Pub/Sub", "category": "Data Analytics", "icon_type": "category", "icon_id": "data-analytics"},
-
     {"service": "AlloyDB", "category": "Databases", "icon_type": "core", "icon_id": "alloydb"},
     {"service": "AlloyDB Omni", "category": "Databases", "icon_type": "core", "icon_id": "alloydb"},
     {"service": "Cloud SQL", "category": "Databases", "icon_type": "core", "icon_id": "cloud-sql"},
@@ -281,7 +275,6 @@
     {"service": "Datastore", "category": "Databases", "icon_type": "category", "icon_id": "databases"},
     {"service": "Firestore", "category": "Databases", "icon_type": "category", "icon_id": "databases"},
     {"service": "Memorystore", "category": "Databases", "icon_type": "category", "icon_id": "databases"},
-
     {"service": "Cloud Code", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
     {"service": "Cloud Deployment Manager", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
     {"service": "Cloud Scheduler", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
@@ -289,15 +282,12 @@
     {"service": "Cloud Tasks", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
     {"service": "Cloud Workstations", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
     {"service": "Service Catalog", "category": "Developer Tools", "icon_type": "category", "icon_id": "developer-tools"},
-
     {"service": "Artifact Registry", "category": "DevOps", "icon_type": "category", "icon_id": "devops"},
     {"service": "Cloud Build", "category": "DevOps", "icon_type": "category", "icon_id": "devops"},
     {"service": "Cloud Deploy", "category": "DevOps", "icon_type": "category", "icon_id": "devops"},
     {"service": "Container Registry", "category": "DevOps", "icon_type": "category", "icon_id": "devops"},
-
     {"service": "Anthos", "category": "Hybrid & Multicloud", "icon_type": "core", "icon_id": "anthos"},
     {"service": "Google Distributed Cloud", "category": "Hybrid & Multicloud", "icon_type": "core", "icon_id": "distributed-cloud"},
-
     {"service": "Apigee", "category": "Integration Services", "icon_type": "core", "icon_id": "apigee"},
     {"service": "API Gateway", "category": "Integration Services", "icon_type": "category", "icon_id": "integration-services"},
     {"service": "Application Integration", "category": "Integration Services", "icon_type": "category", "icon_id": "integration-services"},
@@ -305,16 +295,13 @@
     {"service": "Connectors", "category": "Integration Services", "icon_type": "category", "icon_id": "integration-services"},
     {"service": "Eventarc", "category": "Integration Services", "icon_type": "category", "icon_id": "integration-services"},
     {"service": "Workflows", "category": "Integration Services", "icon_type": "category", "icon_id": "integration-services"},
-
     {"service": "Carbon Footprint", "category": "Management Tools", "icon_type": "category", "icon_id": "management-tools"},
     {"service": "Producer Portal", "category": "Management Tools", "icon_type": "category", "icon_id": "management-tools"},
-
     {"service": "Google Earth", "category": "Maps & Geospatial", "icon_type": "category", "icon_id": "maps-geospatial"},
     {"service": "Google Cloud Marketplace", "category": "Marketplace", "icon_type": "category", "icon_id": "marketplace"},
     {"service": "Migrate for Compute Engine", "category": "Migration", "icon_type": "category", "icon_id": "migration"},
     {"service": "Transfer Appliance", "category": "Migration", "icon_type": "category", "icon_id": "migration"},
-
-    {"service": "Cloud Armor", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
+    {"service": "Cloud Armor", "category": "Networking", "icon_type": "category", "icon_id": "networking", "semantic_legacy_icon": "cloud_armor"},
     {"service": "Cloud CDN", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
     {"service": "Cloud DNS", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
     {"service": "Cloud Domains", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
@@ -330,21 +317,18 @@
     {"service": "Private Service Connect", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
     {"service": "Service Mesh", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
     {"service": "Virtual Private Cloud (VPC)", "category": "Networking", "icon_type": "category", "icon_id": "networking"},
-
-    {"service": "Cloud Audit Logs", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
+    {"service": "Cloud Audit Logs", "category": "Observability", "icon_type": "category", "icon_id": "observability", "semantic_legacy_icon": "cloud_audit_logs"},
     {"service": "Cloud Logging", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
-    {"service": "Cloud Monitoring", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
+    {"service": "Cloud Monitoring", "category": "Observability", "icon_type": "category", "icon_id": "observability", "semantic_legacy_icon": "cloud_monitoring"},
     {"service": "Error Reporting", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
     {"service": "Google Cloud Observability", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
     {"service": "Cloud Profiler", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
     {"service": "Cloud Trace", "category": "Observability", "icon_type": "category", "icon_id": "observability"},
-
     {"service": "App Hub", "category": "Operations", "icon_type": "category", "icon_id": "operations"},
     {"service": "Backup and DR", "category": "Operations", "icon_type": "category", "icon_id": "operations"},
     {"service": "Capacity Planner", "category": "Operations", "icon_type": "category", "icon_id": "operations"},
     {"service": "Performance Dashboard", "category": "Operations", "icon_type": "category", "icon_id": "operations"},
     {"service": "Personalized Service Health", "category": "Operations", "icon_type": "category", "icon_id": "operations"},
-
     {"service": "Google Security Operations", "category": "Security & Identity", "icon_type": "core", "icon_id": "security-operations"},
     {"service": "Google Threat Intelligence", "category": "Security & Identity", "icon_type": "core", "icon_id": "threat-intelligence"},
     {"service": "Mandiant", "category": "Security & Identity", "icon_type": "core", "icon_id": "mandiant"},
@@ -357,18 +341,16 @@
     {"service": "Certificate Manager", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
     {"service": "Cloud Asset Inventory", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
     {"service": "Cloud HSM", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
-    {"service": "Cloud IAM (Identity and Access Management)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
-    {"service": "Identity-Aware Proxy (IAP)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
+    {"service": "Cloud IAM (Identity and Access Management)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity", "semantic_legacy_icon": "identity_and_access_management"},
+    {"service": "Identity-Aware Proxy (IAP)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity", "semantic_legacy_icon": "identity_aware_proxy"},
     {"service": "Identity Platform", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
-    {"service": "Key Management Service (Cloud KMS)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
+    {"service": "Key Management Service (Cloud KMS)", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity", "semantic_legacy_icon": "key_management_service"},
     {"service": "reCAPTCHA Enterprise", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
-    {"service": "Secret Manager", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
+    {"service": "Secret Manager", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity", "semantic_legacy_icon": "secret_manager"},
     {"service": "Workload Identity Federation", "category": "Security & Identity", "icon_type": "category", "icon_id": "security-identity"},
-
     {"service": "Cloud Run", "category": "Serverless Computing", "icon_type": "core", "icon_id": "cloud-run"},
     {"service": "App Engine", "category": "Serverless Computing", "icon_type": "category", "icon_id": "serverless-computing"},
     {"service": "Cloud Functions", "category": "Serverless Computing", "icon_type": "category", "icon_id": "serverless-computing"},
-
     {"service": "Cloud Storage", "category": "Storage", "icon_type": "core", "icon_id": "cloud-storage"},
     {"service": "Hyperdisk", "category": "Storage", "icon_type": "core", "icon_id": "hyperdisk"},
     {"service": "Filestore", "category": "Storage", "icon_type": "category", "icon_id": "storage"},
@@ -377,8 +359,63 @@
     {"service": "Parallelstore", "category": "Storage", "icon_type": "category", "icon_id": "storage"},
     {"service": "Persistent Disk", "category": "Storage", "icon_type": "category", "icon_id": "storage"},
     {"service": "Storage Transfer Service", "category": "Storage", "icon_type": "category", "icon_id": "storage"},
-
     {"service": "Blockchain Node Engine", "category": "Web3", "icon_type": "category", "icon_id": "web3"},
     {"service": "Blockchain RPC", "category": "Web3", "icon_type": "category", "icon_id": "web3"}
-  ]
+  ],
+  "legacy_semantic": {
+    "status": "aprobado_con_restricciones",
+    "rule": "Legacy solo cuando ningún icono 2026 expresa la función (por ejemplo Cloud Armor, Cloud KMS o Cloud Monitoring), solo desde 'legacy_semantic' y siempre para el grupo de tarjetas completo.",
+    "icons": [
+      {
+        "id": "cloud_armor",
+        "name": "Cloud Armor",
+        "function": "Escudo WAF y defensa contra ataques web y de denegación de servicio",
+        "png": "assets/icons/legacy/cloud_armor/cloud_armor.png",
+        "svg": "assets/icons/legacy/cloud_armor/cloud_armor.svg"
+      },
+      {
+        "id": "identity_and_access_management",
+        "name": "Cloud IAM",
+        "function": "Identidad y permisos por rol",
+        "png": "assets/icons/legacy/identity_and_access_management/identity_and_access_management.png",
+        "svg": "assets/icons/legacy/identity_and_access_management/identity_and_access_management.svg"
+      },
+      {
+        "id": "key_management_service",
+        "name": "Cloud KMS",
+        "function": "Llaves de cifrado y CMEK",
+        "png": "assets/icons/legacy/key_management_service/key_management_service.png",
+        "svg": "assets/icons/legacy/key_management_service/key_management_service.svg"
+      },
+      {"id": "secret_manager", "name": "Secret Manager", "function": "Secretos y credenciales con rotación", "png": "assets/icons/legacy/secret_manager/secret_manager.png", "svg": "assets/icons/legacy/secret_manager/secret_manager.svg"},
+      {
+        "id": "cloud_monitoring",
+        "name": "Cloud Monitoring",
+        "function": "Métricas, alertas y detección",
+        "png": "assets/icons/legacy/cloud_monitoring/cloud_monitoring.png",
+        "svg": "assets/icons/legacy/cloud_monitoring/cloud_monitoring.svg"
+      },
+      {
+        "id": "cloud_audit_logs",
+        "name": "Cloud Audit Logs",
+        "function": "Registro inmutable de auditoría",
+        "png": "assets/icons/legacy/cloud_audit_logs/cloud_audit_logs.png",
+        "svg": "assets/icons/legacy/cloud_audit_logs/cloud_audit_logs.svg"
+      },
+      {
+        "id": "security_command_center",
+        "name": "Security Command Center",
+        "function": "Postura de seguridad en grupos monocromos",
+        "png": "assets/icons/legacy/security_command_center/security_command_center.png",
+        "svg": "assets/icons/legacy/security_command_center/security_command_center.svg"
+      },
+      {
+        "id": "identity_aware_proxy",
+        "name": "Identity-Aware Proxy",
+        "function": "Acceso interno sin VPN",
+        "png": "assets/icons/legacy/identity_aware_proxy/identity_aware_proxy.png",
+        "svg": "assets/icons/legacy/identity_aware_proxy/identity_aware_proxy.svg"
+      }
+    ]
+  }
 }

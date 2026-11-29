@@ -267,6 +267,24 @@ Recuerda acompañar siempre cada icono de categoría con el **nombre exacto del 
 
 ---
 
-## 5. Créditos
+## 5. Legacy aprobados para uso semántico
+
+> Legacy solo cuando ningún icono 2026 expresa la función (por ejemplo Cloud Armor, Cloud KMS o Cloud Monitoring), solo desde 'legacy_semantic' y siempre para el grupo de tarjetas completo.
+> Un estilo por grupo de tarjetas del mismo nivel: nunca mezclar core (4 colores) con legacy (monocromo azul) en la misma zona, stack o fila. core y category pueden convivir porque forman el sistema oficial 2026.
+
+| Icono | Servicio | Función que representa | Archivo PNG |
+| :--- | :--- | :--- | :--- |
+| `cloud_armor` | Cloud Armor | Escudo WAF y defensa contra ataques web y de denegación de servicio | `assets/icons/legacy/cloud_armor/cloud_armor.png` |
+| `identity_and_access_management` | Cloud IAM | Identidad y permisos por rol | `assets/icons/legacy/identity_and_access_management/identity_and_access_management.png` |
+| `key_management_service` | Cloud KMS | Llaves de cifrado y CMEK | `assets/icons/legacy/key_management_service/key_management_service.png` |
+| `secret_manager` | Secret Manager | Secretos y credenciales con rotación | `assets/icons/legacy/secret_manager/secret_manager.png` |
+| `cloud_monitoring` | Cloud Monitoring | Métricas, alertas y detección | `assets/icons/legacy/cloud_monitoring/cloud_monitoring.png` |
+| `cloud_audit_logs` | Cloud Audit Logs | Registro inmutable de auditoría | `assets/icons/legacy/cloud_audit_logs/cloud_audit_logs.png` |
+| `security_command_center` | Security Command Center | Postura de seguridad en grupos monocromos | `assets/icons/legacy/security_command_center/security_command_center.png` |
+| `identity_aware_proxy` | Identity-Aware Proxy | Acceso interno sin VPN | `assets/icons/legacy/identity_aware_proxy/identity_aware_proxy.png` |
+
+---
+
+## 6. Créditos
 
 Consulta los créditos completos y términos de marca en [CREDITS.md](../CREDITS.md).

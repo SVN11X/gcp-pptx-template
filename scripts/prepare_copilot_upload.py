@@ -15,6 +15,7 @@ ICONS_CAT_DIR = ROOT / "assets" / "icons" / "category"
 MS_SVG_DIR = ROOT / "assets" / "icons" / "material-symbols" / "svg"
 PHOTOS_DIR = ROOT / "assets" / "photos"
 FONTS_DIRS = [
+    ROOT / "assets" / "fonts" / "plus-jakarta-sans",
     ROOT / "assets" / "fonts" / "roboto",
     ROOT / "assets" / "fonts" / "roboto-mono",
 ]
@@ -40,7 +41,7 @@ def build_deterministic_skill_zip(skill_dir: Path, zip_path: Path) -> None:
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.exists():
         raise FileNotFoundError(f"Falta SKILL.md en {skill_dir}")
-    content = skill_md.read_bytes()
+    content = skill_md.read_bytes().replace(b"\r\n", b"\n")  # LF in the zip whatever the checkout uses
     arcname = f"{skill_dir.name}/SKILL.md"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         info = zipfile.ZipInfo(arcname, date_time=(2026, 1, 1, 0, 0, 0))

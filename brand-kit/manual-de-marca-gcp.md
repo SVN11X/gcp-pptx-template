@@ -6,7 +6,7 @@
 
 ## 1. Propósito y principios de diseño
 
-- **Estética luminosa y modular:** Inspirada en Material Design. Base blanca (`#FFFFFF`), contenedores sutiles (`#F2F2F2`), bordes limpios (`#E3E3E3`) y alto porcentaje de espacio en blanco.
+- **Estética luminosa y modular:** Inspirada en Material Design. Base blanca (`#FFFFFF`), zonas de arquitectura (`#F8F9FA`), bordes finos de 1 pt (`#DADCE0`) y al menos 30 % de espacio en blanco (50 % en portada y separadores).
 - **Color con intención semántica:** Azul (`#4285F4`) para arquitectura principal y datos primarios; Verde (`#34A853`) para ahorro y cumplimiento; Amarillo (`#FBBC04`) para alertas y transiciones; Rojo (`#EA4335`) para riesgos e incidentes.
 - **Actualidad visual 2026:** Se adopta obligatoriamente el sistema vigente de Google Cloud (19 iconos *Core* a 4 colores y 26 iconos de *Categoría* a 2 colores). Los iconos azules legacy de consola están deprecados desde 2026 y quedan solo como respaldo opcional.
 
@@ -17,15 +17,15 @@
 | Espacio PowerPoint | Nombre | HEX | Uso |
 | :--- | :--- | :--- | :--- |
 | Fondo claro 1 (`lt1`) | Blanco puro | `#FFFFFF` | Fondo principal de diapositivas y diagramas |
-| Texto oscuro 1 (`dk1`) | Carbón Google | `#1F1F1F` | Títulos principales y portadas oscuras |
-| Fondo claro 2 (`lt2`) | Gris nube suave | `#F2F2F2` | Contenedores, tarjetas y cajas de contexto |
-| Texto oscuro 2 (`dk2`) | Gris medio | `#474747` | Subtítulos, cuerpos de texto y pies |
+| Texto oscuro 1 (`dk1`) | Carbón Google | `#202124` | Texto principal y portada oscura |
+| Fondo claro 2 (`lt2`) | Gris arquitectura | `#F8F9FA` | Zonas de arquitectura y paneles suaves |
+| Texto oscuro 2 (`dk2`) | Gris secundario | `#5F6368` | Texto secundario, evidencia y pie |
 | Acento 1 (`accent1`) | Google Cloud Blue | `#4285F4` | Arquitectura principal, CTAs y serie 1 |
 | Acento 2 (`accent2`) | Google Cloud Green | `#34A853` | Ahorro, SLA, seguridad activa y serie 2 |
 | Acento 3 (`accent3`) | Google Cloud Yellow | `#FBBC04` | Alertas, advertencias y fases en curso |
 | Acento 4 (`accent4`) | Google Cloud Red | `#EA4335` | Riesgos, cuellos de botella e incidentes |
-| Acento 5 (`accent5`) | Gris borde | `#E3E3E3` | Divisores, bordes de tablas y conectores secundarios |
-| Acento 6 (`accent6`) | Gris técnico | `#757575` | Ejes de gráficos, anotaciones y metadatos |
+| Acento 5 (`accent5`) | Gris borde | `#DADCE0` | Bordes finos de 1 pt y líneas punteadas |
+| Acento 6 (`accent6`) | Azul claro degradado | `#8AB4F8` | Final del degradado azul y énfasis sobre fondo oscuro |
 | Hipervínculo (`hlink`) | Azul enlace | `#1A73E8` | Enlaces a consola o documentación |
 | Hipervínculo visitado (`folHlink`) | Gris oscuro | `#5F6368` | Enlaces secundarios ya consultados |
 
@@ -33,9 +33,10 @@
 
 ## 3. Tipografía
 
-- **Títulos principales:** `Roboto` Bold o Medium, 28 a 36 pt.
-- **Cuerpo, viñetas y tarjetas:** `Roboto` Regular o Medium, 14 a 16 pt.
-- **Código, comandos `gcloud`, APIs y recursos:** `Roboto Mono` Regular, 12 a 14 pt.
+- **Familia principal:** `Plus Jakarta Sans` (SIL OFL 1.1). Respaldo: `Roboto`.
+- **Portada:** 52 a 60 pt Medium (máximo 2 líneas). **Separador:** 48 a 56 pt. **Titular de acción:** 26 a 30 pt Medium, máximo 14 palabras, con 2 o 3 palabras clave en azul o verde.
+- **Cifra héroe:** 64 a 84 pt. **Cuerpo:** 13 a 14 pt (nunca menos de 12 pt). **Píldoras:** 10 a 11 pt. **Pie:** 9 a 10 pt en `#5F6368`.
+- **Cifras tabulares y comandos `gcloud`:** `Roboto Mono`.
 - **Compatibilidad Web:** Usa `Aptos` o `Segoe UI` como respaldo en PowerPoint Web cuando no sea posible instalar fuentes `.ttf` personalizadas (`Consolas` para código).
 - **Nota legal:** No distribuir ni embeber `Google Sans` en plantillas editables para terceros.
 
@@ -44,7 +45,7 @@
 ## 4. Logotipos y co-branding
 
 1. Coloca **tu logotipo primero** y el de Google Cloud después, con peso visual equilibrado y sin separadores gráficos (`+` o `|`).
-2. Usa la versión a todo color únicamente sobre fondo `#FFFFFF`; sobre fondo oscuro `#1F1F1F` usa exclusivamente la versión blanca invertida.
+2. Usa la versión a todo color únicamente sobre fondo `#FFFFFF`; sobre fondo oscuro `#202124` usa exclusivamente la versión blanca invertida.
 3. No deformes proporciones, no apliques sombras paralelas ni uses el símbolo de la nube (*Super Cloud*) aislado como sustituto del logotipo completo.
 
 ---
@@ -73,18 +74,20 @@ Basada en la *Google Developer Documentation Style Guide* y en principios de com
 
 ## 7. Estructura base (8 láminas Copilot + módulos ampliados)
 
-1. **Portada:** Fondo `#FFFFFF` o `#1F1F1F`, título <= 8 palabras orientado a resultado, co-branding correcto.
+1. **Portada:** `M01_Cover_Dark` sobre `#202124`, título de 2 líneas como máximo, subtítulo de 1 línea y arcos originales con degradado.
+
+> **Masters disponibles:** M01_Cover_Dark, M02_Section_Break, M03_Executive_KPI_Hero, M04_Agenda_Pills, M05_Architecture_Flow, M06_Before_After_Split, M07_Layered_Stack_Detail, M08_Financial_Chart, M09_Phased_Pillars, M10_Risk_Cards_Grid, M11_Timeline_Roadmap y M12_Decision_Closure.
 2. **Gancho inmediato y Tesis central:** Impacto visible antes que teoría, pregunta/tesis central destacada y máximo 3 números ancla comparados.
-3. **Arquitectura de referencia:** Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y glosario de siglas.
+3. **Arquitectura de referencia:** Titular conclusión + flujo izquierda a derecha + 3 puntos + micro-justificación y siglas explicadas en notas al pie.
 4. **Comparativa (Actual vs. GCP):** Titular conclusión + 2 columnas (4 filas) con veredicto claro.
-5. **Seguridad y Gobernanza:** Titular conclusión + 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras + glosario.
+5. **Seguridad y Gobernanza:** Titular conclusión + 4 bloques (`IAM`, `VPC`, `KMS`, `Observabilidad`), viñetas <= 12 palabras + notas al pie en la primera mención.
 6. **Costos y FinOps:** Titular de ahorro/retorno + gráfico de barras o tabla (nunca pie/3D), costo `#4285F4`, ahorro `#34A853`, supuestos finos en notas.
 7. **Hoja de ruta de implementación:** Titular conclusión + stepper horizontal (`Descubrimiento -> Piloto -> Migración -> Operación`).
 8. **Cierre circular y Próximos pasos:** Respuesta directa a la Tesis central + 3 decisiones con responsable, fecha objetivo y créditos.
-9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** Mapa mental en lenguaje humano, Honestidad estratégica (alcance + 2 objeciones anticipadas) e Índice/Tarjetas de respaldo Q&A con botón fijo *"Volver al índice"*.
+9. **Módulos ampliados en `plantilla-gcp-2026.pptx`:** agenda sincronizada con los capítulos, alcance y riesgos en láminas separadas, portadillas de color por capítulo (azul, verde, amarillo y rojo) con Morph desde la agenda, índice Q&A en cuadrícula 2x3 y respaldos con enlaces explícitos *"◂ Índice Q&A"* y *"◂ Cierre"*.
 
 ---
 
 ## 8. Créditos
 
-Iconos y guías de arquitectura: Google LLC ([cloud.google.com/icons](https://cloud.google.com/icons), [docs.cloud.google.com/architecture](https://docs.cloud.google.com/architecture)). Iconos UI: *Material Symbols* ([github.com/google/material-design-icons](https://github.com/google/material-design-icons), Apache 2.0). Fuentes: *Roboto* y *Roboto Mono* (Google Fonts). Ver detalles completos en [CREDITS.md](../CREDITS.md).
+Iconos y guías de arquitectura: Google LLC ([cloud.google.com/icons](https://cloud.google.com/icons), [docs.cloud.google.com/architecture](https://docs.cloud.google.com/architecture)). Iconos UI: *Material Symbols* ([github.com/google/material-design-icons](https://github.com/google/material-design-icons), Apache 2.0). Fuentes: *Plus Jakarta Sans*, *Roboto* y *Roboto Mono* (SIL OFL 1.1). Arcos y degradados decorativos: originales, generados en código bajo licencia MIT. Ver detalles completos en [CREDITS.md](../CREDITS.md).
