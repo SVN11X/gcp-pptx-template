@@ -12,10 +12,10 @@ Descarga únicamente el paquete ZIP que necesitas en [**GitHub Releases**](https
 
 | Paquete en Releases | Para quién es | Qué incluye exactamente |
 | :--- | :--- | :--- |
-| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 12 masters M01 a M12 y 23 láminas de ejemplo sin tope de láminas), **34 imágenes 16:9**, **45 iconos PNG 2026**, **132 Material Symbols SVG**, **12 fuentes `.ttf` estáticas** (`Plus Jakarta Sans` + `Roboto` + `Roboto Mono`), **6 Skills `.zip`** (incl. aprendizaje GCP), manual PDF y `README.md`. |
-| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters reales M01 a M12, plantilla de 23 láminas ampliable de 6 a 40+, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **132 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
+| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 12 masters M01 a M12 y 24 láminas de ejemplo sin tope de láminas), **34 imágenes 16:9**, **45 iconos PNG 2026**, **155 Material Symbols SVG**, **12 fuentes `.ttf` estáticas** (`Plus Jakarta Sans` + `Roboto` + `Roboto Mono`), **6 Skills `.zip`** (incl. aprendizaje GCP), manual PDF y `README.md`. |
+| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters reales M01 a M12, plantilla de 24 láminas ampliable de 6 a 40+, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **155 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
 | **`gcp-material-symbols-completo-<ver>.zip`** | Diseñadores / bancos completos de UI | Todos los **4,300+ iconos Material Symbols Outlined (48px SVG)** con licencia Apache 2.0 y guía de uso por dominio. |
-| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON modular sin límite de láminas (`ai/ejemplo-plantilla-ejecutiva.json` de 23 láminas + `ai/ejemplo-estudio-gcp.json` de 28 diapositivas), purga de meta-texto, prompts ampliados y compilador `.json -> .pptx` y linter `scripts/ux_lint.py`. |
+| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON modular sin límite de láminas (`ai/ejemplo-plantilla-ejecutiva.json` de 24 láminas + `ai/ejemplo-estudio-gcp.json` de 28 diapositivas), purga de meta-texto, prompts ampliados y compilador `.json -> .pptx` y linter `scripts/ux_lint.py`. |
 | **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incl. directorio oficial GCP), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
 | **`gcp-icons-legacy-opcional-<ver>.zip`** | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**, incl. `tensorflow_enterprise` / `transfer_appliance`). |
 
@@ -33,9 +33,9 @@ Las subcarpetas de [`brand-kit/copilot-upload/`](brand-kit/copilot-upload) viene
 
 | Tarjeta en Copilot | Qué carpeta o archivo subir | Contenido exacto y regla clave |
 | :--- | :--- | :--- |
-| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 plantilla unificada:** [`plantilla-gcp-2026.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx) (12 masters reales M01 a M12 en **Inicio -> Nueva diapositiva** y 23 láminas de ejemplo, sin límite estricto: puedes reducir a 6 o ampliar a 40+ para estudio GCP, propuestas o temas abiertos; trae capítulos, *Morph*/*Fade*, animaciones y secciones nativas). Borra versiones previas si ves duplicados. |
+| **1. Templates** | `brand-kit/copilot-upload/01_Templates/` | **1 plantilla unificada:** [`plantilla-gcp-2026.pptx`](brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx) (12 masters reales M01 a M12 en **Inicio -> Nueva diapositiva** y 24 láminas de ejemplo, sin límite estricto: puedes reducir a 6 o ampliar a 40+ para estudio GCP, propuestas o temas abiertos; trae capítulos, *Morph*/*Fade*, animaciones y secciones nativas). Borra versiones previas si ves duplicados. |
 | **2. Images** | `brand-kit/copilot-upload/02_Images/` (`Ctrl+A`) | **34 imágenes 16:9** (`< 1.3 MB`): 4 fondos editoriales (`bg-*.png`), **las 3 fotos GCP (`ref-*.jpg`)** y **27 fotos abiertas** (centros de datos verdes/solar/eólico, Google TPU v3/v4, mapas globales, modelos IaaS/PaaS/SaaS, fibra óptica, racks, IA y equipos DevOps). |
-| **3. Icons** | `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | **45 iconos PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: `03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por eso los 4,300+ completos van aparte en Releases).* |
+| **3. Icons** | `brand-kit/copilot-upload/03_Icons_PNG/` (`Ctrl+A`) | **45 iconos PNG oficiales GCP 2026** (`19` `core-*` + `26` `category-*`). *(Opcional UI: `03_Icons_UI_SVG/` trae **155 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; Copilot limita a 4,000 activos por kit, por eso los 4,300+ completos van aparte en Releases).* |
 | **4. Logos** | Logotipo propio (`.png` transparente, `< 10 MB`) | **Opcional:** súbelo únicamente si tu presentación lleva marca corporativa. Si prefieres plantilla neutra, déjalo vacío. Nunca subas el símbolo aislado de Google Cloud aquí. |
 | **5. Colors** | Ingreso manual de los 12 colores (`Color name` + `Código HEX`) | Pega cada `Color name` y `Hex code` de la tabla de abajo (paleta ejecutiva v3, idéntica a `powerpoint_theme_colors` en `brand-kit/brand-tokens.json`). |
 | **6. Fonts** | `brand-kit/copilot-upload/05_Fonts/` (`Ctrl+A`) | **12 archivos `.ttf` estáticos ya descargados** (4 `Plus Jakarta Sans` Regular/Medium/SemiBold/Bold + 5 `Roboto` Regular/Medium/Bold/Italic/BoldItalic + 3 `Roboto Mono` Regular/Medium/Bold). Verificados sin tabla `fvar`. **Nunca subas `VariableFont`.** |
@@ -78,8 +78,8 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 puntos cortos (hasta 12 palabras por punto).
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). SKUs y fórmulas van únicamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
-- Extensión flexible (23 láminas NO es límite): usa la plantilla como base modular adaptable desde 6 hasta 40+ diapositivas con 12 masters (M01 a M12) para propuestas, estudio/aprendizaje GCP, certificaciones o temas abiertos definidos por el usuario.
-- Legibilidad proyectada y contraste: cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF. Una sola píldora de contexto (Sección | Subtema) arriba a la izquierda, Glosario arriba a la derecha y diagramas visuales (1 tema por lámina).
+- Extensión flexible (24 láminas NO es límite): usa la plantilla como base modular adaptable desde 6 hasta 40+ diapositivas con 12 masters (M01 a M12) para propuestas, estudio/aprendizaje GCP, certificaciones o temas abiertos definidos por el usuario.
+- Legibilidad proyectada y contraste: cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF. Una sola píldora de contexto arriba a la izquierda (nombre e icono del capítulo), términos explicados una sola vez en notas al pie y diagramas visuales (1 tema por lámina).
 - Evita siempre: adjetivos vacíos ("revolucionario", "disruptivo", "sin fricciones") y signos de exclamación.
 ```
 
@@ -96,7 +96,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 | Error al cargar | Causa frecuente | Solución exacta |
 | :--- | :--- | :--- |
 | Falla al subir con `Ctrl+A` en **Images** o **Icons** | Entró un `.md` o `.json` | Selecciona únicamente dentro de `02_Images/` (`34`) o `03_Icons_PNG/` (`45`). |
-| Falla **Icons** con `.svg` de producto GCP | Illustrator usa `<style>` rechazado por la carga web | Usa `03_Icons_PNG/` (**45 PNG**). Si quieres UI SVGs, usa `03_Icons_UI_SVG/` (**132 SVG** con `fill="#5F6368"` inline). |
+| Falla **Icons** con `.svg` de producto GCP | Illustrator usa `<style>` rechazado por la carga web | Usa `03_Icons_PNG/` (**45 PNG**). Si quieres UI SVGs, usa `03_Icons_UI_SVG/` (**155 SVG** con `fill="#5F6368"` inline). |
 | Falla **Fonts** (`FontFamilyNameValidation`) | Archivo `VariableFont` con tabla `fvar` | Sube únicamente los 12 `.ttf` estáticos en `05_Fonts/`, o elige `Roboto` / `Aptos` integrado. |
 | Copilot muestra `2 templates` | Quedó una versión previa | Deja solo `01_Templates/plantilla-gcp-2026.pptx`. |
 | Falla al subir `.md` en **Skills** | Copilot exige ZIP con `<nombre>/SKILL.md` | Sube los 6 archivos `.zip` dentro de `07_Skills/`. |
@@ -106,10 +106,10 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 ## 2. Uso directo en PowerPoint (personas)
 
 1. **Instala las fuentes ya incluidas:** abre [`assets/fonts/plus-jakarta-sans/`](assets/fonts/plus-jakarta-sans), [`assets/fonts/roboto/`](assets/fonts/roboto) y [`assets/fonts/roboto-mono/`](assets/fonts/roboto-mono), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra unificada:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (12 masters reales M01 a M12 y 23 láminas de ejemplo generadas desde [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json), sin tope de láminas: puedes reducirla o ampliarla duplicando capítulos, respaldos `R1..Rn` y `GLOSARIO`, manteniendo *Morph*/*Fade* y animaciones).
+2. **Abre la plantilla maestra unificada:** [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (12 masters reales M01 a M12 y 24 láminas de ejemplo generadas desde [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json), sin tope de láminas: puedes reducirla o ampliarla duplicando capítulos y respaldos `R1..Rn`, manteniendo *Morph*/*Fade* y animaciones).
 3. **Elige iconos y fotos con criterio ("Cuándo usar"):**
    - Core (4 colores, 19 productos): [`assets/icons/core/`](assets/icons/core) | Categoría (2 colores, 26): [`assets/icons/category/`](assets/icons/category)
-   - Material Symbols UI (132 SVG curados): [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg)
+   - Material Symbols UI (155 SVG incluidos): [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg)
    - Fotografías y fondos limpios (34 archivos): [`assets/photos/`](assets/photos)
    - Catálogos con columna **Cuándo usar**: [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md), [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) y [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md).
 
@@ -117,10 +117,10 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 
 ## 3. Gemini, Claude, ChatGPT y servidor MCP
 
-- **Protocolo y esquema IA:** [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (4 fases con extensión libre, estudio GCP y purga de meta-texto), [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md), [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json) (v3: modo modular ilimitado `laminas` recomendado + modo clásico `diapositivas`), [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json) (23 láminas, 4 capítulos), [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json) y [`ai/ejemplo-estudio-gcp.json`](ai/ejemplo-estudio-gcp.json) (28 diapositivas).
+- **Protocolo y esquema IA:** [`ai/prompt-arquitecto-narrativo.md`](ai/prompt-arquitecto-narrativo.md) (4 fases con extensión libre, estudio GCP y purga de meta-texto), [`ai/instrucciones-sistema.md`](ai/instrucciones-sistema.md), [`ai/esquema-presentacion.json`](ai/esquema-presentacion.json) (v3: modo modular ilimitado `laminas` recomendado + modo clásico `diapositivas`), [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json) (24 láminas, 4 capítulos), [`ai/ejemplo-presentacion.json`](ai/ejemplo-presentacion.json) (clásico, 18 diapositivas) y [`ai/ejemplo-estudio-gcp.json`](ai/ejemplo-estudio-gcp.json) (28 diapositivas).
 - **Prompts ampliados:** [`ai/prompts/copilot-powerpoint.md`](ai/prompts/copilot-powerpoint.md), [`ai/prompts/claude.md`](ai/prompts/claude.md) y [`ai/prompts/gemini.md`](ai/prompts/gemini.md).
 - **Compilador JSON -> `.pptx`:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx`. Con Roboto en lugar de Plus Jakarta Sans añade `--tipografia roboto` (o `"tipografia": "roboto"` en el JSON).
-- **Linter UX:** `python scripts/ux_lint.py templates/plantilla-gcp-2026.pptx` (también acepta un `.json`, que se renderiza primero). Revisa capítulos y agenda, glosario sin términos huérfanos, densidad de texto, mezcla de iconos, enlaces internos, payback con inversión inicial, contraste WCAG AA y créditos del cierre.
+- **Linter UX:** `python scripts/ux_lint.py templates/plantilla-gcp-2026.pptx` (también acepta un `.json`, que se renderiza primero). Revisa capítulos y agenda, notas al pie (cada término definido una sola vez donde aparece por primera vez), siglas explicadas, densidad de texto, mezcla de iconos, enlaces internos, payback con inversión inicial, contraste WCAG AA y créditos del cierre.
 - **Servidor MCP stdio (9 tools):** `python mcp/server.py` (detalle en [`docs/mcp-integraciones.md`](docs/mcp-integraciones.md)).
 - **Directorio de fuentes oficiales de Google Cloud:** [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md).
 
@@ -131,7 +131,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - **Lienzo y márgenes:** 16:9 (13,333 x 7,5 in), márgenes seguros de 0,65 in a los lados, 0,50 in arriba y 0,45 in abajo, con al menos 30 % de espacio en blanco en contenido y 50 % en portada y portadillas. Los tokens viven en `executive_design_system` de [`brand-kit/brand-tokens.json`](brand-kit/brand-tokens.json).
 - **Tipografía:** Plus Jakarta Sans como principal (SIL OFL 1.1), Roboto como alternativa y Roboto Mono para cifras y código. Escala: portada 52 a 60 pt, portadilla 48 a 56 pt, titular de acción 26 a 30 pt, cifra héroe 64 a 84 pt, cuerpo 13 a 14 pt, etiqueta 10 a 11 pt y pie 9 a 10 pt.
 - **Degradados y arcos originales:** generados en código en [`scripts/gcp_design.py`](scripts/gcp_design.py) (`grad.gcp.blue`, `grad.gcp.border` y `grad.next.warm`), bajo licencia MIT. No se copió ninguna imagen de presentaciones de terceros.
-- **Navegación mínima:** una sola píldora de contexto "Sección | Subtema" arriba a la izquierda, botón "Glosario" arriba a la derecha y pie con marca y número de lámina.
+- **Navegación mínima:** una sola píldora de contexto arriba a la izquierda con el nombre y el icono del capítulo, y pie con marca y número de lámina. No hay lámina de glosario ni botón "Glosario": las siglas y conceptos en inglés se definen en la clave `terminos` del JSON y cada uno se explica una sola vez, como nota al pie de la lámina donde aparece por primera vez (máximo 3 por lámina, nunca en portada ni cierre; una tarjeta de arquitectura con servicio y función cuenta como explicación). Un término que nunca aparece, o más de 3 nuevos en una lámina, hace fallar el render. Los "glosario" antiguos se convierten solos en `terminos`.
 - **Titulares bicolor:** marca 2 o 3 palabras clave con `[[azul]]` o `{{verde}}` dentro del título del JSON.
 
 ### Los 12 masters (Inicio -> Nueva diapositiva)
@@ -139,7 +139,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 | Master | Uso |
 | :--- | :--- |
 | `M01_Cover_Dark` | Portada oscura con título grande, subtítulo de una línea y arcos de degradado |
-| `M02_Section_Break` | Portadilla de capítulo solo con el título |
+| `M02_Section_Break` | Portadilla con el color del capítulo como fondo, número, título, resumen de una línea e icono grande del capítulo |
 | `M03_Executive_KPI_Hero` | Titular bicolor, pregunta y 3 cifras héroe con evidencia |
 | `M04_Agenda_Pills` | Agenda con píldoras numeradas sincronizadas con los capítulos |
 | `M05_Architecture_Flow` | 3 columnas con flechas e iconos oficiales |
@@ -147,15 +147,25 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 | `M07_Layered_Stack_Detail` | Pila de 4 capas, tarjeta de detalle, concepto visual y matriz IaaS/PaaS/SaaS |
 | `M08_Financial_Chart` | Barras, ahorro neto, inversión inicial explícita, payback y 3 palancas FinOps |
 | `M09_Phased_Pillars` | 3 columnas con insignia HOY, ESCALAMIENTO, EVOLUCIÓN o ELEGIDO, DESCARTADO, MEJORA FUTURA |
-| `M10_Risk_Cards_Grid` | Cuadrícula 2x2 de riesgos, tarjetas, repasos, índice Q&A y glosario |
+| `M10_Risk_Cards_Grid` | Cuadrícula 2x2 de riesgos, tarjetas, repasos e índice Q&A |
 | `M11_Timeline_Roadmap` | Línea de tiempo con hitos y entregables alternados |
 | `M12_Decision_Closure` | Conclusión, 3 tarjetas de decisión y línea de créditos generada |
 
-La plantilla [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (y su `.potx`) se construye desde [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json): 23 láminas en 4 capítulos (1 Impacto, 2 Arquitectura y Seguridad, 3 FinOps y Alcance, 4 Plan y Decisiones). La agenda y las portadillas se generan desde `capitulos`, por lo que siempre coinciden.
+La plantilla [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.pptx) (y su `.potx`) se construye desde [`ai/ejemplo-plantilla-ejecutiva.json`](ai/ejemplo-plantilla-ejecutiva.json): 24 láminas en 4 capítulos (1 Impacto, 2 Arquitectura y Seguridad, 3 FinOps y Alcance, 4 Plan y Decisiones). La agenda y las portadillas se generan desde `capitulos`, por lo que siempre coinciden.
+
+### Colores, iconos, portadillas y movimiento
+
+- **Color por capítulo:** en orden, 1 azul (`#1A73E8`), 2 verde (`#188038`), 3 amarillo (`#FBBC04` con texto oscuro) y 4 rojo (`#C5221F`). El campo `color` de `capitulos` puede cambiarlo. El color pinta el fondo de la portadilla, la píldora de contexto y las palabras `[[...]]` del titular (`{{...}}` sigue en verde). Las láminas de detalle mantienen fondo blanco.
+- **Iconos de capítulo recoloreables:** `icono` en `capitulos` es el id de un Material Symbol (genérico, no necesariamente de GCP). Se recolorea como vector para fundirse con el fondo: blanco u oscuro sobre el color del capítulo en la píldora, color del capítulo sobre círculo tintado en la agenda y sobre círculo blanco en la portadilla. Los iconos de GCP (`icon_type` e `icon_id`) son opcionales en capítulos y siguen siendo la regla para productos y servicios.
+- **Portadillas con Morph:** `M02_Section_Break` usa el color del capítulo, el número (01, 02...), el título, el resumen de `capitulos[].resumen` y el icono grande. El mismo icono viaja con *Morph* desde la agenda hasta la portadilla y se encoge en la píldora de las láminas de detalle.
+- **Movimiento:** *Morph* en el cuerpo (de portada a agenda, *Fade*), *Push* al entrar al anexo Q&A, *Zoom* para cifras héroe y nodos de la línea de tiempo, *Float In* para tarjetas, pilares y pasos, y *Wipe* para flujos, barras y el eje de la línea de tiempo. En modo aprendizaje el contenido aparece una idea por clic.
+- **Fotos reales:** láminas `concepto_visual` con foto, autor y licencia: "Escenario actual" (técnico ante un rack de servidores) y "Piloto" (equipo frente a pantallas) en la plantilla, y "Red privada" (switch de red) en el estudio. Puedes descargar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
+- **Material Symbols:** 155 incluidos. `python scripts/fetch_material_symbols.py` descarga más por nombre desde `github.com/google/material-design-icons` (Apache 2.0) y los registra en el catálogo.
+- **Ahorra tokens al revisar:** `python scripts/inspect_deck.py <archivo.pptx|.json>` imprime una línea de texto por lámina (master, color de capítulo, título, notas al pie, iconos, fotos, transición, animaciones y palabras). `python scripts/preview_deck.py` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint). Úsalos antes de renderizar imágenes.
 
 ### Modo aprendizaje GCP
 
-Con `modo_uso` igual a `aprendizaje_gcp` (ejemplo: [`ai/ejemplo-estudio-gcp.json`](ai/ejemplo-estudio-gcp.json)), el contenido aparece una idea por clic (`transiciones.revelado` igual a `clic`), con iconos de capítulo junto a los títulos, láminas `concepto_visual` (foto con autor y licencia automáticos, o terminal oscura con comandos `gcloud`, de 2 a 4 pasos numerados y recuadro "Concepto clave"), siglas definidas al pie de cada lámina y láminas "Repaso rápido" cuyas respuestas aparecen al hacer clic. Está pensado para personas con dificultades de atención: una idea a la vez, anclas visuales fuertes y texto corto.
+Con `modo_uso` igual a `aprendizaje_gcp` (ejemplo: [`ai/ejemplo-estudio-gcp.json`](ai/ejemplo-estudio-gcp.json)), el contenido aparece una idea por clic (`transiciones.revelado` igual a `clic`), con iconos de capítulo junto a los títulos, láminas `concepto_visual` (foto real con autor y licencia automáticos, o terminal oscura con comandos `gcloud`, de 2 a 4 pasos numerados y recuadro "Concepto clave"), términos explicados al pie de la lámina donde aparecen por primera vez y láminas "Repaso rápido" cuyas respuestas aparecen al hacer clic. Está pensado para personas con dificultades de atención: una idea a la vez, anclas visuales fuertes y texto corto.
 
 ---
 
@@ -165,7 +175,7 @@ Con `modo_uso` igual a `aprendizaje_gcp` (ejemplo: [`ai/ejemplo-estudio-gcp.json
 | :--- | :--- | :---: | :--- |
 | **Core (4 colores)** | [`assets/icons/core/`](assets/icons/core) y `03_Icons_PNG/` | **19** | **Vigente (Predeterminado)** para `BigQuery`, `Cloud Run`, `GKE`, `Vertex AI`, etc. |
 | **Category (2 colores)** | [`assets/icons/category/`](assets/icons/category) y `03_Icons_PNG/` | **26** | **Vigente (Predeterminado)** para `Pub/Sub`, `VPC`, `Cloud IAM`, `Migration`, etc., con nombre oficial y función debajo. |
-| **Material Symbols UI** | [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg) y `03_Icons_UI_SVG/` | **132** (+ 4,304 en Release) | **Complementario vigente** (eco, mapas, hardware/Transfer Appliance, IA/TPU, modelos IaaS/PaaS/SaaS, seguridad, FinOps). |
+| **Material Symbols UI** | [`assets/icons/material-symbols/svg/`](assets/icons/material-symbols/svg) y `03_Icons_UI_SVG/` | **155** (+ 4,304 en Release) | **Complementario vigente** (eco, mapas, hardware/Transfer Appliance, IA/TPU, modelos IaaS/PaaS/SaaS, seguridad, FinOps). |
 | **Legacy (2 tonos azul)** | [`assets/icons/legacy/`](assets/icons/legacy) | **216** | **Deprecado desde 2026.** Excluido de Copilot; solo se usa el subconjunto aprobado `legacy_semantic` de `assets/icons/catalog.json` cuando ningún icono 2026 expresa la función, siempre para todo el grupo de tarjetas y sin mezclar con *Core*. Disponible aparte en `gcp-icons-legacy-opcional-<ver>.zip`. |
 
 ---
@@ -196,6 +206,9 @@ python scripts/build_template.py
 python scripts/prepare_copilot_upload.py
 python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx
 python scripts/ux_lint.py templates/plantilla-gcp-2026.pptx
+python scripts/inspect_deck.py templates/plantilla-gcp-2026.pptx
+python scripts/preview_deck.py templates/plantilla-gcp-2026.pptx
+python scripts/fetch_material_symbols.py --help
 python scripts/validate_repo.py
 python scripts/build_release_bundles.py --version v2.3.0
 ```

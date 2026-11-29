@@ -18,4 +18,7 @@ Plantilla reutilizable de PowerPoint y Kit de marcas en **español** para presen
    - `scripts/build_template.py` renderiza `ai/ejemplo-plantilla-ejecutiva.json`. Si modificas `scripts/gcp_design.py`, `scripts/gcp_layouts.py`, `brand-kit/brand-tokens.json` o ese JSON, ejecuta `python scripts/build_template.py` y luego `python scripts/prepare_copilot_upload.py`.
 6. **Verificación obligatoria antes de terminar:** Ejecuta `python scripts/validate_repo.py` y asegúrate de que termine con código `0`. Esa validación ejecuta también el linter `scripts/ux_lint.py` sobre la plantilla y los ejemplos.
 7. **Modo aprendizaje y créditos generados:** En estudio de GCP usa `modo_uso` igual a `aprendizaje_gcp` (una idea por clic, siglas al pie, repasos). La línea de créditos del cierre se genera con lo que el archivo realmente usa: no la escribas a mano y mantén autor y licencia en cada foto.
-8. **Codificación de archivos en Windows:** Lee y escribe archivos de texto siempre en `UTF-8` con saltos de línea `LF`.
+8. **Términos sin glosario:** No crees lámina de glosario. Las siglas y conceptos en inglés van en la clave `terminos` y se explican una sola vez, como nota al pie de la lámina donde aparecen por primera vez.
+9. **Iconos de capítulo:** Usa Material Symbols mediante la clave `icono` en `capitulos`. Los iconos de GCP siguen siendo la regla para productos y servicios.
+10. **Ahorra tokens:** Ejecuta `python scripts/inspect_deck.py` (una línea de texto por lámina) antes de renderizar imágenes.
+11. **Codificación de archivos en Windows:** Lee y escribe archivos de texto siempre en `UTF-8` con saltos de línea `LF`.
