@@ -1362,6 +1362,7 @@ QUIZ_LEFT_W = 6.15
 QUIZ_PAD = 0.2
 QUIZ_IMG_MAX_H = 2.4
 QUIZ_OPT_IMG_MAX_H = 1.3
+QUIZ_GRID_BOTTOM = d.Y_FOOTER - 0.17  # the options slide carries only source text, so it never gets a footnote
 QUIZ_IMG_MAX_H_WIDE = 3.0  # a stem drawn at full width has the slide to itself
 QUIZ_BLOCK_GAP = 0.1
 QUIZ_SIZES = (13.0, 12.5, 12.0)
@@ -1527,7 +1528,7 @@ def quiz_plan(lam: dict[str, Any], allow_narrow: bool | None = None) -> dict[str
         if _stem_h(lam, s, d.CONTENT_W) <= room and _opts_h(lam, s, rw) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room:
             return {"mode": "largo", "size": s}
     for s in QUIZ_SIZES:
-        if _stem_h(lam, s, d.CONTENT_W) <= room and _grid_h(lam, s) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room and _correct_h(lam, s) <= room:
+        if _stem_h(lam, s, d.CONTENT_W) <= room and _grid_h(lam, s) <= QUIZ_GRID_BOTTOM - QUIZ_TOP and _expl_h(lam, s, QUIZ_LEFT_W) <= room and _correct_h(lam, s) <= room:
             return {"mode": "rejilla", "size": s}
     if wide:
         return quiz_plan(lam, allow_narrow=True)
