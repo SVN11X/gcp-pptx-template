@@ -1573,9 +1573,9 @@ def render_deck(spec: dict[str, Any], catalog: dict[str, Any] | None = None) -> 
         lname = TYPE_TO_LAYOUT[lam["tipo"]]
         if lname not in ("M01_Cover_Dark", "M02_Section_Break", "M04_Agenda_Pills"):
             if lam.get("anexo"):
-                section, sub, accent = "Anexo", f"{lam['codigo']} {lam.get('titulo_indice', '')}".strip(), "green"
+                section, sub, accent = "Anexo", f"{lam['codigo']} {lam.get('titulo_indice', '')}".strip(), "text_secondary"
             elif lam["tipo"] == "indice_qa":
-                section, sub, accent = "Anexo", "Índice Q&A", "green"
+                section, sub, accent = "Anexo", "Índice Q&A", "text_secondary"
             else:
                 section = deck.chapters[lam["capitulo"] - 1]
                 sub, accent = lam.get("subtema") or DEFAULT_SUBTOPIC.get(lam["tipo"], ""), deck.chapter_color(lam["capitulo"])
