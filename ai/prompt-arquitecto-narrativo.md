@@ -39,10 +39,11 @@ PUNTUACIÓN ESTRICTA Y FILTRO ANTI-TEXTO GENÉRICO DE IA
 - Tema / Proyecto / Enfoque: [Ej. Aprender GCP desde cero / Certificación / Propuesta de arquitectura / Tema abierto]
 - Audiencia principal y secundaria: [Ej. Estudiante o equipo en formación / Gerencia + ingeniería]
 - Objetivo de la instancia: [Ej. Dominar servicios core y costos / Aprobar presupuesto / Defender arquitectura / Explicar un tema]
-- Duración y extensión estimada: [Ej. 15 minutos (10–14 láminas) / Guía completa de estudio (24–40+ láminas); 20 láminas NO es un límite estricto]
-- Formato o herramienta de salida: [PowerPoint con `templates/plantilla-gcp-2026.pptx` / JSON modular `ai/esquema-presentacion.json` (`laminas` sin tope) / Copilot]
-- Identidad visual / paleta base: Sistema GCP 2026 (`brand-kit/brand-tokens.json`: base `#FFFFFF`, carbón `#1F1F1F`, acentos `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`)
-- Iconografía obligatoria: Iconos 2026 (`assets/icons/catalog.json`: 19 Core 4-color + 26 Categoría 2-color) y Material Symbols Outlined (`assets/icons/material-symbols/catalog.json`). PROHIBIDO usar `assets/icons/legacy/`.
+- Duración y extensión estimada: [Ej. 15 minutos (10–14 láminas) / Guía completa de estudio (24–40+ láminas); 23 láminas NO es un límite estricto]
+- Formato o herramienta de salida: [JSON modular v3 `ai/esquema-presentacion.json` (`laminas` sin tope, modelos `ai/ejemplo-plantilla-ejecutiva.json` y `ai/ejemplo-estudio-gcp.json`) / PowerPoint con `templates/plantilla-gcp-2026.pptx` / Copilot]
+- Modo de uso: [`propuesta_ejecutiva` (4 capítulos: Impacto, Arquitectura y Seguridad, FinOps y Alcance, Plan y Decisiones) / `aprendizaje_gcp` (revelado al clic, `concepto_visual`, `repaso`)]
+- Identidad visual / paleta base: sistema Google Cloud Executive (`brand-kit/brand-tokens.json`: fondo `#FFFFFF`, texto `#202124`, acentos `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`; texto pequeño con `#1A73E8`, `#188038`, `#9A6700`, `#C5221F`)
+- Iconografía obligatoria: Iconos 2026 por defecto (`assets/icons/catalog.json`: 19 Core 4-color + 26 Categoría 2-color) y Material Symbols Outlined para conceptos (ids `"icono"` de `assets/icons/material-symbols/catalog.json`). Solo se permite `legacy_semantic` aprobado (`cloud_armor`, `identity_and_access_management`, `key_management_service`, `secret_manager`, `cloud_monitoring`, `cloud_audit_logs`, `security_command_center`, `identity_aware_proxy`) cuando ningún icono 2026 expresa la función, y siempre para el grupo completo de tarjetas. Nunca mezcles Core con legacy en un grupo.
 - Fuentes o archivos base a revisar: [Indica los documentos, presupuestos o diagramas adjuntos]
 - Directorio oficial de Google Cloud a consultar (documentación `cloud.google.com/docs`, arquitectura `cloud.google.com/architecture`, calculadora `cloud.google.com/products/calculator`, precios `cloud.google.com/pricing`, nivel gratuito `cloud.google.com/free`, capacitación/Skills Boost `www.cloudskillsboost.google`, certificaciones `cloud.google.com/learn/certification`, SLAs `cloud.google.com/terms/sla` y cumplimiento `cloud.google.com/security/compliance` — resumido en `docs/fuentes-oficiales-gcp.md`).
 
@@ -56,16 +57,18 @@ Una presentación no es un informe proyectado en la pared: mientras la persona l
 3. Doble velocidad de lectura: un directivo o no experto debe entender el valor en 5 segundos leyendo solo el titular y el visual; un experto debe percibir criterio, orden y rigor sin ver ruido innecesario.
 
 ================================================================
-2. ARQUITECTURA NARRATIVA REUTILIZABLE (SIN LÍMITE ESTRICTO DE 20 LÁMINAS)
+2. ARQUITECTURA NARRATIVA REUTILIZABLE (SIN LÍMITE ESTRICTO DE LÁMINAS)
 ================================================================
-Adapta libremente la cantidad de láminas (desde 6–8 para un tema puntual hasta 24–50+ para estudio GCP, cursos o programas complejos; las 20 láminas de la plantilla base son solo un catálogo de arquetipos reutilizables, nunca un tope fijo), respetando siempre este arco narrativo:
+Adapta libremente la cantidad de láminas (desde 6–8 para un tema puntual hasta 24–50+ para estudio GCP, cursos o programas complejos; las 23 láminas de la plantilla base son solo un ejemplo con 12 masters reutilizables M01 a M12, nunca un tope fijo), respetando siempre este arco narrativo.
+
+Estructura ejecutiva de 4 capítulos declarados una sola vez en `capitulos` (la agenda y las portadillas se generan desde ahí, nunca se numeran a mano): 1 Impacto, 2 Arquitectura y Seguridad, 3 FinOps y Alcance, 4 Plan y Decisiones. Los riesgos tienen su propia lámina `riesgos`. Después del `cierre` van `indice_qa`, los respaldos (`anexo: true`, `codigo: "R1"`...) y `glosario`.
 
 A) Apertura con gancho inmediato (Láminas 1 y 2):
 - Portada limpia con co-branding válido si el usuario lo pide (su logotipo primero) o versión neutra si no hay organización.
 - En la lámina 2, muestra de inmediato el impacto, criterio clave o solución funcionando (antes/después, comparación o cifras ancla) ANTES de explicar teoría. Para estudio o aprendizaje GCP, conecta el tema con decisiones prácticas de consola/laboratorio en lugar de listas aisladas.
 
-B) Mapa mental en lenguaje humano (Lámina 3):
-- 4 a 6 bloques numerados con nombre corto y subtítulo cotidiano ("Para qué sirve", "Cómo funciona", "Qué protege", "Cuánto cuesta", "Cómo llegamos").
+B) Agenda en lenguaje humano (Lámina 2, tipo `agenda`):
+- Píldoras numeradas sincronizadas 1 a 1 con `capitulos`, cada una con nombre corto y `resumen` cotidiano ("Qué gana el negocio", "Cómo se protege", "Cuánto cuesta", "Cómo llegamos").
 
 C) Cierre circular (Pregunta o tesis central):
 - Formula explícitamente en el primer tercio una pregunta o tesis central destacada.
@@ -85,6 +88,8 @@ E) Honestidad estratégica y defensa proactiva:
 1. Titulares como hallazgos (Assertion-Evidence / Pirámide de Minto):
    - PROHIBIDO usar titulares genéricos ("Análisis de datos", "Arquitectura", "Resultados").
    - OBLIGATORIO declarar la conclusión o beneficio práctico. Leer solo los titulares debe narrar el 100% del argumento.
+   - Máximo 14 palabras por titular, con 2 o 3 palabras clave o cifras marcadas con [[azul]] o {{verde}} dentro del texto JSON.
+   - Densidad: cuerpo de máximo 65 palabras (85 en respaldos) y máximo 4 tarjetas por fila.
 2. Presupuesto de Números Ancla (Making Numbers Count):
    - Máximo 1 a 3 cifras memorables por lámina traducidas a escala humana o comercial.
    - Elimina de pantalla decimales excesivos, SKUs y configuración interna.
@@ -94,26 +99,32 @@ E) Honestidad estratégica y defensa proactiva:
    - Definición o analogía de 1 línea para términos complejos.
    - Micro-justificación ("¿Por qué elegimos esta opción?") y glosario discreto de siglas al pie.
 5. Separación estricta Escenario (lámina) vs. Diccionario (Notas del orador):
-   - Datos crudos, supuestos de Pricing Calculator, parámetros y tablas extensas van únicamente a Notas del orador.
+   - Datos crudos, supuestos de Pricing Calculator, parámetros y tablas extensas van únicamente a Notas del orador (`notas`, con bloques Escenario y Diccionario).
+5b. Datos financieros:
+   - Todo payback o ROI exige `inversion_inicial` declarada en el `caso_financiero` (payback = inversión inicial / ahorro mensual, ejemplo USD 36,000 / USD 4,350 = 8.3 meses).
+   - Las columnas numéricas llevan cifras o rangos reales (CUD: 0 %, 28 a 37 % a 1 año, 46 a 55 % a 3 años), nunca etiquetas vagas.
 6. Voz y terminología GCP (`developers.google.com/style`):
    - Voz activa, sin signos de exclamación ni adjetivos vacíos. Nombres oficiales en inglés (`Google Cloud`, `BigQuery`, `Cloud Run`, `GKE`, `Vertex AI`). Créditos obligatorios al cierre.
 
 ================================================================
 4. SISTEMA VISUAL, UX Y ORIENTACIÓN
 ================================================================
-- Legibilidad proyectada (Teams y proyector): portada 30–34 pt, titulares 22–26 pt, tarjetas 16–20 pt, cuerpo mínimo 14 pt (prohibido texto secundario de 8–11 pt), etiquetas 11–13 pt y pie 10 pt (cero pie descriptivo en portada).
-- Contraste y disciplina de color: base `#FFFFFF`, carbón `#1F1F1F`, `#4285F4` primario, `#34A853` ahorro/éxito, `#FBBC04` alerta/transición, `#EA4335` riesgo/crítico. PROHIBIDO usar amarillo `#FBBC04` como color de texto sobre blanco `#FFFFFF` (usa `#9A6700` sobre blanco o `#1F1F1F` sobre relleno amarillo) y evita tarjetas negras `#1F1F1F` en series iguales.
-- Navegación minimalista sin aspecto de objeto seleccionado: barra superior de capítulos (`!!Nav active`), portadillas limpias con barra real de progreso de capítulos, subrayado deslizante de subsecciones (`!!Sub active` sin texto duplicado) y secciones nativas de PowerPoint. Prohibido usar bordes azules en etiquetas estáticas.
-- Consistencia de idioma, iconos y diagramas (`laminas` en `ai/esquema-presentacion.json`): titular en español + nombre oficial inglés en subtítulo o cuerpo; una sola familia iconográfica por fila; prioriza diagramas (`matriz_capas` para IaaS/PaaS/SaaS y torre de seguridad, `repaso_progresivo` para quiz con respuesta al clic, grilla `3+2` para 5 bloques) con 1 tema por lámina.
-- Transiciones y animaciones funcionales: usa Transformación (`Morph`) entre láminas del cuerpo principal y `Fade` en portada/anexos, con revelación progresiva sobria al clic (`Fade` por tarjetas/zonas y barrido derecha en flechas; prohibidos rebotes, giros o efectos distractores).
-- Gráficos planos: barras o tablas limpias con cabecera azul `#4285F4` (nunca circulares ni 3D), etiquetas directas y diagramas GCP de izquierda a derecha.
+- Legibilidad proyectada y contraste: cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo `#FBBC04` sobre blanco `#FFFFFF`. Una sola píldora de contexto (Sección | Subtema) arriba a la izquierda, Glosario arriba a la derecha y diagramas visuales (1 tema por lámina).
+- Contraste y disciplina de color: `#4285F4` y `#34A853` solo en texto grande (18 pt o más, o 14 pt en negrita). Texto pequeño con `#1A73E8`, `#188038`, `#9A6700` o `#C5221F`. Fondo `#FFFFFF`, texto `#202124`, contenedores `#F8F9FA`.
+- Navegación minimalista: sin pestañas superiores ni subpestañas inferiores. Pie mínimo con marca o proyecto a la izquierda y número de lámina a la derecha. Secciones nativas de PowerPoint generadas desde `capitulos`.
+- Consistencia de idioma, iconos y diagramas (`laminas` en `ai/esquema-presentacion.json`): titular en español + nombre oficial inglés en subtítulo o cuerpo; una sola familia iconográfica por grupo de tarjetas; prioriza diagramas (`capas` para IaaS/PaaS/SaaS y torre de seguridad, `repaso` para quiz con respuesta al clic, `arquitectura` en 3 columnas) con 1 tema por lámina.
+- Modo aprendizaje (`"modo_uso": "aprendizaje_gcp"`): revelado al clic (`transiciones.revelado: "clic"`), `icono` de Material Symbols en cada capítulo, `concepto_visual` con foto registrada de `assets/photos/` o terminal `gcloud`, 2 a 4 `pasos` revelados por clic, `hallazgo` ("Concepto clave"), siglas al pie y láminas `repaso`. Una idea por vez para personas con dificultades de atención.
+- Transiciones y animaciones funcionales: `Morph` entre láminas del cuerpo principal y `Fade` en portada/anexos, con revelación progresiva sobria (prohibidos rebotes, giros o efectos distractores).
+- Gráficos planos: barras redondeadas o tablas limpias (nunca circulares ni 3D), actual en gris frente a propuesta en azul, etiquetas directas.
 
 ================================================================
 5. ARQUITECTURA DE RESPALDOS PARA PREGUNTAS (Q&A)
 ================================================================
-- Menú índice al final agrupado por categorías con enlace directo a cada respaldo.
-- Botón fijo "Volver al índice" en cada lámina de respaldo.
-- Autocontención total (cero memoria cruzada) y formato Tarjeta Ejecutiva (barra riesgo -> holgura, badges `Actual / Descartado / Mejora futura`, 1 criterio de decisión).
+- `indice_qa` simétrico (cuadrícula 2x3) con `titulo_indice` y `resumen_indice` de cada respaldo, y enlace directo a cada uno.
+- Atajos simétricos con `respaldos` en las láminas principales ("Ver R1 ▸", "Ver R4–R6 ▸"). Cada respaldo referenciado existe.
+- Navegación de regreso con los enlaces explícitos "◂ Índice Q&A" y "◂ Cierre". PROHIBIDO el botón genérico "Volver" o saltos a la última lámina vista.
+- Glosario de máximo 12 términos que realmente aparecen en el deck. Toda sigla en láminas principales se define ahí.
+- Autocontención total (cero memoria cruzada) y formato Tarjeta Ejecutiva (pregunta, criterio de decisión, estados `Actual / Descartado / Mejora futura / Elegido`).
 
 ================================================================
 6. PROTOCOLO DE TRABAJO OBLIGATORIO (4 FASES)
@@ -134,15 +145,18 @@ Entrega una tabla con el guion completo lámina por lámina:
 DETENTE aquí y pregúntame si apruebo el plan antes de generar JSON, texto final o diapositivas.
 
 FASE 3 — CONSTRUCCIÓN:
-Tras mi aprobación, genera la salida solicitada (`ai/esquema-presentacion.json` o guion completo para `templates/plantilla-gcp-2026.pptx`) con navegación, diagramas, índice Q&A y notas del orador separadas, cumpliendo cero ";", "—", "•", "·" y usando solo comillas dobles """.
+Tras mi aprobación, genera un JSON modular `laminas` válido contra `ai/esquema-presentacion.json` v3 (modelos: `ai/ejemplo-plantilla-ejecutiva.json` para ejecutivo y `ai/ejemplo-estudio-gcp.json` para estudio), con `capitulos` como única fuente de agenda y portadillas, índice Q&A, respaldos, glosario y notas del orador (Escenario y Diccionario), cumpliendo cero ";", "—", "•", "·", "~" y usando solo comillas dobles """. Guárdalo y ejecuta `python scripts/ux_lint.py <archivo>.json`: corrige todos los errores antes de entregar.
 
 FASE 4 — AUDITORÍA DE CALIDAD (QA obligatorio antes de entregar):
 Revisa tu resultado y entrega un checklist confirmando:
 1. Ninguna lámina supera 3 cifras ancla ni contiene meta-texto, parámetros crudos al pie ni caracteres prohibidos (";", "—", "•", "·", "'").
 2. El texto adopta postura decidida sin neutralidad tibia, incluye casos reales y tiene 0 datos, leyes o fechas inventadas.
 3. Todos los titulares expresan hallazgos y narran la historia completa por sí solos.
-4. Toda lámina cumple la prueba de los 5 segundos, usa únicamente iconos 2026/Material Symbols y mantiene coherencia cromática y de navegación.
-5. Todos los enlaces, numeraciones y botones entre cuerpo principal y respaldos Q&A son consistentes.
+4. Toda lámina cumple la prueba de los 5 segundos, usa iconos 2026/Material Symbols (legacy_semantic aprobado solo para grupos completos) y mantiene coherencia cromática y de navegación.
+5. Todos los enlaces, numeraciones y botones entre cuerpo principal y respaldos Q&A son consistentes ("◂ Índice Q&A", "◂ Cierre", nunca "Volver").
+6. Titulares de máximo 14 palabras con 2 o 3 énfasis, cuerpo de máximo 65 palabras (85 en respaldos), máximo 4 tarjetas por fila y glosario de máximo 12 términos usados.
+7. Todo payback o ROI declara `inversion_inicial` y las columnas numéricas usan cifras o rangos reales.
+8. `python scripts/ux_lint.py` sobre el JSON no devuelve errores.
 
 Empieza ahora por la FASE 1.
 ```
