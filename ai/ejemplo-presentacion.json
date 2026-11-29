@@ -11,32 +11,28 @@
       "titulo": "Impacto",
       "subtitulo": "Qué gana el negocio con datos en tiempo real",
       "diapositivas": ["resumen_ejecutivo"],
-      "icon_type": "category",
-      "icon_id": "business-intelligence"
+      "icono": "insights"
     },
     {
       "numero": "2",
       "titulo": "Arquitectura y Seguridad",
       "subtitulo": "Cómo viaja el dato y cómo se protege",
       "diapositivas": ["arquitectura", "comparativa", "seguridad"],
-      "icon_type": "category",
-      "icon_id": "data-analytics"
+      "icono": "architecture"
     },
     {
       "numero": "3",
       "titulo": "FinOps y Alcance",
       "subtitulo": "Ahorro verificable y alcance por etapas",
       "diapositivas": ["finops", "alcance_y_objeciones"],
-      "icon_type": "category",
-      "icon_id": "management-tools"
+      "icono": "savings"
     },
     {
       "numero": "4",
       "titulo": "Plan y Decisiones",
       "subtitulo": "Doce semanas y tres acuerdos para empezar",
       "diapositivas": ["hoja_de_ruta", "proximos_pasos"],
-      "icon_type": "category",
-      "icon_id": "migration"
+      "icono": "flag"
     }
   ],
   "diapositivas": {

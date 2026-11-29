@@ -202,8 +202,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         ms_catalog = json.loads(ms_catalog_path.read_text(encoding="utf-8"))
         ms_svgs = [f for f in (ms_dir / "svg").glob("*.svg") if f.is_file()]
-        if len(ms_svgs) != 132:
-            errors.append(f"Se esperaban 132 SVGs de Material Symbols, encontrados: {len(ms_svgs)}")
+        if len(ms_svgs) != len(ms_catalog.get("bundled_icons", [])):
+            errors.append(f"material-symbols/catalog.json lista {len(ms_catalog.get('bundled_icons', []))} iconos pero hay {len(ms_svgs)} SVG en disco")
         for item in ms_catalog.get("bundled_icons", []):
             p = ROOT / item["svg"]
             if not p.exists():
@@ -618,8 +618,9 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
         errors.append("Falta carpeta limpia Copilot: brand-kit/copilot-upload/03_Icons_UI_SVG/")
     else:
         svg_files = [f for f in svg_dir.iterdir() if f.is_file()]
-        if len(svg_files) != 132:
-            errors.append(f"Se esperaban 132 iconos en 03_Icons_UI_SVG/, encontrados: {len(svg_files)}")
+        ms_total = len(json.loads((ROOT / "assets/icons/material-symbols/catalog.json").read_text(encoding="utf-8"))["bundled_icons"])
+        if len(svg_files) != ms_total:
+            errors.append(f"Se esperaban {ms_total} iconos en 03_Icons_UI_SVG/ (uno por Material Symbol del catálogo), encontrados: {len(svg_files)}")
         for f in svg_files:
             if f.suffix.lower() != ".svg":
                 errors.append(f"Archivo no-SVG en 03_Icons_UI_SVG/: {f.name}")
@@ -793,7 +794,7 @@ def main() -> int:
 
     print(
         f"VALIDACION EXITOSA: README unico, plantilla con 12 masters Google Cloud Executive ({TEMPLATE_SLIDES} laminas), "
-        f"Plus Jakarta Sans + Roboto + Roboto Mono estaticas, 34 imagenes con contexto, 132 Material Symbols + 45 PNG 2026, "
+        f"Plus Jakarta Sans + Roboto + Roboto Mono estaticas, 34 imagenes con contexto, Material Symbols del catalogo + 45 PNG 2026, "
         f"6 Skills Copilot, JSON->PPTX (clasico {CLASSIC_SLIDES} + estudio GCP {STUDY_SLIDES}), linter UX sin errores, "
         "MCP stdio, Release ZIPs y enlaces verificados."
     )

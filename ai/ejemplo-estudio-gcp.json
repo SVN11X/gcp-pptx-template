@@ -376,10 +376,10 @@
   ],
   "pie_marca": "Guía de estudio Google Cloud | Edición 2026",
   "capitulos": [
-    {"titulo": "Fundamentos", "resumen": "Proyectos, modelos de servicio y regiones", "icon_type": "category", "icon_id": "hybrid-multicloud"},
-    {"titulo": "Servicios Core", "resumen": "Dónde corre el código y dónde viven los datos", "icon_type": "category", "icon_id": "compute"},
-    {"titulo": "Seguridad y Costos", "resumen": "Cuatro capas y tres alertas desde el día uno", "icon_type": "category", "icon_id": "security-identity"},
-    {"titulo": "Práctica y Certificación", "resumen": "Errores típicos y ruta de laboratorios", "icon_type": "category", "icon_id": "developer-tools"}
+    {"titulo": "Fundamentos", "resumen": "Proyectos, modelos de servicio y regiones", "icono": "school"},
+    {"titulo": "Servicios Core", "resumen": "Dónde corre el código y dónde viven los datos", "icono": "deployed_code"},
+    {"titulo": "Seguridad y Costos", "resumen": "Cuatro capas y tres alertas desde el día uno", "icono": "shield_lock"},
+    {"titulo": "Práctica y Certificación", "resumen": "Errores típicos y ruta de laboratorios", "icono": "workspace_premium"}
   ],
   "terminos": [
     {"termino": "IaaS / PaaS / SaaS", "definicion": "Infraestructura, plataforma o software como servicio."},

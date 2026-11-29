@@ -8,10 +8,10 @@
   "creditos_incluidos": true,
   "transiciones": {"modo": "morph_y_fade", "animaciones_progresivas": true},
   "capitulos": [
-    {"titulo": "Impacto", "resumen": "Qué gana el negocio y con qué evidencia", "icon_type": "category", "icon_id": "business-intelligence"},
-    {"titulo": "Arquitectura y Seguridad", "resumen": "Cómo funciona y cómo se protege cada capa", "icon_type": "category", "icon_id": "security-identity"},
-    {"titulo": "FinOps y Alcance", "resumen": "Cuánto cuesta, qué entra primero y qué riesgos acotamos", "icon_type": "category", "icon_id": "management-tools"},
-    {"titulo": "Plan y Decisiones", "resumen": "Cómo llegamos en 14 semanas y qué aprobar hoy", "icon_type": "category", "icon_id": "migration"}
+    {"titulo": "Impacto", "resumen": "Qué gana el negocio y con qué evidencia", "icono": "insights"},
+    {"titulo": "Arquitectura y Seguridad", "resumen": "Cómo funciona y cómo se protege cada capa", "icono": "architecture"},
+    {"titulo": "FinOps y Alcance", "resumen": "Cuánto cuesta, qué entra primero y qué riesgos acotamos", "icono": "savings"},
+    {"titulo": "Plan y Decisiones", "resumen": "Cómo llegamos en 14 semanas y qué aprobar hoy", "icono": "flag"}
   ],
   "laminas": [
     {

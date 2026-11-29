@@ -9,7 +9,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (132 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (155 SVG Outlined 48px)
 
 > Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
@@ -147,6 +147,29 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Modelos cloud (IaaS/PaaS/SaaS) | `view_agenda` | Bloques de nivel de servicio y matriz de responsabilidades | `assets/icons/material-symbols/svg/view_agenda.svg` |
 | Modelos cloud (IaaS/PaaS/SaaS) | `table_chart` | Comparativa estructurada IaaS vs. PaaS vs. SaaS | `assets/icons/material-symbols/svg/table_chart.svg` |
 | Modelos cloud (IaaS/PaaS/SaaS) | `workspaces` | Entornos colaborativos, proyectos y espacios aislados | `assets/icons/material-symbols/svg/workspaces.svg` |
+| Aprendizaje y práctica | `school` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/school.svg` |
+| Aprendizaje y práctica | `cast_for_education` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/cast_for_education.svg` |
+| Aprendizaje y práctica | `co_present` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/co_present.svg` |
+| Aprendizaje y práctica | `emoji_objects` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/emoji_objects.svg` |
+| Aprendizaje y práctica | `trophy` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/trophy.svg` |
+| Aprendizaje y práctica | `task_alt` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/task_alt.svg` |
+| Aprendizaje y práctica | `timer` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/timer.svg` |
+| Aprendizaje y práctica | `calendar_month` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/calendar_month.svg` |
+| Aprendizaje y práctica | `event_available` | Capítulos de estudio, laboratorios, metas y calendario de práctica | `assets/icons/material-symbols/svg/event_available.svg` |
+| Negocio y decisiones | `groups` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/groups.svg` |
+| Negocio y decisiones | `business_center` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/business_center.svg` |
+| Negocio y decisiones | `account_balance` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/account_balance.svg` |
+| Negocio y decisiones | `request_quote` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/request_quote.svg` |
+| Negocio y decisiones | `price_check` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/price_check.svg` |
+| Negocio y decisiones | `conversion_path` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/conversion_path.svg` |
+| Negocio y decisiones | `troubleshoot` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/troubleshoot.svg` |
+| Negocio y decisiones | `construction` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/construction.svg` |
+| Negocio y decisiones | `rocket` | Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan | `assets/icons/material-symbols/svg/rocket.svg` |
+| Seguridad y nube | `shield_lock` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/shield_lock.svg` |
+| Seguridad y nube | `encrypted` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/encrypted.svg` |
+| Seguridad y nube | `network_node` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/network_node.svg` |
+| Seguridad y nube | `cloud_done` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/cloud_done.svg` |
+| Seguridad y nube | `cloud_sync` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/cloud_sync.svg` |
 
 ---
 

@@ -804,6 +804,144 @@
       "domain": "Modelos cloud (IaaS/PaaS/SaaS)",
       "usage_es": "Entornos colaborativos, proyectos y espacios aislados",
       "svg": "assets/icons/material-symbols/svg/workspaces.svg"
+    },
+    {
+      "id": "school",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/school.svg"
+    },
+    {
+      "id": "cast_for_education",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/cast_for_education.svg"
+    },
+    {
+      "id": "co_present",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/co_present.svg"
+    },
+    {
+      "id": "emoji_objects",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/emoji_objects.svg"
+    },
+    {
+      "id": "trophy",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/trophy.svg"
+    },
+    {
+      "id": "task_alt",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/task_alt.svg"
+    },
+    {
+      "id": "timer",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/timer.svg"
+    },
+    {
+      "id": "calendar_month",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/calendar_month.svg"
+    },
+    {
+      "id": "event_available",
+      "domain": "Aprendizaje y práctica",
+      "usage_es": "Capítulos de estudio, laboratorios, metas y calendario de práctica",
+      "svg": "assets/icons/material-symbols/svg/event_available.svg"
+    },
+    {
+      "id": "groups",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/groups.svg"
+    },
+    {
+      "id": "business_center",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/business_center.svg"
+    },
+    {
+      "id": "account_balance",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/account_balance.svg"
+    },
+    {
+      "id": "request_quote",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/request_quote.svg"
+    },
+    {
+      "id": "price_check",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/price_check.svg"
+    },
+    {
+      "id": "conversion_path",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/conversion_path.svg"
+    },
+    {
+      "id": "troubleshoot",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/troubleshoot.svg"
+    },
+    {
+      "id": "construction",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/construction.svg"
+    },
+    {
+      "id": "rocket",
+      "domain": "Negocio y decisiones",
+      "usage_es": "Capítulos ejecutivos: impacto, equipo, finanzas, decisiones y plan",
+      "svg": "assets/icons/material-symbols/svg/rocket.svg"
+    },
+    {
+      "id": "shield_lock",
+      "domain": "Seguridad y nube",
+      "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
+      "svg": "assets/icons/material-symbols/svg/shield_lock.svg"
+    },
+    {
+      "id": "encrypted",
+      "domain": "Seguridad y nube",
+      "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
+      "svg": "assets/icons/material-symbols/svg/encrypted.svg"
+    },
+    {
+      "id": "network_node",
+      "domain": "Seguridad y nube",
+      "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
+      "svg": "assets/icons/material-symbols/svg/network_node.svg"
+    },
+    {
+      "id": "cloud_done",
+      "domain": "Seguridad y nube",
+      "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
+      "svg": "assets/icons/material-symbols/svg/cloud_done.svg"
+    },
+    {
+      "id": "cloud_sync",
+      "domain": "Seguridad y nube",
+      "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
+      "svg": "assets/icons/material-symbols/svg/cloud_sync.svg"
     }
   ]
 }

@@ -592,22 +592,36 @@ class Deck:
         spec = self.chapter_specs[ch - 1] if ch <= len(self.chapter_specs) else {}
         return color_name(spec.get("color"), CHAPTER_COLORS[(ch - 1) % 4])
 
-    def chapter_mark(self, slide: Any, ch: int, x: float, y: float, size: float, ring: Any = None) -> list[Any]:
-        """Chapter icon on a white circle. Same names on every slide so Morph moves it between them."""
+    def chapter_mark(self, slide: Any, ch: int, x: float, y: float, size: float, ring: Any = None, context: str = "section") -> list[Any]:
+        """Chapter icon with the same names on every slide, so Morph grows, shrinks and recolors it.
+
+        Material Symbols (default, "icono") are recolored to blend with the background:
+        pill = white or dark on the chapter color, agenda = chapter color on a tinted circle,
+        section = chapter color on a white circle. GCP icons (icon_id) keep their official
+        colors and always sit on a white circle.
+        """
         spec = self.chapter_specs[ch - 1] if 0 < ch <= len(self.chapter_specs) else {}
-        circle = d.rect(slide, x, y, size, size, fill=d.C["bg_content"], line=ring, line_pt=1.5 if ring is not None else 1.0, shape_type=MSO_SHAPE.OVAL, label=f"!!Chapter icon {ch} circle")
-        shapes = [circle]
+        color = self.chapter_color(ch)
+        fill, fg = d.chip_colors(color, 10.5)
+        on_white = d.text_color(color, 10.0, False)
+        shapes: list[Any] = []
+        if spec.get("icono") and context == "pill":
+            pad = size * 0.12
+            shapes += self.symbol(slide, spec["icono"], x + pad, y + pad, size - 2 * pad, chip=False, label=f"!!Chapter icon {ch}|material")
+            shapes[-1].fill.fore_color.rgb = fg
+            return shapes
+        circle_fill = d.tint(fill, 0.85) if (context == "agenda" and spec.get("icono")) else d.C["bg_content"]
+        shapes.append(d.rect(slide, x, y, size, size, fill=circle_fill, line=ring, line_pt=1.5 if ring is not None else 1.0, shape_type=MSO_SHAPE.OVAL, label=f"!!Chapter icon {ch} circle"))
         pad = size * 0.2
-        if spec.get("icon_id"):
+        if spec.get("icono"):
+            shapes += self.symbol(slide, spec["icono"], x + pad, y + pad, size - 2 * pad, chip=False, label=f"!!Chapter icon {ch}|material")
+            shapes[-1].fill.fore_color.rgb = on_white
+        elif spec.get("icon_id"):
             itype = spec.get("icon_type", "category")
             self.icon_sets.add(itype)
             pic = d.picture(slide, icon_path(self.catalog, itype, spec["icon_id"]), x + pad, y + pad, size - 2 * pad)
             d.name(pic, f"!!Chapter icon {ch}|{ICON_STYLE[itype]}")
             shapes.append(pic)
-        elif spec.get("icono"):
-            tone = d.chip_colors(self.chapter_color(ch), 10.5)[0]
-            shapes += self.symbol(slide, spec["icono"], x + pad, y + pad, size - 2 * pad, chip=False, label=f"!!Chapter icon {ch}|material")
-            shapes[-1].fill.fore_color.rgb = tone
         return shapes
 
     def anim(self, slide: Any, shapes: list[Any], effect: str = "fade", follow: bool = False) -> None:
@@ -697,7 +711,7 @@ def chapter_pill(deck: Deck, slide: Any, section: str, subtopic: str, color: str
     inner = d.rect(slide, d.X0, d.M_TOP, left_w + (h / 2 if subtopic else 0), h, fill=fill, line=fill, line_pt=1.5, radius=h / 2, label="!!Context pill section")
     shapes = [outer, inner]
     if has_icon:
-        shapes += deck.chapter_mark(slide, ch, d.X0 + 0.05, d.M_TOP + 0.03, h - 0.06)
+        shapes += deck.chapter_mark(slide, ch, d.X0 + 0.05, d.M_TOP + 0.03, h - 0.06, context="pill")
     shapes.append(d.text(slide, d.X0 + icon_w, d.M_TOP, left_w - icon_w, h, section, size, fg, "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="!!Context section text", wrap=False))
     if subtopic:
         shapes.append(d.text(slide, d.X0 + left_w + 0.06, d.M_TOP, right_w, h, subtopic, size, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="!!Context subtopic text", wrap=False))
@@ -756,7 +770,7 @@ def r_section(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     bg.solid()
     bg.fore_color.rgb = fill
     halo = d.rect(slide, 8.55, 1.55, 3.6, 3.6, fill=d.tint(fill, 0.18), shape_type=MSO_SHAPE.OVAL, label="Section halo")
-    mark = deck.chapter_mark(slide, ch, 8.95, 1.95, 2.8)
+    mark = deck.chapter_mark(slide, ch, 8.95, 1.95, 2.8, context="section")
     num = d.text(slide, d.X0, 1.75, 3.0, 0.6, f"{ch:02d}", 30, fg, "medium", spacing=1.0, label="Section number")
     title = style_title(slide, deck.chapters[ch - 1], (d.X0, 2.35, 7.4, 2.4), (52, 50, 48), fg, max_lines=2, spacing=1.04, anchor=MSO_ANCHOR.MIDDLE)
     summary = deck.chapter_specs[ch - 1].get("resumen", "")
@@ -785,7 +799,7 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         tx = d.X0 + 1.2
         extra = []
         if ch.get("icon_id") or ch.get("icono"):
-            extra = deck.chapter_mark(slide, i + 1, d.X0 + 1.05, y + (row_h - 0.5) / 2, 0.5, ring=d.C["border"])
+            extra = deck.chapter_mark(slide, i + 1, d.X0 + 1.05, y + (row_h - 0.5) / 2, 0.5, context="agenda")
             tx = d.X0 + 1.7
         t1 = d.text(slide, tx, y, 4.95 + d.X0 - tx - 0.1, row_h, ch["titulo"], 18, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Agenda item {i + 1}")
         t2 = d.text(slide, d.X0 + 4.95, y, 4.6, row_h, ch.get("resumen", ""), 13, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE)
