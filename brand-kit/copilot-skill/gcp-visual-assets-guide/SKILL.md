@@ -100,3 +100,12 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 - **No disfraces conceptos genéricos con productos GCP:** usa `03_Icons_PNG/` exclusivamente cuando hables de ese producto oficial de Google Cloud (`Cloud Run`, `BigQuery`, etc.) y `Material Symbols` (`03_Icons_UI_SVG/`) para conceptos generales (usuarios, regiones, alertas, energía, dispositivos).
 - **Puntuación y cifras limpias:** en cualquier pie de foto o etiqueta de icono, aplica **cero `;`, `—`, `•`, `·`, `~` y comillas simples `'`**: usa siempre comillas dobles `"`, números exactos (`"5 lecciones"` en vez de `"~5 lecciones"`) y separadores limpios (`|` o `:`).
 - Prefiere fotos reales de centros de datos, hardware o escenas operativas concretas del caso antes que imágenes decorativas genéricas, y nunca inventes ubicaciones o especificaciones técnicas no verificadas en `assets/photos/manifest.json`.
+
+## 6. Política de iconos del sistema "Google Cloud Executive" v3
+
+- **Por defecto:** iconos 2026 (core de 4 colores y categoría de 2 colores). Catálogo oficial: `cloud.google.com/icons` (core 19, category 26, legacy 216 deprecados desde 2026).
+- **Legacy solo del subconjunto semántico aprobado** (`legacy_semantic` en `assets/icons/catalog.json`: `cloud_armor`, `identity_and_access_management`, `key_management_service`, `secret_manager`, `cloud_monitoring`, `cloud_audit_logs`, `security_command_center`, `identity_aware_proxy`) y solo cuando ningún icono 2026 expresa la función (escudo de Cloud Armor, llave de Cloud KMS). Se usa en todo el grupo de tarjetas.
+- **Nunca mezcles core (4 colores) con legacy (azul mono) en un mismo grupo** (regla R5 del linter).
+- **Material Symbols (Apache 2.0)** se dibujan como formas vectoriales nativas (`scripts/svg_icons.py`) y se recolorean con los colores de marca, para conceptos genéricos.
+- **Fotos:** solo de `assets/photos`, con autor y licencia como leyenda automática y registradas en la línea de créditos del cierre (R9).
+- **Arcos y degradados decorativos:** 100 % originales, generados en código (`cover_decoration`, `section_decoration`), sin copiar imágenes de decks de terceros.

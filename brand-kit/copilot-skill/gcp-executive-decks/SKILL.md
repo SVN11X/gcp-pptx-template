@@ -1,6 +1,6 @@
 ---
 name: gcp-executive-decks
-description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas y estratega narrativo para Google Cloud (GCP). Aplica Assertion-Evidence, Capítulos -> Secciones -> Subsecciones, transiciones Transformación (Morph !!) + Fade y animaciones sobrias. Los 20 arquetipos de la plantilla base NO son un límite estricto (adapta libremente de 6 a 40+ láminas según duración y enfoque: propuestas, arquitectura, estudio GCP o temas abiertos). Úsala siempre al diseñar presentaciones completas.
+description: Diseñador senior de presentaciones ejecutivas, comunicador visual para audiencias mixtas y estratega narrativo para Google Cloud (GCP) con el sistema visual "Google Cloud Executive" v3 (12 masters reales M01 a M12, titulares bicolor, píldora de contexto, tipografía Plus Jakarta Sans con Roboto de respaldo y contraste WCAG AA). Los 23 slides de la plantilla base NO son un límite (20 tampoco): adapta de 6 a 40+ láminas según duración y enfoque. Úsala siempre al diseñar presentaciones completas.
 ---
 
 # Skill: Diseñador Senior de Presentaciones Ejecutivas Google Cloud
@@ -21,7 +21,7 @@ Actúa simultáneamente con tres sombreros: **diseñador senior de presentacione
 
 ## 0. Contexto de la presentación (completar en Fase 1)
 
-Antes de proponer láminas, recaba o confirma: **Enfoque de uso** (*aprendizaje/estudio GCP, propuesta ejecutiva/FinOps, arquitectura técnica, workshop o tema abierto*), **Tema / Proyecto**, **Audiencia principal y secundaria**, **Duración y extensión aproximada (sin límite estricto de 20 láminas)**, **Identidad visual** (`#FFFFFF`, `#1F1F1F`, `#4285F4`, `#34A853`, `#FBBC04`, `#EA4335`) y **Archivos o datos base**. Si el objetivo es estudio o capacitación GCP, combina esta guía con **`gcp-learning-study-decks`** y no fuerces bloques comerciales si no aplican.
+Antes de proponer láminas, recaba o confirma: **Enfoque de uso** (*aprendizaje/estudio GCP, propuesta ejecutiva/FinOps, arquitectura técnica, workshop o tema abierto*), **Tema / Proyecto**, **Audiencia principal y secundaria**, **Duración y extensión aproximada (sin límite estricto de 20 ni de 23 láminas)**, **Identidad visual** (los 12 colores del tema, ver sección 3B) y **Archivos o datos base**. Si el objetivo es estudio o capacitación GCP, combina esta guía con **`gcp-learning-study-decks`** y no fuerces bloques comerciales si no aplican.
 
 ## 1. Filosofía pedagógica (3 principios)
 
@@ -47,39 +47,55 @@ Está **prohibido** imprimir instrucciones de metodología, notas internas o eti
 3. **Casos y anécdotas reales de operación:** evita ejemplos genéricos universales. Ancla las láminas a momentos reales (picos de cierre de mes, campañas comerciales, despliegues sin ventanas de madrugada, alertas al 80 % del presupuesto, convivencia con ERP legado) y pide 1 o 2 casos reales del usuario en Fase 1.
 4. **Cero alucinaciones o datos inventados:** prohibido inventar cifras, porcentajes, leyes, normativas, fechas, SLAs o biografías con tono seguro. Todo número debe venir de fuentes reales del usuario o marcarse explícitamente como supuesto pendiente de validar en Notas del orador.
 
-## 3. Arquitectura narrativa reutilizable y escalable (Sin límite estricto de 20 láminas)
+## 3. Arquitectura narrativa con 12 masters reales (sin límite estricto de 20 láminas)
 
-La plantilla maestra unificada (`plantilla-gcp-2026.pptx`) incluye **20 arquetipos base de referencia (`01 / 12`..`12 / 12` + `ÍNDICE` + `R1..R6` + `GLOSARIO`)**, pero **20 láminas NO es una regla fija ni un tope máximo**: adapta el total libremente desde **6–8 láminas** (resumen breve o servicio puntual) hasta **24, 40+ láminas** (cursos, estudio/certificación GCP o programas extensos), duplicando portadillas (`!!Nav active`), láminas de contenido (`!!Sub active`), secciones nativas y respaldos `R1..Rn`:
+La plantilla `plantilla-gcp-2026.pptx` (y `.potx`) se construye desde `ai/ejemplo-plantilla-ejecutiva.json`: **23 láminas en 4 capítulos** (1 Impacto, 2 Arquitectura y Seguridad, 3 FinOps y Alcance, 4 Plan y Decisiones). **23 láminas NO es un tope**: cualquier cifra de 6 a 40+ es válida (el viejo límite de 20 desapareció). Cada lámina usa uno de los **12 masters reales** (en PowerPoint: **Inicio -> Nueva diapositiva**):
 
-| Arquetipo base (referencia) | Sección / Capítulo / Rol | Transición, Animación y Regla adaptable |
+| Master | Uso | Regla clave |
 | :--- | :--- | :--- |
-| **01 / 12** | **Cap. 1 | Portada limpia** | **Fade.** Neutra si no hay organización confirmada; resultado claro y subtítulo ejecutivo. |
-| **02 / 12** | **Cap. 1 | Gancho e Impacto + Pregunta Central** | **Morph.** Muestra impacto piloto **antes** de la teoría, pregunta central + **máx. 3 cifras ancla** con revelación progresiva al clic. |
-| **03 / 12** | **Cap. 1 | Mapa mental en lenguaje humano** | **Morph.** 5 bloques numerados cotidianos revelados al clic antes de entrar al detalle técnico. |
-| **04 / 12** | **Cap. 2 | Portadilla Capítulo 01: Arquitectura y Valor** | **Morph (`!!Nav active` -> Cap. 2).** Separador limpio con número `01`, título, subtítulo cotidiano y tarjeta de sus 3 subsecciones (entrada suave automática). |
-| **05 / 12** | **Cap. 2 | Sub. 1 Vista lógica (`!!Sub 0`)** | **Morph.** Flujo en zonas GCP con función cotidiana de 3–5 palabras, barrido progresivo (`wipe_right`) entre zonas y botón **`Glosario`**. |
-| **06 / 12** | **Cap. 2 | Sub. 2 Comparativa (`!!Sub 1`)** | **Morph (`!!Sub active` -> 1).** Dos columnas (*Situación actual* vs. *Propuesta Google Cloud*) revelando fila por fila al clic. |
-| **07 / 12** | **Cap. 2 | Sub. 3 Seguridad (`!!Sub 2`)** | **Morph (`!!Sub active` -> 2).** Exactamente **4 pilares limpios con 1 idea clara por pilar (<= 2 líneas)**, puente **`Ver R1 ▸`** y **`Glosario`**. |
-| **08 / 12** | **Cap. 3 | Portadilla Capítulo 02: FinOps y Plan** | **Morph (`!!Nav active` -> Cap. 3).** Separador de capítulo `02` con sus 3 subsecciones. |
-| **09 / 12** | **Cap. 3 | Sub. 1 Caso financiero (`!!Sub 0`)** | **Morph.** Gráfico de barras planas (*Actual vs. Propuesta*), resumen de 3 filas y 3 palancas al clic; botón **`Glosario`**. |
-| **10 / 12** | **Cap. 3 | Sub. 2 Alcance y riesgos (`!!Sub 1`)** | **Morph (`!!Sub active` -> 1).** Alcance en 3 etapas + **4 riesgos reales** revelados con su mitigación desde el día uno. |
-| **11 / 12** | **Cap. 3 | Sub. 3 Hoja de ruta (`!!Sub 2`)** | **Morph (`!!Sub active` -> 2).** Stepper horizontal de 4 fases con entregables verificables distintos y barrido progresivo por fase. |
-| **12 / 12** | **Cap. 4 | Conclusión y Decisiones** | **Morph (`!!Nav active` -> Cap. 4).** Énfasis sutil (`pulse`) en Conclusión Ejecutiva + tabla de 3 decisiones al clic + **`Respaldo ▸`** y **`Glosario`**. |
+| **M01_Cover_Dark** | Portada oscura `#202124` | Título grande de máx. 2 líneas, subtítulo de una línea, píldora con borde "Edición 2026" y arcos decorativos originales. |
+| **M02_Section_Break** | Portadilla de capítulo | Fondo blanco, solo el título del capítulo (2 a 4 palabras) y arcos. Se genera desde `capitulos`, siempre coincide con la agenda. |
+| **M03_Executive_KPI_Hero** | Impacto y pregunta central | Título bicolor, banda de una línea con la pregunta y 3 cifras héroe abiertas con su evidencia. |
+| **M04_Agenda_Pills** | Agenda | Píldoras numeradas sincronizadas 1 a 1 con los capítulos. |
+| **M05_Architecture_Flow** | Arquitectura y seguridad | 3 columnas `#F8F9FA` con flechas, iconos oficiales y resumen de una línea. |
+| **M06_Before_After_Split** | Comparativa | Situación actual en gris sobre línea punteada `#DADCE0` y propuesta debajo con deltas. |
+| **M07_Layered_Stack_Detail** | Capas, `concepto_visual`, matriz IaaS/PaaS/SaaS | Pila de 4 capas al 38 % y tarjeta de detalle al 62 %. |
+| **M08_Financial_Chart** | Caso financiero | Barras redondeadas (actual gris vs. propuesta `grad.gcp.blue`), líneas guía hasta el ahorro neto, inversión inicial explícita, fórmula de payback y 3 palancas FinOps. |
+| **M09_Phased_Pillars** | Alcance por etapas o decisión | 3 columnas con píldora centrada en el borde superior: `HOY`, `ESCALAMIENTO`, `EVOLUCIÓN` o `ELEGIDO`, `DESCARTADO` (desaturado 60 %), `MEJORA FUTURA`. |
+| **M10_Risk_Cards_Grid** | Riesgos, tarjetas, quiz, índice Q&A y glosario | Cuadrícula 2x2 (máx. 4 tarjetas por fila). Los riesgos tienen lámina propia, separada del alcance. |
+| **M11_Timeline_Roadmap** | Hoja de ruta | Eje continuo, nodos de color, entregables alternados arriba y abajo y tramo final punteado para trabajo continuo. |
+| **M12_Decision_Closure** | Cierre | Conclusión de 2 líneas, 3 tarjetas de decisión con responsable y semana, y línea de créditos generada con lo que el archivo realmente usa. |
 
-## 3B. Reglas de diseño proyectado, transiciones y animaciones sobrias
+Estructura de 4 capítulos y anexo:
 
-- **Tipografía mínima proyectada (legible en Teams y proyector):** portada **`30–34 pt`**, titular *Assertion-Evidence* **`22–26 pt`**, título de tarjeta **`16–20 pt`**, cuerpo **`14 pt` mínimo** (`14–17 pt`, prohibido texto secundario de `8–11 pt`), etiquetas **`11–13 pt`** y pie/página **`10 pt`** (cero pie descriptivo en la portada).
-- **Contraste y disciplina de color:** **PROHIBIDO** usar amarillo `#FBBC04` como texto sobre fondo blanco `#FFFFFF` (usa ámbar `#9A6700` sobre blanco o texto oscuro `#1F1F1F` sobre relleno `#FBBC04`/`#FEF7E0`). Usa **1 color base (`#4285F4`) + 1 énfasis semántico (`#34A853`/`#EA4335`)** y evita poner bloques negros `#1F1F1F` en tarjetas iguales.
-- **Navegación minimalista sin aspecto de objeto seleccionado:** conserva máximo 2 pistas sobrias (barra superior de avance + pie corto con sección y número de página). **Prohibido** duplicar texto de subsecciones en pestañas tipo web al pie o envolver rótulos estáticos (*"MAPA DEL CURSO"*, *"MÓDULO 1"*) con borde azul fino que parezca caja editable; usa kickers tipográficos sin borde y reserva botones redondeados solo para hipervínculos reales.
-- **Un tema por lámina y diagramas antes que cajas repetitivas:** prioriza diagramas explicativos (*pila de responsabilidad*, *torre vertical de capas*, *flujos geográficos*, *grilla 3+2* en lugar de 5 columnas angostas) y mantén **títulos principales en español + término oficial en inglés en subtítulo o cuerpo**.
-- **Morph (`Transformación`) entre láminas del cuerpo:** conserva nombres estables con prefijo `!!` (`!!Nav active`, `!!Sub active` como barra subrayada deslizante sin texto duplicado) para que las barras se deslicen suavemente. Usa **Fade (`Desvanecer`)** en portada y saltos al Anexo Q&A/Glosario.
-- **Animaciones progresivas funcionales:** usa únicamente **Fade** para aparición por grupos lógicos (tarjetas, pilares, fases, respuestas) y **Wipe derecha** para flechas conectoras, más **Pulse** sutil opcional en la conclusión final. **Prohibido** usar giros, rebotes, zoom exagerado ni animación letra por letra.
+- **Atajos simétricos:** `Ver R1 ▸` en Seguridad, `Ver R2 ▸` en el caso financiero, `Ver R3 ▸` en la hoja de ruta y `Ver R4–R6 ▸` en la arquitectura.
+- **Índice Q&A:** cuadrícula simétrica de 2x3. R4 es "Ejecución de apps (Cloud Run/GKE vs. VMs)".
+- **Anexo y glosario con enlaces explícitos:** `◂ Índice Q&A` y `◂ Cierre`. **Prohibido el genérico "Volver"** porque se rompe al exportar a PDF.
+- **Glosario:** máximo 12 términos en 2 columnas, todos usados en el deck (sin huérfanos) y botón `Glosario` arriba a la derecha en cada lámina que use uno.
+- **Tipos de lámina del JSON v3:** `portada`, `agenda`, `portadilla_capitulo`, `kpi_heroe`, `arquitectura`, `antes_despues`, `tabla`, `capas`, `concepto_visual`, `caso_financiero`, `desglose_financiero`, `pilares`, `riesgos`, `tarjetas`, `repaso`, `hoja_de_ruta`, `cierre`, `indice_qa`, `glosario`, `matriz_responsabilidad`. Los respaldos llevan `"anexo": true` y `"codigo": "R1"`.
 
-## 4. Anexo interactivo Q&A (`ÍNDICE`, `R1..R6`) y `GLOSARIO`
+## 3B. Sistema visual "Google Cloud Executive": reglas proyectadas
 
-- **Índice (`ÍNDICE`):** tablero limpio por categorías (`SEGURIDAD`, `FINOPS`, `MIGRACIÓN`, `ALTERNATIVAS`) con hipervínculos reales a cada respaldo y botón **`◂ Volver al cierre`**.
-- **Respaldos (`R1..R6`):** cada lámina es 100 % autocontenida, responde **una sola pregunta difícil** en 5 segundos e incluye **`◂ Volver al índice`** y **`Glosario`**. Comparaciones de alternativas siempre enfocadas (`1 vs. 1` o `1 vs. 2`, nunca 4 opciones amontonadas) con barra de rango `Riesgo -> Holgura` o badges `Elegido / Descartado / Mejora futura`.
-- **Glosario (`GLOSARIO`):** 4 columnas (*Red y Seguridad*, *Servidores y Apps*, *Datos e IA*, *FinOps y Gobierno*) con definiciones de 1 línea y botón **`◂ Volver`** (*Last Slide Viewed*).
+- **Lienzo y espacio en blanco:** 16:9 de 13.333 x 7.5 in, márgenes seguros de 0.65 in laterales, 0.50 in arriba y 0.45 in abajo, con al menos 30 % de espacio en blanco en láminas de contenido y 50 % en portada y portadillas.
+- **Voz de marca y legibilidad:** cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo `#FBBC04` sobre blanco `#FFFFFF`. Una sola píldora de contexto (`Sección | Subtema`) arriba a la izquierda, `Glosario` arriba a la derecha y diagramas visuales (1 tema por lámina).
+- **Escala tipográfica:** `display.cover` 52 a 60 pt Medium (máx. 2 líneas), `display.section` 48 a 56 pt, `title.action` 26 a 30 pt Medium (máx. 14 palabras), `kpi.hero` 64 a 84 pt, `body.default` 13 a 14 pt, `label.pill` 10 a 11 pt, `meta.footer` 9 a 10 pt en `#5F6368`.
+- **Titular bicolor:** marca 2 o 3 palabras clave o cifras ganadoras con `[[azul]]` o `{{verde}}` dentro del texto del título en el JSON.
+- **Chrome mínimo:** una píldora de contexto (mitad izquierda sólida, mitad derecha blanca, borde de 1.5 pt), botón `Glosario` y pie con marca o proyecto a la izquierda y número limpio a la derecha. Se eliminaron las pestañas superiores, las subpestañas inferiores y los rótulos de capítulo duplicados.
+- **Paleta de 12 colores del tema:** Fondo claro 1 `#FFFFFF`, Texto oscuro 1 `#202124`, Fondo claro 2 `#F8F9FA`, Texto oscuro 2 `#5F6368`, Acento 1 `#4285F4`, Acento 2 `#34A853`, Acento 3 `#FBBC04`, Acento 4 `#EA4335`, Acento 5 `#DADCE0`, Acento 6 `#8AB4F8`, Hipervínculo `#1A73E8`, Hipervínculo visitado `#5F6368`. Tokens extra: `#F1F3F4` (situación actual o descartado) y `#FF7AF5` (inicio del degradado cálido).
+- **Regla WCAG AA:** `#4285F4` y `#34A853` solo en texto grande (18 pt o más, o 14 pt en negrita). En texto pequeño usa `#1A73E8` (azul), `#188038` (verde), `#9A6700` (ámbar) y `#C5221F` (rojo). Nunca texto `#FBBC04` sobre blanco: usa ámbar `#9A6700` o texto `#202124` sobre relleno `#FBBC04`.
+- **Tipografía:** **Plus Jakarta Sans** como principal (SIL OFL 1.1), **Roboto** como respaldo (renderiza con `--tipografia roboto`) y **Roboto Mono** para cifras y código.
+- **Iconos:** sistema 2026 por defecto (core de 4 colores, categoría de 2 colores). Los iconos legacy solo salen de `legacy_semantic` en `assets/icons/catalog.json` cuando ningún icono 2026 expresa la función (escudo de Cloud Armor, llave de Cloud KMS) y siempre para todo el grupo de tarjetas: **nunca mezcles core (4 colores) con legacy (azul mono) en un mismo grupo**. Los conceptos se dibujan con Material Symbols como vectores nativos.
+- **Densidad:** títulos de máx. 14 palabras, cuerpo de máx. 65 palabras en láminas principales y 85 en respaldos, máx. 4 tarjetas por fila.
+- **Datos:** payback o ROI solo con la inversión inicial visible en la lámina (payback = inversión inicial / ahorro mensual, p. ej. USD 36,000 / USD 4,350 = 8.3 meses). Toda columna numérica lleva cifras reales (descuentos CUD de referencia: 0 %, 28 a 37 % a 1 año y 46 a 55 % a 3 años).
+- **Transiciones y animaciones sobrias:** **Morph (`Transformación`)** entre láminas del cuerpo, **Fade** en portada y saltos al anexo, aparición por grupos con Fade y Wipe derecha para flechas. **Prohibido** giros, rebotes, zoom exagerado y animación letra por letra.
+- **Un tema por lámina:** diagramas explicativos (pila de responsabilidad, torre de capas, flujos) antes que cajas repetitivas, títulos en español y término oficial en inglés en subtítulo o cuerpo.
+
+## 4. Anexo interactivo Q&A (`R1..R6`) y glosario
+
+- **Índice Q&A:** cuadrícula simétrica 2x3 con hipervínculos reales a cada respaldo y enlace explícito `◂ Cierre`.
+- **Respaldos (`R1..R6`):** cada lámina es autocontenida, responde **una sola pregunta difícil** en 5 segundos e incluye `◂ Índice Q&A` y `Glosario`. Comparaciones siempre enfocadas (`1 vs. 1` o `1 vs. 2`) con badges `ELEGIDO`, `DESCARTADO` o `MEJORA FUTURA`.
+- **Glosario:** máx. 12 términos en 2 columnas, todos usados en el deck, con definición de una línea y enlaces `◂ Índice Q&A` y `◂ Cierre`.
+- **Linter:** valida el resultado con `python scripts/ux_lint.py archivo.pptx` (reglas R1 a R9, ver `gcp-slide-auditor-qa`).
 
 ## 5. Contenido, UX y Orientación
 

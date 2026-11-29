@@ -11,12 +11,12 @@ Aplica esta Skill cuando el objetivo no sea vender un proyecto comercial ni defe
 
 ## 1. Regla clave de extensión modular (CERO límite de 20 láminas)
 
-- La plantilla [`templates/plantilla-gcp-2026.pptx`](../../../templates/plantilla-gcp-2026.pptx) reúne **20 arquetipos base** solo como punto de partida modular. **20 láminas NO es una regla estricta ni un límite máximo.**
+- La plantilla [`templates/plantilla-gcp-2026.pptx`](../../../templates/plantilla-gcp-2026.pptx) reúne **12 masters (M01 a M12)** y 23 láminas de ejemplo solo como punto de partida modular. **20 láminas NO es una regla estricta ni un límite máximo (23 tampoco).**
 - Ajusta la extensión según el alcance real del tema:
   - **8 a 12 láminas:** un servicio puntual (ej. entender Cloud Run, Pub/Sub o BigQuery desde cero).
   - **16 a 24+ láminas:** un bloque temático completo (redes VPC, IAM y seguridad, analítica e IA).
   - **30 a 50+ láminas:** curso entero o preparación de certificación (*Cloud Digital Leader*, *Associate Cloud Engineer*, *Professional Cloud Architect*, *Data Engineer*, *Security*).
-- Duplica libremente portadillas de capítulo (`portadilla_capitulo`), comparativas de servicios (`comparativa`), tarjetas conceptuales (`concepto_tarjetas`), diagramas (`arquitectura`) y tarjetas de repaso Q&A (`R1..Rn`).
+- Duplica libremente portadillas de capítulo (`portadilla_capitulo`), comparativas de servicios (`antes_despues` o `tabla`), tarjetas conceptuales (`tarjetas`, `concepto_visual`), diagramas (`arquitectura`) y tarjetas de repaso Q&A (`R1..Rn`).
 
 ## 2. Regla de organización opcional (Preguntar primero)
 
@@ -43,14 +43,14 @@ Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni co
 - **Rutas de aprendizaje y exámenes:** `cloud.google.com/learn/training`, `www.cloudskillsboost.google` y `cloud.google.com/learn/certification`
 - **Free Tier, calculadora y precios:** `cloud.google.com/free`, `cloud.google.com/products/calculator` y `cloud.google.com/pricing`
 - **Arquitectura, regiones y sostenibilidad:** `cloud.google.com/architecture`, `cloud.google.com/about/locations` y `cloud.google.com/sustainability`
-- **Referencia compilable:** sigue el formato modular `laminas` de `ai/ejemplo-estudio-gcp.json` (24 diapositivas).
+- **Referencia compilable:** sigue el formato modular `laminas` de `ai/ejemplo-estudio-gcp.json` (28 diapositivas, `modo_uso` `aprendizaje_gcp`).
 
 ## 5. Puntuación estricta, legibilidad proyectada, diagramas y purga de meta-texto
 
 1. **Cero caracteres prohibidos en láminas:** nunca uses `;`, `—`, `•`, `·`, `~` ni comillas simples `'` en textos visibles. Usa **siempre comillas dobles `"`**, párrafos cortos, tarjetas o tablas limpias y **números exactos** (`"5 lecciones"`, nunca `"~5 lecciones"`).
 2. **Cero palabra `"cómputo"` / `"computo"`:** reemplázala siempre por `"servidores"`, `"procesamiento"` o `"ejecución de aplicaciones"` (conservando únicamente `Compute Engine`).
 3. **Postura didáctica clara y ejemplos reales (sin neutralidad excesiva):** evita sonar a *"enciclopedia amable"* neutral; toma postura sobre cuándo usar cada servicio y aterriza cada bloque en errores típicos reales (dejar discos SSD tras apagar una VM, hacer `SELECT *` completo en BigQuery, filtrar llaves JSON en Git).
-4. **Legibilidad proyectada y contraste seguro (`>= 14 pt` cuerpo):** usa **`14 pt`** mínimo en cuerpos y definiciones clave (nunca `8–11 pt` en tarjetas de estudio), portada `30–34 pt`, tarjetas `16–20 pt` y pie `10 pt` sin pie descriptivo en la portada. **Nunca uses amarillo `#FBBC04` como texto sobre fondo blanco** ni pintes la última tarjeta en negro `#1F1F1F`.
+4. **Legibilidad proyectada y contraste WCAG AA:** cuerpo de 13 a 14 pt (nunca menos de 12 pt, o sea nunca `8–11 pt` en tarjetas de estudio), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. **Nunca uses amarillo `#FBBC04` como texto sobre fondo blanco** (usa ámbar `#9A6700`). El azul `#4285F4` y el verde `#34A853` solo en texto grande, y `#1A73E8` o `#188038` en texto pequeño.
 5. **Diagramas didácticos, 1 tema por lámina y quiz progresivo:**
    - **IaaS vs. PaaS vs. SaaS:** usa un diagrama de **pila de responsabilidad en 2 colores** (`Usuario administra` vs. `Google administra`), nunca muros de texto.
    - **Seguridad y capas:** usa una **torre vertical por capas**, no cajas repetidas idénticas.
@@ -58,3 +58,16 @@ Nunca inventes cuotas gratuitas, límites de región, nombres de roles IAM ni co
    - **Autoevaluación / Quiz en pantalla:** muestra primero la pregunta y revela la respuesta al clic o en la lámina siguiente, nunca pregunta y respuesta amontonadas en 5 columnas diminutas.
    - **Idioma consistente:** titular principal en español + nombre oficial del servicio o módulo en inglés en subtítulo o cuerpo.
 6. **Cero meta-texto, etiquetas editables ni alucinaciones:** nunca imprimas reglas de prompt sobre la diapositiva, no pongas bordes azules a etiquetas estáticas ni dupliques subsecciones en el pie; si falta verificar una cuota o fecha de examen, indícalo en Notas del orador para revisar en el portal oficial.
+
+## 6. Modo aprendizaje GCP (`modo_uso` `aprendizaje_gcp`)
+
+Pensado para estudiar con calma y para personas con dificultades de atención: **una idea a la vez**, anclas visuales fuertes y texto corto.
+
+- **Revelado por clic:** el contenido aparece una idea por clic (`transiciones.revelado` `"clic"`). Nunca muestres todo junto.
+- **Iconos de capítulo** junto a los títulos y en las portadillas, para ubicar al estudiante.
+- **Lámina `concepto_visual` (master M07):** un visual a la izquierda, que es una **foto de `assets/photos` con autor y licencia como crédito automático** o una **terminal oscura con comandos `gcloud` reales**, más **2 a 4 pasos numerados con iconos que aparecen uno por clic** y una llamada **"Concepto clave"** con bombilla.
+- **Siglas al pie:** define cada sigla al pie de la lámina (`Siglas | IAM: gestión de identidades y accesos`), con glosario de máx. 12 términos sin huérfanos.
+- **"Repaso rápido":** láminas `repaso` cuyas respuestas aparecen al clic (práctica de recuperación). Primero la pregunta, luego la respuesta.
+- **Un tema por lámina**, máx. 14 palabras en el titular, máx. 65 palabras de cuerpo y máx. 4 tarjetas por fila.
+- **Créditos:** la línea final enumera solo las fuentes, iconos, Material Symbols y fotos realmente usados (regla R9 del linter).
+- **Validación:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx` y `python scripts/ux_lint.py` sobre el resultado.

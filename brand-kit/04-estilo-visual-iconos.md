@@ -4,11 +4,13 @@ Referencia complementaria para la configuración visual del **Kit de marcas de M
 
 ---
 
-> - **Estética general:** Limpia, luminosa y modular (inspirada en Material Design). Abundante espacio en blanco (`#FFFFFF`), bordes sutiles (`#E3E3E3`) y acentos de color usados con intención semántica, no decorativa.
+> - **Estética general:** Limpia, luminosa y modular (inspirada en Material Design). Abundante espacio en blanco (`#FFFFFF`), bordes sutiles (`#DADCE0`) y acentos de color usados con intención semántica, no decorativa.
 > - **Sistema de iconos vigente (2025/2026):** Usa por defecto los **19 iconos Core (4 colores)** y los **26 iconos de Categoría (2 colores)** descargados de [cloud.google.com/icons](https://cloud.google.com/icons), sin deformarlos ni recolorearlos. Acompaña siempre cada icono con el nombre oficial del servicio debajo o al lado.
-> - **Iconos complementarios:** Utiliza **Material Symbols** ([`google/material-design-icons`](https://github.com/google/material-design-icons)) para usuarios, dispositivos, alertas, candados y flujos genéricos.
-> - **Iconos Legacy:** Los iconos azules de dos tonos anteriores están deprecados desde 2026 y quedan estrictamente opcionales para diagramas heredados.
-> - **Diagramas de arquitectura:** Organiza los flujos de izquierda a derecha (origen/usuario -> ingesta/red -> ejecución y procesamiento -> datos/IA). Agrupa los recursos dentro de cajas suaves (`#F2F2F2` o tintes de zona oficiales) etiquetadas por Proyecto, VPC, Región o Zona.
+> - **Iconos complementarios:** utiliza **Material Symbols** (Apache 2.0, [`google/material-design-icons`](https://github.com/google/material-design-icons)) para conceptos (usuarios, dispositivos, alertas, candados y flujos genéricos). Se dibujan como **formas vectoriales nativas** (`scripts/svg_icons.py`) y se recolorean con los colores de marca.
+> - **Iconos Legacy:** los 216 iconos azules de dos tonos están deprecados desde 2026. Solo se usa el subconjunto `legacy_semantic` de [`assets/icons/catalog.json`](../assets/icons/catalog.json) (`cloud_armor`, `identity_and_access_management`, `key_management_service`, `secret_manager`, `cloud_monitoring`, `cloud_audit_logs`, `security_command_center`, `identity_aware_proxy`), únicamente cuando ningún icono 2026 expresa la función (escudo de Cloud Armor, llave de Cloud KMS) y siempre para todo el grupo de tarjetas.
+> - **Nunca mezcles core y legacy:** en un mismo grupo no se combinan iconos core (4 colores) con legacy (azul mono). El linter lo marca como R5.
+> - **Decoración original:** los arcos y degradados decorativos son 100 % originales, generados en código (`cover_decoration`, `section_decoration` en `scripts/gcp_design.py`), sin copiar imágenes de presentaciones de terceros.
+> - **Diagramas de arquitectura:** Organiza los flujos de izquierda a derecha (origen/usuario -> ingesta/red -> ejecución y procesamiento -> datos/IA). Agrupa los recursos dentro de cajas suaves (`#F8F9FA` o tintes de zona oficiales) etiquetadas por Proyecto, VPC, Región o Zona.
 
 ---
 
