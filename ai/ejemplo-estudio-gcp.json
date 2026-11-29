@@ -5,409 +5,390 @@
   "tesis_central": "¿Cómo dominar los servicios centrales, la seguridad y el control de costos en Google Cloud paso a paso sin memorizar documentación dispersa?",
   "fecha_estimacion": "Edición 2026",
   "creditos_incluidos": true,
-  "capitulos_nav": [
-    "0. Ruta de estudio",
-    "1. Fundamentos",
-    "2. Servicios Core",
-    "3. Seguridad y Costo",
-    "4. Práctica"
-  ],
-  "transiciones": {
-    "modo": "morph_y_fade",
-    "animaciones_progresivas": true
-  },
+  "transiciones": {"modo": "morph_y_fade", "animaciones_progresivas": true, "revelado": "clic"},
   "laminas": [
     {
       "tipo": "portada",
-      "capitulo_idx": 0,
-      "etiqueta": "GUÍA DE ESTUDIO Y CERTIFICACIÓN | GOOGLE CLOUD",
-      "titulo": "Aprender Google Cloud con Arquitectura, Criterio y Práctica Real",
-      "subtitulo": "Mapa estructurado de fundamentos, servicios clave, seguridad básica, control de presupuesto gratuito y ruta de laboratorios.",
-      "fondo": "#FFFFFF",
-      "pie_portada": "Edición neutra de estudio | Basada en documentación y rutas oficiales de Google Cloud",
-      "pilares_portada": [
-        {"tag": "FUNDAMENTOS", "desc": "Jerarquía de proyectos, regiones, zonas y modelos IaaS/PaaS/SaaS", "color_hex": "#4285F4"},
-        {"tag": "SERVICIOS CORE", "desc": "Cuándo elegir Compute Engine, GKE, Cloud Run, Cloud SQL o BigQuery", "color_hex": "#34A853"},
-        {"tag": "SEGURIDAD Y COSTO", "desc": "Menor privilegio en IAM y alertas para evitar cobros inesperados", "color_hex": "#FBBC04"},
-        {"tag": "CERTIFICACIÓN", "desc": "Laboratorios prácticos en Skills Boost y preguntas tipo examen", "color_hex": "#1A73E8"}
-      ],
+      "etiqueta": "Guía de estudio 2026",
+      "titulo": "Aprender [[Google Cloud]] con criterio",
+      "subtitulo": "Fundamentos, servicios clave, seguridad, costos y laboratorios reales",
       "notas": "PORTADA DE ESTUDIO GCP: Demuestra que la plantilla modular supera libremente las 20 láminas (este ejemplo tiene 24 diapositivas). Versión neutra sin organización forzada."
     },
     {
-      "tipo": "resumen_impacto",
-      "capitulo_idx": 0,
-      "titular": "Estudiar Google Cloud por decisiones prácticas acelera el dominio real de la nube",
-      "etiqueta_tesis": "PREGUNTA GUÍA DE APRENDIZAJE",
-      "tesis_central": "¿Cómo dominar los servicios centrales, la seguridad y el control de costos en Google Cloud paso a paso sin memorizar documentación dispersa?",
-      "bloques_izquierda": {
-        "titulo_1": "Por qué falla memorizar nombres de productos",
-        "texto_1": "Google Cloud ofrece cientos de servicios en cloud.google.com/products. Quien estudia listas sueltas duda luego en el laboratorio o en el examen porque no distingue qué problema resuelve cada pieza.",
-        "titulo_2": "Enfoque por criterios y laboratorios",
-        "texto_2": "Cada módulo de esta guía conecta tres preguntas prácticas: cuándo conviene usar un servicio, qué alternativa descartar y cómo probarlo en consola sin gastar fuera de presupuesto."
-      },
-      "metricas": [
-        {"valor": "3 niveles", "etiqueta": "Rutas oficiales de certificación", "comparativa": "Fundamentos (CDL) | Asociado (ACE) | Profesional por rol", "color_hex": "#4285F4"},
-        {"valor": "USD 300", "etiqueta": "Crédito inicial Free Trial vigente", "comparativa": "Más productos Always Free documentados en cloud.google.com/free", "color_hex": "#34A853"},
-        {"valor": "4 capas", "etiqueta": "Jerarquía de recursos GCP", "comparativa": "Organización -> Carpeta -> Proyecto -> Recursos (cloud.google.com/docs)", "color_hex": "#1A73E8"}
+      "tipo": "agenda",
+      "titular": "Cuatro capítulos llevan de la jerarquía de proyectos a la certificación",
+      "notas": "AGENDA: generada desde 'capitulos'. Mapa mental de 5 bloques para ubicar al estudiante antes de profundizar en capítulos técnicos."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 1, "notas": "Portadilla del Capítulo 01 con indicador deslizante Morph en la barra superior."},
+    {
+      "tipo": "kpi_heroe",
+      "capitulo": 1,
+      "subtema": "Por qué así",
+      "titular": "Estudiar por decisiones prácticas acelera el dominio real de [[Google Cloud]]",
+      "pregunta": "¿Cómo dominar servicios, seguridad y costos sin memorizar documentación dispersa?",
+      "kpis": [
+        {"valor": "3 niveles", "etiqueta": "Rutas de certificación", "evidencia": "Fundamentos, Asociado y Profesional por rol", "color": "azul"},
+        {"valor": "USD 300", "etiqueta": "Crédito inicial de prueba", "evidencia": "Más productos Always Free en cloud.google.com/free", "color": "verde"},
+        {"valor": "4 niveles", "etiqueta": "Jerarquía de recursos", "evidencia": "Organización, carpeta, proyecto y recurso", "color": "oscuro"}
       ],
-      "micro_barra": "Fuentes verificadas: cloud.google.com/free | cloud.google.com/learn/certification | cloudskillsboost.google",
-      "notas": "Verificar siempre vigencias y límites exactos de cuotas Always Free en https://cloud.google.com/free antes de lanzar recursos de laboratorio."
+      "notas": "Verificar siempre vigencias y límites exactos de cuotas Always Free en https://cloud.google.com/free antes de lanzar recursos de laboratorio. ESCENARIO: Por qué falla memorizar nombres de productos. Google Cloud ofrece cientos de servicios en cloud.google.com/products. Quien estudia listas sueltas duda luego en el laboratorio o en el examen porque no distingue qué problema resuelve cada pieza. Enfoque por criterios y laboratorios. Cada módulo de esta guía conecta tres preguntas prácticas: cuándo conviene usar un servicio, qué alternativa descartar y cómo probarlo en consola sin gastar fuera de presupuesto."
     },
     {
-      "tipo": "mapa_mental",
-      "capitulo_idx": 0,
-      "titular": "Cinco bloques conectan la teoría con la consola real y las certificaciones",
-      "bloques": [
-        {"numero": 1, "titulo": "Cómo se organiza", "detalle": "Proyectos, facturación vinculada, regiones y zonas físicas.", "color_hex": "#4285F4"},
-        {"numero": 2, "titulo": "Dónde corre el código", "detalle": "Diferencia real entre Compute Engine, GKE y Cloud Run.", "color_hex": "#34A853"},
-        {"numero": 3, "titulo": "Dónde van los datos", "detalle": "Archivos en Cloud Storage, transacciones en SQL y analítica en BigQuery.", "color_hex": "#FBBC04"},
-        {"numero": 4, "titulo": "Quién entra y qué cuesta", "detalle": "Roles mínimos IAM, red privada VPC, alertas y nivel gratuito.", "color_hex": "#EA4335"},
-        {"numero": 5, "titulo": "Cómo practicar", "detalle": "Rutas guiadas en Cloud Skills Boost, flashcards Q&A y glosario.", "color_hex": "#1A73E8"}
-      ],
-      "micro_barra": "Puedes ampliar cada bloque en más capítulos o láminas de estudio sin límite máximo de 20.",
-      "notas": "Mapa mental de 5 bloques para ubicar al estudiante antes de profundizar en capítulos técnicos."
-    },
-    {
-      "tipo": "portadilla_capitulo",
-      "capitulo_idx": 1,
-      "numero": "01",
-      "titulo": "Fundamentos y Jerarquía",
-      "subtitulo": "Cómo agrupa Google Cloud los permisos, la facturación, los modelos de servicio y las ubicaciones físicas.",
-      "subsecciones": [
-        {"titulo": "Jerarquía GCP", "detalle": "Organización, carpetas y proyectos como límite de aislamiento."},
-        {"titulo": "IaaS vs PaaS vs SaaS", "detalle": "Qué administra el usuario frente a lo que opera Google."},
-        {"titulo": "Regiones y Energía", "detalle": "Baja latencia, zonas independientes y centros de datos verdes."}
-      ],
-      "notas": "Portadilla del Capítulo 01 con indicador deslizante Morph en la barra superior."
-    },
-    {
-      "tipo": "concepto_tarjetas",
-      "capitulo_idx": 1,
-      "subsecciones": ["Jerarquía GCP", "IaaS vs PaaS", "Regiones y Energía"],
-      "subseccion_idx": 0,
-      "titular": "Todo recurso en Google Cloud nace dentro de un Proyecto con permisos y factura propios",
-      "idea_clave": {"etiqueta": "REGLA DE ORO", "texto": "Los permisos IAM y las cuotas heredan hacia abajo en el árbol, pero ningún recurso existe fuera de un Proyecto activo."},
+      "tipo": "tarjetas",
+      "titular": "Todo recurso nace dentro de un [[Proyecto]] con permisos y factura propios",
+      "idea_clave": {"etiqueta": "Regla de oro", "texto": "Los permisos IAM heredan hacia abajo y ningún recurso existe fuera de un Proyecto."},
       "tarjetas": [
-        {"etiqueta": "NIVEL SUPERIOR", "titulo": "Organización y Carpetas", "detalle": "Agrupan áreas, filiales o entornos (producción y pruebas) para aplicar políticas uniformes desde arriba sin repetir reglas.", "color_hex": "#4285F4"},
-        {"etiqueta": "UNIDAD CENTRAL", "titulo": "Proyecto (Project ID)", "detalle": "Frontera lógica de aislamiento donde se activan APIs, redes VPC y se vincula una cuenta de facturación mensual.", "color_hex": "#34A853"},
-        {"etiqueta": "CAPA FINAL", "titulo": "Recursos e Identidades", "detalle": "Máquinas, bases de datos, buckets y cuentas de servicio que ejecutan cargas bajo roles específicos.", "color_hex": "#1A73E8"}
+        {"etiqueta": "Nivel superior", "titulo": "Organización y Carpetas", "detalle": "Agrupan áreas o entornos para aplicar políticas una sola vez.", "color_hex": "#4285F4", "icono": "corporate_fare"},
+        {"etiqueta": "Unidad central", "titulo": "Proyecto", "detalle": "Activa APIs y redes VPC y se vincula a una cuenta de facturación.", "color_hex": "#34A853", "icono": "dataset"},
+        {"etiqueta": "Capa final", "titulo": "Recursos e identidades", "detalle": "Máquinas, bases, buckets y cuentas de servicio con roles acotados.", "color_hex": "#1A73E8", "icono": "widgets"}
       ],
-      "micro_barra": "Referencia oficial: Resource Manager en cloud.google.com/resource-manager/docs",
-      "notas": "Ejemplo práctico de laboratorio: crea proyectos separados para 'sandbox-estudio' y 'produccion' para borrar todo el laboratorio eliminando un solo proyecto."
+      "notas": "Ejemplo práctico de laboratorio: crea proyectos separados para 'sandbox-estudio' y 'produccion' para borrar todo el laboratorio eliminando un solo proyecto.",
+      "capitulo": 1,
+      "subtema": "Jerarquía"
     },
     {
       "tipo": "matriz_capas",
       "variante": "responsabilidad",
-      "capitulo_idx": 1,
-      "subsecciones": ["Jerarquía GCP", "IaaS vs PaaS", "Regiones y Energía"],
-      "subseccion_idx": 1,
-      "titular": "Elegir IaaS, PaaS o SaaS determina cuántas capas técnicas delegas en Google Cloud",
+      "titular": "Elegir IaaS, PaaS o SaaS define cuántas capas delegas en [[Google Cloud]]",
       "leyenda_usuario": "Administrado por tu equipo",
       "leyenda_proveedor": "Administrado por Google Cloud",
       "columnas": [
         {
           "titulo": "Sitio propio",
-          "subtitulo": "On-Premises tradicional",
-          "capas_usuario": ["Aplicaciones y datos", "Tiempo de ejecución", "Sistema operativo", "Red y almacenamiento", "Servidores y centro físico"],
+          "subtitulo": "On-Premises",
+          "capas_usuario": ["Apps y datos", "Ejecución", "Sistema operativo", "Red y discos", "Hardware"],
           "capas_proveedor": []
         },
         {
           "titulo": "IaaS",
           "subtitulo": "Compute Engine",
-          "capas_usuario": ["Aplicaciones y datos", "Tiempo de ejecución", "Sistema operativo y parches"],
-          "capas_proveedor": ["Virtualización y almacenamiento", "Servidores y centro físico"]
+          "capas_usuario": ["Apps y datos", "Ejecución", "Sistema operativo"],
+          "capas_proveedor": ["Red y discos", "Hardware"]
         },
         {
-          "titulo": "PaaS / Serverless",
-          "subtitulo": "Cloud Run y App Engine",
-          "capas_usuario": ["Tu código o contenedor", "Configuración y variables"],
-          "capas_proveedor": ["Sistema operativo y parches", "Escalado a cero y balanceo", "Infraestructura física"]
+          "titulo": "PaaS",
+          "subtitulo": "Cloud Run",
+          "capas_usuario": ["Apps y datos"],
+          "capas_proveedor": ["Ejecución", "Sistema operativo", "Red y discos", "Hardware"]
         },
         {
           "titulo": "SaaS",
-          "subtitulo": "Looker y Workspace",
-          "capas_usuario": ["Datos y permisos de usuario"],
-          "capas_proveedor": ["Aplicación completa", "Tiempo de ejecución y SO", "Actualizaciones y parches", "Infraestructura física"]
+          "subtitulo": "Workspace",
+          "capas_usuario": ["Datos de usuario"],
+          "capas_proveedor": ["App completa", "Ejecución", "Sistema operativo", "Hardware"]
         }
       ],
-      "micro_barra": "Regla práctica: empieza en PaaS / Serverless (Cloud Run) y baja a IaaS solo si una aplicación legado lo exige.",
-      "notas": "Responsabilidad compartida en la nube: a mayor abstracción hacia la derecha, menos carga de mantenimiento operativo."
+      "notas": "Responsabilidad compartida en la nube: a mayor abstracción hacia la derecha, menos carga de mantenimiento operativo.",
+      "capitulo": 1,
+      "subtema": "IaaS, PaaS y SaaS"
     },
     {
-      "tipo": "pilares",
-      "capitulo_idx": 1,
-      "subsecciones": ["Jerarquía GCP", "IaaS vs PaaS", "Regiones y Energía"],
-      "subseccion_idx": 2,
-      "titular": "Regiones, zonas aisladas y energía libre de carbono sostienen la disponibilidad",
-      "bloques": [
-        {"pilar": "1. Región geográfica", "color_hex": "#4285F4", "vinetas": ["Ubicación física (ej. us-central1 o southamerica-east1).", "Eliges región por cercanía al usuario, costo y leyes locales."]},
-        {"pilar": "2. Zonas independientes", "color_hex": "#34A853", "vinetas": ["Cada región agrupa tres o más zonas con energía y red aisladas.", "Desplegar en múltiples zonas evita caídas por un fallo eléctrico."]},
-        {"pilar": "3. Red global de fibra", "color_hex": "#FBBC04", "vinetas": ["El tráfico entre servicios viaja por la red privada de Google.", "Reduce saltos públicos hasta el último tramo cercano al usuario."]},
-        {"pilar": "4. Huella libre de carbono", "color_hex": "#1A73E8", "vinetas": ["La consola muestra métricas en Carbon Footprint sin costo extra.", "Puedes priorizar regiones con menor intensidad en cloud.google.com/sustainability."]}
+      "tipo": "concepto_visual",
+      "capitulo": 1,
+      "subtema": "Regiones y zonas",
+      "titular": "Regiones y zonas aisladas mantienen tu servicio activo ante [[fallos]]",
+      "visual": {"imagen": "assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg"},
+      "pasos": [
+        {"titulo": "Región", "detalle": "Área geográfica, por ejemplo us-central1.", "icono": "public"},
+        {"titulo": "Zonas", "detalle": "Tres o más por región, con energía y red aisladas.", "icono": "lan"},
+        {"titulo": "Multi-zona", "detalle": "Si una zona falla, otra sigue atendiendo.", "icono": "sync"},
+        {"titulo": "Energía limpia", "detalle": "Carbon Footprint muestra las emisiones de tu proyecto.", "icono": "energy_savings_leaf"}
       ],
-      "micro_barra": "Consulta disponibilidad actualizada de regiones y productos en cloud.google.com/about/locations",
-      "notas": "Nunca memorices listas fijas de regiones porque Google abre nuevas zonas continuamente: consulta cloud.google.com/about/locations."
+      "hallazgo": "elige la región por cercanía al usuario, costo y ley local.",
+      "notas": "Nunca memorices listas fijas de regiones porque Google abre nuevas zonas continuamente: consulta cloud.google.com/about/locations. VISUAL: la foto real de un centro de datos ancla el concepto físico de región. Cada paso aparece con un clic para tratar una idea a la vez."
     },
+    {"tipo": "portadilla_capitulo", "capitulo": 2, "notas": "Portadilla del Capítulo 02 con subtítulos cotidianos."},
     {
-      "tipo": "portadilla_capitulo",
-      "capitulo_idx": 2,
-      "numero": "02",
-      "titulo": "Servicios Core de Plataforma",
-      "subtitulo": "Criterio claro para elegir dónde ejecutar aplicaciones, cómo guardar datos y cómo armar un flujo completo.",
-      "subsecciones": [
-        {"titulo": "Ejecución de apps", "detalle": "Compute Engine vs GKE vs Cloud Run según caso real."},
-        {"titulo": "Datos y Analítica", "detalle": "Cloud Storage, Cloud SQL, AlloyDB y BigQuery sin confusiones."},
-        {"titulo": "Laboratorio tipo", "detalle": "Arquitectura completa end-to-end con iconos 2026."}
-      ],
-      "notas": "Portadilla del Capítulo 02 con subtítulos cotidianos."
-    },
-    {
-      "tipo": "comparativa",
-      "capitulo_idx": 2,
-      "subsecciones": ["Ejecución de apps", "Datos y Analítica", "Laboratorio tipo"],
-      "subseccion_idx": 0,
-      "titular": "Cada plataforma de ejecución responde a un nivel distinto de control y tráfico",
-      "encabezados": ["Servicio GCP", "Cuándo elegirlo primero", "Qué descartar si recién empiezas", "Escala mínima"],
+      "tipo": "tabla",
+      "titular": "Cada plataforma de ejecución responde a un nivel distinto de control",
+      "encabezados": ["Servicio", "Cuándo elegirlo", "Qué evitar al empezar", "Escala mínima"],
       "col_destacada": 1,
       "filas": [
-        ["Cloud Run", "APIs HTTP, webhooks y microservicios con tráfico variable", "Evita armar clústeres complejos para una sola API web", "Escala a cero sin tráfico"],
-        ["GKE (Kubernetes)", "Decenas de microservicios, mallas o portabilidad estricta", "No conviene si un equipo pequeño no domina Kubernetes", "Desde 1 nodo o Autopilot por pod"],
-        ["Compute Engine", "Software legado, licencias fijas o kernel específico", "No es ideal para apps web nuevas que pueden ir sin servidor", "VM encendida por segundo"],
-        ["Cloud Run functions", "Tareas cortas disparadas por eventos (ej. subir un archivo)", "Evita lógica larga o estados complejos dentro de una función", "Por ejecución de evento"]
+        ["Cloud Run", "APIs y webhooks con tráfico variable", "Clústeres para una sola API", "Cero sin tráfico"],
+        [
+          "GKE",
+          "Muchos microservicios portables",
+          "Equipos sin práctica en Kubernetes",
+          "Pago por pod en Autopilot"
+        ],
+        ["Compute Engine", "Software legado o kernel específico", "Apps web nuevas", "Por segundo encendida"],
+        ["Cloud Run functions", "Tareas cortas por evento", "Lógica larga con estado", "Por ejecución"]
       ],
-      "micro_barra": "Postura recomendada: prueba Cloud Run primero para web y APIs, usando Compute Engine o GKE solo por necesidad técnica.",
-      "notas": "En exámenes como Associate Cloud Engineer suelen preguntar qué servicio elegir cuando se pide mínimo esfuerzo operativo y escala a cero: la respuesta directa es Cloud Run."
+      "notas": "En exámenes como Associate Cloud Engineer suelen preguntar qué servicio elegir cuando se pide mínimo esfuerzo operativo y escala a cero: la respuesta directa es Cloud Run.",
+      "capitulo": 2,
+      "subtema": "Ejecución de apps"
     },
     {
-      "tipo": "comparativa",
-      "capitulo_idx": 2,
-      "subsecciones": ["Ejecución de apps", "Datos y Analítica", "Laboratorio tipo"],
-      "subseccion_idx": 1,
-      "titular": "Separar datos transaccionales, archivos y analítica evita errores costosos de diseño",
-      "encabezados": ["Servicio de datos", "Para qué sirve en realidad", "Qué no deberías guardar aquí", "Modelo de uso"],
+      "tipo": "tabla",
+      "titular": "Separar transacciones, archivos y analítica evita errores costosos de diseño",
+      "encabezados": ["Servicio", "Para qué sirve", "Qué no guardar aquí", "Modelo de uso"],
       "col_destacada": 1,
       "filas": [
-        ["Cloud Storage", "Objetos, imágenes, respaldos y archivos sin esquema", "Consultas SQL transaccionales fila por fila", "Buckets por clase Standard / Nearline / Archive"],
-        ["Cloud SQL / AlloyDB", "Sistemas transaccionales OLTP (pedidos, usuarios, ERP)", "Reportes históricos masivos sobre años de eventos", "PostgreSQL, MySQL o SQL Server gestionados"],
-        ["BigQuery", "Bodega analítica para millones de filas y BI", "Actualizaciones individuales de alta frecuencia por registro", "SQL analítico serverless por consulta o capacidad"],
-        ["Firestore / Bigtable", "Apps móviles tiempo real (Firestore) o series IoT (Bigtable)", "Cruces SQL complejos entre muchas tablas relacionales", "NoSQL documento o clave-valor ancho"]
+        ["Cloud Storage", "Objetos, imágenes y respaldos", "Transacciones fila por fila", "Clases Standard a Archive"],
+        ["Cloud SQL", "Pedidos, usuarios y ERP", "Historial masivo de años", "PostgreSQL o MySQL gestionado"],
+        ["BigQuery", "Analítica sobre millones de filas", "Cambios fila a fila frecuentes", "SQL por consulta"],
+        ["Firestore", "Apps móviles en tiempo real", "Cruces entre muchas tablas", "Documentos NoSQL"]
       ],
-      "micro_barra": "Regla clave: Cloud SQL procesa la venta del segundo actual, mientras BigQuery analiza cinco años de historial.",
-      "notas": "Si el volumen inicial desde servidores locales supera la capacidad de red, Google Cloud ofrece Storage Transfer Service o Transfer Appliance (ver cloud.google.com/transfer-appliance)."
+      "notas": "Si el volumen inicial desde servidores locales supera la capacidad de red, Google Cloud ofrece Storage Transfer Service o Transfer Appliance (ver cloud.google.com/transfer-appliance).",
+      "capitulo": 2,
+      "subtema": "Datos y analítica"
     },
     {
       "tipo": "arquitectura",
-      "capitulo_idx": 2,
-      "subsecciones": ["Ejecución de apps", "Datos y Analítica", "Laboratorio tipo"],
-      "subseccion_idx": 2,
       "titular": "Un laboratorio completo integra borde seguro, eventos, bodega analítica e IA",
-      "titulo_canvas": "Laboratorio de estudio GCP | Flujo completo con servicios gestionados",
       "servicios_2026": [
-        {"servicio": "Cloud Armor", "funcion_cotidiana": "Escudo web y balanceo", "icon_type": "category", "icon_id": "networking", "zona": "1. Borde e Identidad"},
-        {"servicio": "Cloud IAM", "funcion_cotidiana": "Control por rol mínimo", "icon_type": "category", "icon_id": "security-identity", "zona": "1. Borde e Identidad"},
+        {"servicio": "Cloud Armor", "funcion_cotidiana": "Defensa web en el borde", "icon_type": "legacy", "icon_id": "cloud_armor", "zona": "1. Borde e Identidad"},
+        {"servicio": "Cloud IAM", "funcion_cotidiana": "Control por rol mínimo", "icon_type": "legacy", "icon_id": "identity_and_access_management", "zona": "1. Borde e Identidad"},
         {"servicio": "Cloud Run", "funcion_cotidiana": "API sin servidor", "icon_type": "core", "icon_id": "cloud-run", "zona": "2. API y Eventos"},
         {"servicio": "Pub/Sub", "funcion_cotidiana": "Cola desacoplada", "icon_type": "category", "icon_id": "data-analytics", "zona": "2. API y Eventos"},
         {"servicio": "BigQuery", "funcion_cotidiana": "Bodega analítica SQL", "icon_type": "core", "icon_id": "bigquery", "zona": "3. Datos e IA"},
         {"servicio": "Vertex AI", "funcion_cotidiana": "Gemini y modelos ML", "icon_type": "core", "icon_id": "vertex-ai", "zona": "3. Datos e IA"}
       ],
-      "puntos_flujo": [
-        "1. Solicitud filtrada: el tráfico web entra por balanceador protegido y cuenta de servicio limitada.",
-        "2. Proceso desacoplado: Cloud Run responde rápido al usuario y publica eventos asíncronos.",
-        "3. Análisis e IA: BigQuery centraliza métricas y Vertex AI ejecuta Gemini o modelos TensorFlow."
-      ],
-      "micro_barra": "Siglas de laboratorio: IAM (permisos) | Pub/Sub (mensajería) | API (interfaz de programación).",
-      "notas": "Comandos útiles en Cloud Shell para practicar este flujo: gcloud run deploy --source . | gcloud pubsub topics create eventos | bq ls."
+      "notas": "Comandos útiles en Cloud Shell para practicar este flujo: gcloud run deploy --source . | gcloud pubsub topics create eventos | bq ls.",
+      "capitulo": 2,
+      "subtema": "Laboratorio tipo",
+      "resumen": "Flujo: Cloud Run responde rápido, Pub/Sub desacopla y [[BigQuery]] centraliza métricas para Vertex AI."
     },
     {
-      "tipo": "portadilla_capitulo",
-      "capitulo_idx": 3,
-      "numero": "03",
-      "titulo": "Seguridad, Costos y Práctica",
-      "subtitulo": "Cómo proteger tu cuenta desde el día uno, evitar sorpresas en la factura y avanzar hacia certificaciones.",
-      "subsecciones": [
-        {"titulo": "Seguridad base", "detalle": "Identidad IAM, VPC privada, secretos y registros."},
-        {"titulo": "Control de costos", "detalle": "Free Tier, alertas al 50/80/100 % y Pricing Calculator."},
-        {"titulo": "Ruta práctica", "detalle": "Errores típicos y plan de certificación en cuatro pasos."}
+      "tipo": "concepto_visual",
+      "capitulo": 2,
+      "subtema": "Laboratorio",
+      "titular": "Tu primera API en [[Cloud Run]] se despliega con tres comandos",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Elige el proyecto",
+          "gcloud config set project mi-proyecto",
+          "# 2. Despliega desde el código",
+          "gcloud run deploy mi-api --source . --region us-central1",
+          "# 3. Revisa el servicio y su URL",
+          "gcloud run services describe mi-api --region us-central1"
+        ]
+      },
+      "pasos": [
+        {"titulo": "Elige el proyecto", "detalle": "Todo recurso vive en un Proyecto con su propia factura.", "icono": "dataset"},
+        {"titulo": "Despliega desde el código", "detalle": "Cloud Run construye el contenedor y lo publica.", "icono": "rocket_launch"},
+        {"titulo": "Verifica la URL", "detalle": "El servicio escala a cero cuando no hay tráfico.", "icono": "check_circle"}
       ],
-      "notas": "Portadilla del Capítulo 03: seguridad y FinOps aplicados al estudio diario."
+      "hallazgo": "no administras servidores y pagas mientras se atienden solicitudes.",
+      "notas": "LABORATORIO: ejecuta los comandos en Cloud Shell con un proyecto de prueba. Referencia: cloud.google.com/run/docs/deploying-source-code. Al terminar, borra el servicio con gcloud run services delete mi-api --region us-central1."
     },
     {
-      "tipo": "matriz_capas",
-      "variante": "torre_capas",
-      "capitulo_idx": 3,
-      "subsecciones": ["Seguridad base", "Control de costos", "Ruta práctica"],
-      "subseccion_idx": 0,
+      "tipo": "repaso",
+      "capitulo": 2,
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué servicio elegirías en cada caso?",
+      "preguntas": [
+        {"pregunta": "API con tráfico solo en horario laboral", "respuesta": "Cloud Run, escala a cero sin tráfico."},
+        {"pregunta": "Historial de 5 años para reportes", "respuesta": "BigQuery, analítica sin servidores."},
+        {"pregunta": "Pedidos con integridad estricta", "respuesta": "Cloud SQL, base transaccional gestionada."},
+        {"pregunta": "Respaldos que casi nunca se leen", "respuesta": "Cloud Storage en clase Archive."}
+      ],
+      "notas": "REPASO (práctica de recuperación): pide al grupo que responda en voz alta antes de cada clic. Cada respuesta aparece con un clic."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 3, "notas": "Portadilla del Capítulo 03: seguridad y FinOps aplicados al estudio diario."},
+    {
+      "tipo": "capas",
       "titular": "Cuatro capas de seguridad protegen incluso cuentas pequeñas de estudio",
       "capas": [
-        {"numero": 4, "titulo": "Observabilidad y Cloud Audit Logs", "detalle": "Registra quién creó o modificó cada recurso y activa verificación en dos pasos en cuentas administrativas.", "color_hex": "#EA4335"},
-        {"numero": 3, "titulo": "Secretos y Cero Llaves en Código", "detalle": "Evita archivos JSON en Git y usa Service Accounts adjuntas o Secret Manager para credenciales.", "color_hex": "#FBBC04"},
-        {"numero": 2, "titulo": "Red Privada VPC sin IP Pública", "detalle": "Aísla bases de datos en subredes privadas usando Identity-Aware Proxy o Private Google Access.", "color_hex": "#34A853"},
-        {"numero": 1, "titulo": "Identidad IAM de Menor Privilegio", "detalle": "Evita asignar Owner o Editor a scripts y otorga roles predefinidos acotados por proyecto o dataset.", "color_hex": "#4285F4"}
+        {"titulo": "Identidad y Acceso", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Nunca Owner o Editor en scripts, solo roles acotados."},
+        {"titulo": "Red y Perímetro", "icon_type": "legacy", "icon_id": "cloud_armor", "detalle": "Bases en subredes privadas con Identity-Aware Proxy."},
+        {"titulo": "Cifrado y Llaves", "icon_type": "legacy", "icon_id": "key_management_service", "detalle": "Cero llaves JSON en Git, usa Secret Manager."},
+        {"titulo": "Detección y Auditoría", "icon_type": "legacy", "icon_id": "cloud_monitoring", "detalle": "Cloud Audit Logs y verificación en dos pasos."}
       ],
-      "micro_barra": "Consulta detalles de cumplimiento y seguridad oficial en cloud.google.com/trust-center",
-      "notas": "Regla real de laboratorio: filtrar una llave JSON de cuenta de servicio en GitHub público puede generar abuso inmediato de minería en minutos."
+      "notas": "Regla real de laboratorio: filtrar una llave JSON de cuenta de servicio en GitHub público puede generar abuso inmediato de minería en minutos.",
+      "capitulo": 3,
+      "subtema": "Seguridad base"
     },
     {
-      "tipo": "concepto_tarjetas",
-      "capitulo_idx": 3,
-      "subsecciones": ["Seguridad base", "Control de costos", "Ruta práctica"],
-      "subseccion_idx": 1,
-      "titular": "Tres configuraciones protegen tu tarjeta desde la primera hora en Google Cloud",
-      "idea_clave": {"etiqueta": "IMPORTANTE SOBRE FACTURACIÓN", "texto": "Las alertas de presupuesto notifican por correo o Pub/Sub, pero por sí solas NO apagan automáticamente los recursos."},
+      "tipo": "tarjetas",
+      "titular": "Tres configuraciones protegen tu tarjeta desde la primera hora",
+      "idea_clave": {"etiqueta": "Importante", "texto": "Las alertas de presupuesto avisan, pero no apagan recursos por sí solas."},
       "tarjetas": [
-        {"etiqueta": "PASO 1 OBLIGATORIO", "titulo": "Presupuesto y alertas", "detalle": "Crea un Budget en Billing con avisos al 50 %, 80 % y 100 % incluso sobre el nivel gratuito o crédito inicial.", "color_hex": "#EA4335"},
-        {"etiqueta": "PASO 2 ANTES DE CREAR", "titulo": "Pricing Calculator", "detalle": "Simula horas encendidas, almacenamiento y salida de red en cloud.google.com/products/calculator antes de lanzar máquinas.", "color_hex": "#4285F4"},
-        {"etiqueta": "PASO 3 AL TERMINAR", "titulo": "Limpieza de laboratorio", "detalle": "Apaga instancias VM, elimina direcciones IP externas ociosas o borra el proyecto completo de prueba al terminar la sesión.", "color_hex": "#34A853"}
+        {"etiqueta": "Paso 1, obligatorio", "titulo": "Presupuesto y alertas", "detalle": "Budget en Billing con avisos al 50, 80 y 100 %.", "color_hex": "#EA4335", "icono": "savings"},
+        {"etiqueta": "Paso 2, antes de crear", "titulo": "Pricing Calculator", "detalle": "Simula horas, almacenamiento y salida de red.", "color_hex": "#4285F4", "icono": "receipt_long"},
+        {"etiqueta": "Paso 3, al terminar", "titulo": "Limpieza", "detalle": "Apaga VMs, libera IP externas o borra el proyecto.", "color_hex": "#34A853", "icono": "checklist"}
       ],
-      "micro_barra": "Revisa qué cuotas entran en Always Free en cloud.google.com/free antes de experimentar fuera de us-central1/us-west1/us-east1.",
-      "notas": "Error común en alumnos: crear una VM o clúster fuera de las regiones gratuitas de Always Free o dejar discos SSD adjuntos tras apagar la VM."
+      "notas": "Error común en alumnos: crear una VM o clúster fuera de las regiones gratuitas de Always Free o dejar discos SSD adjuntos tras apagar la VM.",
+      "capitulo": 3,
+      "subtema": "Control de costos"
     },
+    {
+      "tipo": "repaso",
+      "capitulo": 3,
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: seguridad y costos en cuatro preguntas",
+      "preguntas": [
+        {"pregunta": "¿Una alerta de presupuesto apaga recursos?", "respuesta": "No. Solo avisa por correo o Pub/Sub."},
+        {"pregunta": "¿Dónde guardas credenciales?", "respuesta": "En Secret Manager, nunca en Git."},
+        {"pregunta": "¿Qué rol recibe un script que solo lee?", "respuesta": "Un rol lector acotado al dataset."},
+        {"pregunta": "¿Apagar una VM detiene el cobro del disco?", "respuesta": "No. El disco se cobra hasta borrarlo."}
+      ],
+      "notas": "REPASO: retoma los errores más caros del capítulo. Espera respuestas antes de revelar cada una."
+    },
+    {"tipo": "portadilla_capitulo", "capitulo": 4, "notas": "SEPARADOR 4: errores frecuentes, ruta de laboratorios y próximos pasos."},
     {
       "tipo": "pilares",
-      "capitulo_idx": 3,
-      "subsecciones": ["Seguridad base", "Control de costos", "Ruta práctica"],
-      "subseccion_idx": 2,
       "titular": "Cuatro tropiezos reales que conviene anticipar desde tu primer proyecto",
-      "bloques": [
-        {"pilar": "Subir cargas pequeñas a GKE", "color_hex": "#EA4335", "vinetas": ["Administrar un clúster para una app personal consume tiempo y saldo.", "Solución: usa Cloud Run mientras aprendes contenedores OCI."]},
-        {"pilar": "Dejar discos o NAT activos", "color_hex": "#FBBC04", "vinetas": ["Apagar una VM detiene la tarifa de procesador, no la del disco.", "Solución: revisa el resumen de Billing y elimina discos no usados."]},
-        {"pilar": "Consultar toda la tabla en BigQuery", "color_hex": "#4285F4", "vinetas": ["Hacer SELECT * en tablas gigantes procesa columnas innecesarias.", "Solución: selecciona columnas específicas y usa vista previa gratuita."]},
-        {"pilar": "Estudiar sin laboratorio real", "color_hex": "#34A853", "vinetas": ["Leer resúmenes sin tocar gcloud o la consola no fija criterios.", "Solución: combina documentación oficial con Cloud Skills Boost."]}
-      ],
-      "micro_barra": "Documentación técnica verificada siempre en cloud.google.com/docs",
-      "notas": "Buenas prácticas reales de operación y estudio recopiladas de errores frecuentes."
+      "notas": "Buenas prácticas reales de operación y estudio recopiladas de errores frecuentes.",
+      "capitulo": 4,
+      "subtema": "Errores típicos",
+      "columnas": [
+        {
+          "titulo": "GKE para apps pequeñas",
+          "color": "#EA4335",
+          "vinetas": ["Un clúster consume tiempo y saldo.", "Mejor: Cloud Run."],
+          "icono": "warning"
+        },
+        {
+          "titulo": "Discos olvidados",
+          "color": "#FBBC04",
+          "vinetas": ["Apagar una VM no detiene el cobro del disco.", "Mejor: revisa Billing."],
+          "icono": "hard_drive"
+        },
+        {
+          "titulo": "Leer toda la tabla",
+          "color": "#4285F4",
+          "vinetas": ["Todas las columnas cuestan en BigQuery.", "Mejor: elige columnas."],
+          "icono": "query_stats"
+        },
+        {
+          "titulo": "Estudiar sin práctica",
+          "color": "#34A853",
+          "vinetas": ["Leer sin consola no fija criterios.", "Mejor: Cloud Skills Boost."],
+          "icono": "terminal"
+        }
+      ]
     },
     {
-      "tipo": "ruta_pasos",
-      "capitulo_idx": 4,
-      "titular": "Una ruta progresiva en cuatro etapas lleva de nociones cloud a certificación por rol",
+      "tipo": "hoja_de_ruta",
+      "titular": "Una ruta en cuatro etapas lleva de nociones cloud a la [[certificación]]",
       "fases": [
-        {"fase": "Fundamentos", "horizonte": "Semanas 1 a 2", "color_hex": "#4285F4", "entregable": "Conceptos cloud, Free Tier, alertas y ruta Cloud Digital Leader en cloudskillsboost.google."},
-        {"fase": "Consola y CLI", "horizonte": "Semanas 3 a 5", "color_hex": "#34A853", "entregable": "Proyectos, IAM, VPC, Cloud Run y Storage operados con gcloud CLI en Cloud Shell."},
-        {"fase": "Datos e IA", "horizonte": "Semanas 6 a 8", "color_hex": "#FBBC04", "entregable": "Consultas particionadas en BigQuery, Cloud SQL y pruebas con Vertex AI y Gemini."},
-        {"fase": "Certificación", "horizonte": "Semana 9+", "color_hex": "#1A73E8", "entregable": "Simulacros oficiales y examen Associate Cloud Engineer o ruta profesional elegida."}
+        {"fase": "Fundamentos", "horizonte": "Semanas 1 a 2", "color_hex": "#4285F4", "entregable": "Conceptos, Always Free y ruta Cloud Digital Leader.", "icono": "menu_book"},
+        {"fase": "Consola y CLI", "horizonte": "Semanas 3 a 5", "color_hex": "#34A853", "entregable": "IAM, VPC y Cloud Run con gcloud CLI.", "icono": "terminal"},
+        {"fase": "Datos e IA", "horizonte": "Semanas 6 a 8", "color_hex": "#FBBC04", "entregable": "BigQuery, Cloud SQL y Vertex AI.", "icono": "analytics"},
+        {"fase": "Certificación", "horizonte": "Semana 9+", "color_hex": "#1A73E8", "entregable": "Simulacros y examen Associate Cloud Engineer.", "icono": "workspace_premium"}
       ],
-      "micro_barra": "Guías oficiales de examen y rutas por perfil en cloud.google.com/learn/certification",
-      "notas": "Ajusta los plazos de semanas a tu ritmo real: lo importante es no pasar de etapa sin ejecutar al menos un laboratorio práctico."
+      "notas": "Ajusta los plazos de semanas a tu ritmo real: lo importante es no pasar de etapa sin ejecutar al menos un laboratorio práctico.",
+      "capitulo": 4,
+      "subtema": "Ruta de estudio"
     },
     {
       "tipo": "cierre",
-      "capitulo_idx": 4,
-      "titular": "Aprender Google Cloud con criterio te prepara para decidir mejor en proyectos reales",
-      "etiqueta_conclusion": "CIERRE DE ESTUDIO Y SIGUIENTES PASOS",
-      "conclusion": "Dominar Google Cloud no consiste en memorizar 200 productos, sino en saber elegir ejecución, almacenamiento, red privada e IAM con control de costos desde la primera sesión.",
-      "acciones_encabezados": ["Primer paso recomendado", "Recurso oficial", "Resultado esperado"],
-      "acciones": [
-        ["1. Activar alertas y explorar documentación base", "cloud.google.com/free y /docs", "Entorno seguro sin cargos sorpresa"],
-        ["2. Completar laboratorios guiados y Skill Badges", "cloudskillsboost.google", "Experiencia real en consola y gcloud"],
-        ["3. Practicar con las 5 flashcards Q&A del anexo", "Botón Respaldo -> (R1..R5)", "Refuerzo tipo certificación"]
-      ],
-      "notas": "Al pulsar 'Respaldo ->' accedes al índice de 5 preguntas prácticas de repaso y al Glosario interactivo de estudio."
-    }
-  ],
-  "anexo_qa": [
+      "titular": "Aprender con criterio te prepara para decidir mejor en proyectos reales",
+      "conclusion": "Dominar Google Cloud no es memorizar 200 productos: es elegir ejecución, datos, red e IAM con el costo bajo control.",
+      "notas": "CIERRE: el botón Índice Q&A lleva a las 5 preguntas de práctica y el Glosario a los términos usados.",
+      "capitulo": 4,
+      "subtema": "Próximos pasos",
+      "etiqueta_responsable": "Recurso oficial",
+      "decisiones": [
+        {"decision": "Activar alertas y explorar la documentación base", "responsable": "cloud.google.com/free", "semana": "Semana 1"},
+        {"decision": "Completar laboratorios guiados y Skill Badges", "responsable": "cloudskillsboost.google", "semana": "Semanas 2 a 5"},
+        {"decision": "Practicar con las 5 preguntas del anexo", "responsable": "Índice Q&A de esta guía", "semana": "Semana 6"}
+      ]
+    },
+    {"tipo": "indice_qa", "titular": "Cinco preguntas tipo examen para practicar lo aprendido", "notas": "ÍNDICE Q&A: cada tarjeta abre su pregunta y cada respuesta vuelve aquí o al cierre."},
     {
-      "categoria": "EJECUCIÓN",
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R1",
+      "titulo_indice": "Ejecución",
+      "resumen_indice": "API solo en horario laboral.",
+      "titular": "Cloud Run atiende APIs de horario laboral sin administrar servidores",
       "pregunta": "Tu API recibe tráfico solo en horario laboral y nadie administra servidores. ¿Qué servicio eliges?",
-      "veredicto": "Cloud Run",
-      "estado": "Elegido",
-      "criterio_decision": "Ejecuta contenedores sin administrar máquinas y escala automáticamente a cero cuando no hay solicitudes.",
-      "alternativas": [
-        {"estado": "Elegido", "titulo": "Cloud Run", "detalle": "Acepta cualquier contenedor OCI o código fuente, cobra por uso activo y gestiona TLS sin esfuerzo."},
-        {"estado": "Descartado", "titulo": "Compute Engine manual", "detalle": "Obliga a parchar sistema operativo, configurar auto-escalado y pagar horas inactivas si no se apaga."},
-        {"estado": "Mejora futura", "titulo": "GKE Autopilot", "detalle": "Útil solo si la plataforma crece hacia muchos microservicios acoplados con control Kubernetes."}
+      "criterio": "Ejecuta contenedores sin administrar máquinas y escala automáticamente a cero cuando no hay solicitudes.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "Cloud Run", "detalle": "Acepta cualquier contenedor OCI o código fuente, cobra por uso activo y gestiona TLS sin esfuerzo."},
+        {"estado": "descartado", "titulo": "Compute Engine manual", "detalle": "Obliga a parchar sistema operativo, configurar auto-escalado y pagar horas inactivas si no se apaga."},
+        {"estado": "mejora futura", "titulo": "GKE Autopilot", "detalle": "Útil solo si la plataforma crece hacia muchos microservicios acoplados con control Kubernetes."}
       ],
       "notas": "Flashcard R1 de examen CDL / ACE."
     },
     {
-      "categoria": "SEGURIDAD IAM",
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R2",
+      "titulo_indice": "Permisos IAM",
+      "resumen_indice": "Proceso que solo lee tablas.",
+      "titular": "Un rol lector acotado al dataset aplica el menor privilegio",
       "pregunta": "Un proceso automático solo necesita leer tablas específicas en BigQuery. ¿Qué permiso asignas?",
-      "veredicto": "Rol lector específico",
-      "estado": "Elegido",
-      "criterio_decision": "Aplicar el principio de menor privilegio evita que un fallo o credencial comprometida modifique otros recursos.",
-      "alternativas": [
-        {"estado": "Elegido", "titulo": "roles/bigquery.dataViewer en dataset", "detalle": "Limita la lectura únicamente al conjunto de datos requerido usando una Service Account."},
-        {"estado": "Descartado", "titulo": "Rol básico Editor o Owner", "detalle": "Permite modificar o borrar casi cualquier servicio del proyecto completo, rompiendo el aislamiento."}
+      "criterio": "Aplicar el principio de menor privilegio evita que un fallo o credencial comprometida modifique otros recursos.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "roles/bigquery.dataViewer en dataset", "detalle": "Limita la lectura únicamente al conjunto de datos requerido usando una Service Account."},
+        {"estado": "descartado", "titulo": "Rol básico Editor o Owner", "detalle": "Permite modificar o borrar casi cualquier servicio del proyecto completo, rompiendo el aislamiento."}
       ],
       "notas": "Flashcard R2 sobre IAM y Service Accounts."
     },
     {
-      "categoria": "DATOS Y SQL",
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R3",
+      "titulo_indice": "Datos y SQL",
+      "resumen_indice": "Pedidos en línea y 5 años de historial.",
+      "titular": "Cloud SQL guarda pedidos y BigQuery analiza el historial",
       "pregunta": "Necesitas guardar pedidos en tiempo real con integridad estricta y aparte analizar 5 años de historial.",
-      "veredicto": "Cloud SQL + BigQuery",
-      "estado": "Elegido",
-      "criterio_decision": "Cada motor está optimizado para una carga distinta: transacciones operativas frente a analítica columnar masiva.",
-      "alternativas": [
-        {"estado": "Elegido", "titulo": "Cloud SQL (OLTP) y BigQuery (OLAP)", "detalle": "Cloud SQL atiende compras simultáneas rápidas y BigQuery responde análisis históricos a gran escala."},
-        {"estado": "Descartado", "titulo": "Solo BigQuery para todo", "detalle": "No está pensado para miles de actualizaciones unitarias rápidas por segundo de una tienda en vivo."}
+      "criterio": "Cada motor está optimizado para una carga distinta: transacciones operativas frente a analítica columnar masiva.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "Cloud SQL (OLTP) y BigQuery (OLAP)", "detalle": "Cloud SQL atiende compras simultáneas rápidas y BigQuery responde análisis históricos a gran escala."},
+        {"estado": "descartado", "titulo": "Solo BigQuery para todo", "detalle": "No está pensado para miles de actualizaciones unitarias rápidas por segundo de una tienda en vivo."}
       ],
       "notas": "Flashcard R3 sobre bases relacionales frente a bodega analítica."
     },
     {
-      "categoria": "ALMACENAMIENTO",
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R4",
+      "titulo_indice": "Almacenamiento",
+      "resumen_indice": "Respaldos legales por 5 años.",
+      "titular": "La clase Archive con ciclo de vida reduce el costo de respaldos",
       "pregunta": "Debes conservar respaldos legales 5 años que casi nunca se consultan y reducir al mínimo la tarifa.",
-      "veredicto": "Cloud Storage Archive + Autoclass",
-      "estado": "Elegido",
-      "criterio_decision": "Usar la clase de almacenamiento fría o reglas de ciclo de vida reduce costos mensuales de almacenamiento pasivo.",
-      "alternativas": [
-        {"estado": "Elegido", "titulo": "Clase Archive o ciclo de vida automático", "detalle": "Mantiene disponibilidad en milisegundos pagando almacenamiento frío, considerando permanencia mínima."},
-        {"estado": "Descartado", "titulo": "Clase Standard fija 5 años", "detalle": "Paga la tarifa más alta sin necesidad cuando la probabilidad de lectura mensual es cercana a cero."}
+      "criterio": "Usar la clase de almacenamiento fría o reglas de ciclo de vida reduce costos mensuales de almacenamiento pasivo.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "Clase Archive o ciclo de vida automático", "detalle": "Mantiene disponibilidad en milisegundos pagando almacenamiento frío, considerando permanencia mínima."},
+        {"estado": "descartado", "titulo": "Clase Standard fija 5 años", "detalle": "Paga la tarifa más alta sin necesidad cuando la probabilidad de lectura mensual es cercana a."}
       ],
       "notas": "Flashcard R4 sobre clases Standard, Nearline, Coldline y Archive en cloud.google.com/storage/docs/storage-classes."
     },
     {
-      "categoria": "COSTOS ESTUDIO",
+      "tipo": "pilares",
+      "anexo": true,
+      "codigo": "R5",
+      "titulo_indice": "Costos de estudio",
+      "resumen_indice": "Alerta de presupuesto al 100 %.",
+      "titular": "Una alerta de presupuesto notifica, pero no apaga recursos",
       "pregunta": "Creas un presupuesto con alerta al 100 % en Billing. ¿Se detiene tu servidor automáticamente al llegar?",
-      "veredicto": "No, solo notifica",
-      "estado": "Elegido",
-      "criterio_decision": "Los presupuestos envían alertas por correo o mensajes Pub/Sub, pero nunca apagan infraestructura por defecto para no caer producción.",
-      "alternativas": [
-        {"estado": "Elegido", "titulo": "Alertas + revisión o función controlada", "detalle": "Usar alertas al 50/80/100 % para apagar laboratorios a tiempo o conectar un flujo automatizado explícito."},
-        {"estado": "Descartado", "titulo": "Asumir corte automático sin configurar nada", "detalle": "El consumo sigue corriendo si no eliminas máquinas, clústeres o discos manualmente."}
+      "criterio": "Los presupuestos envían alertas por correo o mensajes Pub/Sub, pero nunca apagan infraestructura por defecto para no caer producción.",
+      "columnas": [
+        {"estado": "elegido", "titulo": "Alertas + revisión o función controlada", "detalle": "Usar alertas al 50/80/100 % para apagar laboratorios a tiempo o conectar un flujo automatizado explícito."},
+        {"estado": "descartado", "titulo": "Asumir corte automático sin configurar nada", "detalle": "El consumo sigue corriendo si no eliminas máquinas, clústeres o discos manualmente."}
       ],
       "notas": "Flashcard R5 sobre control práctico de facturas en cuentas de aprendizaje."
+    },
+    {
+      "tipo": "glosario",
+      "titular": "Glosario de los términos usados en esta guía",
+      "terminos": [
+        {"termino": "Proyecto", "definicion": "Contenedor base de APIs, permisos y factura."},
+        {"termino": "Región / Zona", "definicion": "Ubicación geográfica y centro de datos aislado."},
+        {"termino": "gcloud CLI", "definicion": "Herramienta oficial por comandos para operar Google Cloud."},
+        {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas dentro de límites oficiales."},
+        {"termino": "Compute Engine", "definicion": "Máquinas virtuales con control del sistema operativo."},
+        {"termino": "Cloud Run", "definicion": "Ejecuta contenedores y escala a cero solo."},
+        {"termino": "GKE", "definicion": "Kubernetes gestionado por Google."},
+        {"termino": "OCI", "definicion": "Formato estándar y portable de contenedores."},
+        {"termino": "BigQuery", "definicion": "Bodega analítica sin servidores para SQL masivo."},
+        {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
+        {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
+        {"termino": "Pub/Sub", "definicion": "Mensajería que desacopla servicios por eventos."}
+      ],
+      "notas": "GLOSARIO: 12 términos, todos presentes en la guía. Vuelve con Índice Q&A o Cierre."
     }
   ],
-  "glosario": [
-    {
-      "categoria": "Fundamentos",
-      "color_hex": "#4285F4",
-      "terminos": [
-        {"termino": "Proyecto", "definicion": "Contenedor base donde viven APIs, permisos y factura."},
-        {"termino": "Región y Zona", "definicion": "Ubicación geográfica y centro de datos aislado dentro de ella."},
-        {"termino": "gcloud CLI", "definicion": "Herramienta oficial por comandos para operar Google Cloud."},
-        {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas mientras respetes límites oficiales."}
-      ]
-    },
-    {
-      "categoria": "Ejecución",
-      "color_hex": "#34A853",
-      "terminos": [
-        {"termino": "Compute Engine", "definicion": "Máquinas virtuales IaaS con control del sistema operativo."},
-        {"termino": "Cloud Run", "definicion": "Ejecuta contenedores e HTTP escalando a cero automáticamente."},
-        {"termino": "GKE", "definicion": "Kubernetes gestionado por Google para clústeres complejos."},
-        {"termino": "OCI", "definicion": "Formato estándar portable para empaquetar contenedores."}
-      ]
-    },
-    {
-      "categoria": "Datos e IA",
-      "color_hex": "#1A73E8",
-      "terminos": [
-        {"termino": "Cloud Storage", "definicion": "Almacenamiento ilimitado de objetos, media y respaldos."},
-        {"termino": "Cloud SQL", "definicion": "Bases relacionales administradas PostgreSQL, MySQL o SQL Server."},
-        {"termino": "BigQuery", "definicion": "Bodega analítica sin servidor para consultas SQL masivas."},
-        {"termino": "Vertex AI", "definicion": "Plataforma unificada de Machine Learning y modelos Gemini."}
-      ]
-    },
-    {
-      "categoria": "Seguridad y Costo",
-      "color_hex": "#EA4335",
-      "terminos": [
-        {"termino": "IAM", "definicion": "Define quién puede hacer qué acción sobre cada recurso."},
-        {"termino": "Service Account", "definicion": "Identidad no humana para que una app acceda a APIs."},
-        {"termino": "VPC", "definicion": "Red privada virtual aislada que conecta tus recursos GCP."},
-        {"termino": "Billing Budget", "definicion": "Umbral de gasto con avisos progresivos por correo o eventos."}
-      ]
-    }
+  "pie_marca": "Guía de estudio Google Cloud | Edición 2026",
+  "capitulos": [
+    {"titulo": "Fundamentos", "resumen": "Proyectos, modelos de servicio y regiones", "icono": "account_tree"},
+    {"titulo": "Servicios Core", "resumen": "Dónde corre el código y dónde viven los datos", "icono": "deployed_code"},
+    {"titulo": "Seguridad y Costos", "resumen": "Cuatro capas y tres alertas desde el día uno", "icono": "security"},
+    {"titulo": "Práctica y Certificación", "resumen": "Errores típicos y ruta de laboratorios", "icono": "rocket_launch"}
   ]
 }

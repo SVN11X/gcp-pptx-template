@@ -1,21 +1,21 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "3.0.0",
   "brand_kit_name": "Google Cloud Ecosystem 2026 (Comunitario)",
   "language": "es",
   "disclaimer": "Plantilla comunitaria independiente. Coloca siempre tu marca primero; no impliques respaldo oficial ni modifiques logotipos de Google Cloud.",
   "powerpoint_theme_colors": {
-    "lt1": {"slot": "Fondo claro 1", "name": "Blanco puro", "hex": "#FFFFFF", "usage": "Base principal de diapositivas y diagramas"},
-    "dk1": {"slot": "Texto oscuro 1", "name": "Carbón Google", "hex": "#1F1F1F", "usage": "Títulos principales y portadas oscuras"},
-    "lt2": {"slot": "Fondo claro 2", "name": "Gris nube suave", "hex": "#F2F2F2", "usage": "Contenedores de zonas VPC, tarjetas y fondos secundarios"},
-    "dk2": {"slot": "Texto oscuro 2", "name": "Gris medio", "hex": "#474747", "usage": "Subtítulos, etiquetas técnicas y pies de página"},
-    "accent1": {"slot": "Acento 1 (Primario)", "name": "Google Cloud Blue", "hex": "#4285F4", "usage": "Color protagonista: arquitectura principal, botones y serie 1"},
-    "accent2": {"slot": "Acento 2 (Éxito / Datos)", "name": "Google Cloud Green", "hex": "#34A853", "usage": "Ahorro de costos, SLAs cumplidos, seguridad activa y serie 2"},
-    "accent3": {"slot": "Acento 3 (Alerta / Foco)", "name": "Google Cloud Yellow", "hex": "#FBBC04", "usage": "Advertencias, fases en curso, alertas de arquitectura"},
-    "accent4": {"slot": "Acento 4 (Crítico)", "name": "Google Cloud Red", "hex": "#EA4335", "usage": "Riesgos, cuellos de botella, incidentes o depreciaciones"},
-    "accent5": {"slot": "Acento 5 (Neutro UI)", "name": "Gris borde", "hex": "#E3E3E3", "usage": "Líneas divisorias, bordes de tablas y conectores secundarios"},
-    "accent6": {"slot": "Acento 6 (Soporte)", "name": "Gris técnico", "hex": "#757575", "usage": "Ejes de gráficos, anotaciones de diagramas y metadatos"},
-    "hlink": {"slot": "Hipervínculo", "name": "Azul enlace", "hex": "#1A73E8", "usage": "Enlaces a documentación o consola"},
-    "folHlink": {"slot": "Hipervínculo visitado", "name": "Gris oscuro", "hex": "#5F6368", "usage": "Referencias secundarias"}
+    "lt1": {"slot": "Fondo claro 1", "name": "Blanco puro", "hex": "#FFFFFF", "usage": "Fondo de contenido y separadores"},
+    "dk1": {"slot": "Texto oscuro 1", "name": "Carbón Google", "hex": "#202124", "usage": "Texto principal y fondo de portada oscura"},
+    "lt2": {"slot": "Fondo claro 2", "name": "Gris arquitectura", "hex": "#F8F9FA", "usage": "Zonas de arquitectura y paneles suaves"},
+    "dk2": {"slot": "Texto oscuro 2", "name": "Gris secundario", "hex": "#5F6368", "usage": "Texto secundario, evidencia y pie de página"},
+    "accent1": {"slot": "Acento 1 (Primario)", "name": "Google Blue", "hex": "#4285F4", "usage": "Acento primario, capas activas y serie 1"},
+    "accent2": {"slot": "Acento 2 (Éxito / Datos)", "name": "Google Green", "hex": "#34A853", "usage": "KPIs positivos, validado y serie 2"},
+    "accent3": {"slot": "Acento 3 (Alerta / Foco)", "name": "Google Yellow", "hex": "#FBBC04", "usage": "Fases y alertas (nunca como texto sobre blanco)"},
+    "accent4": {"slot": "Acento 4 (Crítico)", "name": "Google Red", "hex": "#EA4335", "usage": "Acento puntual de riesgo"},
+    "accent5": {"slot": "Acento 5 (Neutro UI)", "name": "Gris borde", "hex": "#DADCE0", "usage": "Bordes finos de 1 pt y líneas punteadas"},
+    "accent6": {"slot": "Acento 6 (Soporte)", "name": "Azul claro degradado", "hex": "#8AB4F8", "usage": "Final del degradado azul y énfasis sobre fondo oscuro"},
+    "hlink": {"slot": "Hipervínculo", "name": "Azul enlace", "hex": "#1A73E8", "usage": "Enlaces y texto azul pequeño con contraste AA"},
+    "folHlink": {"slot": "Hipervínculo visitado", "name": "Gris secundario", "hex": "#5F6368", "usage": "Referencias secundarias"}
   },
   "diagram_zones": {
     "project_zone": {"name": "Project Zone / Cloud", "hex": "#F6F6F6", "border_hex": "#E3E3E3"},
@@ -36,22 +36,51 @@
     "failure": {"hex": "#EA4335", "width_pt": 2.0, "style": "solid", "usage": "Tráfico bloqueado o ruta de fallo"}
   },
   "typography": {
-    "cover_title": {"family": "Roboto", "weights": ["Bold"], "size_pt": "30-34"},
-    "primary_titles": {"family": "Roboto", "weights": ["Bold", "Medium"], "size_pt": "22-26"},
-    "card_titles": {"family": "Roboto", "weights": ["Bold"], "size_pt": "16-20"},
-    "secondary_body": {"family": "Roboto", "weights": ["Regular", "Medium"], "size_pt": "14-17"},
-    "labels_pills": {"family": "Roboto Mono", "weights": ["Bold", "Regular"], "size_pt": "11-13"},
-    "footer_reference": {"family": "Roboto Mono", "weights": ["Bold", "Regular"], "size_pt": "10"},
-    "monospace_code": {"family": "Roboto Mono", "weights": ["Regular"], "size_pt": "12-14"},
-    "web_fallback": ["Aptos", "Segoe UI"],
-    "code_fallback": ["Consolas", "Cascadia Mono"]
+    "cover_title": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["Medium"],
+      "size_pt": "52-60"
+    },
+    "primary_titles": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["Medium"],
+      "size_pt": "26-30"
+    },
+    "card_titles": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["SemiBold"],
+      "size_pt": "15-18"
+    },
+    "secondary_body": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["Regular"],
+      "size_pt": "13-14"
+    },
+    "labels_pills": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["Medium"],
+      "size_pt": "10-11"
+    },
+    "footer_reference": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["Regular"],
+      "size_pt": "9-10"
+    },
+    "monospace_code": {
+      "family": "Roboto Mono",
+      "weights": ["Regular", "Medium"],
+      "size_pt": "12-14"
+    },
+    "web_fallback": ["Roboto", "Aptos", "Segoe UI"],
+    "code_fallback": ["Consolas", "Cascadia Mono"],
+    "fallback_family": "Roboto"
   },
   "visual_audit_rules": {
-    "projected_readability": "Cuerpo minimo 14 pt (nunca 8-11 pt en contenido), titulos de tarjeta 16-20 pt, etiquetas 11-13 pt y pie 10 pt con margen inferior holgado.",
-    "contrast": "Nunca usar amarillo #FBBC04 como color de texto sobre blanco #FFFFFF (usar #9A6700 sobre blanco o #1F1F1F sobre relleno amarillo). Usar 1 color base (#4285F4) + 1 enfasis semantico (#34A853/#EA4335) y evitar tarjetas negras #1F1F1F en series iguales.",
-    "navigation_minimalism": "Maximo 2 pistas discretas (barra superior de avance + pie corto con modulo y pagina). Cero pestanas duplicadas tipo web, cero pie descriptivo en portada y cero bordes azules sobre etiquetas estaticas.",
+    "projected_readability": "Cuerpo de 13 a 14 pt (nunca menos de 12 pt en contenido principal), titular de acción de 26 a 30 pt, píldoras de 10 a 11 pt y pie de 9 a 10 pt en #5F6368.",
+    "contrast": "WCAG 2.1 AA: 4.5:1 para texto normal y 3:1 para texto grande (>= 18 pt o >= 14 pt en negrita). #4285F4 y #34A853 solo como texto grande; en texto pequeño se usan #1A73E8, #188038, #9A6700 y #C5221F. Nunca #FBBC04 como texto sobre fondo claro.",
+    "navigation_minimalism": "Una sola píldora de contexto arriba a la izquierda (Sección | Subtema), botones de Glosario y respaldos arriba a la derecha y pie mínimo con marca a la izquierda y número a la derecha. Sin barras de pestañas ni etiquetas de capítulo duplicadas.",
     "language_convention": "Titulo principal siempre en espanol claro; nombre oficial del producto o modulo en ingles en subtitulo o cuerpo.",
-    "icon_consistency": "Una sola familia, grosor y estilo visual por fila. Iconos GCP 2026 solo para productos GCP reales; Material Symbols solo para conceptos genericos.",
+    "icon_consistency": "Un solo estilo de icono por grupo de tarjetas: core (4 colores), category (2 colores) o legacy aprobado (monocromo azul). Legacy solo cuando no existe icono 2026 de esa función y siempre para el grupo completo.",
     "one_topic_per_slide": "Un tema por lamina; priorizar diagramas (pila de responsabilidad IaaS/PaaS/SaaS, torre vertical de capas, flujos geograficos) sobre muros de cajas; revelar respuestas de repaso progresivamente al clic."
   },
   "logo_rules": [
@@ -82,16 +111,21 @@
     "stage_vs_dictionary": "Lo visible va al escenario (lámina); SKUs, supuestos, fórmulas y tablas extensas van únicamente a Notas del orador.",
     "circular_closing": "Enunciar una pregunta o tesis central en el primer tercio y responderla directamente en la lámina de cierre.",
     "micro_aids": ["Micro-justificación: ¿Por qué elegimos esta opción?", "Glosario discreto de siglas al pie"],
-    "qa_appendix_rules": ["Índice temático con navegación directa", "Botón fijo 'Volver al índice' en cada respaldo", "Tarjetas Ejecutivas autocontenidas"],
+    "qa_appendix_rules": [
+      "Índice temático con navegación directa",
+      "Botón fijo 'Volver al índice' en cada respaldo",
+      "Tarjetas Ejecutivas autocontenidas"
+    ],
     "flexible_slide_count": "Las 20 láminas de plantilla-gcp-2026.pptx son arquetipos modulares reutilizables, NO una regla estricta ni un límite máximo. Adapta libremente la extensión (6 a 50+ láminas) agregando o quitando capítulos, láminas y respaldos R1..Rn.",
-    "supported_use_cases": ["Aprendizaje, estudio y certificación Google Cloud", "Propuestas ejecutivas y casos FinOps", "Arquitecturas técnicas y migraciones", "Workshops, capacitación interna y temas generales definidos por el usuario"]
+    "supported_use_cases": [
+      "Aprendizaje, estudio y certificación Google Cloud",
+      "Propuestas ejecutivas y casos FinOps",
+      "Arquitecturas técnicas y migraciones",
+      "Workshops, capacitación interna y temas generales definidos por el usuario"
+    ]
   },
   "note_steering": [
-    {
-      "slide": 1,
-      "title": "Portada",
-      "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. Tu logotipo primero, sin alterar proporciones. Título de máximo 8 palabras orientado al resultado en Google Cloud."
-    },
+    {"slide": 1, "title": "Portada", "instruction": "Incluir siempre al inicio. Fondo blanco limpio o carbón #1F1F1F. Tu logotipo primero, sin alterar proporciones. Título de máximo 8 palabras orientado al resultado en Google Cloud."},
     {
       "slide": 2,
       "title": "Gancho inmediato y Tesis central",
@@ -102,11 +136,7 @@
       "title": "Arquitectura de referencia",
       "instruction": "Titular como conclusión. Flujo izquierda a derecha con iconos 2026 (nunca legacy) dentro de zonas GCP, máximo 3 puntos breves a la derecha, micro-justificación de por qué se eligieron los servicios y glosario discreto de siglas (VPC, GKE, LB)."
     },
-    {
-      "slide": 4,
-      "title": "Comparativa (Actual vs. GCP)",
-      "instruction": "Titular como conclusión. Estructura de 2 columnas con máximo 4 filas concisas aplicando Dato -> Significado -> Impacto y veredicto claro por fila."
-    },
+    {"slide": 4, "title": "Comparativa (Actual vs. GCP)", "instruction": "Titular como conclusión. Estructura de 2 columnas con máximo 4 filas concisas aplicando Dato -> Significado -> Impacto y veredicto claro por fila."},
     {
       "slide": 5,
       "title": "Seguridad y Gobernanza",
@@ -127,5 +157,89 @@
       "title": "Cierre circular y Próximos pasos",
       "instruction": "Incluir siempre al final. Responder directamente la Tesis central de la lámina 2 (cierre circular) y listar 3 decisiones inmediatas con responsable y fecha objetivo más créditos oficiales."
     }
-  ]
+  ],
+  "executive_design_system": {
+    "name": "Google Cloud Executive",
+    "version": "3.0.0",
+    "canvas": {
+      "format": "16:9 widescreen",
+      "width_in": 13.333,
+      "height_in": 7.5,
+      "margins_in": {"left": 0.65, "right": 0.65, "top": 0.5, "bottom": 0.45},
+      "min_whitespace_ratio": {"content": 0.3, "cover_and_section": 0.5}
+    },
+    "palette": {
+      "bg_content": "#FFFFFF",
+      "bg_cover": "#202124",
+      "bg_architecture": "#F8F9FA",
+      "bg_current_state": "#F1F3F4",
+      "border": "#DADCE0",
+      "text_primary": "#202124",
+      "text_secondary": "#5F6368",
+      "text_inverse": "#FFFFFF",
+      "text_on_dark_muted": "#BDC1C6",
+      "blue": "#4285F4",
+      "green": "#34A853",
+      "yellow": "#FBBC04",
+      "red": "#EA4335",
+      "blue_light": "#8AB4F8",
+      "green_light": "#81C995",
+      "pink": "#FF7AF5",
+      "text_blue": "#1A73E8",
+      "text_green": "#188038",
+      "text_amber": "#9A6700",
+      "text_red": "#C5221F",
+      "muted_badge": "#9AA0A6"
+    },
+    "contrast_policy": "WCAG 2.1 AA: 4.5:1 para texto normal y 3:1 para texto grande (>= 18 pt o >= 14 pt en negrita). #4285F4 y #34A853 solo como texto grande; en texto pequeño se usan #1A73E8, #188038, #9A6700 y #C5221F. Nunca #FBBC04 como texto sobre fondo claro.",
+    "gradients": {
+      "grad.gcp.blue": {
+        "stops": ["#4285F4", "#8AB4F8"],
+        "angle_deg": 90,
+        "usage": "Barras destacadas y capas activas"
+      },
+      "grad.gcp.border": {
+        "stops": ["#34A853", "#4285F4"],
+        "angle_deg": 0,
+        "usage": "Bordes de 1.75 a 2 pt en tarjetas destacadas y badges"
+      },
+      "grad.next.warm": {
+        "stops": ["#FF7AF5", "#FBBC04", "#EA4335"],
+        "angle_deg": 315,
+        "usage": "Arcos originales que sangran al borde derecho en portada y separadores"
+      }
+    },
+    "typography": {
+      "primary": "Plus Jakarta Sans",
+      "primary_license": "SIL Open Font License 1.1 (assets/fonts/plus-jakarta-sans/LICENSE.txt)",
+      "fallback": "Roboto",
+      "mono": "Roboto Mono",
+      "windows_family_names": {"regular": "Plus Jakarta Sans", "medium": "Plus Jakarta Sans Medium", "semibold": "Plus Jakarta Sans SemiBold", "bold": "Plus Jakarta Sans"},
+      "scale": {
+        "display.cover": {"size_pt": 56, "range_pt": "52-60", "weight": "Medium", "max_lines": 2},
+        "display.section": {"size_pt": 52, "range_pt": "48-56", "weight": "Medium", "max_words": 4},
+        "title.action": {"size_pt": 28, "range_pt": "26-30", "weight": "Medium", "max_words": 14, "max_emphasis": 3},
+        "kpi.hero": {"size_pt": 72, "range_pt": "64-84", "weight": "Medium"},
+        "title.card": {"size_pt": 16, "range_pt": "15-18", "weight": "SemiBold"},
+        "body.default": {"size_pt": 14, "range_pt": "13-14", "weight": "Regular", "min_pt": 12},
+        "label.pill": {"size_pt": 10.5, "range_pt": "10-11", "weight": "Medium"},
+        "meta.footer": {"size_pt": 9.5, "range_pt": "9-10", "weight": "Regular", "color": "#5F6368"}
+      }
+    },
+    "density_limits": {"title_words": 14, "body_words_main": 65, "body_words_backup": 85, "cards_per_row": 4, "glossary_terms_max": 12},
+    "layouts": [
+      "M01_Cover_Dark",
+      "M02_Section_Break",
+      "M03_Executive_KPI_Hero",
+      "M04_Agenda_Pills",
+      "M05_Architecture_Flow",
+      "M06_Before_After_Split",
+      "M07_Layered_Stack_Detail",
+      "M08_Financial_Chart",
+      "M09_Phased_Pillars",
+      "M10_Risk_Cards_Grid",
+      "M11_Timeline_Roadmap",
+      "M12_Decision_Closure"
+    ]
+  }
 }

@@ -15,6 +15,7 @@ ICONS_CAT_DIR = ROOT / "assets" / "icons" / "category"
 MS_SVG_DIR = ROOT / "assets" / "icons" / "material-symbols" / "svg"
 PHOTOS_DIR = ROOT / "assets" / "photos"
 FONTS_DIRS = [
+    ROOT / "assets" / "fonts" / "plus-jakarta-sans",
     ROOT / "assets" / "fonts" / "roboto",
     ROOT / "assets" / "fonts" / "roboto-mono",
 ]

@@ -1,75 +1,78 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "PresentacionGoogleCloud2026",
-  "description": "Esquema dual sin límite de láminas: modo clásico ejecutivo ('diapositivas') y modo modular extensible ('laminas') para aprendizaje/estudio GCP, propuestas, arquitectura, capacitación o cualquier tema abierto (de 6 a 50+ diapositivas).",
+  "title": "PresentacionGoogleCloudExecutive",
+  "description": "Esquema v3 para presentaciones Google Cloud Executive: modo modular 'laminas' (recomendado, sin límite) y modo clásico 'diapositivas' (compatible). Los 12 masters, la agenda, los separadores, los enlaces del anexo, el glosario y los créditos se generan desde este JSON. Valida además con scripts/ux_lint.py.",
   "type": "object",
   "required": ["titulo_presentacion", "creditos_incluidos"],
   "anyOf": [
-    {"required": ["diapositivas"]},
-    {"required": ["laminas"]}
+    {
+      "required": ["diapositivas"]
+    },
+    {
+      "required": ["laminas"]
+    }
   ],
   "properties": {
-    "titulo_presentacion": {
-      "type": "string",
-      "description": "Título principal de la presentación."
-    },
+    "titulo_presentacion": {"type": "string", "description": "Título principal de la presentación."},
     "modo_uso": {
       "type": "string",
-      "enum": ["aprendizaje_gcp", "propuesta_ejecutiva", "arquitectura_tecnica", "workshop_capacitacion", "general"],
-      "default": "propuesta_ejecutiva",
-      "description": "Enfoque de la presentación; la extensión en láminas se adapta libremente sin tope de 20."
+      "enum": ["propuesta_ejecutiva", "aprendizaje_gcp", "arquitectura", "capacitacion", "tema_abierto"],
+      "description": "aprendizaje_gcp activa el modo visual de aprendizaje: revelado al clic, siglas al pie de cada lámina, iconos de capítulo y recuadros de concepto clave."
     },
-    "organizacion_autora": {
+    "modo_visual": {
       "type": "string",
-      "default": "",
-      "description": "Opcional. Déjalo vacío ('') para versión limpia y neutra; complétalo solo si el usuario confirmó organización."
+      "enum": ["ejecutivo", "aprendizaje"],
+      "description": "Fuerza el modo visual sin cambiar modo_uso."
     },
-    "tesis_central": {
+    "organizacion_autora": {"type": "string", "default": "", "description": "Opcional. Déjalo vacío ('') para versión limpia y neutra; complétalo solo si el usuario confirmó organización."},
+    "pie_marca": {"type": "string", "description": "Texto discreto del pie a la izquierda (marca o proyecto). El número de lámina va a la derecha."},
+    "tesis_central": {"type": "string", "description": "Pregunta guía o tesis central respondida al cierre."},
+    "fecha_estimacion": {"type": "string", "description": "Fecha real o mes/año de referencia."},
+    "creditos_incluidos": {"type": "boolean", "const": true},
+    "tipografia": {
       "type": "string",
-      "description": "Pregunta guía o tesis central respondida al cierre."
+      "enum": ["plus_jakarta_sans", "roboto"],
+      "default": "plus_jakarta_sans",
+      "description": "roboto usa el respaldo cuando no se puede instalar Plus Jakarta Sans."
     },
-    "fecha_estimacion": {
-      "type": "string",
-      "description": "Fecha real o mes/año de referencia."
-    },
-    "creditos_incluidos": {
-      "type": "boolean",
-      "const": true
-    },
-    "capitulos_nav": {
+    "siglas_comunes": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 6,
       "items": {"type": "string"},
-      "description": "Etiquetas cortas de capítulos mostradas en la barra superior Morph."
+      "description": "Siglas que este público entiende sin glosario (se suman a la lista base del linter)."
+    },
+    "capitulos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["titulo"],
+        "properties": {
+          "titulo": {"type": "string", "description": "2 a 4 palabras. Es el texto del separador, de la agenda y de la píldora de contexto."},
+          "resumen": {"type": "string"},
+          "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
+        }
+      },
+      "description": "Fuente única de capítulos: la agenda y los separadores se generan desde aquí y siempre coinciden."
     },
     "transiciones": {
       "type": "object",
-      "description": "Configuración opcional de transiciones Morph/Fade y animaciones progresivas OOXML.",
       "properties": {
-        "modo": {"type": "string", "enum": ["morph_y_fade", "solo_fade", "ninguna"], "default": "morph_y_fade"},
-        "animaciones_progresivas": {"type": "boolean", "default": true}
-      }
-    },
-    "estructura_capitulos": {
-      "type": "array",
-      "description": "Capítulos para el modo clásico ('diapositivas').",
-      "items": {
-        "type": "object",
-        "required": ["numero", "titulo", "subtitulo", "subsecciones"],
-        "properties": {
-          "numero": {"type": "string"},
-          "titulo": {"type": "string"},
-          "subtitulo": {"type": "string"},
-          "incluir_portadilla": {"type": "boolean", "default": true},
-          "subsecciones": {"type": "array", "items": {"type": "string"}}
+        "modo": {
+          "type": "string",
+          "enum": ["morph_y_fade", "solo_fade"]
+        },
+        "animaciones_progresivas": {"type": "boolean"},
+        "revelado": {
+          "type": "string",
+          "enum": ["cascada", "clic"],
+          "description": "cascada: entra sola tras la transición. clic: una idea por clic (recomendado para aprendizaje)."
         }
       }
     },
     "laminas": {
       "type": "array",
       "minItems": 3,
-      "description": "Modo modular SIN LÍMITE máximo de láminas: puedes definir 6, 15, 24, 40 o más diapositivas combinando arquetipos reutilizables.",
+      "description": "Modo modular sin límite de láminas (recomendado). Usa los 12 masters Google Cloud Executive.",
       "items": {
         "type": "object",
         "required": ["tipo", "notas"],
@@ -78,79 +81,299 @@
             "type": "string",
             "enum": [
               "portada",
+              "agenda",
+              "portadilla_capitulo",
+              "kpi_heroe",
+              "arquitectura",
+              "antes_despues",
+              "tabla",
+              "capas",
+              "concepto_visual",
+              "caso_financiero",
+              "desglose_financiero",
+              "pilares",
+              "riesgos",
+              "tarjetas",
+              "repaso",
+              "hoja_de_ruta",
+              "cierre",
+              "indice_qa",
+              "glosario",
+              "matriz_responsabilidad",
               "resumen_impacto",
               "mapa_mental",
-              "portadilla_capitulo",
               "concepto_tarjetas",
-              "arquitectura",
               "comparativa",
-              "pilares",
-              "ruta_pasos",
               "matriz_capas",
-              "repaso_progresivo",
-              "cierre"
-            ]
+              "ruta_pasos",
+              "repaso_progresivo"
+            ],
+            "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando."
           },
-          "capitulo_idx": {"type": "integer"},
-          "capitulo_etiqueta": {"type": "string"},
-          "subsecciones": {"type": "array", "items": {"type": "string"}},
-          "subseccion_idx": {"type": "integer"},
-          "etiqueta": {"type": "string"},
-          "numero": {"type": "string"},
-          "titulo": {"type": "string"},
-          "subtitulo": {"type": "string"},
-          "titular": {"type": "string"},
-          "fondo": {"type": "string", "enum": ["#FFFFFF", "#1F1F1F"]},
-          "pie_portada": {"type": "string"},
-          "pilares_portada": {
+          "capitulo": {"type": "integer", "minimum": 1, "description": "Número de capítulo (1..N) según 'capitulos'. Obligatorio salvo portada, agenda, índice, glosario y anexo."},
+          "subtema": {"type": "string", "description": "Texto derecho de la píldora de contexto (Sección | Subtema)."},
+          "anexo": {"type": "boolean", "description": "true para láminas de respaldo R1..Rn (van después del índice Q&A)."},
+          "codigo": {"type": "string", "pattern": "^R[0-9]+$", "description": "Código del respaldo (R1, R2...). Obligatorio si anexo=true."},
+          "titulo_indice": {"type": "string", "description": "Título corto de la tarjeta del índice Q&A."},
+          "resumen_indice": {"type": "string", "description": "Resumen de una línea para la tarjeta del índice Q&A."},
+          "respaldos": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["tag", "desc"],
-              "properties": {
-                "tag": {"type": "string"},
-                "desc": {"type": "string"},
-                "color_hex": {"type": "string"}
-              }
-            }
+            "items": {"type": "string", "pattern": "^R[0-9]+$"},
+            "description": "Atajos simétricos a respaldos: ['R1'] crea 'Ver R1 ▸' y ['R4','R5','R6'] crea 'Ver R4–R6 ▸'."
           },
-          "tesis_central": {"type": "string"},
-          "etiqueta_tesis": {"type": "string"},
-          "bloques_izquierda": {
-            "type": "object",
-            "properties": {
-              "titulo_1": {"type": "string"},
-              "texto_1": {"type": "string"},
-              "titulo_2": {"type": "string"},
-              "texto_2": {"type": "string"}
-            }
-          },
-          "metricas": {
+          "titulo": {"type": "string", "description": "Título de portada (máximo 2 líneas, admite [[énfasis]])."},
+          "subtitulo": {"type": "string", "description": "Subtítulo de portada en 1 línea."},
+          "etiqueta": {"type": "string", "description": "Píldora con contorno de la portada (por ejemplo 'Edición 2026')."},
+          "titular": {"type": "string", "maxLength": 140, "description": "Titular de acción de máximo 14 palabras. Resalta 2 o 3 palabras o cifras con [[azul]] o {{verde}}."},
+          "pregunta": {"type": "string", "description": "Pregunta central en una línea (kpi_heroe) o pregunta del respaldo (pilares)."},
+          "criterio": {"type": "string", "description": "Criterio de decisión del respaldo."},
+          "kpis": {
             "type": "array",
             "minItems": 1,
             "maxItems": 3,
             "items": {
               "type": "object",
-              "required": ["valor", "etiqueta", "comparativa"],
+              "required": ["valor", "etiqueta"],
               "properties": {
                 "valor": {"type": "string"},
                 "etiqueta": {"type": "string"},
-                "comparativa": {"type": "string"},
-                "color_hex": {"type": "string"}
+                "evidencia": {"type": "string"},
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
               }
             }
           },
-          "bloques": {
+          "nota_piloto": {"type": "string"},
+          "zonas": {
             "type": "array",
             "items": {
               "type": "object",
+              "required": ["titulo", "servicios"],
               "properties": {
-                "numero": {"type": "integer"},
                 "titulo": {"type": "string"},
-                "pilar": {"type": "string"},
-                "etiqueta": {"type": "string"},
+                "servicios": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["servicio", "icon_type", "icon_id"],
+                    "properties": {
+                      "servicio": {"type": "string"},
+                      "funcion": {"type": "string"},
+                      "icon_type": {
+                        "type": "string",
+                        "enum": ["core", "category", "legacy"],
+                        "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                      },
+                      "icon_id": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Columnas del flujo de arquitectura (M05). Cada zona es un grupo de iconos homogéneo."
+          },
+          "servicios_2026": {
+            "type": "array",
+            "description": "Formato anterior: lista plana con campo 'zona'. Se agrupa automáticamente.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "servicio": {"type": "string"},
+                "funcion_cotidiana": {"type": "string"},
+                "zona": {"type": "string"},
+                "icon_type": {
+                  "type": "string",
+                  "enum": ["core", "category", "legacy"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                },
+                "icon_id": {"type": "string"}
+              }
+            }
+          },
+          "resumen": {"type": "string", "description": "Resumen inferior en una línea."},
+          "criterios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["criterio", "actual", "propuesta", "delta"],
+              "properties": {
+                "criterio": {"type": "string"},
+                "actual": {"type": "string"},
+                "propuesta": {"type": "string"},
+                "delta": {"type": "string"},
+                "delta_color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+              }
+            },
+            "description": "Antes y después (M06): arriba situación actual, abajo propuesta con delta."
+          },
+          "encabezados": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {"type": "string"}
+          },
+          "filas": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          },
+          "col_destacada": {"type": "integer"},
+          "capas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["titulo"],
+              "properties": {
+                "titulo": {"type": "string"},
                 "detalle": {"type": "string"},
-                "vinetas": {"type": "array", "items": {"type": "string"}},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                "icon_type": {
+                  "type": "string",
+                  "enum": ["core", "category", "legacy"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                },
+                "icon_id": {"type": "string"}
+              }
+            },
+            "description": "Stack de capas (M07). Usa los mismos nombres de capa en la lámina principal y en su respaldo."
+          },
+          "visual": {
+            "type": "object",
+            "description": "concepto_visual: una sola pieza visual a la izquierda.",
+            "properties": {
+              "imagen": {"type": "string", "description": "Ruta registrada en assets/photos/manifest.json (el crédito se agrega solo)."},
+              "terminal": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Comandos gcloud, una línea cada uno. Líneas con # son comentarios."
+              },
+              "titulo": {"type": "string"},
+              "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+              "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+            }
+          },
+          "pasos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["titulo"],
+              "properties": {
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+              }
+            },
+            "description": "Pasos que aparecen uno por clic en concepto_visual."
+          },
+          "hallazgo": {"type": "string", "description": "Recuadro 'Concepto clave' con icono de ampolleta."},
+          "moneda": {"type": "string", "default": "USD"},
+          "titulo_grafico": {"type": "string"},
+          "actual": {
+            "type": "object",
+            "required": ["etiqueta", "valor"],
+            "properties": {
+              "etiqueta": {"type": "string"},
+              "valor": {"type": "number"}
+            }
+          },
+          "propuesta": {
+            "type": "object",
+            "required": ["etiqueta", "valor"],
+            "properties": {
+              "etiqueta": {"type": "string"},
+              "valor": {"type": "number"}
+            }
+          },
+          "inversion_inicial": {"type": "number", "description": "Obligatoria en caso_financiero: el payback se calcula y se muestra en pantalla."},
+          "palancas": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {"type": "string"}
+          },
+          "fuente": {"type": "string"},
+          "desglose": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["etiqueta", "valor"],
+              "properties": {
+                "etiqueta": {"type": "string"},
+                "valor": {"type": "number"}
+              }
+            }
+          },
+          "tabla": {
+            "type": "object",
+            "properties": {
+              "titulo": {"type": "string"},
+              "encabezados": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "filas": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              },
+              "fila_destacada": {"type": "integer"}
+            },
+            "description": "Columnas numéricas (Descuento, %, USD) solo con cifras o rangos reales."
+          },
+          "regla": {"type": "string"},
+          "columnas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "properties": {
+                "estado": {"type": "string", "description": "hoy, escalamiento, evolucion, elegido, descartado o mejora futura (define badge y color)."},
+                "badge": {"type": "string"},
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."},
+                "titulo": {"type": "string"},
+                "horizonte": {"type": "string"},
+                "detalle": {"type": "string"},
+                "vinetas": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                "icon_type": {
+                  "type": "string",
+                  "enum": ["core", "category", "legacy"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                },
+                "icon_id": {"type": "string"},
+                "subtitulo": {"type": "string"},
+                "capas_usuario": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                },
+                "capas_proveedor": {
+                  "type": "array",
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          },
+          "tarjetas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["titulo"],
+              "properties": {
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"},
+                "etiqueta": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
                 "color_hex": {"type": "string"}
               }
             }
@@ -162,44 +385,26 @@
               "texto": {"type": "string"}
             }
           },
-          "tarjetas": {
+          "preguntas": {
             "type": "array",
             "minItems": 2,
             "maxItems": 4,
             "items": {
               "type": "object",
-              "required": ["titulo", "detalle"],
+              "required": ["pregunta", "respuesta"],
               "properties": {
+                "pregunta": {"type": "string"},
+                "respuesta": {"type": "string"},
                 "etiqueta": {"type": "string"},
-                "titulo": {"type": "string"},
-                "detalle": {"type": "string"},
-                "color_hex": {"type": "string"}
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
               }
-            }
+            },
+            "description": "repaso: la respuesta aparece con un clic (práctica de recuperación)."
           },
-          "titulo_canvas": {"type": "string"},
-          "servicios_2026": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["servicio", "icon_type", "icon_id", "zona"],
-              "properties": {
-                "servicio": {"type": "string"},
-                "funcion_cotidiana": {"type": "string"},
-                "icon_type": {"type": "string", "enum": ["core", "category", "material_symbol"]},
-                "icon_id": {"type": "string"},
-                "zona": {"type": "string"}
-              }
-            }
-          },
-          "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
-          "encabezados": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string"}},
-          "filas": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
-          "col_destacada": {"type": "integer"},
           "fases": {
             "type": "array",
-            "minItems": 3,
-            "maxItems": 4,
+            "minItems": 2,
+            "maxItems": 5,
             "items": {
               "type": "object",
               "required": ["fase", "horizonte", "entregable"],
@@ -207,75 +412,281 @@
                 "fase": {"type": "string"},
                 "horizonte": {"type": "string"},
                 "entregable": {"type": "string"},
-                "color_hex": {"type": "string"}
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
               }
             }
           },
-          "etiqueta_conclusion": {"type": "string"},
-          "conclusion": {"type": "string"},
-          "acciones_encabezados": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
-          "acciones": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
-          "variante": {"type": "string", "enum": ["responsabilidad", "torre_capas"], "description": "Usado por matriz_capas."},
+          "conclusion": {"type": "string", "description": "Conclusión ejecutiva en 2 líneas que responde la tesis."},
+          "decisiones": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["decision", "responsable", "semana"],
+              "properties": {
+                "decision": {"type": "string"},
+                "responsable": {"type": "string"},
+                "semana": {"type": "string"}
+              }
+            }
+          },
+          "etiqueta_responsable": {"type": "string", "default": "Responsable"},
+          "terminos": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": ["termino", "definicion"],
+              "properties": {
+                "termino": {"type": "string"},
+                "definicion": {"type": "string"}
+              }
+            },
+            "description": "Máximo 12 términos y todos deben aparecer en el mazo (el linter falla con términos huérfanos)."
+          },
+          "variante": {"type": "string", "description": "matriz_capas: 'torre_capas' o 'responsabilidad'."},
           "leyenda_usuario": {"type": "string"},
           "leyenda_proveedor": {"type": "string"},
-          "columnas": {
-            "type": "array",
-            "maxItems": 4,
-            "items": {
-              "type": "object",
-              "required": ["titulo", "capas_usuario", "capas_proveedor"],
+          "notas": {"type": "string", "minLength": 1, "description": "Notas del orador (Escenario + Diccionario). Obligatorias."}
+        },
+        "allOf": [
+          {
+            "if": {
               "properties": {
-                "titulo": {"type": "string"},
-                "subtitulo": {"type": "string"},
-                "capas_usuario": {"type": "array", "items": {"type": "string"}},
-                "capas_proveedor": {"type": "array", "items": {"type": "string"}}
-              }
+                "tipo": {"const": "portada"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titulo"]
             }
           },
-          "capas": {
-            "type": "array",
-            "maxItems": 6,
-            "items": {
-              "type": "object",
-              "required": ["titulo", "detalle"],
+          {
+            "if": {
               "properties": {
-                "numero": {"type": "integer"},
-                "titulo": {"type": "string"},
-                "detalle": {"type": "string"},
-                "color_hex": {"type": "string"}
-              }
+                "tipo": {"const": "portadilla_capitulo"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["capitulo"]
             }
           },
-          "preguntas": {
-            "type": "array",
-            "maxItems": 4,
-            "items": {
-              "type": "object",
-              "required": ["pregunta", "respuesta"],
+          {
+            "if": {
               "properties": {
-                "etiqueta": {"type": "string"},
-                "pregunta": {"type": "string"},
-                "respuesta": {"type": "string"}
-              }
+                "tipo": {"const": "kpi_heroe"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "kpis"]
             }
           },
-          "micro_barra": {"type": "string"},
-          "notas": {"type": "string"}
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "antes_despues"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "criterios"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "tabla"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "encabezados", "filas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "capas"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "capas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "concepto_visual"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "visual", "pasos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "caso_financiero"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "actual", "propuesta", "inversion_inicial"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "desglose_financiero"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "desglose"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "pilares"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "riesgos"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "tarjetas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "tarjetas"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "tarjetas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "repaso"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "preguntas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "hoja_de_ruta"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "fases"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "cierre"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "conclusion", "decisiones"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "glosario"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["terminos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "anexo": {"const": true}
+              },
+              "required": ["anexo"]
+            },
+            "then": {
+              "required": ["codigo", "titulo_indice"]
+            }
+          }
+        ]
+      }
+    },
+    "estructura_capitulos": {
+      "type": "array",
+      "description": "Capítulos para el modo clásico ('diapositivas').",
+      "items": {
+        "type": "object",
+        "required": ["numero", "titulo", "subtitulo"],
+        "properties": {
+          "numero": {"type": "string"},
+          "titulo": {"type": "string"},
+          "subtitulo": {"type": "string"},
+          "incluir_portadilla": {"type": "boolean", "default": true},
+          "subsecciones": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "diapositivas": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Claves de 'diapositivas' que pertenecen a este capítulo (separador automático)."
+          }
         }
       }
     },
     "diapositivas": {
       "type": "object",
       "description": "Modo clásico ejecutivo preestructurado (compatible con v2.1).",
-      "required": ["portada", "resumen_ejecutivo", "arquitectura", "comparativa", "seguridad", "finops", "hoja_de_ruta", "proximos_pasos"],
+      "required": [
+        "portada",
+        "resumen_ejecutivo",
+        "arquitectura",
+        "comparativa",
+        "seguridad",
+        "finops",
+        "hoja_de_ruta",
+        "proximos_pasos"
+      ],
       "properties": {
         "portada": {
           "type": "object",
-          "required": ["titulo", "subtitulo", "fondo"],
+          "required": ["titulo", "subtitulo"],
           "properties": {
             "titulo": {"type": "string"},
             "subtitulo": {"type": "string"},
-            "fondo": {"type": "string", "enum": ["#FFFFFF", "#1F1F1F"]}
+            "fondo": {"type": "string", "description": "Ignorado desde v3: la portada usa siempre M01_Cover_Dark (#202124)."},
+            "etiqueta": {"type": "string"}
           }
         },
         "resumen_ejecutivo": {
@@ -298,30 +709,19 @@
                   "etiqueta": {"type": "string"},
                   "referencia_comparativa": {"type": "string"},
                   "veredicto": {"type": "string"},
-                  "color_hex": {"type": "string", "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]}
+                  "color_hex": {
+                    "type": "string",
+                    "enum": ["#4285F4", "#34A853", "#1F1F1F", "#FBBC04"]
+                  }
                 }
               }
             },
             "notas_diccionario": {"type": "string"}
           }
         },
-        "mapa_mental": {
-          "type": "array",
-          "minItems": 4,
-          "maxItems": 6,
-          "items": {
-            "type": "object",
-            "required": ["numero", "titulo_corto", "subtitulo_cotidiano"],
-            "properties": {
-              "numero": {"type": "integer"},
-              "titulo_corto": {"type": "string"},
-              "subtitulo_cotidiano": {"type": "string"}
-            }
-          }
-        },
         "arquitectura": {
           "type": "object",
-          "required": ["titular_hallazgo", "servicios_2026", "puntos_flujo", "micro_justificacion", "glosario_siglas", "notas_diccionario"],
+          "required": ["titular_hallazgo", "servicios_2026", "puntos_flujo", "micro_justificacion", "notas_diccionario"],
           "properties": {
             "titular_hallazgo": {"type": "string"},
             "servicios_2026": {
@@ -331,16 +731,28 @@
                 "required": ["servicio", "icon_type", "icon_id", "zona"],
                 "properties": {
                   "servicio": {"type": "string"},
-                  "icon_type": {"type": "string", "enum": ["core", "category", "material_symbol"]},
+                  "icon_type": {
+                    "type": "string",
+                    "enum": ["core", "category", "legacy"],
+                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                  },
                   "icon_id": {"type": "string"},
-                  "zona": {"type": "string"}
+                  "zona": {"type": "string"},
+                  "funcion_cotidiana": {"type": "string"}
                 }
               }
             },
-            "puntos_flujo": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+            "puntos_flujo": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {"type": "string"}
+            },
             "micro_justificacion": {"type": "string"},
-            "glosario_siglas": {"type": "array", "items": {"type": "string"}},
-            "notas_diccionario": {"type": "string"}
+            "notas_diccionario": {"type": "string"},
+            "respaldos": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
           }
         },
         "comparativa": {
@@ -367,7 +779,7 @@
         },
         "seguridad": {
           "type": "object",
-          "required": ["titular_hallazgo", "bloques", "glosario_siglas", "notas_diccionario"],
+          "required": ["titular_hallazgo", "bloques", "notas_diccionario"],
           "properties": {
             "titular_hallazgo": {"type": "string"},
             "bloques": {
@@ -379,26 +791,72 @@
                 "required": ["pilar", "vinetas"],
                 "properties": {
                   "pilar": {"type": "string"},
-                  "vinetas": {"type": "array", "maxItems": 4, "items": {"type": "string"}}
+                  "vinetas": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {"type": "string"}
+                  },
+                  "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                  "icon_type": {
+                    "type": "string",
+                    "enum": ["core", "category", "legacy"],
+                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                  },
+                  "icon_id": {"type": "string"}
                 }
               }
             },
-            "glosario_siglas": {"type": "array", "items": {"type": "string"}},
-            "notas_diccionario": {"type": "string"}
+            "notas_diccionario": {"type": "string"},
+            "respaldos": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
           }
         },
         "finops": {
           "type": "object",
-          "required": ["titular_hallazgo", "tipo_grafico", "categorias", "costo_actual", "costo_gcp", "micro_justificacion", "fecha", "notas_diccionario"],
+          "required": [
+            "categorias",
+            "costo_actual",
+            "costo_gcp",
+            "fecha",
+            "inversion_inicial",
+            "micro_justificacion",
+            "notas_diccionario",
+            "tipo_grafico",
+            "titular_hallazgo"
+          ],
           "properties": {
             "titular_hallazgo": {"type": "string"},
-            "tipo_grafico": {"type": "string", "enum": ["barras", "tabla"]},
-            "categorias": {"type": "array", "items": {"type": "string"}},
-            "costo_actual": {"type": "array", "items": {"type": "number"}},
-            "costo_gcp": {"type": "array", "items": {"type": "number"}},
+            "tipo_grafico": {
+              "type": "string",
+              "enum": ["barras", "tabla"]
+            },
+            "categorias": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "costo_actual": {
+              "type": "array",
+              "items": {"type": "number"}
+            },
+            "costo_gcp": {
+              "type": "array",
+              "items": {"type": "number"}
+            },
             "micro_justificacion": {"type": "string"},
             "fecha": {"type": "string"},
-            "notas_diccionario": {"type": "string"}
+            "notas_diccionario": {"type": "string"},
+            "inversion_inicial": {"type": "number"},
+            "palancas": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {"type": "string"}
+            },
+            "respaldos": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
           }
         },
         "hoja_de_ruta": {
@@ -420,7 +878,11 @@
                 }
               }
             },
-            "notas_diccionario": {"type": "string"}
+            "notas_diccionario": {"type": "string"},
+            "respaldos": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
           }
         },
         "alcance_y_objeciones": {
@@ -428,7 +890,24 @@
           "required": ["titular_hallazgo", "etapas", "objeciones"],
           "properties": {
             "titular_hallazgo": {"type": "string"},
-            "etapas": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
+            "etapas": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "required": ["estado", "titulo"],
+                    "properties": {
+                      "estado": {"type": "string"},
+                      "horizonte": {"type": "string"},
+                      "titulo": {"type": "string"},
+                      "detalle": {"type": "string"}
+                    }
+                  }
+                ]
+              }
+            },
             "objeciones": {
               "type": "array",
               "minItems": 1,
@@ -441,7 +920,8 @@
                   "respuesta_directa": {"type": "string"}
                 }
               }
-            }
+            },
+            "titular_objeciones": {"type": "string", "maxLength": 140, "description": "Titular de acción de máximo 14 palabras. Resalta 2 o 3 palabras o cifras con [[azul]] o {{verde}}."}
           }
         },
         "proximos_pasos": {
@@ -475,12 +955,41 @@
               "categoria": {"type": "string"},
               "pregunta": {"type": "string"},
               "veredicto": {"type": "string"},
-              "estado": {"type": "string", "enum": ["Actual", "Descartado", "Mejora futura"]},
+              "estado": {
+                "type": "string",
+                "enum": ["Actual", "Descartado", "Mejora futura"]
+              },
               "criterio_decision": {"type": "string"}
+            }
+          }
+        },
+        "agenda": {
+          "type": "object",
+          "properties": {
+            "titular": {"type": "string", "maxLength": 140, "description": "Titular de acción de máximo 14 palabras. Resalta 2 o 3 palabras o cifras con [[azul]] o {{verde}}."},
+            "notas": {"type": "string"}
+          }
+        },
+        "glosario": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["termino", "definicion"],
+            "properties": {
+              "termino": {"type": "string"},
+              "definicion": {"type": "string"}
             }
           }
         }
       }
+    },
+    "capitulos_nav": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {"type": "string"},
+      "description": "Formato anterior. Usa 'capitulos'."
     },
     "anexo_qa": {
       "type": "array",
@@ -492,7 +1001,10 @@
           "categoria": {"type": "string"},
           "pregunta": {"type": "string"},
           "veredicto": {"type": "string"},
-          "estado": {"type": "string", "enum": ["Actual", "Descartado", "Mejora futura", "Elegido"]},
+          "estado": {
+            "type": "string",
+            "enum": ["Actual", "Descartado", "Mejora futura", "Elegido"]
+          },
           "criterio_decision": {"type": "string"},
           "notas": {"type": "string"},
           "alternativas": {

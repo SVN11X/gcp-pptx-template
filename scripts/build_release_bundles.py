@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import zipfile
 from pathlib import Path
@@ -11,6 +12,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "dist" / "releases"
 
+
+
+def palette_table() -> str:
+    """Markdown table of the 12 theme colors, generated from brand-kit/brand-tokens.json."""
+    tokens = json.loads((ROOT / "brand-kit" / "brand-tokens.json").read_text(encoding="utf-8"))
+    rows = ["| Color name | Código HEX | Referencia y uso en presentaciones GCP |", "| :--- | :--- | :--- |"]
+    for meta in tokens["powerpoint_theme_colors"].values():
+        rows.append(f"| `{meta['slot']}` | `{meta['hex']}` | {meta['name']} ({meta['usage']}) |")
+    return "\n".join(rows)
+
+
+PALETTE_TABLE = palette_table()
 
 def add_path(zf: zipfile.ZipFile, rel_path: str) -> int:
     src = ROOT / rel_path
@@ -53,8 +66,8 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 
 ## Inicio rápido en 4 pasos
 
-1. **Instala las fuentes ya incluidas:** abre `assets/fonts/roboto/` y `assets/fonts/roboto-mono/`, selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra unificada:** `templates/plantilla-gcp-2026.pptx` (20 arquetipos modulares reutilizables de base —**20 láminas NO es un límite estricto**—: adáptala desde 6 hasta 40+ diapositivas para propuestas, estudio/aprendizaje GCP o temas abiertos, con capítulos, subsecciones, secciones nativas, *Morph*, animaciones, `ÍNDICE` Q&A, `R1..Rn` y `GLOSARIO`).
+1. **Instala las fuentes ya incluidas:** abre `assets/fonts/plus-jakarta-sans/` (principal), `assets/fonts/roboto/` (respaldo) y `assets/fonts/roboto-mono/` (cifras y código), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
+2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 23 láminas de ejemplo en 4 capítulos. El total de 23 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A, `R1..Rn` y Glosario.
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**19** iconos Core a 4 colores).
    - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
@@ -64,22 +77,9 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 
 ## Paleta oficial de colores (`Color name` y `Código HEX`)
 
-Los 12 colores oficiales del tema XML (`brand-kit/01-colores.md`, sin cambios respecto a versiones previas) son:
+Los 12 colores del tema XML (`brand-kit/01-colores.md`, generados desde `brand-kit/brand-tokens.json`) son:
 
-| Color name | Código HEX | Referencia y uso en presentaciones GCP |
-| :--- | :--- | :--- |
-| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
-| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
-| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
-| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
-| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
-| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
-| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
-| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
-| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
-| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
-| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
-| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
+{PALETTE_TABLE}
 
 ## Dónde consultar información oficial de Google Cloud
 
@@ -102,32 +102,19 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx`
-   *(Plantilla maestra unificada con 20 arquetipos base —**20 diapositivas NO es una regla estricta ni un tope máximo**—: puedes generar decks de 6, 15, 24 o 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos, con capítulos, subsecciones, *Morph*, animaciones, `ÍNDICE` Q&A, `R1..Rn` y `GLOSARIO`).*
+   *(Plantilla con **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) y 23 láminas de ejemplo. El total de 23 láminas **NO es una regla estricta ni un tope máximo**: Copilot puede generar decks de 6 a 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos).*
 2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/02_Images/` *(**34 imágenes 16:9**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y 27 fotos abiertas de centros de datos verdes/solar/eólico, TPUs, mapas globales, modelos cloud IaaS/PaaS/SaaS, fibra óptica, racks e ingeniería)*.
 3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
    `brand-kit/copilot-upload/03_Icons_PNG/` *(**45 iconos PNG oficiales GCP 2026**: 19 `core-*` + 26 `category-*`)*.
    *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **132 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los 4,300+ SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
 4. **Logos (opcional):** súbelo únicamente si tu presentación requiere logotipo corporativo/cliente; de lo contrario déjalo vacío. No subas el logotipo aislado de Google Cloud aquí.
-5. **Colors:** ingresa manualmente cada **`Color name`** y **`Hex code`** en el formulario de **Colors** (referencia completa también en `brand-kit/01-colores.md`; los 12 colores asignados no cambian). Los primeros 9 cubren toda la paleta base/UI de diapositivas y los 3 últimos completan los 12 espacios XML de PowerPoint:
+5. **Colors:** ingresa manualmente cada **`Color name`** y **`Hex code`** en el formulario de **Colors** (referencia completa en `brand-kit/01-colores.md`). Son los 12 espacios XML del tema de PowerPoint:
 
-| Color name | Código HEX | Referencia y uso en presentaciones GCP |
-| :--- | :--- | :--- |
-| `Fondo claro 1` | `#FFFFFF` | Blanco puro (base principal de diapositivas y diagramas) |
-| `Texto oscuro 1` | `#1F1F1F` | Carbón Google (títulos principales y portadas oscuras) |
-| `Fondo claro 2` | `#F2F2F2` | Gris nube suave (tarjetas, glosario y fondos secundarios) |
-| `Texto oscuro 2` | `#474747` | Gris medio (subtítulos, cuerpo de texto y pies de página) |
-| `Acento 1 (Primario)` | `#4285F4` | Google Cloud Blue (arquitectura principal, botones y serie 1) |
-| `Acento 2 (Éxito / Datos)` | `#34A853` | Google Cloud Green (ahorro FinOps, SLA cumplido y serie 2) |
-| `Acento 3 (Alerta / Foco)` | `#FBBC04` | Google Cloud Yellow (alertas, pilotos y fases en curso) |
-| `Acento 4 (Crítico)` | `#EA4335` | Google Cloud Red (riesgos, incidentes y cuellos de botella) |
-| `Acento 5 (Neutro UI)` | `#E3E3E3` | Gris borde (líneas divisorias y bordes de tablas) |
-| `Acento 6 (Soporte)` | `#757575` | Gris técnico (ejes de gráficos, anotaciones y metadatos) |
-| `Hipervínculo` | `#1A73E8` | Azul enlace (enlaces a documentación o consola) |
-| `Hipervínculo visitado` | `#5F6368` | Gris oscuro (referencias secundarias) |
+{PALETTE_TABLE}
 
 6. **Fonts:** selecciona todo con **`Ctrl+A`** dentro de:
-   `brand-kit/copilot-upload/05_Fonts/` *(**8 archivos `.ttf` estáticos ya descargados** de `Roboto` y `Roboto Mono`, validados sin tabla `fvar`)*. También puedes usar `Roboto` o `Aptos` integrado en Office.
+   `brand-kit/copilot-upload/05_Fonts/` *(**12 archivos `.ttf` estáticos**: `Plus Jakarta Sans` principal (SIL OFL 1.1), `Roboto` de respaldo y `Roboto Mono` para cifras, todos validados sin tabla `fvar`)*.
 7. **Brand voice:** copia y pega este bloque en texto plano (sin sintaxis Markdown):
 
 ```text
@@ -143,8 +130,8 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Regla de los 5 segundos: alto espacio en blanco y máximo 3 a 5 puntos cortos (hasta 12 palabras por punto).
 - Presupuesto de números ancla: máximo 1 a 3 cifras clave por lámina, con comparativa (Antes vs. Después o Meta vs. Real). Cálculos crudos y SKUs van silenciosamente a Notas del orador.
 - Terminología oficial: mantén en inglés Google Cloud, BigQuery, Cloud Run, Compute Engine, Vertex AI, Cloud Storage, Google Kubernetes Engine, AlloyDB, Cloud SQL, Pub/Sub y Secret Manager.
-- Extensión flexible (20 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
-- Legibilidad proyectada y contraste: cuerpo mínimo 14 pt (tarjetas 16-20 pt, portada 30-34 pt, pie 10 pt sin pie en portada). Prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF o tarjetas negras en series iguales. Título en español + nombre oficial inglés en subtítulo, navegación minimalista sin etiquetas con borde azul y diagramas visuales (1 tema por lámina).
+- Extensión flexible (23 láminas NO es límite): adapta libremente la cantidad de diapositivas (6 a 40+) para propuestas, aprendizaje/estudio GCP, certificaciones o temas abiertos definidos por el usuario.
+- Legibilidad proyectada y contraste: cuerpo de 13 a 14 pt (nunca menos de 12 pt), titular de acción de 26 a 30 pt con 2 o 3 palabras clave en azul o verde, portada de 52 a 60 pt y pie de 9 a 10 pt. Contraste WCAG AA: prohibido texto amarillo #FBBC04 sobre blanco #FFFFFF. Una sola píldora de contexto (Sección | Subtema) arriba a la izquierda, Glosario arriba a la derecha y diagramas visuales (1 tema por lámina).
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
 ```
 

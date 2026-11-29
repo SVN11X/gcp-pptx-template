@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""UX linter for decks built with the Google Cloud Executive design system.
+
+Usage:
+    python scripts/ux_lint.py templates/plantilla-gcp-2026.pptx
+    python scripts/ux_lint.py ai/mi-presentacion.json      (renders it first)
+
+Rules (errors fail with exit code 1, warnings are printed only):
+  R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
+  R2 glossary      every glossary term must appear somewhere else in the deck, max 12 terms.
+  R3 acronyms      acronyms on main slides need a glossary definition and a Glosario button.
+  R4 density       titles <= 14 words, body <= 65 words (main) or <= 85 (annex), <= 4 cards per row.
+  R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
+  R6 links         internal links must target an existing slide; no generic "Volver" or last-viewed jumps.
+  R7 money         payback or ROI claims need a declared initial investment; numeric columns need numbers.
+  R8 contrast      WCAG AA contrast for every text run, never under 9 pt, body text >= 12 pt.
+  R9 credits       the closing credits line lists exactly the fonts and icon sets used in the file,
+                   and every photo carries its author and license caption.
+  W1 overflow      estimated text height larger than its box (warning).
+  W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from pptx import Presentation
+from pptx.enum.action import PP_ACTION
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import gcp_design as d  # noqa: E402
+
+LIMITS = d.EDS["density_limits"]
+COMMON_ACRONYMS = {
+    "USD", "IA", "API", "APIs", "Q&A", "TI", "ERP", "CSV", "SQL", "VM", "VMs", "IP", "PDF", "URL", "ML", "CLI",
+    "SO", "BD", "TLS", "HTTP", "JSON", "SaaS", "PaaS", "IaaS", "ID", "BI", "IoT", "MySQL", "NoSQL",
+}
+LABEL_SHAPES = ("Badge ", "Horizon ", "Week ", "Index code ", "Cover pill", "Credits line")
+CATALOG_PATH = d.ROOT / "assets" / "icons" / "catalog.json"
+
+
+def _product_names() -> re.Pattern[str]:
+    cat = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    names: set[str] = set()
+    for item in cat["core_icons"] + cat["category_icons"]:
+        names.add(item["name"])
+        names.update(item.get("aliases", []))
+    for svc in cat["services"] + cat["starter_pack"]:
+        names.add(re.sub(r"\s*\(.*?\)", "", svc["service"]).strip())
+    names = {n for n in names if len(n) > 3 and " " in n}
+    return re.compile("|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)))
+
+
+PRODUCT_RE = _product_names()
+CARD_PREFIXES = ("Card ", "Pillar ", "Index card ", "Zone ", "Decision ")
+PAYBACK_RE = re.compile(r"\b(payback|roi|amortiza\w*|se recupera en|recupera la inversi[oó]n en|retorno de la inversi[oó]n)\b", re.IGNORECASE)
+NUMERIC_HEADER_RE = re.compile(r"(descuento|costo|precio|ahorro|usd|%|monto|tarifa)", re.IGNORECASE)
+CROSS_NUM_RE = re.compile(r"CAP[IÍ]TULO\s+\d+\s+DE\s+\d+|CAP[IÍ]TULO\s+0\d", re.IGNORECASE)
+WORD_RE = re.compile(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
+NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "Link ", "Credits line", "Cover pill", "Siglas footnote", "Terminal code", "Photo credit")
+FONT_ROOTS = ("Plus Jakarta Sans", "Roboto Mono", "Roboto")
+ICON_SET_LABELS = {"core-4c": "Core 2026", "category-2c": "Categoría 2026", "legacy-mono": "Legacy aprobados"}
+
+
+@dataclass
+class Report:
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    def err(self, rule: str, where: str, msg: str) -> None:
+        self.errors.append(f"[{rule}] {where}: {msg}")
+
+    def warn(self, rule: str, where: str, msg: str) -> None:
+        self.warnings.append(f"[{rule}] {where}: {msg}")
+
+
+def words(text: str) -> int:
+    return sum(1 for tok in text.split() if WORD_RE.search(tok))
+
+
+def _is_acronym(tok: str) -> bool:
+    upper = sum(1 for ch in tok if ch.isupper())
+    return 2 <= len(tok) <= 6 and upper >= 2 and upper / len(tok) >= 0.6 and not re.fullmatch(r"R\d+|M\d+", tok)
+
+
+def acronyms(text: str) -> set[str]:
+    """Acronyms outside official product names and outside SHOUTED labels (two or more capitalized words in a row)."""
+    found = set()
+    for line in PRODUCT_RE.sub(" ", text).split("\n"):
+        toks = re.findall(r"[A-Za-zÁÉÍÓÚÑ0-9&]+", line)
+        caps = [(t.isupper() and len(t) > 1) or t.isdigit() for t in toks]
+        for i, tok in enumerate(toks):
+            shouted = caps[i] and ((i > 0 and caps[i - 1]) or (i + 1 < len(toks) and caps[i + 1]))
+            if _is_acronym(tok) and not shouted:
+                found.add(tok)
+    return found
+
+
+class SlideInfo:
+    def __init__(self, idx: int, slide: Any):
+        self.idx = idx
+        self.slide = slide
+        self.layout = slide.slide_layout.name
+        self.section = ""
+        self.subtopic = ""
+        for shp in slide.shapes:
+            if shp.name == "!!Context section text":
+                self.section = shp.text_frame.text.strip()
+            elif shp.name == "!!Context subtopic text":
+                self.subtopic = shp.text_frame.text.strip()
+        self.annex = self.section in ("Anexo", "Referencia")
+        self.is_glossary = self.section == "Referencia"
+        self.kind = "cover" if self.layout == "M01_Cover_Dark" else "section" if self.layout == "M02_Section_Break" else "content"
+        title = slide.shapes.title
+        self.title = title.text_frame.text.strip() if title is not None else ""
+        self.where = f"lámina {idx}"
+
+    def texts(self, body_only: bool = False) -> list[tuple[Any, str]]:
+        out = []
+        for shp in self.slide.shapes:
+            if not shp.has_text_frame:
+                continue
+            if body_only and shp.name.startswith(NON_BODY_PREFIXES):
+                continue
+            t = shp.text_frame.text.strip()
+            if t:
+                out.append((shp, t))
+        return out
+
+    def visible(self) -> str:
+        return "\n".join(t for s, t in self.texts() if not s.name.startswith("Link "))
+
+    def links(self) -> list[tuple[Any, Any]]:
+        out = []
+        for shp in self.slide.shapes:
+            try:
+                ca = shp.click_action
+            except Exception:
+                continue
+            if ca.action != PP_ACTION.NONE:
+                out.append((shp, ca))
+        return out
+
+
+def _bbox(shp: Any) -> tuple[float, float, float, float]:
+    return (shp.left / 914400, shp.top / 914400, (shp.left + shp.width) / 914400, (shp.top + shp.height) / 914400)
+
+
+def _solid_fill_hex(shp: Any) -> list[str]:
+    sp_pr = shp._element.find("{http://schemas.openxmlformats.org/presentationml/2006/main}spPr")
+    if sp_pr is None:
+        return []
+    ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    solid = sp_pr.find(f"{ns}solidFill/{ns}srgbClr")
+    if solid is not None:
+        return [solid.get("val")]
+    grad = sp_pr.findall(f"{ns}gradFill/{ns}gsLst/{ns}gs/{ns}srgbClr")
+    return [g.get("val") for g in grad]
+
+
+def _slide_bg(info: SlideInfo) -> str:
+    ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    for el in (info.slide._element, info.slide.slide_layout._element):
+        clr = el.find(f".//{{http://schemas.openxmlformats.org/presentationml/2006/main}}bg//{ns}srgbClr")
+        if clr is not None:
+            return clr.get("val")
+    return "FFFFFF"
+
+
+def _backgrounds_under(info: SlideInfo, target: Any) -> list[str]:
+    tx = _bbox(target)
+    cx, cy = (tx[0] + tx[2]) / 2, (tx[1] + tx[3]) / 2
+    found: list[str] = [_slide_bg(info)]
+    for shp in info.slide.shapes:
+        if shp.shape_id == target.shape_id:
+            fills = _solid_fill_hex(shp)
+            if fills:
+                found = fills
+            break
+        if shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            continue
+        b = _bbox(shp)
+        if b[0] <= cx <= b[2] and b[1] <= cy <= b[3]:
+            fills = _solid_fill_hex(shp)
+            if fills:
+                found = fills
+    return found
+
+
+def _rgb(hex_value: str) -> Any:
+    return d.hex_to_rgb(hex_value)
+
+
+def check_contrast_and_size(info: SlideInfo, rep: Report) -> None:
+    for shp, text in info.texts():
+        bgs = None
+        body_words = words(text)
+        for p in shp.text_frame.paragraphs:
+            for r in p.runs:
+                if not r.text.strip() or r.font.size is None:
+                    continue
+                size = r.font.size.pt
+                if size < 9.0:
+                    rep.err("R8", info.where, f"texto de {size:.1f} pt (< 9 pt): '{r.text.strip()[:30]}'")
+                if size < 12.0 and body_words >= 6 and not shp.name.startswith(NON_BODY_PREFIXES) and info.kind == "content":
+                    rep.err("R8", info.where, f"texto de cuerpo de {size:.1f} pt (< 12 pt): '{text[:40]}'")
+                try:
+                    fg = r.font.color.rgb
+                except AttributeError:
+                    continue
+                if fg is None:
+                    continue
+                if bgs is None:
+                    bgs = _backgrounds_under(info, shp)
+                family = r.font.name or ""
+                bold = bool(r.font.bold) or "Bold" in family
+                large = size >= 18 or (bold and size >= 14)
+                need = 3.0 if large else 4.5
+                worst = min(d.contrast(fg, _rgb(b)) for b in bgs)
+                if worst + 1e-6 < need:
+                    rep.err("R8", info.where, f"contraste {worst:.2f}:1 < {need}:1 para '{r.text.strip()[:30]}' (#{fg} sobre #{bgs[0]})")
+
+
+def check_density(info: SlideInfo, rep: Report) -> None:
+    if info.kind != "content":
+        return
+    tw = words(info.title)
+    if tw > LIMITS["title_words"]:
+        rep.err("R4", info.where, f"titular de {tw} palabras (máximo {LIMITS['title_words']}): '{info.title[:60]}'")
+    if info.is_glossary:
+        return
+    body = sum(words(t) for _, t in info.texts(body_only=True))
+    limit = LIMITS["body_words_backup"] if info.annex else LIMITS["body_words_main"]
+    if body > limit:
+        rep.err("R4", info.where, f"cuerpo de {body} palabras (máximo {limit} en {'respaldo' if info.annex else 'lámina principal'})")
+    rows: dict[int, int] = {}
+    for shp in info.slide.shapes:
+        if shp.name.startswith(CARD_PREFIXES):
+            key = round(shp.top / 914400 * 4)
+            rows[key] = rows.get(key, 0) + 1
+    for count in rows.values():
+        if count > LIMITS["cards_per_row"]:
+            rep.err("R4", info.where, f"{count} tarjetas en una fila (máximo {LIMITS['cards_per_row']})")
+
+
+def check_icons(info: SlideInfo, rep: Report) -> None:
+    groups: dict[str, set[str]] = {}
+    for shp in info.slide.shapes:
+        if shp.name.startswith("Icon|"):
+            _, style, group, _icon = (shp.name.split("|") + ["", "", "", ""])[:4]
+            groups.setdefault(group, set()).add(style)
+    for group, styles in groups.items():
+        if "core-4c" in styles and "legacy-mono" in styles:
+            rep.err("R5", info.where, f"el grupo '{group}' mezcla iconos core (4 colores) y legacy (monocromo)")
+
+
+def check_money(info: SlideInfo, rep: Report, deck_has_investment: bool) -> None:
+    text = info.visible()
+    names = {s.name for s in info.slide.shapes}
+    if PAYBACK_RE.search(text):
+        local = re.search(r"inversi[oó]n[^\n]{0,40}\d", text, re.IGNORECASE) or "Initial investment" in names
+        if info.layout == "M08_Financial_Chart" and "Initial investment" not in names:
+            rep.err("R7", info.where, "el caso financiero promete payback sin mostrar la inversión inicial")
+        elif not local and not deck_has_investment:
+            rep.err("R7", info.where, "promete payback o ROI pero ninguna lámina declara la inversión inicial")
+    headers = {s.name.split()[-1]: s.text_frame.text for s in info.slide.shapes if s.name.startswith("Header c")}
+    for col, head in headers.items():
+        if not NUMERIC_HEADER_RE.search(head):
+            continue
+        cells = [s.text_frame.text for s in info.slide.shapes if s.name.startswith("Cell ") and s.name.endswith(f" {col}")]
+        qualitative = [c for c in cells if not re.search(r"\d", c)]
+        if qualitative:
+            rep.err("R7", info.where, f"la columna numérica '{head}' tiene texto cualitativo: {qualitative}")
+
+
+def check_overflow(info: SlideInfo, rep: Report) -> None:
+    for shp, text in info.texts():
+        tf = shp.text_frame
+        if not tf.word_wrap:
+            continue
+        w = shp.width / 914400
+        h = shp.height / 914400
+        total = 0.0
+        for p in tf.paragraphs:
+            run = next((r for r in p.runs if r.font.size), None)
+            if run is None:
+                continue
+            size = run.font.size.pt
+            spacing = (p.line_spacing.pt / size) if p.line_spacing is not None and hasattr(p.line_spacing, "pt") else 1.18
+            fam = run.font.name or d.FONT["regular"]
+            total += len(d.wrap_lines(p.text, size, w, fam)) * d.line_height_in(size, spacing)
+            total += (p.space_after.pt / 72) if p.space_after is not None else 0
+        if total > h + 0.12:
+            rep.warn("W1", info.where, f"el texto ocupa {total:.2f} in en una caja de {h:.2f} in: '{text[:40]}'")
+
+
+def check_whitespace(info: SlideInfo, rep: Report) -> None:
+    step = 0.1
+    cols, rows = int(d.SLIDE_W / step), int(d.SLIDE_H / step)
+    ink = [[False] * cols for _ in range(rows)]
+
+    def mark(x0: float, y0: float, x1: float, y1: float) -> None:
+        for r in range(max(0, int(y0 / step)), min(rows, int(y1 / step) + 1)):
+            for c in range(max(0, int(x0 / step)), min(cols, int(x1 / step) + 1)):
+                ink[r][c] = True
+
+    shapes = list(info.slide.shapes)
+    if info.kind != "content":
+        shapes += [s for s in info.slide.slide_layout.shapes if s.name.startswith("!!Deco")]
+    for shp in shapes:
+        x0, y0, x1, y1 = _bbox(shp)
+        if (x1 - x0) * (y1 - y0) > 0.8 * d.SLIDE_W * d.SLIDE_H:
+            continue
+        if shp.has_text_frame and shp.text_frame.text.strip() and not _solid_fill_hex(shp):
+            run = next((r for p in shp.text_frame.paragraphs for r in p.runs if r.font.size), None)
+            if run is None:
+                continue
+            lines = d.wrap_lines(shp.text_frame.text, run.font.size.pt, max(0.2, x1 - x0), run.font.name)
+            width = max(d.text_width_in(line, run.font.size.pt, run.font.name) for line in lines)
+            mark(x0, y0, x0 + min(width, x1 - x0), y0 + len(lines) * d.line_height_in(run.font.size.pt))
+        elif shp.name.startswith("!!Deco"):
+            mark(x0 + (x1 - x0) * 0.45, y0, x1, y1)
+        elif _solid_fill_hex(shp) or shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            mark(x0, y0, x1, y1)
+    used = sum(row.count(True) for row in ink) / (rows * cols)
+    need = 0.50 if info.kind in ("cover", "section") else 0.30
+    if 1 - used < need:
+        rep.warn("W2", info.where, f"espacio en blanco estimado {100 * (1 - used):.0f} % (mínimo {int(need * 100)} %)")
+
+
+def lint_presentation(prs: Any, name: str = "deck") -> Report:
+    rep = Report()
+    infos = [SlideInfo(i, s) for i, s in enumerate(prs.slides, 1)]
+    ids = {s.slide_id for s in prs.slides}
+
+    # R1 chapters, separators and agenda
+    agenda = [s for i in infos for s in i.slide.shapes if s.name.startswith("Agenda item ")]
+    agenda_titles = [s.text_frame.text.strip() for s in sorted(agenda, key=lambda s: int(s.name.split()[-1]))]
+    sections = [i.title for i in infos if i.kind == "section"]
+    if agenda_titles and agenda_titles != sections:
+        rep.err("R1", name, f"la agenda {agenda_titles} no coincide con los separadores {sections}")
+    if not agenda_titles and sections:
+        rep.err("R1", name, "hay separadores de capítulo pero ninguna agenda que los anuncie")
+    for i in infos:
+        if i.kind == "content" and not i.annex and i.section not in ("Agenda", "") and sections and i.section not in sections:
+            rep.err("R1", i.where, f"la píldora de contexto usa el capítulo '{i.section}', que no está en la agenda")
+        m = CROSS_NUM_RE.search(i.visible())
+        if m:
+            rep.err("R1", i.where, f"numeración cruzada de capítulos: '{m.group(0)}'")
+
+    # R2 glossary
+    glossary = [i for i in infos if i.is_glossary]
+    terms: list[str] = []
+    for g in glossary:
+        terms += [s.text_frame.text.strip() for s in g.slide.shapes if s.name.startswith("Glossary term ")]
+    if len(terms) > LIMITS["glossary_terms_max"]:
+        rep.err("R2", name, f"el glosario tiene {len(terms)} términos (máximo {LIMITS['glossary_terms_max']})")
+    corpus = "\n".join(i.visible() for i in infos if not i.is_glossary)
+    for term in terms:
+        variants = [v.strip() for v in re.split(r"\s*/\s*", term) if v.strip()]
+        if not any(re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", corpus, re.IGNORECASE) for v in variants):
+            rep.err("R2", name, f"término huérfano en el glosario: '{term}' no aparece en ninguna lámina")
+
+    # R3 acronyms on main slides
+    keywords = prs.core_properties.keywords or ""
+    allow = COMMON_ACRONYMS | {k.strip() for k in keywords.replace("siglas_comunes:", "").split(",") if k.strip()}
+    defined = set()
+    for term in terms:
+        defined |= set(re.findall(r"[A-Za-z0-9&]+", term))
+    for i in infos:
+        if i.kind != "content" or i.annex:
+            continue
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES) and not shp.name.startswith("Link "))
+        found = acronyms(scan) - allow
+        missing = sorted(a for a in found if a not in defined)
+        if missing:
+            rep.err("R3", i.where, f"siglas sin definición en el glosario: {missing}")
+        has_button = any(s.name == "Link Glosario" for s in i.slide.shapes)
+        if (found & defined) and glossary and not has_button:
+            rep.err("R3", i.where, "usa siglas del glosario pero no tiene botón Glosario")
+
+    # R6 links
+    for i in infos:
+        for shp, ca in i.links():
+            label = shp.text_frame.text.strip() if shp.has_text_frame else shp.name
+            if ca.action == PP_ACTION.LAST_SLIDE_VIEWED:
+                rep.err("R6", i.where, f"'{label}' usa 'última diapositiva vista', ambiguo al exportar a PDF")
+            elif ca.action == PP_ACTION.NAMED_SLIDE:
+                tgt = ca.target_slide
+                if tgt is None or tgt.slide_id not in ids:
+                    rep.err("R6", i.where, f"enlace roto en '{label}'")
+            if "volver" in label.lower():
+                rep.err("R6", i.where, f"botón genérico '{label}': usa destinos explícitos como '◂ Índice Q&A' o '◂ Cierre'")
+    index = next((i for i in infos if i.annex and i.subtopic == "Índice Q&A"), None)
+    closing = next((i for i in infos if i.layout == "M12_Decision_Closure"), None)
+    annex_slides = [i for i in infos if i.annex and not i.is_glossary and i is not index]
+
+    def targets(info: SlideInfo) -> set[int]:
+        return {ca.target_slide.slide_id for _, ca in info.links() if ca.action == PP_ACTION.NAMED_SLIDE and ca.target_slide is not None}
+
+    if index is not None:
+        for a in annex_slides:
+            if a.slide.slide_id not in targets(index):
+                rep.err("R6", index.where, f"el Índice Q&A no enlaza a {a.where} ({a.subtopic})")
+            for need, label in ((index, "Índice Q&A"), (closing, "Cierre")):
+                if need is not None and need.slide.slide_id not in targets(a):
+                    rep.err("R6", a.where, f"el respaldo no tiene enlace explícito a {label}")
+        if closing is not None and index.slide.slide_id not in targets(closing):
+            rep.err("R6", closing.where, "el cierre no enlaza al Índice Q&A")
+    for g in glossary:
+        for need, label in ((index, "Índice Q&A"), (closing, "Cierre")):
+            if need is not None and need.slide.slide_id not in targets(g):
+                rep.err("R6", g.where, f"el glosario no tiene enlace explícito a {label}")
+
+    # R4, R5, R7, R8, W1, W2 per slide
+    deck_has_investment = any("Initial investment" in {s.name for s in i.slide.shapes} for i in infos)
+    for i in infos:
+        check_density(i, rep)
+        check_icons(i, rep)
+        check_money(i, rep, deck_has_investment)
+        check_contrast_and_size(i, rep)
+        check_overflow(i, rep)
+        check_whitespace(i, rep)
+
+    # R9 credits line
+    if closing is not None:
+        credit = next((s for s in closing.slide.shapes if s.name == "Credits line"), None)
+        if credit is None or not credit.text_frame.text.strip():
+            rep.err("R9", closing.where, "falta la línea de créditos en el cierre")
+        else:
+            ctext = credit.text_frame.text
+            fams: set[str] = set()
+            icon_styles: set[str] = set()
+            for i in infos:
+                for shp in i.slide.shapes:
+                    if shp.name.startswith("Icon|"):
+                        icon_styles.add(shp.name.split("|")[1])
+                    if shp.has_text_frame and shp.name != "Credits line":
+                        for p in shp.text_frame.paragraphs:
+                            for r in p.runs:
+                                if r.text.strip() and r.font.name:
+                                    root = next((f for f in FONT_ROOTS if r.font.name.startswith(f)), None)
+                                    if root:
+                                        fams.add(root)
+            listed_fams = {f for f in FONT_ROOTS if re.search(rf"{re.escape(f)}(?! Mono)", ctext)}
+            if listed_fams != fams:
+                rep.err("R9", closing.where, f"créditos tipográficos {sorted(listed_fams)} no coinciden con las fuentes usadas {sorted(fams)}")
+            for style, label in ICON_SET_LABELS.items():
+                key = label.split()[0].lower()
+                listed = key in ctext.lower()
+                if listed != (style in icon_styles):
+                    rep.err("R9", closing.where, f"créditos de iconos desalineados para el set '{label}'")
+            uses_symbols = any(shp.name.startswith("Symbol") for i in infos for shp in i.slide.shapes)
+            if uses_symbols != ("Material Symbols" in ctext):
+                rep.err("R9", closing.where, "créditos desalineados para Material Symbols")
+            uses_photos = any(shp.name.startswith("Photo|") for i in infos for shp in i.slide.shapes)
+            if uses_photos != ("Fotograf" in ctext):
+                rep.err("R9", closing.where, "créditos desalineados para fotografías")
+    for i in infos:
+        names = [shp.name for shp in i.slide.shapes]
+        if any(n.startswith("Photo|") for n in names) and "Photo credit" not in names:
+            rep.err("R9", i.where, "foto sin crédito de autor y licencia al pie")
+    return rep
+
+
+def lint_file(path: Path) -> Report:
+    if path.suffix.lower() == ".json":
+        import gcp_layouts as gl
+
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        prs = gl.render_deck(spec)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "lint.pptx"
+            prs.save(str(out))
+            return lint_presentation(Presentation(str(out)), path.name)
+    return lint_presentation(Presentation(str(path)), path.name)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Linter UX para presentaciones Google Cloud Executive (.pptx o .json).")
+    parser.add_argument("paths", nargs="+", type=Path)
+    parser.add_argument("--quiet", action="store_true", help="No imprime advertencias.")
+    args = parser.parse_args()
+    total = 0
+    for path in args.paths:
+        rep = lint_file(path)
+        total += len(rep.errors)
+        print(f"{path}: {len(rep.errors)} errores, {len(rep.warnings)} advertencias")
+        for e in rep.errors:
+            print(f"  ERROR {e}")
+        if not args.quiet:
+            for w in rep.warnings:
+                print(f"  aviso {w}")
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

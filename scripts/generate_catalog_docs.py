@@ -109,12 +109,31 @@ def generate_gcp_catalog() -> None:
             f"| {svc['service']} | {svc['category']} | {tipo} | `{icon['png']}` |"
         )
 
+    legacy = data.get("legacy_semantic", {})
+    if legacy.get("icons"):
+        lines.extend(
+            [
+                "",
+                "---",
+                "",
+                "## 5. Legacy aprobados para uso semántico",
+                "",
+                f"> {legacy['rule']}",
+                f"> {data['policy'].get('style_group_rule', '')}",
+                "",
+                "| Icono | Servicio | Función que representa | Archivo PNG |",
+                "| :--- | :--- | :--- | :--- |",
+            ]
+        )
+        for item in legacy["icons"]:
+            lines.append(f"| `{item['id']}` | {item['name']} | {item['function']} | `{item['png']}` |")
+
     lines.extend(
         [
             "",
             "---",
             "",
-            "## 5. Créditos",
+            "## 6. Créditos",
             "",
             "Consulta los créditos completos y términos de marca en [CREDITS.md](../CREDITS.md).",
             "",
