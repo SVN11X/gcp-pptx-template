@@ -50,6 +50,7 @@ TYPE_TO_LAYOUT = {
     "agenda": "M04_Agenda_Pills",
     "mapa_mental": "M04_Agenda_Pills",
     "arquitectura": "M05_Architecture_Flow",
+    "flujo_eventos": "M05_Architecture_Flow",
     "antes_despues": "M06_Before_After_Split",
     "tabla": "M06_Before_After_Split",
     "comparativa": "M06_Before_After_Split",
@@ -539,7 +540,7 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             raise ValueError(f"Icono de capítulo desconocido: '{c['icono']}' (usa un id de assets/icons/material-symbols/catalog.json)")
     photos = {e["path"] for g in ("collected_open_web", "editorial_backgrounds", "unsplash_reference") for e in json.loads(PHOTO_MANIFEST.read_text(encoding="utf-8")).get(g, [])}
     for i, lam in enumerate(laminas):
-        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas", "bloques"):
+        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas", "bloques", "nodos"):
             for item in lam.get(key, []) or []:
                 if isinstance(item, dict) and item.get("icono") and item["icono"] not in ms_ids:
                     raise ValueError(f"laminas[{i}].{key}: Material Symbol desconocido '{item['icono']}'")
@@ -580,6 +581,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("tipo") == "flujo_eventos":
+            _validate_event_flow(lam, f"laminas[{i}] (flujo_eventos)")
         if lam.get("tipo") == "codigo_paso":
             _validate_code_steps(lam, f"laminas[{i}] (codigo_paso)")
         if lam.get("progreso") is not None:
@@ -619,6 +622,32 @@ def _validate_pause(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
     if not str(lam.get("al_volver", "")).strip():
         raise ValueError(f"{where}: falta 'al_volver'")
+
+
+def _validate_event_flow(lam: dict[str, Any], where: str) -> None:
+    layout = lam.get("disposicion", "fila")
+    if layout not in ("fila", "estrella"):
+        raise ValueError(f"{where}: 'disposicion' debe ser 'fila' o 'estrella'")
+    if layout == "estrella":
+        raise ValueError("flujo_eventos: la disposición estrella aún no está disponible")
+    nodes = lam.get("nodos") or []
+    if not 3 <= len(nodes) <= 6:
+        raise ValueError(f"{where}: usa entre 3 y 6 'nodos'")
+    if any(not str(n.get("id", "")).strip() or not str(n.get("titulo", "")).strip() for n in nodes):
+        raise ValueError(f"{where}: cada nodo necesita 'id' y 'titulo'")
+    ids = [n["id"] for n in nodes]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{where}: los 'id' de los nodos deben ser únicos")
+    events = lam.get("eventos") or []
+    if not 2 <= len(events) <= 5:
+        raise ValueError(f"{where}: usa entre 2 y 5 'eventos'")
+    for k, e in enumerate(events, 1):
+        if e.get("desde") not in ids or e.get("hasta") not in ids or e["desde"] == e["hasta"]:
+            raise ValueError(f"{where}: el evento {k} necesita 'desde' y 'hasta' que sean nodos distintos")
+        if not str(e.get("evento", "")).strip() or not str(e.get("detalle", "")).strip():
+            raise ValueError(f"{where}: el evento {k} necesita 'evento' y 'detalle'")
+        if layout == "estrella" and ids[0] not in (e["desde"], e["hasta"]):
+            raise ValueError(f"{where}: en la disposición estrella el evento {k} debe tocar al primer nodo")
 
 
 def _validate_code_steps(lam: dict[str, Any], where: str) -> None:
@@ -1083,6 +1112,8 @@ def _zones(lam: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    if lam.get("tipo") == "flujo_eventos":
+        return r_event_flow(deck, slide, lam, n)
     zones = _zones(lam)
     nz = len(zones)
     gap = 0.62
@@ -1117,6 +1148,128 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if summary:
         s = d.fit_size(summary, d.CONTENT_W, 0.32, (14, 13, 12), d.FONT["regular"])
         d.text(slide, d.X0, 5.98, d.CONTENT_W, 0.4, summary, s, d.C["text_primary"], "regular", markup=True, label="Architecture summary")
+
+
+FLOW_ROW_W = 1.9
+
+
+def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: float, w: float, h: float, where: str) -> list[Any]:
+    if d.text_width_in(node["titulo"], 13, d.FONT["semibold"]) > w - 0.1:
+        raise ValueError(f"{where}: el título del nodo '{node['titulo']}' no cabe en su caja: acórtalo")
+    x, y = cx - w / 2, cy - h / 2
+    detail = node.get("detalle")
+    shapes = [d.rect(slide, x, y, w, h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.25, radius=0.14, label=f"Flow node {node['id']}")]
+    if node.get("icono"):
+        shapes += deck.symbol(slide, node["icono"], cx - 0.25, y + 0.12, 0.5, "blue", chip=False)
+    elif node.get("icon_id"):
+        shapes.append(deck.icon(slide, node["icon_type"], node["icon_id"], cx - 0.25, y + 0.12, 0.5, "flow"))
+    if detail:
+        deck.inplace.setdefault(id(slide), set()).add(node["titulo"])
+    shapes.append(d.text(slide, x + 0.05, y + 0.66, w - 0.1, 0.3, node["titulo"], 13, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label=f"Defined|{node['titulo']}" if detail else None))
+    if detail:
+        shapes.append(d.text(slide, x + 0.05, y + 0.96, w - 0.1, 0.28, detail, 12, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, wrap=False))
+    return shapes
+
+
+def _flow_step(slide: Any, k: int, mx: float, my: float) -> Any:
+    chip = d.number_chip(slide, mx - 0.15, my - 0.15, 0.3, str(k), "blue", 11)
+    return d.name(chip, f"Flow step {k}")
+
+
+def _log_card(slide: Any, x: float, y: float, w: float, h: float) -> list[Any]:
+    card = d.rect(slide, x, y, w, h, fill=d.C["bg_cover"], radius=0.14, label="Flow log card")
+    head = d.text(slide, x + 0.3, y + 0.1, w - 0.6, 0.28, "Registro de eventos", 11, d.C["text_on_dark_muted"], "medium", wrap=False, label="Flow log header")
+    return [card, head]
+
+
+def _log_route(event: dict[str, Any], names: dict[str, str]) -> str:
+    return f"{names[event['desde']]} → {names[event['hasta']]}: {event['detalle']}"
+
+
+def _log_line(slide: Any, x: float, y: float, w: float, h: float, k: int, event: dict[str, Any], names: dict[str, str], wrapped: bool) -> Any:
+    """One event of the log: number and name in mono, then the route and detail in the regular font.
+    The wrapped form puts the route on its own paragraph so a long detail can use several lines."""
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = box.text_frame
+    tf.word_wrap = wrapped
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    p = tf.paragraphs[0]
+    d._set_line_spacing(p, 12, 1.18)
+    p.space_after = Pt(0)
+    runs = [(f"{k}  ", d.C["yellow"], "mono"), (event["evento"] if wrapped else f"{event['evento']}  ", d.C["text_inverse"], "mono")]
+    if not wrapped:
+        runs.append((_log_route(event, names), d.C["text_on_dark_muted"], "regular"))
+    for text, color, family in runs:
+        r = p.add_run()
+        r.text = text
+        d._style_run(r, 12, color, d.FONT[family])
+    if wrapped:
+        q = tf.add_paragraph()
+        d._set_line_spacing(q, 12, 1.18)
+        q.space_after = Pt(0)
+        r = q.add_run()
+        r.text = event["detalle"]
+        d._style_run(r, 12, d.C["text_on_dark_muted"], d.FONT["regular"])
+    return d.name(box, f"Flow log {k}")
+
+
+def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """An event travels from node to node, one click each, and every hop is written in the event log."""
+    where = f"La lámina '{lam.get('titular', '')}'"
+    nodes, events = lam["nodos"], lam["eventos"]
+    names = {nd["id"]: nd["titulo"] for nd in nodes}
+    index = {nd["id"]: i for i, nd in enumerate(nodes)}
+    count = len(nodes)
+    h = 1.3 if any(nd.get("detalle") for nd in nodes) else 1.05
+    w = min(FLOW_ROW_W, (d.CONTENT_W - 0.5 * (count - 1)) / count)
+    cy = d.Y_BODY + 0.8 + h / 2
+    cxs = [d.X0 + w / 2 + i * (d.CONTENT_W - w) / (count - 1) for i in range(count)]
+    gap = cxs[1] - cxs[0] - w
+    fixed: list[Any] = []
+    cards: dict[str, Any] = {}
+    for nd, cx in zip(nodes, cxs):
+        group = _flow_node(deck, slide, nd, cx, cy, w, h, where)
+        cards[nd["id"]] = group[0]
+        fixed += group
+    pairs = {(e["desde"], e["hasta"]) for e in events}
+    lane = 0
+    hops: list[list[Any]] = []
+    for k, e in enumerate(events, 1):
+        i, j = index[e["desde"]], index[e["hasta"]]
+        sign = 1 if j > i else -1
+        both = (e["hasta"], e["desde"]) in pairs
+        if abs(i - j) == 1:
+            ay = cy + ((-0.12 if i < j else 0.12) if both else 0.0)
+            x1, x2 = cxs[i] + sign * (w / 2 + 0.04), cxs[j] - sign * (w / 2 + 0.04)
+            arrow = d.line(slide, x1, ay, x2, ay, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}")
+            back = min(0.2, max(0.0, gap / 2 - 0.17)) if both else 0.0  # keeps the two markers of a pair apart
+            hops.append([arrow, _flow_step(slide, k, (x1 + x2) / 2 - sign * back, ay)])
+        else:
+            if lane > 2:
+                raise ValueError(f"{where} tiene demasiados saltos entre nodos lejanos: usa como máximo 3")
+            top, bottom = cy - h / 2 - 0.3 - 0.22 * lane, cy - h / 2
+            xs, xe = cxs[i] + sign * 0.15 * lane, cxs[j] - sign * 0.15 * lane
+            segs = [d.line(slide, xs, bottom, xs, top, d.C["blue"], 1.75, label=f"Flow arrow {k}.1"),
+                    d.line(slide, xs, top, xe, top, d.C["blue"], 1.75, label=f"Flow arrow {k}.2"),
+                    d.line(slide, xe, top, xe, bottom, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}.3")]
+            hops.append([*segs, _flow_step(slide, k, (xs + xe) / 2, top)])
+            lane += 1
+    log_y = cy + h / 2 + 0.3
+    pitch = 0.3
+    if log_y + 0.45 + pitch * len(events) > BOTTOM:
+        raise ValueError(f"{where} no deja espacio para el registro de eventos: quita eventos o los detalles de los nodos")
+    log = _log_card(slide, d.X0, log_y, d.CONTENT_W, BOTTOM - log_y)
+    lines = []
+    for k, e in enumerate(events, 1):
+        used = d.text_width_in(f"{k}  {e['evento']}  ", 12, d.FONT["mono"]) + d.text_width_in(_log_route(e, names), 12, d.FONT["regular"])
+        if used > d.CONTENT_W - 0.6:
+            raise ValueError(f"{where}: la línea del registro del evento {k} no cabe: acorta 'evento' o 'detalle'")
+        lines.append(_log_line(slide, d.X0 + 0.3, log_y + 0.45 + (k - 1) * pitch, d.CONTENT_W - 0.6, pitch, k, e, names, False))
+    _after(deck, slide, fixed + log, "fade")
+    for k, e in enumerate(events, 1):
+        _click(deck, slide, hops[k - 1], "wipe_right")
+        _after(deck, slide, [lines[k - 1]], "fade")
+        _after(deck, slide, [cards[e["hasta"]]], "pulse")
 
 
 def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2217,6 +2370,7 @@ DEFAULT_SUBTOPIC = {
     "prediccion": "Predice",
     "pausa": "Pausa",
     "codigo_paso": "Código",
+    "flujo_eventos": "Flujo de eventos",
 }
 
 
