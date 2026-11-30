@@ -99,6 +99,33 @@
     },
     {"tipo": "portadilla_capitulo", "capitulo": 2, "notas": "Portadilla del Capítulo 02 con subtítulos cotidianos."},
     {
+      "tipo": "mapa_progreso",
+      "capitulo": 2,
+      "subtema": "Mapa del capítulo",
+      "titular": "Este capítulo recorre cuatro bloques y empiezas por el primero",
+      "bloques": [
+        {
+          "titulo": "Ejecución",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Datos",
+          "icono": "database"
+        },
+        {
+          "titulo": "Eventos",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Práctica",
+          "icono": "quiz"
+        }
+      ],
+      "actual": 1,
+      "meta": "elegir la plataforma de ejecución con tres preguntas",
+      "notas": "ESCENARIO: abre el capítulo mostrando dónde estás y qué se espera lograr en el primer bloque. DICCIONARIO: ninguno nuevo en esta lámina. Los nodos verdes serán los bloques que ya terminaste."
+    },
+    {
       "tipo": "tabla",
       "titular": "Cada plataforma de ejecución responde a un nivel distinto de control",
       "encabezados": ["Servicio", "Cuándo elegirlo", "Qué evitar al empezar", "Escala mínima"],
@@ -130,6 +157,38 @@
       "subtema": "Datos y analítica"
     },
     {
+      "tipo": "arbol_decision",
+      "capitulo": 2,
+      "subtema": "Decisión",
+      "titular": "Tres preguntas bastan para elegir dónde ejecutar una carga de trabajo",
+      "progreso": {
+        "actual": 1,
+        "total": 4
+      },
+      "arbol": {
+        "pregunta": "¿Tu carga ya es un contenedor sin estado?",
+        "si": {
+          "pregunta": "¿Necesitas controlar Kubernetes?",
+          "si": {
+            "respuesta": "GKE",
+            "detalle": "Nodos a tu cargo",
+            "icono": "hub"
+          },
+          "no": {
+            "respuesta": "Cloud Run",
+            "detalle": "Escala a cero",
+            "icono": "rocket_launch"
+          }
+        },
+        "no": {
+          "respuesta": "Compute Engine",
+          "detalle": "Máquina virtual",
+          "icono": "host"
+        }
+      },
+      "notas": "ESCENARIO: antes del primer clic pide que cada persona adivine el camino de una API HTTP sin estado. Cada clic abre una pregunta. DICCIONARIO: Cloud Run ejecuta contenedores sin servidores que administrar, Compute Engine ofrece máquinas virtuales y GKE ofrece Kubernetes administrado."
+    },
+    {
       "tipo": "arquitectura",
       "titular": "Un laboratorio completo integra borde seguro, eventos, bodega analítica e IA",
       "servicios_2026": [
@@ -144,6 +203,67 @@
       "capitulo": 2,
       "subtema": "Laboratorio tipo",
       "resumen": "Flujo: Cloud Run responde rápido, Pub/Sub desacopla y [[BigQuery]] centraliza métricas para Vertex AI."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "capitulo": 2,
+      "subtema": "Flujo de eventos",
+      "disposicion": "fila",
+      "titular": "Un archivo subido a Cloud Storage viaja hasta BigQuery en tres saltos",
+      "progreso": {
+        "actual": 3,
+        "total": 4
+      },
+      "nodos": [
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "Bucket de carga",
+          "icon_type": "core",
+          "icon_id": "cloud-storage"
+        },
+        {
+          "id": "eventarc",
+          "titulo": "Eventarc",
+          "detalle": "Enrutador",
+          "icono": "alt_route"
+        },
+        {
+          "id": "run",
+          "titulo": "Cloud Run",
+          "detalle": "Procesa",
+          "icon_type": "core",
+          "icon_id": "cloud-run"
+        },
+        {
+          "id": "bq",
+          "titulo": "BigQuery",
+          "detalle": "Tabla final",
+          "icon_type": "core",
+          "icon_id": "bigquery"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gcs",
+          "hasta": "eventarc",
+          "evento": "object.finalized",
+          "detalle": "el archivo termina de subirse"
+        },
+        {
+          "desde": "eventarc",
+          "hasta": "run",
+          "evento": "HTTP POST",
+          "detalle": "entrega el evento al servicio"
+        },
+        {
+          "desde": "run",
+          "hasta": "bq",
+          "evento": "insert rows",
+          "detalle": "guarda las filas limpias"
+        }
+      ],
+      "notas": "ESCENARIO: sube un CSV a un bucket y sigue el evento con un clic por salto. DICCIONARIO: Eventarc entrega eventos de servicios de Google Cloud a destinos como Cloud Run. El registro de abajo repite lo que ocurre en cada flecha."
     },
     {
       "tipo": "concepto_visual",
@@ -169,6 +289,82 @@
       ],
       "hallazgo": "no administras servidores y pagas mientras se atienden solicitudes.",
       "notas": "LABORATORIO: ejecuta los comandos en Cloud Shell con un proyecto de prueba. Referencia: cloud.google.com/run/docs/deploying-source-code. Al terminar, borra el servicio con gcloud run services delete mi-api --region us-central1."
+    },
+    {
+      "tipo": "prediccion",
+      "capitulo": 2,
+      "subtema": "Predice",
+      "titular": "Antes del clic: ¿cuántas instancias quedan cuando nadie llama a tu API?",
+      "progreso": {
+        "actual": 3,
+        "total": 4
+      },
+      "opciones": [
+        {
+          "texto": "Una instancia siempre encendida"
+        },
+        {
+          "texto": "Cero instancias hasta la siguiente solicitud",
+          "correcta": true
+        },
+        {
+          "texto": "Tres instancias de reserva"
+        }
+      ],
+      "explicacion": "Cloud Run escala a cero cuando no hay tráfico y no cobra por instancias inactivas, salvo que configures un mínimo.",
+      "notas": "ESCENARIO: pide que respondan en voz alta antes del clic y compara con la tabla de ejecución de este capítulo. DICCIONARIO: escalar a cero significa que el servicio apaga todas sus instancias sin tráfico."
+    },
+    {
+      "tipo": "codigo_paso",
+      "capitulo": 2,
+      "subtema": "Código",
+      "titular": "Una API mínima para Cloud Run solo necesita leer el puerto y responder",
+      "archivo": "main.py",
+      "insignias": [
+        {
+          "texto": "Cloud Shell",
+          "icono": "terminal"
+        }
+      ],
+      "progreso": {
+        "actual": 3,
+        "total": 4
+      },
+      "lineas": [
+        "import os",
+        "from flask import Flask",
+        "",
+        "app = Flask(__name__)",
+        "",
+        "@app.get(\"/\")",
+        "def saludo():",
+        "    return {\"estado\": \"listo\"}",
+        "",
+        "if __name__ == \"__main__\":",
+        "    puerto = int(os.environ.get(\"PORT\", 8080))",
+        "    app.run(host=\"0.0.0.0\", port=puerto)"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "La aplicación",
+          "detalle": "Flask crea el servidor web que atiende cada solicitud."
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "La ruta",
+          "detalle": "Responde un JSON simple. Cloud Run lo usa para saber que el servicio vive."
+        },
+        {
+          "desde": 10,
+          "hasta": 12,
+          "titulo": "El puerto",
+          "detalle": "Cloud Run envía el puerto en la variable PORT. Escucha ahí y en 0.0.0.0."
+        }
+      ],
+      "notas": "ESCENARIO: recorre el código con un clic por bloque y pregunta qué fallaría si se fija el puerto 5000. DICCIONARIO: PORT es una variable de entorno que Cloud Run define al iniciar el contenedor."
     },
     {
       "tipo": "repaso",
@@ -214,6 +410,29 @@
       "explicacion": "Los errores 429 y 503 son temporales. Reintentar con espera exponencial y una pequeña variación aleatoria reparte la carga y evita saturar la API. Las Cloud Client Libraries ya aplican esa política. Reintentar en bucle empeora la saturación y alargar el tiempo de espera no resuelve el límite.",
       "referencias": ["estudio-lab-cloud-run"],
       "notas": "QUIZ DE SELECCIÓN MÚLTIPLE: la etiqueta Elige 2 avisa que hay dos respuestas. Pregunta por qué la opción A empeora el problema antes de mostrar la explicación."
+    },
+    {
+      "tipo": "pausa",
+      "capitulo": 2,
+      "subtema": "Pausa",
+      "titular": "Descansa cinco minutos antes de repasar el capítulo",
+      "minutos": 5,
+      "acciones": [
+        {
+          "texto": "Levántate y camina lejos de la pantalla",
+          "icono": "directions_walk"
+        },
+        {
+          "texto": "Toma agua o un café",
+          "icono": "local_cafe"
+        },
+        {
+          "texto": "Anota una duda para el repaso",
+          "icono": "edit_note"
+        }
+      ],
+      "al_volver": "responde de memoria qué plataforma elegirías para una API sin estado",
+      "notas": "ESCENARIO: marca un descanso real entre el laboratorio y el quiz, porque la práctica de recuperación rinde más con la mente fresca. DICCIONARIO: ninguno nuevo."
     },
     {"tipo": "portadilla_capitulo", "capitulo": 3, "notas": "Portadilla del Capítulo 03: seguridad y FinOps aplicados al estudio diario."},
     {
@@ -419,6 +638,7 @@
     {"termino": "IaaS / PaaS / SaaS", "definicion": "Infraestructura, plataforma o software como servicio."},
     {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas dentro de límites oficiales."},
     {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
+    {"termino": "PORT", "definicion": "Variable de entorno con el puerto donde escucha el servicio."},
     {"termino": "VPC", "definicion": "Red privada aislada dentro de Google Cloud."},
     {"termino": "Carbon Footprint", "definicion": "Informe de emisiones de tu proyecto."},
     {"termino": "Cloud Run", "definicion": "Ejecuta contenedores y escala a cero solo."},
