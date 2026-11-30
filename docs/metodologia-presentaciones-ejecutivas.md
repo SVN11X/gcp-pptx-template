@@ -90,4 +90,4 @@ El flujo completo asistido por IA está empaquetado en [`ai/prompt-arquitecto-na
 2. Todos los titulares expresan hallazgos y narran la historia completa por sí solos.
 3. Toda lámina cumple la prueba de los 5 segundos y mantiene coherencia cromática y de navegación.
 4. Todos los enlaces, numeraciones y botones entre cuerpo principal e índice Q&A funcionan sin desbordamiento.
-5. `python scripts/ux_lint.py` sobre el resultado no marca fallos R1 a R9.
+5. `python scripts/ux_lint.py` sobre el resultado no marca fallos R1 a R11.

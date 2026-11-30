@@ -17,6 +17,10 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R8 contrast      WCAG AA contrast for every text run, never under 9 pt, body text >= 12 pt.
   R9 credits       credits never sit on a slide: the closing slide notes list exactly the fonts and icon
                    sets used, and the notes of every slide with a photo carry its author, license and source.
+  R10 animation    each effect on a shape has its own build group, steps meant to play on their own never wait
+                   for a click, and a quiz shows every option before the first click and its answer mark only after.
+  R11 one line     text that does not wrap fits its box, no word is wider than its box, and a footnote fits in
+                   2 lines without covering content.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -35,6 +39,7 @@ from typing import Any
 from pptx import Presentation
 from pptx.enum.action import PP_ACTION
 from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.text import MSO_ANCHOR
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -69,6 +74,8 @@ PAYBACK_RE = re.compile(r"\b(payback|roi|amortiza\w*|se recupera en|recupera la 
 NUMERIC_HEADER_RE = re.compile(r"(descuento|costo|precio|ahorro|usd|%|monto|tarifa)", re.IGNORECASE)
 CROSS_NUM_RE = re.compile(r"CAP[IÍ]TULO\s+\d+\s+DE\s+\d+|CAP[IÍ]TULO\s+0\d", re.IGNORECASE)
 WORD_RE = re.compile(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
+P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
+FOOTNOTE_NEIGHBORS = ("!!Footer", "!!Background", "!!Context", "!!Title")
 QUIZ_SOURCE = "!!Quiz source"  # exam text kept verbatim in its original language: no density, term or acronym rules
 NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "!!Chapter", "Link ", "Credits line", "Cover pill", "Term footnote", "Terminal code", "Photo credit", "Section ")
 FONT_ROOTS = ("Plus Jakarta Sans", "Roboto Mono", "Roboto")
@@ -306,25 +313,138 @@ def check_money(info: SlideInfo, rep: Report, deck_has_investment: bool) -> None
             rep.err("R7", info.where, f"la columna numérica '{head}' tiene texto cualitativo: {qualitative}")
 
 
+def _text_h(shp: Any) -> float:
+    """Estimated height of the text inside a shape, wrapping to its width unless it does not wrap."""
+    tf = shp.text_frame
+    w = shp.width / 914400
+    total = 0.0
+    for p in tf.paragraphs:
+        run = next((r for r in p.runs if r.font.size), None)
+        if run is None:
+            continue
+        size = run.font.size.pt
+        ls = p.line_spacing
+        spacing = ls if isinstance(ls, float) else (ls.pt / size if ls is not None and hasattr(ls, "pt") else 1.18)
+        fam = run.font.name or d.FONT["regular"]
+        lines = len(d.wrap_lines(p.text, size, w, fam)) if tf.word_wrap is not False else 1
+        total += lines * d.line_height_in(size, spacing)
+        total += (p.space_after.pt / 72) if p.space_after is not None else 0
+    return total
+
+
+def _ink_box(shp: Any) -> tuple[float, float, float, float]:
+    """Box of what a plain text box really paints: its text, not the empty room below it."""
+    box = _bbox(shp)
+    if not shp.has_text_frame or not shp.text_frame.text.strip() or _solid_fill_hex(shp):
+        return box
+    try:
+        if shp.line.fill.type is not None:
+            return box
+    except (AttributeError, TypeError):
+        pass
+    h = _text_h(shp)
+    x0, y0, x1, y1 = box
+    anchor = shp.text_frame.vertical_anchor
+    top = (y0 + y1 - h) / 2 if anchor == MSO_ANCHOR.MIDDLE else y1 - h if anchor == MSO_ANCHOR.BOTTOM else y0
+    return x0, top, x1, top + h
+
+
 def check_overflow(info: SlideInfo, rep: Report) -> None:
     for shp, text in info.texts():
-        tf = shp.text_frame
-        if not tf.word_wrap:
+        if not shp.text_frame.word_wrap:
             continue
-        w = shp.width / 914400
         h = shp.height / 914400
-        total = 0.0
-        for p in tf.paragraphs:
-            run = next((r for r in p.runs if r.font.size), None)
-            if run is None:
-                continue
-            size = run.font.size.pt
-            spacing = (p.line_spacing.pt / size) if p.line_spacing is not None and hasattr(p.line_spacing, "pt") else 1.18
-            fam = run.font.name or d.FONT["regular"]
-            total += len(d.wrap_lines(p.text, size, w, fam)) * d.line_height_in(size, spacing)
-            total += (p.space_after.pt / 72) if p.space_after is not None else 0
+        total = _text_h(shp)
         if total > h + 0.12:
             rep.warn("W1", info.where, f"el texto ocupa {total:.2f} in en una caja de {h:.2f} in: '{text[:40]}'")
+
+
+def timeline(slide: Any) -> tuple[dict[int, int], list[str]]:
+    """Read the click at which each animated shape appears (0 means before the first click), the way
+    PowerPoint plays the timing, plus what PowerPoint would play differently from what the builder meant."""
+    appear: dict[int, int] = {}
+    problems: list[str] = []
+    timing = slide._element.find(f"{{{P_NS}}}timing")
+    seq = timing.find(f".//{{{P_NS}}}cTn[@nodeType='mainSeq']") if timing is not None else None
+    if seq is None:
+        return appear, problems
+    seen: set[tuple[str, str]] = set()
+    click = 0
+    for pos, group in enumerate(seq.findall(f"{{{P_NS}}}childTnLst/{{{P_NS}}}par/{{{P_NS}}}cTn")):
+        opening = group.find(f"{{{P_NS}}}stCondLst/{{{P_NS}}}cond[@evt='onBegin']") is not None
+        if opening and pos:
+            problems.append("un paso automático quedó en un grupo propio y PowerPoint lo hace esperar un clic")
+        if not opening:
+            click += 1
+        for eff in group.iter(f"{{{P_NS}}}cTn"):
+            if not eff.get("presetClass"):
+                continue
+            spid = eff.find(f".//{{{P_NS}}}spTgt").get("spid")
+            key = (spid, eff.get("grpId", "0"))
+            if key in seen:
+                problems.append(f"la forma {spid} repite el grupo de animación {key[1]}: PowerPoint la muestra desde el inicio")
+            seen.add(key)
+            if eff.get("presetClass") == "entr":
+                appear.setdefault(int(spid), click)
+    return appear, problems
+
+
+def check_animation(info: SlideInfo, rep: Report) -> None:
+    appear, problems = timeline(info.slide)
+    for p in sorted(set(problems)):
+        rep.err("R10", info.where, p)
+    shapes = list(info.slide.shapes)
+    marks = [s for s in shapes if s.name.startswith("Quiz mark")]
+    if not any(s.shape_id in appear for s in marks):
+        return
+    if any(appear.get(s.shape_id, 0) == 0 for s in marks):
+        rep.err("R10", info.where, "la marca de la respuesta correcta se ve antes del primer clic")
+    late = sorted(s.name.rsplit(" ", 1)[1] for s in shapes if s.name.startswith("!!Quiz option box") and appear.get(s.shape_id, 0) > 0)
+    if late:
+        rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
+
+
+def check_single_lines(info: SlideInfo, rep: Report) -> None:
+    """Text that does not wrap must fit its box, and the footnote must fit in two lines without covering content."""
+    for shp, text in info.texts():
+        tf = shp.text_frame
+        w = shp.width / 914400
+        if tf.word_wrap is not False:
+            if shp.name.startswith(("Terminal code", QUIZ_SOURCE)):
+                continue
+            for p in tf.paragraphs:
+                for r in p.runs:
+                    if r.font.size is None:
+                        continue
+                    for word in r.text.split():
+                        if d.text_width_in(word, r.font.size.pt, r.font.name) / d.MEASURE_SAFETY > w - 0.02:
+                            rep.err("R11", info.where, f"la palabra '{word}' no cabe en el ancho de su caja ({w:.2f} in) y se parte en dos líneas")
+            continue
+        for p in tf.paragraphs:
+            runs = [r for r in p.runs if r.text]
+            if not runs or runs[0].font.size is None:
+                continue
+            size = runs[0].font.size.pt
+            width = sum(d.text_width_in(r.text, size, r.font.name) for r in runs) / d.MEASURE_SAFETY
+            if width > w + 0.05:
+                rep.err("R11", info.where, f"'{p.text[:40]}' mide {width:.2f} in en una caja de una línea de {w:.2f} in: se corta o sale de la lámina")
+    note = next((s for s in info.slide.shapes if s.name == "Term footnote"), None)
+    if note is None:
+        return
+    lines = 0
+    for p in note.text_frame.paragraphs:
+        run = next((r for r in p.runs if r.font.size), None)
+        if run is not None:
+            lines += len(d.wrap_lines(p.text, run.font.size.pt, note.width / 914400)) if note.text_frame.word_wrap else 1
+    if lines > 2:
+        rep.err("R11", info.where, f"la nota al pie ocupa {lines} líneas (máximo 2)")
+    nx0, ny0, nx1, ny1 = _ink_box(note)
+    for s in info.slide.shapes:
+        if s.shape_id == note.shape_id or s.name.startswith(FOOTNOTE_NEIGHBORS):
+            continue
+        x0, y0, x1, y1 = _ink_box(s)
+        if x0 < nx1 and nx0 < x1 and y0 < ny1 - 0.02 and ny0 + 0.02 < y1 and (x1 - x0) < d.SLIDE_W - 0.1:
+            rep.err("R11", info.where, f"la nota al pie tapa '{s.name}'")
 
 
 def check_whitespace(info: SlideInfo, rep: Report) -> None:
@@ -447,7 +567,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
                     rep.err("R6", a.where, f"el respaldo no tiene enlace explícito a {label}")
         if closing is not None and index.slide.slide_id not in targets(closing):
             rep.err("R6", closing.where, "el cierre no enlaza al Índice Q&A")
-    # R4, R5, R7, R8, W1, W2 per slide
+    # R4, R5, R7, R8, R10, R11, W1, W2 per slide
     deck_has_investment = any("Initial investment" in {s.name for s in i.slide.shapes} for i in infos)
     for i in infos:
         check_density(i, rep)
@@ -455,6 +575,8 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_money(i, rep, deck_has_investment)
         check_contrast_and_size(i, rep)
         check_overflow(i, rep)
+        check_animation(i, rep)
+        check_single_lines(i, rep)
         check_whitespace(i, rep)
 
     # R9 credits: in the notes, never on the slide
