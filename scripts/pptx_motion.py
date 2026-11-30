@@ -186,6 +186,53 @@ def _build_entrance_anim_par(
     return par
 
 
+def _build_exit_anim_par(
+    ctn_id_gen,
+    spid: int,
+    node_type: str,
+    delay_ms: int = 0,
+    grp_id: int = 0,
+) -> etree._Element:
+    par = etree.Element(f"{{{P_NS}}}par")
+    ctn = etree.SubElement(
+        par,
+        f"{{{P_NS}}}cTn",
+        id=str(next(ctn_id_gen)),
+        presetID="10",
+        presetClass="exit",
+        presetSubtype="0",
+        fill="hold",
+        grpId=str(grp_id),
+        nodeType=node_type,
+    )
+    st = etree.SubElement(ctn, f"{{{P_NS}}}stCondLst")
+    etree.SubElement(st, f"{{{P_NS}}}cond", delay=str(delay_ms))
+    children = etree.SubElement(ctn, f"{{{P_NS}}}childTnLst")
+
+    # 1. Efecto visual de salida
+    anim = etree.SubElement(children, f"{{{P_NS}}}animEffect", transition="out", filter="fade")
+    bhvr_a = etree.SubElement(anim, f"{{{P_NS}}}cBhvr")
+    etree.SubElement(bhvr_a, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur="400")
+    tgt_a = etree.SubElement(bhvr_a, f"{{{P_NS}}}tgtEl")
+    etree.SubElement(tgt_a, f"{{{P_NS}}}spTgt", spid=str(spid))
+
+    # 2. Ocultar la forma al terminar el desvanecido
+    s_el = etree.SubElement(children, f"{{{P_NS}}}set")
+    bhvr_s = etree.SubElement(s_el, f"{{{P_NS}}}cBhvr")
+    ctn_s = etree.SubElement(bhvr_s, f"{{{P_NS}}}cTn", id=str(next(ctn_id_gen)), dur="1", fill="hold")
+    st_s = etree.SubElement(ctn_s, f"{{{P_NS}}}stCondLst")
+    etree.SubElement(st_s, f"{{{P_NS}}}cond", delay="399")
+    tgt_s = etree.SubElement(bhvr_s, f"{{{P_NS}}}tgtEl")
+    etree.SubElement(tgt_s, f"{{{P_NS}}}spTgt", spid=str(spid))
+    attr_lst = etree.SubElement(bhvr_s, f"{{{P_NS}}}attrNameLst")
+    attr = etree.SubElement(attr_lst, f"{{{P_NS}}}attrName")
+    attr.text = "style.visibility"
+    to_el = etree.SubElement(s_el, f"{{{P_NS}}}to")
+    etree.SubElement(to_el, f"{{{P_NS}}}strVal", val="hidden")
+
+    return par
+
+
 def _build_pulse_anim_par(
     ctn_id_gen,
     spid: int,
@@ -220,11 +267,14 @@ def _build_pulse_anim_par(
 
 
 PULSE_MS = 600
+EXIT_MS = 400
 
 
 def _effect_ms(effect: str) -> int:
     if effect == "pulse":
         return PULSE_MS
+    if effect == "fade_out":
+        return EXIT_MS
     return int(ENTRANCE_EFFECTS.get(effect, ENTRANCE_EFFECTS["fade"])[3])
 
 
@@ -244,7 +294,7 @@ def set_slide_animations(slide: Any, steps: list[dict[str, Any]]) -> None:
     """Construye el arbol OOXML <p:timing> + <p:bldLst> para revelacion progresiva al clic o tras transicion.
 
     Cada paso en `steps`:
-      {"shapes": [shape, ...], "effect": "fade"|"wipe_right"|"pulse", "trigger": "click"|"after"}
+      {"shapes": [shape, ...], "effect": "fade"|"wipe_right"|"pulse"|"fade_out", "trigger": "click"|"after"}
 
     Each click is one group of the main sequence. An after step goes inside the group of the step before it,
     delayed until that step ends, as PowerPoint writes After Previous. A group of its own would wait for a click.
@@ -310,6 +360,8 @@ def set_slide_animations(slide: Any, steps: list[dict[str, Any]]) -> None:
                 nt = first_node_type if s_idx == 0 else "withEffect"
                 if effect == "pulse":
                     anim_par = _build_pulse_anim_par(ids, spid, nt, delay_ms=0, grp_id=grp)
+                elif effect == "fade_out":
+                    anim_par = _build_exit_anim_par(ids, spid, nt, delay_ms=0, grp_id=grp)
                 else:
                     anim_par = _build_entrance_anim_par(ids, spid, nt, effect=effect, delay_ms=0, grp_id=grp)
                 mid_children.append(anim_par)

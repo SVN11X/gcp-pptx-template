@@ -389,6 +389,27 @@ def timeline(slide: Any) -> tuple[dict[int, int], list[str]]:
     return appear, problems
 
 
+def disappear(slide: Any) -> dict[int, int]:
+    """Read the click at which each animated shape leaves (0 means before the first click), the way
+    PowerPoint plays the timing."""
+    gone: dict[int, int] = {}
+    timing = slide._element.find(f"{{{P_NS}}}timing")
+    seq = timing.find(f".//{{{P_NS}}}cTn[@nodeType='mainSeq']") if timing is not None else None
+    if seq is None:
+        return gone
+    click = 0
+    for group in seq.findall(f"{{{P_NS}}}childTnLst/{{{P_NS}}}par/{{{P_NS}}}cTn"):
+        opening = group.find(f"{{{P_NS}}}stCondLst/{{{P_NS}}}cond[@evt='onBegin']") is not None
+        if not opening:
+            click += 1
+        for eff in group.iter(f"{{{P_NS}}}cTn"):
+            if eff.get("presetClass") != "exit":
+                continue
+            spid = eff.find(f".//{{{P_NS}}}spTgt").get("spid")
+            gone.setdefault(int(spid), click)
+    return gone
+
+
 def check_animation(info: SlideInfo, rep: Report) -> None:
     appear, problems = timeline(info.slide)
     for p in sorted(set(problems)):
