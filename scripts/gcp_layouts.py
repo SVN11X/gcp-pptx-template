@@ -23,6 +23,7 @@ from pptx.opc.constants import CONTENT_TYPE as CT
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
 from pptx.parts.slide import SlideLayoutPart
+from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -53,6 +54,7 @@ TYPE_TO_LAYOUT = {
     "tabla": "M06_Before_After_Split",
     "comparativa": "M06_Before_After_Split",
     "capas": "M07_Layered_Stack_Detail",
+    "codigo_paso": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "matriz_capas": "M07_Layered_Stack_Detail",
     "matriz_responsabilidad": "M07_Layered_Stack_Detail",
@@ -578,6 +580,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("tipo") == "codigo_paso":
+            _validate_code_steps(lam, f"laminas[{i}] (codigo_paso)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -615,6 +619,21 @@ def _validate_pause(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
     if not str(lam.get("al_volver", "")).strip():
         raise ValueError(f"{where}: falta 'al_volver'")
+
+
+def _validate_code_steps(lam: dict[str, Any], where: str) -> None:
+    lines = lam.get("lineas") or []
+    if not 3 <= len(lines) <= 18:
+        raise ValueError(f"{where}: usa entre 3 y 18 'lineas'")
+    focos = lam.get("focos") or []
+    if not 2 <= len(focos) <= 5:
+        raise ValueError(f"{where}: usa entre 2 y 5 'focos'")
+    for k, f in enumerate(focos, 1):
+        desde, hasta = f.get("desde"), f.get("hasta")
+        if not all(isinstance(v, int) and not isinstance(v, bool) for v in (desde, hasta)) or not 1 <= desde <= hasta <= len(lines):
+            raise ValueError(f"{where}: en 'focos', el foco {k} debe cumplir 1 <= desde <= hasta <= {len(lines)} (número de 'lineas')")
+        if not str(f.get("titulo", "")).strip() or not str(f.get("detalle", "")).strip():
+            raise ValueError(f"{where}: el foco {k} necesita 'titulo' y 'detalle'")
 
 
 def _validate_footer_progress(lam: dict[str, Any], where: str) -> None:
@@ -1160,6 +1179,8 @@ LAYER_DEFAULT_ICONS = [("legacy", "identity_and_access_management"), ("legacy", 
 
 
 def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    if lam.get("tipo") == "codigo_paso":
+        return r_code_steps(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -1243,6 +1264,75 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
         d._style_run(r, size, d.C["text_on_dark_muted"] if comment else d.C["text_inverse"], d.FONT["mono"])
     d.name(box, "Terminal code")
     return [card, *dots, head, box]
+
+
+CODE_SIZES = (13, 12.5, 12, 11.5, 11, 10.5, 10)
+
+
+def _mix(a: Any, b: Any, t: float) -> Any:
+    return RGBColor(*(round(x * (1 - t) + y * t) for x, y in zip(a, b)))
+
+
+def _code_box(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], size: float, colors: list[Any], align: PP_ALIGN, label: str) -> Any:
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = box.text_frame
+    tf.word_wrap = False
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, (ln, color) in enumerate(zip(lines, colors)):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        p.line_spacing = Pt(size * 1.4)
+        p.space_after = Pt(0)
+        r = p.add_run()
+        r.text = ln
+        d._style_run(r, size, color, d.FONT["mono"])
+    d.name(box, label)
+    return box
+
+
+def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Code card with one highlighted block per click and the explanation of that block on the right."""
+    lines, focos = lam["lineas"], lam["focos"]
+    card_w, card_h = 0.57 * d.CONTENT_W, BOTTOM - d.Y_BODY
+    card = d.rect(slide, d.X0, d.Y_BODY, card_w, card_h, fill=d.C["bg_cover"], radius=0.14, label="Code card")
+    dots = [d.rect(slide, d.X0 + 0.25 + i * 0.2, d.Y_BODY + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label="Code dot") for i, c in enumerate(("red", "yellow", "green"))]
+    head = d.text(slide, d.X0 + 0.95, d.Y_BODY + 0.1, card_w - 1.2, 0.32, lam["archivo"], 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Code file")
+    top, cw = d.Y_BODY + 0.6, card_w - 1.0
+    size = next((s for s in CODE_SIZES if len(lines) * s * 1.4 / 72 <= card_h - 0.8 and all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
+    if size is None:
+        raise ValueError(f"El código de la lámina '{lam.get('titular', '')}' no cabe en la tarjeta: acorta las líneas o reduce su número")
+    pitch = size * 1.4 / 72
+    hl_groups = []
+    for k, f in enumerate(focos, 1):
+        hy = top + (f["desde"] - 1) * pitch - 0.02
+        hh = (f["hasta"] - f["desde"] + 1) * pitch + 0.04
+        hl = d.rect(slide, d.X0 + 0.12, hy, card_w - 0.24, hh, fill=_mix(d.C["bg_cover"], d.C["blue"], 0.35), radius=0.04, label=f"Code highlight {k}")
+        bar = d.rect(slide, d.X0 + 0.12, hy, 0.06, hh, fill=d.C["yellow"], label=f"Code highlight bar {k}")
+        chip = d.number_chip(slide, d.X0 + card_w - 0.45, hy + hh / 2 - 0.15, 0.3, str(k), "yellow", 11)
+        d.name(chip, f"Code step chip {k}")
+        hl_groups.append([hl, bar, chip])
+    muted = d.C["text_on_dark_muted"]
+    gutter = _code_box(slide, d.X0 + 0.2, top, 0.45, len(lines) * pitch, [str(i + 1) for i in range(len(lines))], size, [muted] * len(lines), PP_ALIGN.RIGHT, "Terminal code gutter")
+    code = _code_box(slide, d.X0 + 0.8, top, cw, len(lines) * pitch, lines, size, [muted if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
+    px = d.X0 + card_w + 0.4
+    pw = d.X1 - px
+    y = d.Y_BODY
+    panel = []
+    for k, f in enumerate(focos, 1):
+        bh = len(d.wrap_lines(f["detalle"], 13, pw - 0.6)) * d.line_height_in(13) + 0.05
+        chip = d.number_chip(slide, px, y + 0.02, 0.42, str(k), "yellow", 13)
+        t = d.text(slide, px + 0.6, y, pw - 0.6, 0.36, f["titulo"], 15, d.C["text_primary"], "semibold", label=f"Code step {k}")
+        b = d.text(slide, px + 0.6, y + 0.4, pw - 0.6, bh, f["detalle"], 13, d.C["text_secondary"], "regular", markup=True)
+        panel.append([chip, t, b])
+        y += 0.4 + bh + 0.18
+    if y - 0.18 > BOTTOM:
+        raise ValueError(f"Las explicaciones de la lámina '{lam.get('titular', '')}' no caben junto al código: acorta los 'detalle' de los focos")
+    _after(deck, slide, [card, *dots, head, gutter, code], "fade")
+    for k, group in enumerate(hl_groups):
+        _click(deck, slide, group, "fade")
+        if k:
+            _after(deck, slide, hl_groups[k - 1], "fade_out")
+        _after(deck, slide, panel[k], "wipe_right")
 
 
 def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2126,6 +2216,7 @@ DEFAULT_SUBTOPIC = {
     "quiz": "Quiz",
     "prediccion": "Predice",
     "pausa": "Pausa",
+    "codigo_paso": "Código",
 }
 
 
