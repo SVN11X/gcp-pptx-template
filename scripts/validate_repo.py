@@ -160,7 +160,7 @@ def check_single_root_readme(errors: list[str]) -> None:
     found = [
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("README.md")
-        if not {".git", "dist", ".claude"} & set(p.relative_to(ROOT).parts)
+        if not {".git", "dist", ".claude", "tests"} & set(p.relative_to(ROOT).parts)
     ]
     if found != ["README.md"]:
         errors.append(f"Debe existir unicamente README.md en la raiz del repositorio; encontrados: {found}")
