@@ -1041,6 +1041,20 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         d.text(slide, d.X0, 6.05, d.CONTENT_W, 0.4, lam["resumen"], 13, d.C["text_primary"], "regular", markup=True)
 
 
+TERMINAL_SIZES = (12.5, 12, 11.5, 11, 10.5, 10, 9.5, 9)
+TERMINAL_LEADING = 17 / 12.5  # line pitch relative to the font size
+TERMINAL_GAP = 6 / 12.5  # space after each command line
+
+
+def _terminal_size(lines: list[str], w: float, h: float) -> float:
+    """Largest code size whose wrapped lines fit the terminal, so long commands never spill out of the card."""
+    for size in TERMINAL_SIZES:
+        rows = sum(len(d.wrap_lines(ln if ln.strip().startswith("#") else f"$ {ln}", size, w, d.FONT["mono"])) for ln in lines)
+        if (rows * TERMINAL_LEADING + len(lines) * TERMINAL_GAP) * size / 72 <= h:
+            return size
+    return TERMINAL_SIZES[-1]
+
+
 def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], title: str = "Cloud Shell") -> list[Any]:
     """Generic dark terminal card for gcloud commands (no product UI is imitated)."""
     card = d.rect(slide, x, y, w, h, fill=d.C["bg_cover"], radius=0.14, label="Terminal")
@@ -1050,18 +1064,19 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
     tf = box.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    size = _terminal_size(lines, w - 0.6, h - 0.8)
     for i, ln in enumerate(lines):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.line_spacing = Pt(17)
-        p.space_after = Pt(6)
+        p.line_spacing = Pt(size * TERMINAL_LEADING)
+        p.space_after = Pt(size * TERMINAL_GAP)
         comment = ln.strip().startswith("#")
         if not comment:
             r0 = p.add_run()
             r0.text = "$ "
-            d._style_run(r0, 12.5, d.C["green_light"], d.FONT["mono"])
+            d._style_run(r0, size, d.C["green_light"], d.FONT["mono"])
         r = p.add_run()
         r.text = ln
-        d._style_run(r, 12.5, d.C["text_on_dark_muted"] if comment else d.C["text_inverse"], d.FONT["mono"])
+        d._style_run(r, size, d.C["text_on_dark_muted"] if comment else d.C["text_inverse"], d.FONT["mono"])
     d.name(box, "Terminal code")
     return [card, *dots, head, box]
 
