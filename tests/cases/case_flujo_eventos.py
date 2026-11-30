@@ -2,7 +2,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from harness import assert_clean, assert_inside, clicks, expect_error, overlaps, render, shapes, slide_of  # noqa: E402
+from harness import assert_clean, box, assert_inside, clicks, expect_error, overlaps, render, shapes, slide_of  # noqa: E402
+import gcp_design as d  # noqa: E402
+from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
 
 fila = {"tipo": "flujo_eventos", "titular": "Un archivo nuevo dispara una cadena de eventos",
         "nodos": [{"id": "gcs", "titulo": "Cloud Storage", "icono": "inventory_2"}, {"id": "arc", "titulo": "Eventarc", "icono": "hub"},
@@ -42,4 +44,34 @@ for k, spec in ((1, fila), (2, estrella)):
     assert all(ap.get(n.shape_id, 0) == 0 for n in nodes), "los nodos entran solos"
 expect_error([{**fila, "eventos": [{"desde": "gcs", "hasta": "nada", "evento": "x", "detalle": "y"}, fila["eventos"][0]]}], "evento")
 expect_error([{**estrella, "eventos": [{"desde": "pago", "hasta": "stock", "evento": "x", "detalle": "y"}, estrella["eventos"][0]]}], "estrella")
+
+COLORS = ["blue", "green", "yellow", "red"]
+for k, spec in ((1, fila), (2, estrella)):
+    s = slide_of(prs, k)
+    steps = sorted((x for x in s.shapes if x.name.startswith("Flow step ")), key=lambda x: int(x.name.split()[-1]))
+    for i, st in enumerate(steps, 1):
+        name = COLORS[(i - 1) % 4]
+        assert st.auto_shape_type == MSO_SHAPE.PENTAGON, "the marker points: it is not an ellipse"
+        assert st.text_frame.text == str(i), "the number sits inside the marker"
+        assert st.fill.fore_color.rgb == d.chip_colors(name, 11)[0], f"marker {i} color"
+        arrow = [x for x in s.shapes if x.name.startswith(f"Flow arrow {i}")][0]
+        assert arrow.line.color.rgb == d.C[name], f"arrow {i} color"
+        log = [x for x in s.shapes if x.name == f"Flow log {i}"][0]
+        assert log.text_frame.paragraphs[0].runs[0].font.color.rgb is not None
+    if k == 2:
+        assert steps[4].fill.fore_color.rgb == steps[0].fill.fore_color.rgb, "the fifth event cycles back to blue"
+        assert not steps[4].fill.fore_color.rgb == steps[1].fill.fore_color.rgb
+    for st in steps:
+        for ar in (x for x in s.shapes if x.name.startswith("Flow arrow ") and x.name.split()[2].split(".")[0] == st.name.split()[-1]):
+            ax0, ay0, ax1, ay1 = box(ar)
+            long_side = max(ax1 - ax0, ay1 - ay0)
+            if st.rotation in (0.0, 180.0) and ay1 - ay0 < 0.01:
+                assert long_side > box(st)[2] - box(st)[0], "the arrow is longer than its marker"
+# the pair arc <-> run of the row case runs as two separated lanes with a gap between their markers
+row = slide_of(prs, 1)
+m2, m3 = (next(x for x in row.shapes if x.name == f"Flow step {n}") for n in (2, 3))
+b2, b3 = box(m2), box(m3)
+assert max(b2[1], b3[1]) - min(b2[3], b3[3]) > 0, f"markers of a pair touch: {b2} {b3}"
+a2, a3 = (next(x for x in row.shapes if x.name == f"Flow arrow {n}") for n in (2, 3))
+assert abs(box(a2)[1] - box(a3)[1]) > 0.3, "the arrows of a pair run apart"
 print("T4 OK")

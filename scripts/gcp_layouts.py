@@ -1198,12 +1198,13 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 FLOW_ROW_W = 1.9
 
 
-def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: float, w: float, h: float, where: str) -> list[Any]:
+def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: float, w: float, h: float, where: str, content_h: float | None = None) -> list[Any]:
     if d.text_width_in(node["titulo"], 13, d.FONT["semibold"]) > w - 0.1:
         raise ValueError(f"{where}: el título del nodo '{node['titulo']}' no cabe en su caja: acórtalo")
     x, y = cx - w / 2, cy - h / 2
     detail = node.get("detalle")
     shapes = [d.rect(slide, x, y, w, h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.25, radius=0.14, label=f"Flow node {node['id']}")]
+    y += (h - content_h) / 2 if content_h else 0.0  # a tall card centers its content
     if node.get("icono"):
         shapes += deck.symbol(slide, node["icono"], cx - 0.25, y + 0.12, 0.5, "blue", chip=False)
     elif node.get("icon_id"):
@@ -1216,9 +1217,37 @@ def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: floa
     return shapes
 
 
-def _flow_step(slide: Any, k: int, mx: float, my: float) -> Any:
-    chip = d.number_chip(slide, mx - 0.15, my - 0.15, 0.3, str(k), "blue", 11)
-    return d.name(chip, f"Flow step {k}")
+EVENT_COLORS = ["blue", "green", "yellow", "red"]
+LOG_NUMBER_COLORS = {"blue": d.C["blue_light"], "green": d.C["green_light"], "yellow": d.C["yellow"], "red": RGBColor(0xF2, 0x8B, 0x82)}
+FLOW_GAP = 1.1  # clear space between the nodes of a hop so its arrow stays longer than its marker
+MARKER_H = 0.3
+
+
+def _event_color(k: int) -> str:
+    return EVENT_COLORS[(k - 1) % len(EVENT_COLORS)]
+
+
+def _marker_len(span: float) -> float:
+    return min(0.5, max(0.28, 0.4 * span))
+
+
+def _flow_step(slide: Any, k: int, tip_x: float, tip_y: float, angle: float, length: float, color: str | None = None) -> Any:
+    """A pentagon that points along the hop with the step number inside. The tip sits at (tip_x, tip_y)."""
+    color = color or _event_color(k)
+    ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    cx, cy = tip_x - ux * length / 2, tip_y - uy * length / 2
+    fill, fg = d.chip_colors(color, 11)
+    shp = d.rect(slide, cx - length / 2, cy - MARKER_H / 2, length, MARKER_H, fill=fill, shape_type=MSO_SHAPE.PENTAGON)
+    d.shape_text(shp, str(k), 11, fg, "semibold", inset=0.0)
+    shp.text_frame.margin_right = Inches(0.06)
+    if angle:
+        shp.rotation = angle
+        shp.text_frame._txBody.find(qn("a:bodyPr")).set("rot", str(int(-angle % 360 * 60000)))
+    return d.name(shp, f"Flow step {k}")
+
+
+def _flow_arrow(slide: Any, k: int, x1: float, y1: float, x2: float, y2: float, label: str, head: bool = False) -> Any:
+    return d.line(slide, x1, y1, x2, y2, d.C[_event_color(k)], 2.25, arrow=head, label=label)
 
 
 def _log_card(slide: Any, x: float, y: float, w: float, h: float) -> list[Any]:
@@ -1241,7 +1270,7 @@ def _log_line(slide: Any, x: float, y: float, w: float, h: float, k: int, event:
     p = tf.paragraphs[0]
     d._set_line_spacing(p, 12, 1.18)
     p.space_after = Pt(0)
-    runs = [(f"{k}  ", d.C["yellow"], "mono"), (event["evento"] if wrapped else f"{event['evento']}  ", d.C["text_inverse"], "mono")]
+    runs = [(f"{k}  ", LOG_NUMBER_COLORS[_event_color(k)], "mono"), (event["evento"] if wrapped else f"{event['evento']}  ", d.C["text_inverse"], "mono")]
     if not wrapped:
         runs.append((_log_route(event, names), d.C["text_on_dark_muted"], "regular"))
     for text, color, family in runs:
@@ -1268,7 +1297,7 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     index = {nd["id"]: i for i, nd in enumerate(nodes)}
     count = len(nodes)
     h = 1.3 if any(nd.get("detalle") for nd in nodes) else 1.05
-    w = min(FLOW_ROW_W, (d.CONTENT_W - 0.5 * (count - 1)) / count)
+    w = min(FLOW_ROW_W, (d.CONTENT_W - 0.8 * (count - 1)) / count)
     cy = d.Y_BODY + 0.8 + h / 2
     cxs = [d.X0 + w / 2 + i * (d.CONTENT_W - w) / (count - 1) for i in range(count)]
     gap = cxs[1] - cxs[0] - w
@@ -1286,20 +1315,20 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         sign = 1 if j > i else -1
         both = (e["hasta"], e["desde"]) in pairs
         if abs(i - j) == 1:
-            ay = cy + ((-0.12 if i < j else 0.12) if both else 0.0)
+            ay = cy + ((-0.2 if i < j else 0.2) if both else 0.0)  # the two arrows of a pair run apart so their markers never touch
             x1, x2 = cxs[i] + sign * (w / 2 + 0.04), cxs[j] - sign * (w / 2 + 0.04)
-            arrow = d.line(slide, x1, ay, x2, ay, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}")
-            back = min(0.2, max(0.0, gap / 2 - 0.17)) if both else 0.0  # keeps the two markers of a pair apart
-            hops.append([arrow, _flow_step(slide, k, (x1 + x2) / 2 - sign * back, ay)])
+            arrow = _flow_arrow(slide, k, x1, ay, x2, ay, f"Flow arrow {k}")
+            hops.append([arrow, _flow_step(slide, k, x2, ay, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
         else:
             if lane > 2:
                 raise ValueError(f"{where} tiene demasiados saltos entre nodos lejanos: usa como máximo 3")
             top, bottom = cy - h / 2 - 0.3 - 0.22 * lane, cy - h / 2
             xs, xe = cxs[i] + sign * 0.15 * lane, cxs[j] - sign * 0.15 * lane
-            segs = [d.line(slide, xs, bottom, xs, top, d.C["blue"], 1.75, label=f"Flow arrow {k}.1"),
-                    d.line(slide, xs, top, xe, top, d.C["blue"], 1.75, label=f"Flow arrow {k}.2"),
-                    d.line(slide, xe, top, xe, bottom, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}.3")]
-            hops.append([*segs, _flow_step(slide, k, (xs + xe) / 2, top)])
+            segs = [_flow_arrow(slide, k, xs, bottom, xs, top, f"Flow arrow {k}.1"),
+                    _flow_arrow(slide, k, xs, top, xe, top, f"Flow arrow {k}.2"),
+                    _flow_arrow(slide, k, xe, top, xe, bottom, f"Flow arrow {k}.3", head=True)]
+            length = 0.5
+            hops.append([*segs, _flow_step(slide, k, (xs + xe) / 2 + sign * length / 2, top, 0 if sign > 0 else 180, length)])
             lane += 1
     log_y = cy + h / 2 + 0.3
     pitch = 0.3
@@ -1320,48 +1349,47 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 
 
 def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
-    """Hub and spokes on the left, the event log on the right. The first node is the hub."""
+    """A tall hub card with its spokes in a column on each side and a straight arrow to each, the event log on the right. The first node is the hub."""
     where = f"La lámina '{lam.get('titular', '')}'"
     nodes, events = lam["nodos"], lam["eventos"]
     names = {nd["id"]: nd["titulo"] for nd in nodes}
     h = 1.3 if any(nd.get("detalle") for nd in nodes) else 1.05
-    # the vertical radius shrinks when the nodes are tall so the lowest one stays above BOTTOM
-    ry = min(1.5, (BOTTOM - d.Y_BODY - h) / 2)
-    hub_x, hub_y = d.X0 + 3.6, d.Y_BODY + (BOTTOM - d.Y_BODY) / 2
-    spokes = len(nodes) - 1
-    centers = {nodes[0]["id"]: (hub_x, hub_y, 2.0)}
-    for j, nd in enumerate(nodes[1:]):
-        angle = math.radians(-90 + 360 * j / spokes)
-        centers[nd["id"]] = (hub_x + 2.65 * math.cos(angle), hub_y + ry * math.sin(angle), 1.75)
-    ids = list(centers)
-    for a in range(len(ids)):
-        for b in range(a + 1, len(ids)):
-            (ax, ay, aw), (bx, by, bw) = centers[ids[a]], centers[ids[b]]
-            if abs(ax - bx) < (aw + bw) / 2 and abs(ay - by) < h:
-                raise ValueError(f"{where}: los nodos '{names[ids[a]]}' y '{names[ids[b]]}' se tapan: usa menos nodos o quita los 'detalle'")
+    spoke_nodes = nodes[1:]
+    right = spoke_nodes[0::2]
+    left = spoke_nodes[1::2]
+    rows = len(right)
+    if rows > 3:
+        raise ValueError(f"{where}: la disposición estrella admite como máximo 6 servicios alrededor del primero")
+    pitch = min(h + 0.15, (BOTTOM - d.Y_BODY + 0.1) / rows)
+    node_h = min(h, pitch - 0.1)
+    if node_h < h - 1e-6:
+        raise ValueError(f"{where}: los nodos no caben en la disposición estrella: quita servicios o los 'detalle'")
+    hub_w, spoke_w = 1.8, 1.6
+    hub_x = d.X0 + spoke_w + FLOW_GAP + hub_w / 2
+    hub_y = d.Y_BODY + (BOTTOM - d.Y_BODY) / 2
+    hub_h = max(node_h, rows * pitch - 0.1)
+    centers = {nodes[0]["id"]: (hub_x, hub_y, hub_w, hub_h)}
+    for column, sign in ((right, 1), (left, -1)):
+        for r, nd in enumerate(column):
+            cy = hub_y + (r - (len(column) - 1) / 2) * pitch
+            centers[nd["id"]] = (hub_x + sign * (hub_w / 2 + FLOW_GAP + spoke_w / 2), cy, spoke_w, node_h)
     fixed: list[Any] = []
     cards: dict[str, Any] = {}
     for nd in nodes:
-        cx, cy, w = centers[nd["id"]]
-        group = _flow_node(deck, slide, nd, cx, cy, w, h, where)
+        cx, cy, w, hh = centers[nd["id"]]
+        group = _flow_node(deck, slide, nd, cx, cy, w, hh, where, content_h=h if nd is nodes[0] else None)
         cards[nd["id"]] = group[0]
         fixed += group
     pairs = {(e["desde"], e["hasta"]) for e in events}
     hops: list[list[Any]] = []
     for k, e in enumerate(events, 1):
-        (ax, ay, aw), (bx, by, bw) = centers[e["desde"]], centers[e["hasta"]]
-        dx, dy = bx - ax, by - ay
-        length = math.hypot(dx, dy)
-        clip = lambda w: min((w / 2) / abs(dx) if dx else math.inf, (h / 2) / abs(dy) if dy else math.inf) + 0.05 / length  # noqa: E731
-        ta, tb = clip(aw), clip(bw)
+        (ax, ay, aw, _), (bx, by, bw, _) = centers[e["desde"]], centers[e["hasta"]]
+        sign = 1 if bx > ax else -1
         both = (e["hasta"], e["desde"]) in pairs
-        ox, oy = (-dy / length * 0.1, dx / length * 0.1) if both else (0.0, 0.0)
-        x1, y1 = ax + dx * ta + ox, ay + dy * ta + oy
-        x2, y2 = bx - dx * tb + ox, by - dy * tb + oy
-        arrow = d.line(slide, x1, y1, x2, y2, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}")
-        back = 0.25 if both else 0.0  # keeps the two markers of a pair apart
-        mx, my = (x1 + x2) / 2 - dx / length * back, (y1 + y2) / 2 - dy / length * back
-        hops.append([arrow, _flow_step(slide, k, mx, my)])
+        y = (ay if e["desde"] != nodes[0]["id"] else by) + ((-0.2 if sign > 0 else 0.2) if both else 0.0)
+        x1, x2 = ax + sign * (aw / 2 + 0.04), bx - sign * (bw / 2 + 0.04)
+        arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}")
+        hops.append([arrow, _flow_step(slide, k, x2, y, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
     log_x, log_w = d.X0 + 7.5, d.X1 - d.X0 - 7.5
     log = _log_card(slide, log_x, d.Y_BODY, log_w, BOTTOM - d.Y_BODY)
     y = d.Y_BODY + 0.45
