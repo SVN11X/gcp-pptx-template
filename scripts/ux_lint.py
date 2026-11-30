@@ -54,7 +54,7 @@ COMMON_ACRONYMS = {
     "USD", "IA", "API", "APIs", "Q&A", "TI", "ERP", "CSV", "SQL", "VM", "VMs", "IP", "PDF", "URL", "ML", "CLI",
     "SO", "BD", "TLS", "HTTP", "JSON", "SaaS", "PaaS", "IaaS", "ID", "BI", "IoT", "MySQL", "NoSQL",
 }
-LABEL_SHAPES = ("Badge ", "Horizon ", "Week ", "Index code ", "Cover pill", "Credits line")
+LABEL_SHAPES = ("Badge ", "Horizon ", "Week ", "Index code ", "Cover pill", "Credits line", "Origin portrait")
 CATALOG_PATH = d.ROOT / "assets" / "icons" / "catalog.json"
 
 

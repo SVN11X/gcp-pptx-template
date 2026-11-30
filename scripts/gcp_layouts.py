@@ -58,6 +58,7 @@ TYPE_TO_LAYOUT = {
     "capas": "M07_Layered_Stack_Detail",
     "codigo_paso": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
+    "origen": "M07_Layered_Stack_Detail",
     "matriz_capas": "M07_Layered_Stack_Detail",
     "matriz_responsabilidad": "M07_Layered_Stack_Detail",
     "caso_financiero": "M08_Financial_Chart",
@@ -583,6 +584,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("tipo") == "origen":
+            _validate_origin(lam, f"laminas[{i}] (origen)", photos)
         if lam.get("tipo") in ("tabla", "comparativa"):
             _validate_table_cells(lam, f"laminas[{i}] ({lam.get('tipo')})")
         if lam.get("tipo") == "arbol_decision":
@@ -1516,6 +1519,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
         return r_concept(deck, slide, lam, n)
+    if lam.get("tipo") == "origen":
+        return r_origin(deck, slide, lam, n)
     layers = lam.get("capas", [])
     if lam.get("variante") == "torre_capas":
         layers = sorted(layers, key=lambda c: -int(c.get("numero", 0)))[::-1]
@@ -1706,6 +1711,82 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         deck.anim(slide, group[len(chip_shapes):], "wipe_right", follow=True)
     if key:
         deck.anim(slide, band(slide, vy + vh + 0.15, 0.55, f"Concepto clave: {key}", 14, "green", "lightbulb"), "box")
+
+
+ORIGIN_CARD_W = 3.3
+ORIGIN_PHOTO_W = 3.0
+ORIGIN_TEXT_W = d.X1 - (d.X0 + ORIGIN_CARD_W + 0.4)
+
+
+def _origin_initials(name: str) -> str:
+    words = [w for w in re.split(r"[\s.\-]+", name.strip()) if w[:1].isalpha()]
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[-1][0]).upper()
+
+
+def _validate_origin(lam: dict[str, Any], where: str, photos: set[str]) -> None:
+    for key in ("año", "nombre", "rol", "organizacion", "problema"):
+        if not str(lam.get(key, "")).strip():
+            raise ValueError(f"{where}: falta '{key}'")
+    cases = lam.get("casos")
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 3 or any(not str(c).strip() for c in cases):
+        raise ValueError(f"{where}: 'casos' necesita entre 1 y 3 textos cortos")
+    if lam.get("imagen") and lam["imagen"] not in photos:
+        raise ValueError(f"{where}: 'imagen' debe ser una foto registrada en assets/photos/manifest.json: '{lam['imagen']}'")
+    text_w = ORIGIN_TEXT_W - (ORIGIN_PHOTO_W + 0.3 if lam.get("imagen") else 0)
+    if len(d.wrap_lines(lam["problema"], 18, text_w, d.FONT["semibold"])) > 3:
+        raise ValueError(f"{where}: el 'problema' no cabe en tres líneas: acórtalo")
+    for c in cases:
+        if len(d.wrap_lines(str(c), 14, text_w - 0.62)) > 2:
+            raise ValueError(f"{where}: el caso '{c}' no cabe en dos líneas: acórtalo")
+    inner = ORIGIN_CARD_W - 0.5
+    if len(d.wrap_lines(lam["nombre"], 18, inner, d.FONT["semibold"])) > 2 or len(d.wrap_lines(lam["rol"], 13, inner)) > 2 or len(d.wrap_lines(lam["organizacion"], 12, inner)) > 2:
+        raise ValueError(f"{where}: el nombre, el rol o la organización no caben en la tarjeta del retrato")
+
+
+def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Who created a concept, when, which problem it solved and where it shows up, with a geometric portrait card."""
+    tone = CHAPTER_COLORS[sum(map(ord, lam["nombre"])) % 4]
+    x, y, w, h = d.X0, d.Y_BODY, ORIGIN_CARD_W, BOTTOM - d.Y_BODY - 0.1
+    card = d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Origin card")
+    cx = x + w / 2
+    ring = d.rect(slide, cx - 0.95, y + 0.25, 1.9, 1.9, line=d.C[tone], line_pt=2.0, shape_type=MSO_SHAPE.OVAL, label="Origin ring")
+    fill, fg = d.chip_colors(tone, 40)
+    disc = d.rect(slide, cx - 0.78, y + 0.42, 1.56, 1.56, fill=fill, shape_type=MSO_SHAPE.OVAL, label="Origin portrait")
+    d.shape_text(disc, _origin_initials(lam["nombre"]), 40, fg, "semibold", inset=0.0)
+    inner = w - 0.5
+    ty = y + 2.35
+    n_lines = len(d.wrap_lines(lam["nombre"], 18, inner, d.FONT["semibold"]))
+    name = d.text(slide, x + 0.25, ty, inner, 0.32 * n_lines, lam["nombre"], 18, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, label="Origin name")
+    ty += 0.32 * n_lines + 0.06
+    r_h = d.line_height_in(13) * len(d.wrap_lines(lam["rol"], 13, inner))
+    role = d.text(slide, x + 0.25, ty, inner, r_h, lam["rol"], 13, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Origin role")
+    ty += r_h + 0.04
+    o_h = d.line_height_in(12) * len(d.wrap_lines(lam["organizacion"], 12, inner))
+    org = d.text(slide, x + 0.25, ty, inner, o_h, lam["organizacion"], 12, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Origin organization")
+    year = d.text(slide, x + 0.25, y + h - 0.7, inner, 0.5, str(lam["año"]), 28, d.C["text_blue"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="Origin year")
+    rule = d.line(slide, x + 0.6, y + h - 0.78, x + w - 0.6, y + h - 0.78, d.C["border"], 1.0)
+    _after(deck, slide, [card, ring, disc, name, role, org, year, rule], "fade")
+
+    tx = d.X0 + ORIGIN_CARD_W + 0.4
+    tw = ORIGIN_TEXT_W - (ORIGIN_PHOTO_W + 0.3 if lam.get("imagen") else 0)
+    label = d.text(slide, tx, y, tw, 0.3, "EL PROBLEMA", 12, d.C["text_secondary"], "semibold", label="Origin problem label")
+    p_lines = len(d.wrap_lines(lam["problema"], 18, tw, d.FONT["semibold"]))
+    problem = d.text(slide, tx, y + 0.34, tw, p_lines * d.line_height_in(18), lam["problema"], 18, d.C["text_primary"], "semibold", label="Origin problem")
+    _after(deck, slide, [label, problem], "wipe_right")
+    cy = y + 0.34 + 3 * d.line_height_in(18) + 0.35
+    head = d.text(slide, tx, cy, tw, 0.3, "CASOS REALES", 12, d.C["text_secondary"], "semibold", label="Origin cases label")
+    _after(deck, slide, [head], "fade")
+    cy += 0.42
+    for i, case in enumerate(lam["casos"], 1):
+        chip = d.number_chip(slide, tx, cy + 0.04, 0.42, str(i), CHAPTER_COLORS[(i - 1) % 4], 14)
+        t = d.text(slide, tx + 0.62, cy, tw - 0.62, 0.5, str(case), 14, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, label=f"Origin case {i}")
+        _click(deck, slide, [chip, t], "wipe_right")
+        cy += 0.78
+    if lam.get("imagen"):
+        _after(deck, slide, deck.photo(slide, lam["imagen"], d.X1 - ORIGIN_PHOTO_W, y, ORIGIN_PHOTO_W, h), "dissolve")
+    deck.credit_box = slide
 
 
 def r_responsibility(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2731,6 +2812,7 @@ DEFAULT_SUBTOPIC = {
     "codigo_paso": "Código",
     "flujo_eventos": "Flujo de eventos",
     "arbol_decision": "Decisión",
+    "origen": "Origen",
 }
 
 
