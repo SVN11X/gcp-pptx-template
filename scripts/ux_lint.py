@@ -21,6 +21,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    for a click, and a quiz shows every option before the first click and its answer mark only after.
   R11 one line     text that does not wrap fits its box, no word is wider than its box, and a footnote fits in
                    2 lines without covering content.
+  R12 learning steps  code highlights never show together, and each flow step, tree edge or code highlight
+                   waits for its own click, later than the step before it.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -425,6 +427,36 @@ def check_animation(info: SlideInfo, rep: Report) -> None:
         rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
 
 
+STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight) (\d+)[a-z]?$")
+HIGHLIGHT_RE = re.compile(r"^Code highlight (\d+)$")
+
+
+def check_learning_steps(info: SlideInfo, rep: Report) -> None:
+    appear, _ = timeline(info.slide)
+    gone = disappear(info.slide)
+    spans = []
+    steps: dict[tuple[str, int], int] = {}
+    for s in info.slide.shapes:
+        m = HIGHLIGHT_RE.match(s.name)
+        if m:
+            spans.append((int(m.group(1)), appear.get(s.shape_id, 0), gone.get(s.shape_id, float("inf"))))
+        m = STEP_NAME_RE.match(s.name)
+        if m:
+            key = (m.group(1), int(m.group(2)))
+            steps[key] = min(steps.get(key, 10**6), appear.get(s.shape_id, 0))
+    spans.sort()
+    for i, (k1, a1, g1) in enumerate(spans):
+        if a1 == 0:
+            rep.err("R12", info.where, f"el resaltado de código {k1} se ve antes del primer clic")
+        for k2, a2, g2 in spans[i + 1:]:
+            if a1 < g2 and a2 < g1:
+                rep.err("R12", info.where, f"los resaltados de código {k1} y {k2} se ven a la vez")
+    for (prefix, k), click in sorted(steps.items()):
+        before = steps.get((prefix, k - 1))
+        if click < 1 or (before is not None and click <= before):
+            rep.err("R12", info.where, f"el paso {k} de '{prefix}' no espera su propio clic")
+
+
 def check_single_lines(info: SlideInfo, rep: Report) -> None:
     """Text that does not wrap must fit its box, and the footnote must fit in two lines without covering content."""
     for shp, text in info.texts():
@@ -597,6 +629,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_contrast_and_size(i, rep)
         check_overflow(i, rep)
         check_animation(i, rep)
+        check_learning_steps(i, rep)
         check_single_lines(i, rep)
         check_whitespace(i, rep)
 
