@@ -66,6 +66,7 @@ TYPE_TO_LAYOUT = {
     "repaso_progresivo": "M10_Risk_Cards_Grid",
     "quiz": "M10_Risk_Cards_Grid",
     "prediccion": "M10_Risk_Cards_Grid",
+    "pausa": "M03_Executive_KPI_Hero",
     "indice_qa": "M10_Risk_Cards_Grid",
     "glosario": "M10_Risk_Cards_Grid",
     "hoja_de_ruta": "M11_Timeline_Roadmap",
@@ -559,6 +560,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_quiz(lam, f"laminas[{i}] (quiz)")
         if lam.get("tipo") == "prediccion":
             _validate_prediction(lam, f"laminas[{i}] (prediccion)")
+        if lam.get("tipo") == "pausa":
+            _validate_pause(lam, f"laminas[{i}] (pausa)")
         for ref in lam.get("referencias", []) or []:
             if ref not in slide_ids:
                 raise ValueError(f"laminas[{i}]: la referencia '{ref}' no apunta a ningún 'id' de lámina")
@@ -574,6 +577,26 @@ def _validate_prediction(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: marca al menos una opción con 'correcta': true")
     if not str(lam.get("explicacion", "")).strip():
         raise ValueError(f"{where}: falta 'explicacion'")
+
+
+PAUSE_ACTION_W = (d.X1 - (d.X0 + 3.9)) - 0.8
+
+
+def _validate_pause(lam: dict[str, Any], where: str) -> None:
+    minutos = lam.get("minutos")
+    if not isinstance(minutos, int) or isinstance(minutos, bool) or not 1 <= minutos <= 15:
+        raise ValueError(f"{where}: 'minutos' debe ser un entero entre 1 y 15")
+    acciones = lam.get("acciones") or []
+    if not 2 <= len(acciones) <= 3:
+        raise ValueError(f"{where}: usa entre 2 y 3 'acciones'")
+    if any(not str(a.get("texto", "")).strip() or not str(a.get("icono", "")).strip() for a in acciones):
+        raise ValueError(f"{where}: cada acción necesita 'texto' e 'icono'")
+    for a in acciones:
+        lines = len(d.wrap_lines(a["texto"], 16, PAUSE_ACTION_W - 0.02, d.FONT["semibold"]))
+        if lines * d.line_height_in(16) > 0.75:
+            raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
+    if not str(lam.get("al_volver", "")).strip():
+        raise ValueError(f"{where}: falta 'al_volver'")
 
 
 def _validate_quiz(lam: dict[str, Any], where: str) -> None:
@@ -891,7 +914,25 @@ def _agenda_two_columns(deck: Deck, slide: Any, chapters: list[dict[str, Any]]) 
         deck.anim(slide, [chip, body, t1, t2] + extra, "wipe_right", follow=True)
 
 
+def r_pause(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """A short break: the minutes in a ring, what to do meanwhile and what comes next."""
+    x, w = d.X0 + 3.9, d.X1 - (d.X0 + 3.9)
+    ring = d.rect(slide, d.X0 + 0.3, d.Y_BODY + 0.15, 2.9, 2.9, line=d.C["green"], line_pt=6, shape_type=MSO_SHAPE.OVAL, label="Pause ring")
+    num = d.text(slide, d.X0 + 0.3, d.Y_BODY + 0.75, 2.9, 1.1, str(lam["minutos"]), 66, d.C["text_green"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="Pause minutes")
+    unit = d.text(slide, d.X0 + 0.3, d.Y_BODY + 1.85, 2.9, 0.4, "minutos", 16, d.C["text_secondary"], "medium", PP_ALIGN.CENTER, label="Pause unit")
+    _after(deck, slide, [ring, num, unit], "zoom")
+    for i, acc in enumerate(lam["acciones"]):
+        y = d.Y_BODY + 0.3 + i * (0.75 + 0.25)
+        icon = deck.symbol(slide, acc["icono"], x, y + 0.1, 0.55, ["green", "blue", "yellow"][i])
+        txt = d.text(slide, x + 0.8, y, w - 0.8, 0.75, acc["texto"], 16, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Pause action {i + 1}")
+        _after(deck, slide, icon + [txt], "fade")
+    back = band(slide, 5.5, 0.62, f"Al volver: {lam['al_volver']}", 15, "blue", "replay")
+    _after(deck, slide, back, "wipe_right")
+
+
 def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    if lam["tipo"] == "pausa":
+        return r_pause(deck, slide, lam, n)
     question = lam.get("pregunta") or lam.get("tesis_central", "")
     if question:
         band(slide, d.Y_BODY, 0.62, question, 16)
@@ -1939,6 +1980,7 @@ DEFAULT_SUBTOPIC = {
     "cierre": "Decisiones",
     "quiz": "Quiz",
     "prediccion": "Predice",
+    "pausa": "Pausa",
 }
 
 
