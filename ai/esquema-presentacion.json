@@ -121,7 +121,9 @@
               "mapa_progreso",
               "codigo_paso",
               "flujo_eventos",
-              "arbol_decision"
+              "arbol_decision",
+              "origen",
+              "maqueta"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -231,8 +233,22 @@
             "type": "array",
             "items": {
               "type": "array",
-              "items": {"type": "string"}
-            }
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "required": ["semaforo", "texto"],
+                    "properties": {
+                      "semaforo": {"type": "string", "enum": ["verde", "amarillo", "rojo"], "description": "Luz encendida del semáforo que se dibuja junto al texto."},
+                      "texto": {"type": "string"}
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "description": "tabla: cada celda es un texto o un objeto {semaforo, texto} que dibuja un semáforo de tres luces con solo una encendida y el texto a su lado."
           },
           "col_destacada": {"type": "integer"},
           "capas": {
@@ -449,7 +465,7 @@
           "explicacion": {"type": "string", "description": "quiz y prediccion: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
           "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
-          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
+          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
           "notas_respuesta": {"type": "string", "description": "quiz: notas del orador para la lámina de respuesta cuando la pregunta no cabe en una sola lámina."},
           "opciones": {
@@ -551,9 +567,32 @@
             },
             "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos."
           },
+          "año": {"anyOf": [{"type": "integer"}, {"type": "string"}], "description": "origen: año en que se creó el concepto."},
+          "nombre": {"type": "string", "description": "origen: quién lo creó. Las iniciales de la tarjeta salen de este nombre."},
+          "rol": {"type": "string", "description": "origen: cargo o rol de la persona."},
+          "organizacion": {"type": "string", "description": "origen: empresa o institución."},
+          "problema": {"type": "string", "description": "origen: problema que resolvió, en tres líneas como máximo."},
+          "casos": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string"}, "description": "origen: de 1 a 3 casos reales cortos, uno por clic."},
+          "ventana": {"type": "string", "description": "maqueta: título de la barra de la ventana."},
+          "menu": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"type": "string"}, "description": "maqueta: opciones de la barra lateral. La primera se muestra activa."},
+          "paneles": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "icono"],
+              "properties": {
+                "titulo": {"type": "string", "description": "Se corta con puntos suspensivos si pasa de dos líneas."},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."},
+                "detalle": {"type": "string", "description": "Opcional, hasta tres líneas."}
+              }
+            },
+            "description": "maqueta: de 2 a 4 paneles con icono y etiqueta. Cada clic muestra uno."
+          },
           "arbol": {
             "type": "object",
-            "description": "arbol_decision: nodo raíz. Pregunta: {pregunta, si, no, etiqueta_si, etiqueta_no} donde si y no son otra pregunta o una respuesta. Respuesta: {respuesta, detalle, icono}. Cada pregunta abre un clic, con como máximo 3 preguntas en un camino y de 2 a 5 respuestas.",
+            "description": "arbol_decision: nodo raíz. Si cada pregunta tiene una respuesta de un lado, el árbol se dibuja como escalera sin ningún campo extra: una pregunta por fila, la respuesta a la derecha y la rama que sigue hacia abajo. Pregunta: {pregunta, si, no, etiqueta_si, etiqueta_no} donde si y no son otra pregunta o una respuesta. Respuesta: {respuesta, detalle, icono}. Cada pregunta abre un clic, con como máximo 3 preguntas en un camino y de 2 a 5 respuestas.",
             "properties": {
               "pregunta": {"type": "string"},
               "si": {"type": "object"},
@@ -703,6 +742,28 @@
             },
             "then": {
               "required": ["titular", "capas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "origen"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "año", "nombre", "rol", "organizacion", "problema", "casos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "maqueta"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "ventana", "menu", "paneles"]
             }
           },
           {

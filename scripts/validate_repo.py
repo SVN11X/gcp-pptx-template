@@ -24,7 +24,7 @@ import ux_lint  # noqa: E402
 
 TEMPLATE_SLIDES = 24
 CLASSIC_SLIDES = 18
-STUDY_SLIDES = 36
+STUDY_SLIDES = 40
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 

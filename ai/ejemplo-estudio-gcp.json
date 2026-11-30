@@ -157,6 +157,45 @@
       "subtema": "Datos y analítica"
     },
     {
+      "tipo": "tabla",
+      "capitulo": 2,
+      "subtema": "Ejecución de apps",
+      "id": "estudio-tabla-dificultad",
+      "titular": "Empezar es fácil en Cloud Run y difícil en GKE",
+      "encabezados": [
+        "Servicio",
+        "Para empezar",
+        "Por qué"
+      ],
+      "filas": [
+        [
+          "Cloud Run",
+          {
+            "semaforo": "verde",
+            "texto": "Fácil"
+          },
+          "Sube un contenedor y recibe una URL"
+        ],
+        [
+          "Compute Engine",
+          {
+            "semaforo": "amarillo",
+            "texto": "Media"
+          },
+          "Eliges máquina, disco y parches"
+        ],
+        [
+          "GKE",
+          {
+            "semaforo": "rojo",
+            "texto": "Difícil"
+          },
+          "Hay clústeres, nodos y redes que aprender"
+        ]
+      ],
+      "notas": "ESCENARIO: pregunta cuál elegirían para su primera API y por qué. El semáforo resume cuánto trabajo operativo exige cada servicio. DICCIONARIO: Cloud Run ejecuta contenedores sin administrar servidores, Compute Engine ofrece máquinas virtuales y GKE ofrece Kubernetes administrado."
+    },
+    {
       "tipo": "arbol_decision",
       "capitulo": 2,
       "subtema": "Decisión",
@@ -187,6 +226,88 @@
         }
       },
       "notas": "ESCENARIO: antes del primer clic pide que cada persona adivine el camino de una API HTTP sin estado. Cada clic abre una pregunta. DICCIONARIO: Cloud Run ejecuta contenedores sin servidores que administrar, Compute Engine ofrece máquinas virtuales y GKE ofrece Kubernetes administrado."
+    },
+    {
+      "tipo": "arbol_decision",
+      "capitulo": 2,
+      "subtema": "Decisión",
+      "id": "estudio-arbol-integracion",
+      "titular": "Tres preguntas eligen el servicio de integración",
+      "arbol": {
+        "pregunta": "¿Hay que coordinar varios pasos con estado?",
+        "si": {
+          "respuesta": "Workflows",
+          "detalle": "Orquesta y reintenta",
+          "icono": "account_tree"
+        },
+        "no": {
+          "pregunta": "¿El emisor decide quién recibe y cuándo?",
+          "si": {
+            "respuesta": "Cloud Tasks",
+            "detalle": "Entrega controlada",
+            "icono": "low_priority"
+          },
+          "no": {
+            "pregunta": "¿Lo dispara el reloj?",
+            "si": {
+              "respuesta": "Cloud Scheduler",
+              "detalle": "Tareas programadas",
+              "icono": "event_repeat"
+            },
+            "no": {
+              "respuesta": "Pub/Sub o Eventarc",
+              "detalle": "Eventos desacoplados",
+              "icono": "hub"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: antes de cada clic pide que adivinen la respuesta de la pregunta. Cada pregunta tiene una respuesta a la derecha y, si no aplica, sigue hacia abajo. DICCIONARIO: Workflows orquesta pasos, Cloud Tasks entrega trabajo con control, Cloud Scheduler lanza tareas por horario y Pub/Sub o Eventarc reparten eventos."
+    },
+    {
+      "tipo": "maqueta",
+      "capitulo": 2,
+      "subtema": "Monolito",
+      "id": "estudio-maqueta-monolito",
+      "titular": "Un monolito es un script y una base de datos en una ventana",
+      "ventana": "Tienda en línea, un solo programa",
+      "menu": [
+        "Inicio",
+        "Pedidos",
+        "Pagos",
+        "Envíos"
+      ],
+      "paneles": [
+        {
+          "titulo": "Un solo script",
+          "icono": "code",
+          "detalle": "Pedidos, pagos y envíos viven en el mismo archivo."
+        },
+        {
+          "titulo": "Una sola base de datos",
+          "icono": "database",
+          "detalle": "Todas las funciones leen y escriben las mismas tablas."
+        }
+      ],
+      "notas": "ESCENARIO: muestra la ventana y pregunta qué pasaría si falla la base de datos. DICCIONARIO: un monolito es una aplicación entera que se despliega como una sola pieza. Esta maqueta no es una captura real, es un dibujo con formas."
+    },
+    {
+      "tipo": "origen",
+      "capitulo": 2,
+      "subtema": "Microservicios",
+      "id": "estudio-origen-microservicios",
+      "titular": "Los microservicios nacieron para cambiar una parte sin tocar todo el sistema",
+      "año": 2014,
+      "nombre": "Martin Fowler",
+      "rol": "Autor y ingeniero de software",
+      "organizacion": "ThoughtWorks",
+      "problema": "Un monolito crece tanto que un cambio pequeño obliga a probar y desplegar todo el sistema.",
+      "casos": [
+        "Netflix migró a servicios en la nube desde 2009",
+        "Amazon dividió su plataforma en servicios desde 2002",
+        "Una tienda separa pagos y envíos para desplegarlos solos"
+      ],
+      "notas": "ESCENARIO: pregunta quién creen que inventó la idea. James Lewis y Martin Fowler publicaron en 2014 el artículo que difundió el término microservicios. DICCIONARIO: un microservicio es un servicio pequeño que se despliega solo y se comunica con otros por la red."
     },
     {
       "tipo": "arquitectura",
