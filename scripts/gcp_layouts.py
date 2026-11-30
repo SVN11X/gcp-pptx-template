@@ -9,6 +9,7 @@ Both scripts/build_template.py and scripts/render_from_json.py call render_deck(
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from copy import deepcopy
@@ -628,8 +629,6 @@ def _validate_event_flow(lam: dict[str, Any], where: str) -> None:
     layout = lam.get("disposicion", "fila")
     if layout not in ("fila", "estrella"):
         raise ValueError(f"{where}: 'disposicion' debe ser 'fila' o 'estrella'")
-    if layout == "estrella":
-        raise ValueError("flujo_eventos: la disposición estrella aún no está disponible")
     nodes = lam.get("nodos") or []
     if not 3 <= len(nodes) <= 6:
         raise ValueError(f"{where}: usa entre 3 y 6 'nodos'")
@@ -1215,6 +1214,8 @@ def _log_line(slide: Any, x: float, y: float, w: float, h: float, k: int, event:
 
 def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """An event travels from node to node, one click each, and every hop is written in the event log."""
+    if lam.get("disposicion") == "estrella":
+        return r_event_star(deck, slide, lam)
     where = f"La lámina '{lam.get('titular', '')}'"
     nodes, events = lam["nodos"], lam["eventos"]
     names = {nd["id"]: nd["titulo"] for nd in nodes}
@@ -1265,6 +1266,67 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if used > d.CONTENT_W - 0.6:
             raise ValueError(f"{where}: la línea del registro del evento {k} no cabe: acorta 'evento' o 'detalle'")
         lines.append(_log_line(slide, d.X0 + 0.3, log_y + 0.45 + (k - 1) * pitch, d.CONTENT_W - 0.6, pitch, k, e, names, False))
+    _after(deck, slide, fixed + log, "fade")
+    for k, e in enumerate(events, 1):
+        _click(deck, slide, hops[k - 1], "wipe_right")
+        _after(deck, slide, [lines[k - 1]], "fade")
+        _after(deck, slide, [cards[e["hasta"]]], "pulse")
+
+
+def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
+    """Hub and spokes on the left, the event log on the right. The first node is the hub."""
+    where = f"La lámina '{lam.get('titular', '')}'"
+    nodes, events = lam["nodos"], lam["eventos"]
+    names = {nd["id"]: nd["titulo"] for nd in nodes}
+    h = 1.3 if any(nd.get("detalle") for nd in nodes) else 1.05
+    # the vertical radius shrinks when the nodes are tall so the lowest one stays above BOTTOM
+    ry = min(1.5, (BOTTOM - d.Y_BODY - h) / 2)
+    hub_x, hub_y = d.X0 + 3.6, d.Y_BODY + (BOTTOM - d.Y_BODY) / 2
+    spokes = len(nodes) - 1
+    centers = {nodes[0]["id"]: (hub_x, hub_y, 2.0)}
+    for j, nd in enumerate(nodes[1:]):
+        angle = math.radians(-90 + 360 * j / spokes)
+        centers[nd["id"]] = (hub_x + 2.65 * math.cos(angle), hub_y + ry * math.sin(angle), 1.75)
+    ids = list(centers)
+    for a in range(len(ids)):
+        for b in range(a + 1, len(ids)):
+            (ax, ay, aw), (bx, by, bw) = centers[ids[a]], centers[ids[b]]
+            if abs(ax - bx) < (aw + bw) / 2 and abs(ay - by) < h:
+                raise ValueError(f"{where}: los nodos '{names[ids[a]]}' y '{names[ids[b]]}' se tapan: usa menos nodos o quita los 'detalle'")
+    fixed: list[Any] = []
+    cards: dict[str, Any] = {}
+    for nd in nodes:
+        cx, cy, w = centers[nd["id"]]
+        group = _flow_node(deck, slide, nd, cx, cy, w, h, where)
+        cards[nd["id"]] = group[0]
+        fixed += group
+    pairs = {(e["desde"], e["hasta"]) for e in events}
+    hops: list[list[Any]] = []
+    for k, e in enumerate(events, 1):
+        (ax, ay, aw), (bx, by, bw) = centers[e["desde"]], centers[e["hasta"]]
+        dx, dy = bx - ax, by - ay
+        length = math.hypot(dx, dy)
+        clip = lambda w: min((w / 2) / abs(dx) if dx else math.inf, (h / 2) / abs(dy) if dy else math.inf) + 0.05 / length  # noqa: E731
+        ta, tb = clip(aw), clip(bw)
+        both = (e["hasta"], e["desde"]) in pairs
+        ox, oy = (-dy / length * 0.1, dx / length * 0.1) if both else (0.0, 0.0)
+        x1, y1 = ax + dx * ta + ox, ay + dy * ta + oy
+        x2, y2 = bx - dx * tb + ox, by - dy * tb + oy
+        arrow = d.line(slide, x1, y1, x2, y2, d.C["blue"], 1.75, arrow=True, label=f"Flow arrow {k}")
+        back = 0.25 if both else 0.0  # keeps the two markers of a pair apart
+        mx, my = (x1 + x2) / 2 - dx / length * back, (y1 + y2) / 2 - dy / length * back
+        hops.append([arrow, _flow_step(slide, k, mx, my)])
+    log_x, log_w = d.X0 + 7.5, d.X1 - d.X0 - 7.5
+    log = _log_card(slide, log_x, d.Y_BODY, log_w, BOTTOM - d.Y_BODY)
+    y = d.Y_BODY + 0.45
+    lines = []
+    for k, e in enumerate(events, 1):
+        rows = len(d.wrap_lines(e["detalle"], 12, log_w - 0.6, d.FONT["regular"]))
+        block = 0.3 + rows * d.line_height_in(12) + 0.12
+        if y + block - 0.12 > BOTTOM - 0.1:
+            raise ValueError(f"{where} no deja espacio para el registro de eventos: quita eventos o acorta sus 'detalle'")
+        lines.append(_log_line(slide, log_x + 0.3, y, log_w - 0.6, block - 0.12, k, e, names, True))
+        y += block
     _after(deck, slide, fixed + log, "fade")
     for k, e in enumerate(events, 1):
         _click(deck, slide, hops[k - 1], "wipe_right")
