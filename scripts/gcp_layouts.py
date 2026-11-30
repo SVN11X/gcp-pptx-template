@@ -71,6 +71,7 @@ TYPE_TO_LAYOUT = {
     "glosario": "M10_Risk_Cards_Grid",
     "hoja_de_ruta": "M11_Timeline_Roadmap",
     "ruta_pasos": "M11_Timeline_Roadmap",
+    "mapa_progreso": "M11_Timeline_Roadmap",
     "cierre": "M12_Decision_Closure",
 }
 SUPPORTED_TYPES = set(TYPE_TO_LAYOUT)
@@ -536,7 +537,7 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             raise ValueError(f"Icono de capítulo desconocido: '{c['icono']}' (usa un id de assets/icons/material-symbols/catalog.json)")
     photos = {e["path"] for g in ("collected_open_web", "editorial_backgrounds", "unsplash_reference") for e in json.loads(PHOTO_MANIFEST.read_text(encoding="utf-8")).get(g, [])}
     for i, lam in enumerate(laminas):
-        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas"):
+        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas", "bloques"):
             for item in lam.get(key, []) or []:
                 if isinstance(item, dict) and item.get("icono") and item["icono"] not in ms_ids:
                     raise ValueError(f"laminas[{i}].{key}: Material Symbol desconocido '{item['icono']}'")
@@ -562,6 +563,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_prediction(lam, f"laminas[{i}] (prediccion)")
         if lam.get("tipo") == "pausa":
             _validate_pause(lam, f"laminas[{i}] (pausa)")
+        if lam.get("tipo") == "mapa_progreso":
+            _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
         for ref in lam.get("referencias", []) or []:
             if ref not in slide_ids:
                 raise ValueError(f"laminas[{i}]: la referencia '{ref}' no apunta a ningún 'id' de lámina")
@@ -597,6 +600,32 @@ def _validate_pause(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
     if not str(lam.get("al_volver", "")).strip():
         raise ValueError(f"{where}: falta 'al_volver'")
+
+
+def _progress_title_width(m: int, cx: float) -> float:
+    """Title width that still centers under the node without leaving the content margins."""
+    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    return min(2.2, spacing - 0.1, 2 * (cx - d.X0), 2 * (d.X1 - cx))
+
+
+def _validate_progress_map(lam: dict[str, Any], where: str) -> None:
+    bloques = lam.get("bloques") or []
+    if not 2 <= len(bloques) <= 8:
+        raise ValueError(f"{where}: usa entre 2 y 8 'bloques'")
+    if any(not str(b.get("titulo", "")).strip() for b in bloques):
+        raise ValueError(f"{where}: cada bloque necesita 'titulo'")
+    actual = lam.get("actual")
+    if not isinstance(actual, int) or isinstance(actual, bool) or not 1 <= actual <= len(bloques):
+        raise ValueError(f"{where}: 'actual' debe ser un entero entre 1 y {len(bloques)}")
+    if not str(lam.get("meta", "")).strip():
+        raise ValueError(f"{where}: falta 'meta'")
+    m = len(bloques)
+    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    for i, b in enumerate(bloques):
+        cx = d.X0 + 0.6 + i * spacing
+        tw = _progress_title_width(m, cx)
+        if len(d.wrap_lines(b["titulo"], 14, tw, d.FONT["semibold"])) > 2:
+            raise ValueError(f"{where}: el título del bloque {i + 1} no cabe en dos líneas: '{b['titulo']}'")
 
 
 def _validate_quiz(lam: dict[str, Any], where: str) -> None:
@@ -1890,7 +1919,54 @@ def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         deck.anim(slide, [card, code, t, s, go], "dissolve")
 
 
+def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Where the learner stands inside a chapter: done, current and upcoming blocks on one axis."""
+    bloques = lam["bloques"]
+    m = len(bloques)
+    actual = lam["actual"]
+    color = deck.chapter_color(lam.get("capitulo"))
+    ay = 3.55
+    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    centers = [d.X0 + 0.6 + i * spacing for i in range(m)]
+    axis = d.line(slide, centers[0], ay, centers[-1], ay, d.C["border"], 3.0, label="Progress axis")
+    done_line = d.line(slide, centers[0], ay, centers[actual - 1], ay, d.C[color], 4.0, label="Progress line") if actual > 1 else None
+    auto: list[Any] = [axis]
+    current_shapes: list[Any] = []
+    current_circle: Any = None
+    for i, b in enumerate(bloques):
+        k = i + 1
+        cx = centers[i]
+        if k < actual:
+            node = d.rect(slide, cx - 0.25, ay - 0.25, 0.5, 0.5, fill=d.C["green"], shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
+            check = si.add_icon(slide, "check", cx - 0.15, ay - 0.15, 0.3, d.C["text_inverse"], f"Progress check {k}")
+            auto += [node, check]
+        elif k == actual:
+            current_circle = d.rect(slide, cx - 0.45, ay - 0.45, 0.9, 0.9, fill=d.C["bg_content"], line=d.C[color], line_pt=3.0, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
+            icon = deck.symbol(slide, b.get("icono") or "flag", cx - 0.25, ay - 0.25, 0.5, color, chip=False)
+            fill, fg = d.chip_colors(color, 10.5)
+            now = d.pill(slide, cx - 0.45, ay - 0.95, "Ahora", fill, fg, w=0.9, label_name="Progress now")
+            current_shapes = [current_circle] + icon + [now]
+        else:
+            node = d.rect(slide, cx - 0.25, ay - 0.25, 0.5, 0.5, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.5, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
+            d.shape_text(node, str(k), 12, d.C["text_secondary"], "semibold")
+            auto.append(node)
+        tw = _progress_title_width(m, cx)
+        is_current = k == actual
+        auto.append(d.text(slide, cx - tw / 2, ay + 0.6, tw, 0.75, b["titulo"], 14 if is_current else 13,
+                           d.C["text_primary"] if is_current else d.C["text_secondary"],
+                           "semibold" if is_current else "regular", PP_ALIGN.CENTER, label=f"Progress title {k}"))
+    goal = band(slide, 5.25, 0.7, f"Meta de este bloque: {lam['meta']}", 15, color, "target")
+    _after(deck, slide, auto, "fade")
+    if done_line is not None:
+        _after(deck, slide, [done_line], "wipe_right")
+    _after(deck, slide, current_shapes, "zoom")
+    _after(deck, slide, [current_circle], "pulse")
+    _after(deck, slide, goal, "wipe_right")
+
+
 def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    if lam["tipo"] == "mapa_progreso":
+        return r_progress_map(deck, slide, lam, n)
     phases = lam["fases"]
     count = len(phases)
     ax0, ax1, ay = d.X0 + 0.15, d.X1 - 0.1, 4.12
@@ -1977,6 +2053,7 @@ DEFAULT_SUBTOPIC = {
     "riesgos": "Riesgos",
     "hoja_de_ruta": "Hoja de ruta",
     "ruta_pasos": "Hoja de ruta",
+    "mapa_progreso": "Mapa del capítulo",
     "cierre": "Decisiones",
     "quiz": "Quiz",
     "prediccion": "Predice",
