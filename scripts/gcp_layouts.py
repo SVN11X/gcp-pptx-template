@@ -553,6 +553,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             raise ValueError(f"laminas[{i}].visual: Material Symbol desconocido '{vis['icono']}'")
         if vis.get("imagen") and vis["imagen"] not in photos:
             raise ValueError(f"laminas[{i}].visual.imagen debe ser una foto registrada en assets/photos/manifest.json: '{vis['imagen']}'")
+        if vis.get("ajuste", "cubrir") not in ("cubrir", "contener"):
+            raise ValueError(f"laminas[{i}].visual.ajuste debe ser 'cubrir' o 'contener': '{vis['ajuste']}'")
         if lam.get("tipo") == "concepto_visual" and not (2 <= len(lam.get("pasos", [])) <= 4):
             raise ValueError(f"laminas[{i}] (concepto_visual): usa entre 2 y 4 pasos")
         insignias = lam.get("insignias") or []
@@ -884,21 +886,30 @@ class Deck:
         pad = size * 0.22
         return [circle, si.add_icon(slide, icon_id, x + pad, y + pad, size - 2 * pad, tone, f"Symbol|{icon_id}")]
 
-    def photo(self, slide: Any, rel_path: str, x: float, y: float, w: float, h: float) -> list[Any]:
-        """Photo cropped to fill the box, rounded corners and an author and license caption."""
+    def photo(self, slide: Any, rel_path: str, x: float, y: float, w: float, h: float, fit: str = "cubrir") -> list[Any]:
+        """Photo with rounded corners and an author and license caption. "cubrir" crops it to fill the box,
+        "contener" keeps the whole image, centered on a light card, for screenshots."""
         from PIL import Image
 
         path = ROOT / rel_path
         with Image.open(path) as im:
             iw, ih = im.size
-        pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w), Inches(h))
-        box_ratio, img_ratio = w / h, iw / ih
-        if img_ratio > box_ratio:
-            cut = (1 - box_ratio / img_ratio) / 2
-            pic.crop_left = pic.crop_right = cut
+        extra: list[Any] = []
+        if fit == "contener":
+            extra = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Photo card")]
+            inner_w, inner_h = w - 0.24, h - 0.24
+            scale = min(inner_w / iw, inner_h / ih)
+            pw, ph = iw * scale, ih * scale
+            pic = slide.shapes.add_picture(str(path), Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
         else:
-            cut = (1 - img_ratio / box_ratio) / 2
-            pic.crop_top = pic.crop_bottom = cut
+            pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w), Inches(h))
+            box_ratio, img_ratio = w / h, iw / ih
+            if img_ratio > box_ratio:
+                cut = (1 - box_ratio / img_ratio) / 2
+                pic.crop_left = pic.crop_right = cut
+            else:
+                cut = (1 - img_ratio / box_ratio) / 2
+                pic.crop_top = pic.crop_bottom = cut
         pic.auto_shape_type = MSO_SHAPE.ROUNDED_RECTANGLE
         geom = pic._element.spPr.find(qn("a:prstGeom"))
         av = geom.find(qn("a:avLst"))
@@ -913,7 +924,7 @@ class Deck:
         credit = f"Foto: {author}, {meta.get('license', 'licencia en manifest.json')}, {meta.get('source_url', 'ver assets/photos/manifest.json')}"
         self.photo_notes.setdefault(id(slide), []).append(credit)
         self.photos_used.append(rel_path)
-        return [pic]
+        return extra + [pic]
 
     def icon(self, slide: Any, icon_type: str, icon_id: str, x: float, y: float, size: float, group: str) -> Any:
         path = icon_path(self.catalog, icon_type, icon_id)
@@ -1689,7 +1700,7 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     vx, vy = d.X0, d.Y_BODY
     first: list[Any] = []
     if vis.get("imagen"):
-        first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh)
+        first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh, vis.get("ajuste", "cubrir"))
     elif vis.get("terminal"):
         first = terminal(slide, vx, vy, left_w, vh, vis["terminal"], vis.get("titulo", "Cloud Shell"))
     elif vis.get("icono"):

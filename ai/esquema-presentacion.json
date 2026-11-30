@@ -275,6 +275,7 @@
             "description": "concepto_visual: una sola pieza visual a la izquierda.",
             "properties": {
               "imagen": {"type": "string", "description": "Ruta registrada en assets/photos/manifest.json (el crédito se agrega solo)."},
+              "ajuste": {"type": "string", "enum": ["cubrir", "contener"], "default": "cubrir", "description": "cubrir recorta la imagen para llenar la caja. contener muestra la imagen entera, sin recortar, centrada sobre una tarjeta clara con borde fino: úsalo con capturas de pantalla."},
               "terminal": {
                 "type": "array",
                 "items": {"type": "string"},
