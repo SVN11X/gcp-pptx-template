@@ -111,7 +111,8 @@
       ],
       "notas": "En exámenes como Associate Cloud Engineer suelen preguntar qué servicio elegir cuando se pide mínimo esfuerzo operativo y escala a cero: la respuesta directa es Cloud Run.",
       "capitulo": 2,
-      "subtema": "Ejecución de apps"
+      "subtema": "Ejecución de apps",
+      "id": "estudio-tabla-ejecucion"
     },
     {
       "tipo": "tabla",
@@ -146,6 +147,7 @@
     },
     {
       "tipo": "concepto_visual",
+      "id": "estudio-lab-cloud-run",
       "capitulo": 2,
       "subtema": "Laboratorio",
       "titular": "Tu primera API en [[Cloud Run]] se despliega con tres comandos",
@@ -180,6 +182,38 @@
         {"pregunta": "Respaldos que casi nunca se leen", "respuesta": "Cloud Storage en clase Archive."}
       ],
       "notas": "REPASO (práctica de recuperación): pide al grupo que responda en voz alta antes de cada clic. Cada respuesta aparece con un clic."
+    },
+    {
+      "tipo": "quiz",
+      "capitulo": 2,
+      "subtema": "Quiz 1 de 2",
+      "titular": "¿Qué servicio escala a cero sin administrar servidores?",
+      "pregunta": "Your team runs a stateless HTTP API that receives traffic only during business hours. You want to minimize operational overhead and pay nothing while there is no traffic.\nWhat should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Deploy the API to a Compute Engine managed instance group with autoscaling."},
+        {"letra": "B", "texto": "Deploy the container to Cloud Run.", "correcta": true},
+        {"letra": "C", "texto": "Create a GKE Standard cluster with the cluster autoscaler enabled."},
+        {"letra": "D", "texto": "Run the API on a single e2-micro VM that is always on."}
+      ],
+      "explicacion": "El escenario pide HTTP sin estado, poco esfuerzo de operación y no pagar sin tráfico. [[Cloud Run]] cumple las tres porque escala a cero instancias. Las VMs y los nodos de GKE Standard siguen encendidos y se cobran aunque no lleguen solicitudes.",
+      "referencias": ["estudio-lab-cloud-run", "estudio-tabla-ejecucion"],
+      "notas": "QUIZ (práctica de recuperación): lee el escenario en voz alta y pide que cada persona vote antes del primer clic. Clic 1 marca la correcta. Clic 2 muestra la explicación y los botones llevan a la lámina donde está el concepto. El enunciado queda en inglés, como en el examen real."
+    },
+    {
+      "tipo": "quiz",
+      "capitulo": 2,
+      "subtema": "Quiz 2 de 2",
+      "titular": "Elige dos prácticas para reintentar llamadas a una API",
+      "pregunta": "Your application calls a Google Cloud API that sometimes returns HTTP 429 and 503 errors. Which two actions should you take? (Choose two.)",
+      "alternativas": [
+        {"letra": "A", "texto": "Retry immediately in a tight loop until the call succeeds."},
+        {"letra": "B", "texto": "Retry with exponential backoff and jitter.", "correcta": true},
+        {"letra": "C", "texto": "Use the Cloud Client Libraries, which retry these errors for you.", "correcta": true},
+        {"letra": "D", "texto": "Increase the request timeout to 10 minutes."}
+      ],
+      "explicacion": "Los errores 429 y 503 son temporales. Reintentar con espera exponencial y una pequeña variación aleatoria reparte la carga y evita saturar la API. Las Cloud Client Libraries ya aplican esa política. Reintentar en bucle empeora la saturación y alargar el tiempo de espera no resuelve el límite.",
+      "referencias": ["estudio-lab-cloud-run"],
+      "notas": "QUIZ DE SELECCIÓN MÚLTIPLE: la etiqueta Elige 2 avisa que hay dos respuestas. Pregunta por qué la opción A empeora el problema antes de mostrar la explicación."
     },
     {"tipo": "portadilla_capitulo", "capitulo": 3, "notas": "Portadilla del Capítulo 03: seguridad y FinOps aplicados al estudio diario."},
     {

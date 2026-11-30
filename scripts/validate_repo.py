@@ -24,7 +24,7 @@ import ux_lint  # noqa: E402
 
 TEMPLATE_SLIDES = 24
 CLASSIC_SLIDES = 18
-STUDY_SLIDES = 28
+STUDY_SLIDES = 30
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
@@ -437,10 +437,15 @@ def check_motion_and_sections(prs: Presentation, path: Path, errors: list[str]) 
 
 
 def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]) -> None:
-    """Verifica 0 ocurrencias de ';', '—', '•', '·', '~', comillas simples y la palabra 'computo'."""
+    """Verifica 0 ocurrencias de ';', '—', '•', '·', '~', comillas simples y la palabra 'computo'.
+
+    El texto de examen de un quiz (formas '!!Quiz source') queda fuera: se conserva tal como en la fuente.
+    """
     for idx, slide in enumerate(prs.slides, 1):
         chunks = []
         for sh in slide.shapes:
+            if sh.name.startswith(ux_lint.QUIZ_SOURCE):
+                continue
             if sh.has_text_frame:
                 chunks.append(sh.text_frame.text)
             if sh.has_table:

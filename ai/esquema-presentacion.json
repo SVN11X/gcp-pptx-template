@@ -114,12 +114,14 @@
               "comparativa",
               "matriz_capas",
               "ruta_pasos",
-              "repaso_progresivo"
+              "repaso_progresivo",
+              "quiz"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
           "capitulo": {"type": "integer", "minimum": 1, "description": "Número de capítulo (1..N) según 'capitulos'. Obligatorio salvo portada, agenda, índice, glosario y anexo."},
           "subtema": {"type": "string", "description": "Texto derecho de la píldora de contexto (Sección | Subtema)."},
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identificador único de la lámina. Un quiz lo usa en 'referencias' para enlazar la lámina donde se explica el concepto."},
           "anexo": {"type": "boolean", "description": "true para láminas de respaldo R1..Rn (van después del índice Q&A)."},
           "codigo": {"type": "string", "pattern": "^R[0-9]+$", "description": "Código del respaldo (R1, R2...). Obligatorio si anexo=true."},
           "titulo_indice": {"type": "string", "description": "Título corto de la tarjeta del índice Q&A."},
@@ -409,6 +411,35 @@
             },
             "description": "repaso: la respuesta aparece con un clic (práctica de recuperación)."
           },
+          "pregunta": {
+            "anyOf": [
+              {"type": "string"},
+              {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object", "required": ["imagen"], "properties": {"imagen": {"type": "string"}}}]}}
+            ],
+            "description": "quiz: enunciado tal como aparece en la fuente o en el examen (puede quedar en inglés). Los saltos de línea separan párrafos. Como lista mezcla texto y {\"imagen\": ruta} para dejar cada imagen en su lugar."
+          },
+          "alternativas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["letra", "texto"],
+              "properties": {
+                "letra": {"type": "string", "description": "Letra de la alternativa (A, B, C...)."},
+                "texto": {"type": "string", "description": "Texto de la alternativa tal como en la fuente. Puede quedar vacío si la alternativa es una imagen."},
+                "imagen": {"type": "string", "description": "Imagen de la alternativa (por ejemplo un fragmento de código)."},
+                "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."}
+              }
+            },
+            "description": "quiz: alternativas. Entran solas tras la transición y el primer clic marca la correcta en verde y atenúa las demás."
+          },
+          "explicacion": {"type": "string", "description": "quiz: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
+          "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
+          "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
+          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
+          "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
+          "notas_respuesta": {"type": "string", "description": "quiz: notas del orador para la lámina de respuesta cuando la pregunta no cabe en una sola lámina."},
           "fases": {
             "type": "array",
             "minItems": 2,
@@ -601,6 +632,17 @@
             },
             "then": {
               "required": ["titular", "preguntas"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "quiz"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "pregunta", "alternativas", "explicacion"]
             }
           },
           {

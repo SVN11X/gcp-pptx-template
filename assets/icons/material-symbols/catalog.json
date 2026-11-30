@@ -942,6 +942,402 @@
       "domain": "Seguridad y nube",
       "usage_es": "Capítulos de seguridad, cifrado, red y operación en la nube",
       "svg": "assets/icons/material-symbols/svg/cloud_sync.svg"
+    },
+    {
+      "id": "check",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/check.svg"
+    },
+    {
+      "id": "close",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/close.svg"
+    },
+    {
+      "id": "visibility",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/visibility.svg"
+    },
+    {
+      "id": "fingerprint",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/fingerprint.svg"
+    },
+    {
+      "id": "login",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/login.svg"
+    },
+    {
+      "id": "badge",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/badge.svg"
+    },
+    {
+      "id": "password",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/password.svg"
+    },
+    {
+      "id": "description",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/description.svg"
+    },
+    {
+      "id": "article",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/article.svg"
+    },
+    {
+      "id": "image",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/image.svg"
+    },
+    {
+      "id": "translate",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/translate.svg"
+    },
+    {
+      "id": "mic",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/mic.svg"
+    },
+    {
+      "id": "chat",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/chat.svg"
+    },
+    {
+      "id": "forum",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/forum.svg"
+    },
+    {
+      "id": "folder",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/folder.svg"
+    },
+    {
+      "id": "inventory_2",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/inventory_2.svg"
+    },
+    {
+      "id": "package_2",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/package_2.svg"
+    },
+    {
+      "id": "deployed_code_update",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/deployed_code_update.svg"
+    },
+    {
+      "id": "replay",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/replay.svg"
+    },
+    {
+      "id": "autorenew",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/autorenew.svg"
+    },
+    {
+      "id": "cached",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/cached.svg"
+    },
+    {
+      "id": "sensors",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/sensors.svg"
+    },
+    {
+      "id": "monitor_heart",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/monitor_heart.svg"
+    },
+    {
+      "id": "search",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/search.svg"
+    },
+    {
+      "id": "manage_search",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/manage_search.svg"
+    },
+    {
+      "id": "science",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/science.svg"
+    },
+    {
+      "id": "text_snippet",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/text_snippet.svg"
+    },
+    {
+      "id": "photo_camera",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/photo_camera.svg"
+    },
+    {
+      "id": "play_circle",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/play_circle.svg"
+    },
+    {
+      "id": "format_list_numbered",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/format_list_numbered.svg"
+    },
+    {
+      "id": "commit",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/commit.svg"
+    },
+    {
+      "id": "merge",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/merge.svg"
+    },
+    {
+      "id": "fork_right",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/fork_right.svg"
+    },
+    {
+      "id": "difference",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/difference.svg"
+    },
+    {
+      "id": "account_circle",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/account_circle.svg"
+    },
+    {
+      "id": "apartment",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/apartment.svg"
+    },
+    {
+      "id": "hourglass_empty",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/hourglass_empty.svg"
+    },
+    {
+      "id": "pending",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/pending.svg"
+    },
+    {
+      "id": "link",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/link.svg"
+    },
+    {
+      "id": "http",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/http.svg"
+    },
+    {
+      "id": "category",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/category.svg"
+    },
+    {
+      "id": "grid_view",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/grid_view.svg"
+    },
+    {
+      "id": "edit_note",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/edit_note.svg"
+    },
+    {
+      "id": "sticky_note_2",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/sticky_note_2.svg"
+    },
+    {
+      "id": "list_alt",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/list_alt.svg"
+    },
+    {
+      "id": "all_inclusive",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/all_inclusive.svg"
+    },
+    {
+      "id": "upload",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/upload.svg"
+    },
+    {
+      "id": "download",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/download.svg"
+    },
+    {
+      "id": "send",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/send.svg"
+    },
+    {
+      "id": "inbox",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/inbox.svg"
+    },
+    {
+      "id": "mail",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/mail.svg"
+    },
+    {
+      "id": "dynamic_feed",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/dynamic_feed.svg"
+    },
+    {
+      "id": "receipt",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/receipt.svg"
+    },
+    {
+      "id": "vpn_lock",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/vpn_lock.svg"
+    },
+    {
+      "id": "assignment_ind",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/assignment_ind.svg"
+    },
+    {
+      "id": "key_vertical",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/key_vertical.svg"
+    },
+    {
+      "id": "data_array",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/data_array.svg"
+    },
+    {
+      "id": "data_usage",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/data_usage.svg"
+    },
+    {
+      "id": "functions",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/functions.svg"
+    },
+    {
+      "id": "cloud_off",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/cloud_off.svg"
+    },
+    {
+      "id": "report",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/report.svg"
+    },
+    {
+      "id": "find_in_page",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/find_in_page.svg"
+    },
+    {
+      "id": "plumbing",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/plumbing.svg"
+    },
+    {
+      "id": "tips_and_updates",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/tips_and_updates.svg"
+    },
+    {
+      "id": "label_important",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/label_important.svg"
+    },
+    {
+      "id": "sync_problem",
+      "domain": "Desarrollo de aplicaciones",
+      "usage_es": "Mazos de estudio Professional Cloud Developer",
+      "svg": "assets/icons/material-symbols/svg/sync_problem.svg"
     }
   ]
 }

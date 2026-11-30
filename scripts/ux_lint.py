@@ -9,7 +9,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
   R2 footnotes     each term is defined once, at the foot of the slide where it first appears (no glossary slide).
   R3 acronyms      every acronym is explained (footnote or in-place tile) on the slide where it first appears.
-  R4 density       titles <= 14 words, body <= 65 words (main) or <= 85 (annex), <= 4 cards per row.
+  R4 density       titles <= 14 words, body <= 65 words (main), <= 85 (annex) or <= 130 (quiz, not counting
+                   the exam text kept verbatim), <= 4 cards per row.
   R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
   R6 links         internal links must target an existing slide; no generic "Volver" or last-viewed jumps.
   R7 money         payback or ROI claims need a declared initial investment; numeric columns need numbers.
@@ -68,6 +69,7 @@ PAYBACK_RE = re.compile(r"\b(payback|roi|amortiza\w*|se recupera en|recupera la 
 NUMERIC_HEADER_RE = re.compile(r"(descuento|costo|precio|ahorro|usd|%|monto|tarifa)", re.IGNORECASE)
 CROSS_NUM_RE = re.compile(r"CAP[IÍ]TULO\s+\d+\s+DE\s+\d+|CAP[IÍ]TULO\s+0\d", re.IGNORECASE)
 WORD_RE = re.compile(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
+QUIZ_SOURCE = "!!Quiz source"  # exam text kept verbatim in its original language: no density, term or acronym rules
 NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "!!Chapter", "Link ", "Credits line", "Cover pill", "Term footnote", "Terminal code", "Photo credit", "Section ")
 FONT_ROOTS = ("Plus Jakarta Sans", "Roboto Mono", "Roboto")
 ICON_SET_LABELS = {"core-4c": "Core 2026", "category-2c": "Categoría 2026", "legacy-mono": "Legacy aprobados"}
@@ -120,6 +122,7 @@ class SlideInfo:
             elif shp.name == "!!Context subtopic text":
                 self.subtopic = shp.text_frame.text.strip()
         self.annex = self.section == "Anexo"
+        self.quiz = any(shp.name.startswith(QUIZ_SOURCE) for shp in slide.shapes)
         self.is_glossary = False
         self.kind = "cover" if self.layout == "M01_Cover_Dark" else "section" if self.layout == "M02_Section_Break" else "content"
         title = slide.shapes.title
@@ -143,7 +146,7 @@ class SlideInfo:
 
     def content_text(self) -> str:
         """Visible text without footnotes, footer, credits and buttons: where terms really appear."""
-        skip = ("Link ", "Term footnote", "!!Footer", "Credits line", "Photo credit")
+        skip = ("Link ", "Term footnote", "!!Footer", "Credits line", "Photo credit", QUIZ_SOURCE)
         return "\n".join(t for s, t in self.texts() if not s.name.startswith(skip))
 
     def footnote_terms(self) -> list[str]:
@@ -258,10 +261,11 @@ def check_density(info: SlideInfo, rep: Report) -> None:
         rep.err("R4", info.where, f"titular de {tw} palabras (máximo {LIMITS['title_words']}): '{info.title[:60]}'")
     if info.is_glossary:
         return
-    body = sum(words(t) for _, t in info.texts(body_only=True))
-    limit = LIMITS["body_words_backup"] if info.annex else LIMITS["body_words_main"]
+    body = sum(words(t) for s, t in info.texts(body_only=True) if not s.name.startswith(QUIZ_SOURCE))
+    limit = LIMITS["body_words_quiz"] if info.quiz else LIMITS["body_words_backup"] if info.annex else LIMITS["body_words_main"]
     if body > limit:
-        rep.err("R4", info.where, f"cuerpo de {body} palabras (máximo {limit} en {'respaldo' if info.annex else 'lámina principal'})")
+        kind = "quiz" if info.quiz else "respaldo" if info.annex else "lámina principal"
+        rep.err("R4", info.where, f"cuerpo de {body} palabras (máximo {limit} en {kind})")
     rows: dict[int, int] = {}
     for shp in info.slide.shapes:
         if shp.name.startswith(CARD_PREFIXES):
@@ -406,7 +410,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     for i in infos:
         if i.kind == "cover":
             continue
-        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit")))
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", QUIZ_SOURCE)))
         for acr in sorted(acronyms(scan) - allow):
             first_seen.setdefault(acr, i)
     for acr, i in first_seen.items():

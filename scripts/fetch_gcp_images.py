@@ -140,9 +140,32 @@ STATIC_UNSPLASH_REFS: list[dict[str, str]] = [
     },
 ]
 
+# Photos for application development and study decks. Matched before the general rules.
+DEVELOPER_TOPICS: list[tuple[tuple[str, ...], str, str]] = [
+    (("containers-are-stacked", "shipping port"), "Contenedores y empaquetado", "Explicar contenedores, imágenes Docker, Artifact Registry y portabilidad entre entornos."),
+    (("padlock", "metal-keys"), "Seguridad, identidad y secretos", "Ilustrar IAM, cuentas de servicio, Secret Manager, cifrado y autenticación."),
+    (("books-in-a-library", "warehouse-filled"), "Almacenamiento y datos", "Representar Cloud Storage, bases de datos, objetos ordenados y repositorios de artefactos."),
+    (("industrial-robot-arm",), "Automatización y CI/CD", "Ilustrar pipelines de integración y entrega continua, Cloud Build y despliegues automáticos."),
+    (("white-robot-arm",), "IA y aprendizaje automático", "Apoyar láminas de modelos preentrenados, APIs de ML, IA generativa y Vertex AI."),
+    (("magnifying-glass",), "Diagnóstico y depuración", "Error Reporting, Cloud Trace, búsqueda de causa raíz y revisión de logs."),
+    (("tachometer",), "Rendimiento y métricas", "Cloud Monitoring, latencia, SLO, Cloud Profiler y ajuste de rendimiento."),
+    (("financial-data-on-a-tablet",), "Paneles y observabilidad", "Dashboards de Cloud Monitoring, gráficos de métricas y lectura de tendencias."),
+    (("yellow-crane",), "Construcción y despliegue", "Builds, despliegues por etapas y construcción de aplicaciones."),
+    (("lego-blocks", "piece-of-a-puzzle"), "Microservicios y modularidad", "Arquitecturas por piezas, microservicios, acoplamiento débil e integración entre servicios."),
+    (("presenting-at-whiteboard",), "Aprendizaje y clases", "Portadas de módulos de estudio, explicaciones guiadas y repasos."),
+    (("annapolisgraduation",), "Certificación y logros", "Metas de certificación, cierre de una ruta de estudio y planes de examen."),
+    (("blueprint-of-a-building",), "Diseño y arquitectura", "Planificar arquitecturas, buenas prácticas de diseño y documentación técnica."),
+    (("bunch-of-code", "man-programming"), "Código y herramientas de desarrollo", "Cloud Code, Cloud SDK, bibliotecas cliente, gcloud CLI y código de aplicaciones."),
+    (("street-lights-at-night",), "Tráfico y eventos", "Representar tráfico de usuarios, solicitudes concurrentes y eventos en tiempo real."),
+    (("woman-reading-glasses",), "Estudio y lectura", "Planes de estudio, documentación oficial y preparación de examen."),
+]
+
 
 def infer_topic_and_usage(title: str, path_str: str) -> tuple[str, str]:
     low = f"{title} {path_str}".lower()
+    for keys, topic, usage in DEVELOPER_TOPICS:
+        if any(k in low for k in keys):
+            return topic, usage
     if any(re.search(p, low) for p in (r"\btpu\b", r"tensor processing", r"\btensorflow\b")):
         return "IA, TensorFlow y hardware TPU", "Casos de IA a escala, Vertex AI, TensorFlow y procesamiento en Tensor Processing Units de Google."
     if any(k in low for k in ("service and deployment", "cloud computing service models")):

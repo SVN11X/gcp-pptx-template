@@ -9,7 +9,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (155 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (221 SVG Outlined 48px)
 
 > Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
@@ -170,6 +170,72 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Seguridad y nube | `network_node` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/network_node.svg` |
 | Seguridad y nube | `cloud_done` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/cloud_done.svg` |
 | Seguridad y nube | `cloud_sync` | Capítulos de seguridad, cifrado, red y operación en la nube | `assets/icons/material-symbols/svg/cloud_sync.svg` |
+| Desarrollo de aplicaciones | `check` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/check.svg` |
+| Desarrollo de aplicaciones | `close` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/close.svg` |
+| Desarrollo de aplicaciones | `visibility` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/visibility.svg` |
+| Desarrollo de aplicaciones | `fingerprint` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/fingerprint.svg` |
+| Desarrollo de aplicaciones | `login` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/login.svg` |
+| Desarrollo de aplicaciones | `badge` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/badge.svg` |
+| Desarrollo de aplicaciones | `password` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/password.svg` |
+| Desarrollo de aplicaciones | `description` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/description.svg` |
+| Desarrollo de aplicaciones | `article` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/article.svg` |
+| Desarrollo de aplicaciones | `image` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/image.svg` |
+| Desarrollo de aplicaciones | `translate` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/translate.svg` |
+| Desarrollo de aplicaciones | `mic` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/mic.svg` |
+| Desarrollo de aplicaciones | `chat` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/chat.svg` |
+| Desarrollo de aplicaciones | `forum` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/forum.svg` |
+| Desarrollo de aplicaciones | `folder` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/folder.svg` |
+| Desarrollo de aplicaciones | `inventory_2` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/inventory_2.svg` |
+| Desarrollo de aplicaciones | `package_2` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/package_2.svg` |
+| Desarrollo de aplicaciones | `deployed_code_update` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/deployed_code_update.svg` |
+| Desarrollo de aplicaciones | `replay` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/replay.svg` |
+| Desarrollo de aplicaciones | `autorenew` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/autorenew.svg` |
+| Desarrollo de aplicaciones | `cached` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/cached.svg` |
+| Desarrollo de aplicaciones | `sensors` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/sensors.svg` |
+| Desarrollo de aplicaciones | `monitor_heart` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/monitor_heart.svg` |
+| Desarrollo de aplicaciones | `search` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/search.svg` |
+| Desarrollo de aplicaciones | `manage_search` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/manage_search.svg` |
+| Desarrollo de aplicaciones | `science` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/science.svg` |
+| Desarrollo de aplicaciones | `text_snippet` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/text_snippet.svg` |
+| Desarrollo de aplicaciones | `photo_camera` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/photo_camera.svg` |
+| Desarrollo de aplicaciones | `play_circle` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/play_circle.svg` |
+| Desarrollo de aplicaciones | `format_list_numbered` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/format_list_numbered.svg` |
+| Desarrollo de aplicaciones | `commit` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/commit.svg` |
+| Desarrollo de aplicaciones | `merge` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/merge.svg` |
+| Desarrollo de aplicaciones | `fork_right` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/fork_right.svg` |
+| Desarrollo de aplicaciones | `difference` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/difference.svg` |
+| Desarrollo de aplicaciones | `account_circle` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/account_circle.svg` |
+| Desarrollo de aplicaciones | `apartment` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/apartment.svg` |
+| Desarrollo de aplicaciones | `hourglass_empty` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/hourglass_empty.svg` |
+| Desarrollo de aplicaciones | `pending` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/pending.svg` |
+| Desarrollo de aplicaciones | `link` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/link.svg` |
+| Desarrollo de aplicaciones | `http` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/http.svg` |
+| Desarrollo de aplicaciones | `category` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/category.svg` |
+| Desarrollo de aplicaciones | `grid_view` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/grid_view.svg` |
+| Desarrollo de aplicaciones | `edit_note` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/edit_note.svg` |
+| Desarrollo de aplicaciones | `sticky_note_2` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/sticky_note_2.svg` |
+| Desarrollo de aplicaciones | `list_alt` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/list_alt.svg` |
+| Desarrollo de aplicaciones | `all_inclusive` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/all_inclusive.svg` |
+| Desarrollo de aplicaciones | `upload` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/upload.svg` |
+| Desarrollo de aplicaciones | `download` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/download.svg` |
+| Desarrollo de aplicaciones | `send` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/send.svg` |
+| Desarrollo de aplicaciones | `inbox` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/inbox.svg` |
+| Desarrollo de aplicaciones | `mail` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/mail.svg` |
+| Desarrollo de aplicaciones | `dynamic_feed` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/dynamic_feed.svg` |
+| Desarrollo de aplicaciones | `receipt` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/receipt.svg` |
+| Desarrollo de aplicaciones | `vpn_lock` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/vpn_lock.svg` |
+| Desarrollo de aplicaciones | `assignment_ind` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/assignment_ind.svg` |
+| Desarrollo de aplicaciones | `key_vertical` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/key_vertical.svg` |
+| Desarrollo de aplicaciones | `data_array` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/data_array.svg` |
+| Desarrollo de aplicaciones | `data_usage` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/data_usage.svg` |
+| Desarrollo de aplicaciones | `functions` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/functions.svg` |
+| Desarrollo de aplicaciones | `cloud_off` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/cloud_off.svg` |
+| Desarrollo de aplicaciones | `report` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/report.svg` |
+| Desarrollo de aplicaciones | `find_in_page` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/find_in_page.svg` |
+| Desarrollo de aplicaciones | `plumbing` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/plumbing.svg` |
+| Desarrollo de aplicaciones | `tips_and_updates` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/tips_and_updates.svg` |
+| Desarrollo de aplicaciones | `label_important` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/label_important.svg` |
+| Desarrollo de aplicaciones | `sync_problem` | Mazos de estudio Professional Cloud Developer | `assets/icons/material-symbols/svg/sync_problem.svg` |
 
 ---
 
