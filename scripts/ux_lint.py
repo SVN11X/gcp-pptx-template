@@ -23,6 +23,9 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    2 lines without covering content.
   R12 learning steps  code highlights never show together, and each flow step, tree edge or code highlight
                    waits for its own click, later than the step before it.
+  R13 step markers  an arrow is longer than its step marker and the marker does not cover it.
+  R14 connectors   two flow arrows or tree edges of different hops never touch or overlap.
+  R15 tree labels  a decision tree label stays at least 0.08 in from every box.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -457,6 +460,113 @@ def check_learning_steps(info: SlideInfo, rep: Report) -> None:
             rep.err("R12", info.where, f"el paso {k} de '{prefix}' no espera su propio clic")
 
 
+CONNECTOR_GAP = 0.05  # two connectors closer than this touch
+TREE_LABEL_MIN = 0.08
+HOP_RE = re.compile(r"^(Flow arrow \d+)(?:\.\d+)?$")
+EDGE_RE = re.compile(r"^(Tree edge \d+)[a-z]$")
+
+
+def _segment(shp: Any) -> tuple[float, float, float, float]:
+    return (shp.begin_x / 914400, shp.begin_y / 914400, shp.end_x / 914400, shp.end_y / 914400)
+
+
+def _seg_dist(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    """Smallest distance between two segments, 0 when they cross."""
+    def cross(ox, oy, px, py, qx, qy):
+        return (px - ox) * (qy - oy) - (py - oy) * (qx - ox)
+
+    def point_seg(px, py, s):
+        x1, y1, x2, y2 = s
+        dx, dy = x2 - x1, y2 - y1
+        t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
+        return ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** 0.5
+
+    d1 = cross(*a[:2], *a[2:], *b[:2])
+    d2 = cross(*a[:2], *a[2:], *b[2:])
+    d3 = cross(*b[:2], *b[2:], *a[:2])
+    d4 = cross(*b[:2], *b[2:], *a[2:])
+    if d1 * d2 < 0 and d3 * d4 < 0:
+        return 0.0
+    return min(point_seg(*b[:2], a), point_seg(*b[2:], a), point_seg(*a[:2], b), point_seg(*a[2:], b))
+
+
+def _marker_box(shp: Any) -> tuple[float, float, float, float]:
+    """Visual bounds of a marker, which may be rotated a quarter turn."""
+    cx, cy = (shp.left + shp.width / 2) / 914400, (shp.top + shp.height / 2) / 914400
+    hw, hh = shp.width / 914400 / 2, shp.height / 914400 / 2
+    if round(shp.rotation) % 180 == 90:
+        hw, hh = hh, hw
+    return cx - hw, cy - hh, cx + hw, cy + hh
+
+
+def _covered(seg: tuple[float, float, float, float], box: tuple[float, float, float, float]) -> float:
+    """Length of the part of a segment that lies inside a box (Liang-Barsky clipping)."""
+    x1, y1, x2, y2 = seg
+    dx, dy = x2 - x1, y2 - y1
+    t0, t1 = 0.0, 1.0
+    for p_, q_ in ((-dx, x1 - box[0]), (dx, box[2] - x1), (-dy, y1 - box[1]), (dy, box[3] - y1)):
+        if p_ == 0:
+            if q_ < 0:
+                return 0.0
+            continue
+        t = q_ / p_
+        if p_ < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return 0.0
+    return (t1 - t0) * (dx * dx + dy * dy) ** 0.5
+
+
+def _rect_gap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    return max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3], 0.0)
+
+
+def check_connectors(info: SlideInfo, rep: Report) -> None:
+    shapes = list(info.slide.shapes)
+    hops: dict[str, list[Any]] = {}
+    for s in shapes:
+        m = HOP_RE.match(s.name)
+        if m:
+            hops.setdefault(m.group(1), []).append(s)
+    for key, segs in hops.items():
+        k = key.split()[-1]
+        marker = next((s for s in shapes if s.name == f"Flow step {k}"), None)
+        if marker is None:
+            continue
+        length = marker.width / 914400
+        longest = max(((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5 for x1, y1, x2, y2 in map(_segment, segs))
+        if longest < length:
+            rep.err("R13", info.where, f"la flecha del paso {k} mide {longest:.2f} in y es más corta que su marcador ({length:.2f} in)")
+            continue
+        box = _marker_box(marker)
+        for seg in segs:
+            x1, y1, x2, y2 = _segment(seg)
+            total = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
+            if total and _covered((x1, y1, x2, y2), box) > 0.5 * total:
+                rep.err("R13", info.where, f"el marcador del paso {k} tapa más de la mitad de su flecha")
+    conns = [s for s in shapes if s.name.startswith(("Flow arrow", "Tree edge")) and hasattr(s, "begin_x")]
+
+    def group(s: Any) -> str:
+        for pat in (HOP_RE, EDGE_RE):
+            m = pat.match(s.name)
+            if m:
+                return m.group(1)
+        return s.name
+
+    for i, a in enumerate(conns):
+        for b in conns[i + 1:]:
+            if group(a) != group(b) and _seg_dist(_segment(a), _segment(b)) < CONNECTOR_GAP:
+                rep.err("R14", info.where, f"las conexiones '{a.name}' y '{b.name}' se tocan o se cruzan")
+    boxes = [s for s in shapes if s.name.startswith(("Tree question ", "Tree leaf "))]
+    for lab in (s for s in shapes if s.name.startswith("Tree label ")):
+        for bx in boxes:
+            gap = _rect_gap(_bbox(lab), _bbox(bx))
+            if gap < TREE_LABEL_MIN:
+                rep.err("R15", info.where, f"la etiqueta '{lab.name}' está a {gap:.2f} in de '{bx.name}' (mínimo {TREE_LABEL_MIN} in)")
+
+
 def check_single_lines(info: SlideInfo, rep: Report) -> None:
     """Text that does not wrap must fit its box, and the footnote must fit in two lines without covering content."""
     for shp, text in info.texts():
@@ -630,6 +740,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_overflow(i, rep)
         check_animation(i, rep)
         check_learning_steps(i, rep)
+        check_connectors(i, rep)
         check_single_lines(i, rep)
         check_whitespace(i, rep)
 
