@@ -1862,6 +1862,32 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 
 
 TREE_BOX_H = 0.85
+TREE_LABEL_CLEAR = 0.12  # clear space between an edge label and any box
+TREE_MIN_GAP = d.PILL_H + 2 * TREE_LABEL_CLEAR  # the gap between two rows of boxes that fits one label
+
+
+def _tree_is_chain(node: dict[str, Any]) -> bool:
+    """True when every question has an answer on one side, so the tree reads as a ladder."""
+    if "respuesta" in node:
+        return True
+    leaf_side = "respuesta" in node["si"] or "respuesta" in node["no"]
+    return leaf_side and _tree_is_chain(node["si"]) and _tree_is_chain(node["no"])
+
+
+def _ladder_sides(entry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(entry drawn to the right, entry that continues down). The leaf goes right, the Sí one when both are leaves."""
+    si, no = entry["si"], entry["no"]
+    if si["leaf"]:
+        return si, no
+    return no, si
+
+
+def _chain_rows(root: dict[str, Any]) -> Any:
+    """The questions of a chain from top to bottom."""
+    e = root
+    while not e["leaf"]:
+        yield e
+        e = _ladder_sides(e)[1]
 
 
 def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -1884,7 +1910,10 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
     slot_w = d.CONTENT_W / count
     levels = max(e["depth"] for e in leaves) + 1
     avail = BOTTOM - d.Y_BODY
-    vgap = min(0.8, max(0.3, (avail - levels * TREE_BOX_H) / max(1, levels - 1)))
+    ladder = _tree_is_chain(lam["arbol"])
+    if ladder:
+        levels = sum(1 for _ in _chain_rows(root)) + 1
+    vgap = min(0.8, max(TREE_MIN_GAP, (avail - levels * TREE_BOX_H) / max(1, levels - 1)))
     bh = min(TREE_BOX_H, (avail - vgap * (levels - 1)) / levels)  # a tall tree trades box height for the gap
 
     def place(entry: dict[str, Any]) -> None:
@@ -1897,10 +1926,23 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         entry["y"] = d.Y_BODY + entry["depth"] * (bh + vgap)
         entries.append(entry)
 
-    place(root)
-    leaf_w = min(2.8, slot_w - 0.2)
-    q_w = min(3.2, max(2.2, 1.6 * slot_w))
-    while q_w > 1.4 and any(
+    if ladder:
+        col_w, hgap = 4.9, 1.7
+        x0 = d.X0 + (d.CONTENT_W - 2 * col_w - hgap) / 2
+        for r, e in enumerate(_chain_rows(root)):
+            e["right"], e["down"] = _ladder_sides(e)
+            e["cx"], e["y"], e["row"] = x0 + col_w / 2, d.Y_BODY + r * (bh + vgap), r
+            e["right"]["cx"], e["right"]["y"] = x0 + col_w + hgap + col_w / 2, e["y"]
+            entries += [e, e["right"]]
+        last = entries[-2]["down"]  # the leaf that closes the ladder
+        last["cx"], last["y"] = x0 + col_w / 2, d.Y_BODY + (levels - 1) * (bh + vgap)
+        entries.append(last)
+        leaf_w = q_w = col_w
+    else:
+        place(root)
+        leaf_w = min(2.8, slot_w - 0.2)
+        q_w = min(3.2, max(2.2, 1.6 * slot_w))
+    while not ladder and q_w > 1.4 and any(
         abs(a["cx"] - b["cx"]) < (q_w if not a["leaf"] else leaf_w) / 2 + (q_w if not b["leaf"] else leaf_w) / 2 + 0.15
         for a in entries for b in entries if a is not b and a["depth"] == b["depth"]
     ):
@@ -1918,7 +1960,7 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         e["w"] = leaf_w if e["leaf"] else q_w
     for a in entries:
         for b in entries:
-            if a is not b and a["depth"] == b["depth"] and a["cx"] < b["cx"] and a["cx"] + a["w"] / 2 + 0.15 > b["cx"] - b["w"] / 2:
+            if not ladder and a is not b and a["depth"] == b["depth"] and a["cx"] < b["cx"] and a["cx"] + a["w"] / 2 + 0.15 > b["cx"] - b["w"] / 2:
                 raise ValueError(f"{where}: las cajas del árbol no caben en una fila: simplifica el 'arbol'")
 
     def draw(e: dict[str, Any]) -> list[Any]:
@@ -1956,11 +1998,21 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         edges: list[Any] = []
         for branch, suffix, fallback, tone in (("si", "a", "Sí", "green"), ("no", "b", "No", "red")):
             child = e[branch]
-            x1, y1, x2, y2 = e["cx"], e["y"] + bh, child["cx"], child["y"]
-            edges.append(d.line(slide, x1, y1, x2, y2, d.C["text_secondary"], 1.5, arrow=True, label=f"Tree edge {e['q']}{suffix}"))
             label = e["node"].get(f"etiqueta_{branch}") or fallback
             lw = d.pill_width(label)
-            edges.append(d.pill(slide, (x1 + x2) / 2 - lw / 2, (y1 + y2) / 2 - 0.16, label, d.C["bg_content"], d.text_color(tone, 10.5, True), d.C[tone], label_name=f"Tree label {e['q']}{suffix}"))
+            if ladder and child is e["right"]:  # the answer is beside the question
+                x1, x2, ey = e["cx"] + e["w"] / 2, child["cx"] - child["w"] / 2, e["y"] + bh / 2
+                edges.append(d.line(slide, x1, ey, x2, ey, d.C["text_secondary"], 1.5, arrow=True, label=f"Tree edge {e['q']}{suffix}"))
+                lx, ly = (x1 + x2) / 2 - lw / 2, ey - d.PILL_H / 2
+            elif ladder:  # the next row goes straight down, with its label to the side of the arrow
+                x1, y1, y2 = e["cx"], e["y"] + bh, child["y"]
+                edges.append(d.line(slide, x1, y1, x1, y2, d.C["text_secondary"], 1.5, arrow=True, label=f"Tree edge {e['q']}{suffix}"))
+                lx, ly = x1 + 0.12, (y1 + y2) / 2 - d.PILL_H / 2
+            else:
+                x1, y1, x2, y2 = e["cx"], e["y"] + bh, child["cx"], child["y"]
+                edges.append(d.line(slide, x1, y1, x2, y2, d.C["text_secondary"], 1.5, arrow=True, label=f"Tree edge {e['q']}{suffix}"))
+                lx, ly = (x1 + x2) / 2 - lw / 2, (y1 + y2) / 2 - d.PILL_H / 2
+            edges.append(d.pill(slide, lx, ly, label, d.C["bg_content"], d.text_color(tone, 10.5, True), d.C[tone], label_name=f"Tree label {e['q']}{suffix}"))
         steps.append((edges, e["si"]["shapes"] + e["no"]["shapes"]))
     _after(deck, slide, root["shapes"], "fade")
     for edges, children in steps:
