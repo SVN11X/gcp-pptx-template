@@ -180,6 +180,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-a-chef-in-a-white-coat-chopping-vegetables-on-a-green-b.jpg",
+      "provider": "unsplash",
+      "title": "A chef in a white coat chopping vegetables on a green board in a kitchen",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Pylyp Sukhenko",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/chef-chopping-vegetables-in-restaurant-kitchen-y-XZf_TNRms",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "b3ec0854ba6cec41732419737b9003f5eda5c667bf3100a2babe480f1bbacf97",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg",
       "provider": "unsplash",
       "title": "a close up of a network switch box",
@@ -240,6 +255,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-a-group-of-people-standing-outside-a-building.jpg",
+      "provider": "unsplash",
+      "title": "a group of people standing outside a building",
+      "topic": "Fondos limpios y portadas",
+      "when_to_use": "Fondos sobrios de arquitectura o gradientes azules para portadas y cierres con alto aire visual.",
+      "author": "Meizhi Lang",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-group-of-people-standing-outside-a-building-R72P3yZyYJ8",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f9a6c39e063df66748ae2f98628f5074a0c6ec0c51babf21beb4d9ec58fa5080",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-a-large-amount-of-containers-are-stacked-on-top-of-each.jpg",
       "provider": "unsplash",
       "title": "a large amount of containers are stacked on top of each other",
@@ -282,6 +312,21 @@
       "width": 1920,
       "height": 1277,
       "sha256": "5942a4b3a828dc35e4f0af853104922f7c13599399b1243e77a1d4a3ce980feb",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-a-long-row-of-mail-boxes-sitting-next-to-each-other.jpg",
+      "provider": "unsplash",
+      "title": "a long row of mail boxes sitting next to each other",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Jinsoo Choi",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-long-row-of-mail-boxes-sitting-next-to-each-other-a66u8vmMcMc",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "9a5dab1eb9537fe73ae740f8da0fed75ae7dc0606b9ea2a3d872d05dbca16b1a",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -405,6 +450,36 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-group-of-people-performing-on-stage.jpg",
+      "provider": "unsplash",
+      "title": "group of people performing on stage",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Samantha Weisburg",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/group-of-people-performing-on-stage-hFTcxZFsG6g",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "c6ea81098b5e188e447f86529ba2fbade4c0a436648c28890127d05be06938b9",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-group-of-person-playing-violin.jpg",
+      "provider": "unsplash",
+      "title": "group of person playing violin",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Samuel Sianipar",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/group-of-person-playing-violin-4TNd3hsW3PM",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "38c2a86c592692ae3c826ddc9243f290def0de40690d9f9aac1b585051e547de",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-light-blue-to-dark-blue-gradient.jpg",
       "provider": "unsplash",
       "title": "Light blue to dark blue gradient",
@@ -462,6 +537,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "461377e945163c446baec12c3ebeee08c18076180cf49da5321116b310193f70",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-round-black-and-white-analog-alarm-clock.jpg",
+      "provider": "unsplash",
+      "title": "round black and white analog alarm clock",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "insung yoon",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/round-black-and-white-analog-alarm-clock-w2JtIQQXoRU",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "2e3d0443065759986db20463389206a361123dee99d5c11af4db50e681015712",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
