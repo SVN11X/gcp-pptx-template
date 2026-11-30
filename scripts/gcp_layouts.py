@@ -548,6 +548,19 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             raise ValueError(f"laminas[{i}].visual.imagen debe ser una foto registrada en assets/photos/manifest.json: '{vis['imagen']}'")
         if lam.get("tipo") == "concepto_visual" and not (2 <= len(lam.get("pasos", [])) <= 4):
             raise ValueError(f"laminas[{i}] (concepto_visual): usa entre 2 y 4 pasos")
+        insignias = lam.get("insignias") or []
+        if insignias:
+            where = f"laminas[{i}] ({lam.get('tipo')})"
+            if len(insignias) > 2:
+                raise ValueError(f"{where}: usa como máximo 2 insignias")
+            for ins in insignias:
+                if not isinstance(ins, dict) or not str(ins.get("texto", "")).strip():
+                    raise ValueError(f"{where}: cada insignia necesita 'texto'")
+                if ins.get("icono") and ins["icono"] not in ms_ids:
+                    raise ValueError(f"{where}.insignias: Material Symbol desconocido '{ins['icono']}'")
+            needed = sum(d.pill_width(str(ins["texto"]), 10.5) + (0.3 if ins.get("icono") else 0) for ins in insignias) + 0.12 * (len(insignias) - 1)
+            if needed > d.CONTENT_W:
+                raise ValueError(f"{where}: las insignias no caben en la fila de la píldora")
     for lam in laminas:
         for ref in lam.get("respaldos", []) or []:
             if ref not in codes:
@@ -694,6 +707,7 @@ class Deck:
         self.icon_sets: set[str] = set()
         self.credit_box: Any = None
         self.photo_notes: dict[int, list[str]] = {}
+        self.badge_left: dict[int, float] = {}
         self.learning = spec.get("modo_uso") in LEARNING_MODES or spec.get("modo_visual") == "aprendizaje"
         self.reveal = spec.get("transiciones", {}).get("revelado") or ("clic" if self.learning else "cascada")
         self.chapter_icons = [c.get("icono") for c in spec.get("capitulos", [])]
@@ -842,7 +856,28 @@ def content_chrome(deck: Deck, slide: Any, lam: dict[str, Any], number: int, sec
     color = deck.chapter_color(ch) if ch else accent
     chapter_pill(deck, slide, section, subtopic, color, ch)
     style_title(slide, lam.get("titular") or lam.get("titulo", ""), accent=color)
+    draw_badges(deck, slide, lam)
     d.footer(slide, deck.brand, f"{number:02d}")
+
+
+def draw_badges(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
+    """Right-aligned badges on the pill row, drawn right to left; badge_left feeds add_buttons."""
+    items = lam.get("insignias") or []
+    right = d.X1
+    for k, ins in enumerate(items, 1):
+        texto = str(ins.get("texto", ""))
+        icono = ins.get("icono")
+        cname = color_name(ins.get("color"), "yellow")
+        size = 10.5
+        w = d.pill_width(texto, size) + (0.3 if icono else 0)
+        x = right - w
+        d.rect(slide, x, d.M_TOP, w, d.PILL_H, fill=d.C["bg_content"], line=d.C[cname], line_pt=1.25, radius=d.PILL_H / 2, label=f"!!Badge {k}")
+        fg = d.text_color(cname, size, True)
+        if icono:
+            si.add_icon(slide, icono, x + 0.12, d.M_TOP + 0.05, 0.22, fg, f"!!Badge {k} icon")
+        d.text(slide, x + (0.36 if icono else 0.14), d.M_TOP, w - (0.48 if icono else 0.28), d.PILL_H, texto, size, fg, "medium", anchor=MSO_ANCHOR.MIDDLE, spacing=1.0, wrap=False, label=f"!!Badge {k} text")
+        deck.badge_left[id(slide)] = x
+        right = x - 0.12
 
 
 def footer_progress(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
@@ -2256,7 +2291,9 @@ def add_buttons(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
     tipo = lam["tipo"]
     if tipo in ("portada", "portadilla_capitulo", "agenda"):
         return
-    right = d.X1
+    right = deck.badge_left.get(id(slide), d.X1)
+    if id(slide) in deck.badge_left:
+        right -= 0.12
     idx = deck.special.get("indice_qa")
     close = deck.special.get("cierre")
     buttons: list[tuple[str, Any, bool]] = []

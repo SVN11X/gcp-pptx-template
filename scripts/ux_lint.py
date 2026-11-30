@@ -77,7 +77,7 @@ WORD_RE = re.compile(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]")
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 FOOTNOTE_NEIGHBORS = ("!!Footer", "!!Background", "!!Context", "!!Title")
 QUIZ_SOURCE = "!!Quiz source"  # exam text kept verbatim in its original language: no density, term or acronym rules
-NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "!!Chapter", "Link ", "Credits line", "Cover pill", "Term footnote", "Terminal code", "Photo credit", "Section ")
+NON_BODY_PREFIXES = ("!!Title", "!!Context", "!!Footer", "!!Chapter", "!!Badge", "Link ", "Credits line", "Cover pill", "Term footnote", "Terminal code", "Photo credit", "Section ")
 FONT_ROOTS = ("Plus Jakarta Sans", "Roboto Mono", "Roboto")
 ICON_SET_LABELS = {"core-4c": "Core 2026", "category-2c": "Categoría 2026", "legacy-mono": "Legacy aprobados"}
 
