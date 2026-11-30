@@ -133,6 +133,7 @@ def _build_entrance_anim_par(
     node_type: str,
     effect: str,
     delay_ms: int = 0,
+    grp_id: int = 0,
 ) -> etree._Element:
     preset_id, preset_subtype, filt, dur = ENTRANCE_EFFECTS.get(effect, ENTRANCE_EFFECTS["fade"])
 
@@ -145,7 +146,7 @@ def _build_entrance_anim_par(
         presetClass="entr",
         presetSubtype=preset_subtype,
         fill="hold",
-        grpId="0",
+        grpId=str(grp_id),
         nodeType=node_type,
     )
     st = etree.SubElement(ctn, f"{{{P_NS}}}stCondLst")
@@ -190,6 +191,7 @@ def _build_pulse_anim_par(
     spid: int,
     node_type: str,
     delay_ms: int = 0,
+    grp_id: int = 0,
 ) -> etree._Element:
     par = etree.Element(f"{{{P_NS}}}par")
     ctn = etree.SubElement(
@@ -200,7 +202,7 @@ def _build_pulse_anim_par(
         presetClass="emph",
         presetSubtype="0",
         fill="hold",
-        grpId="0",
+        grpId=str(grp_id),
         nodeType=node_type,
     )
     st = etree.SubElement(ctn, f"{{{P_NS}}}stCondLst")
@@ -217,11 +219,35 @@ def _build_pulse_anim_par(
     return par
 
 
+PULSE_MS = 600
+
+
+def _effect_ms(effect: str) -> int:
+    if effect == "pulse":
+        return PULSE_MS
+    return int(ENTRANCE_EFFECTS.get(effect, ENTRANCE_EFFECTS["fade"])[3])
+
+
+def click_groups(steps: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """Split the steps the way PowerPoint plays them: a click step opens a group, an after step joins the
+    current one. After steps before the first click form an opening group that plays when the slide appears."""
+    groups: list[list[dict[str, Any]]] = []
+    for st in steps:
+        if st.get("trigger", "click") == "click" or not groups:
+            groups.append([st])
+        else:
+            groups[-1].append(st)
+    return groups
+
+
 def set_slide_animations(slide: Any, steps: list[dict[str, Any]]) -> None:
     """Construye el arbol OOXML <p:timing> + <p:bldLst> para revelacion progresiva al clic o tras transicion.
 
     Cada paso en `steps`:
       {"shapes": [shape, ...], "effect": "fade"|"wipe_right"|"pulse", "trigger": "click"|"after"}
+
+    Each click is one group of the main sequence. An after step goes inside the group of the step before it,
+    delayed until that step ends, as PowerPoint writes After Previous. A group of its own would wait for a click.
     """
     sld = slide._element
     for child in list(sld):
@@ -251,41 +277,43 @@ def set_slide_animations(slide: Any, steps: list[dict[str, Any]]) -> None:
     seq_ctn = etree.SubElement(seq, f"{{{P_NS}}}cTn", id=str(next(ids)), dur="indefinite", nodeType="mainSeq")
     seq_children = etree.SubElement(seq_ctn, f"{{{P_NS}}}childTnLst")
 
-    bld_spids: list[int] = []
-    seen_spids: set[int] = set()
+    # Each effect on the same shape needs its own build group. With a shared grpId, PowerPoint keeps
+    # a shape that also pulses visible from the start, which gave away the right quiz option.
+    builds: list[tuple[int, int]] = []
+    groups: dict[int, int] = {}
 
-    for step in valid_steps:
-        shapes = step["shapes"]
-        effect = step.get("effect", "fade")
-        trigger = step.get("trigger", "click")
-        first_node_type = "afterEffect" if trigger == "after" else "clickEffect"
-
+    for group in click_groups(valid_steps):
+        opening = group[0].get("trigger", "click") == "after"
         outer_par = etree.SubElement(seq_children, f"{{{P_NS}}}par")
         outer_ctn = etree.SubElement(outer_par, f"{{{P_NS}}}cTn", id=str(next(ids)), fill="hold")
         outer_st = etree.SubElement(outer_ctn, f"{{{P_NS}}}stCondLst")
         etree.SubElement(outer_st, f"{{{P_NS}}}cond", delay="indefinite")
-        if trigger == "after":
+        if opening:
             cond_begin = etree.SubElement(outer_st, f"{{{P_NS}}}cond", evt="onBegin", delay="0")
             etree.SubElement(cond_begin, f"{{{P_NS}}}tn", val="2")
         outer_children = etree.SubElement(outer_ctn, f"{{{P_NS}}}childTnLst")
 
-        mid_par = etree.SubElement(outer_children, f"{{{P_NS}}}par")
-        mid_ctn = etree.SubElement(mid_par, f"{{{P_NS}}}cTn", id=str(next(ids)), fill="hold")
-        mid_st = etree.SubElement(mid_ctn, f"{{{P_NS}}}stCondLst")
-        etree.SubElement(mid_st, f"{{{P_NS}}}cond", delay="0")
-        mid_children = etree.SubElement(mid_ctn, f"{{{P_NS}}}childTnLst")
-
-        for s_idx, sh in enumerate(shapes):
-            spid = int(sh.shape_id)
-            if spid not in seen_spids:
-                seen_spids.add(spid)
-                bld_spids.append(spid)
-            nt = first_node_type if s_idx == 0 else "withEffect"
-            if effect == "pulse":
-                anim_par = _build_pulse_anim_par(ids, spid, nt, delay_ms=0)
-            else:
-                anim_par = _build_entrance_anim_par(ids, spid, nt, effect=effect, delay_ms=0)
-            mid_children.append(anim_par)
+        offset = 0
+        for s_pos, step in enumerate(group):
+            effect = step.get("effect", "fade")
+            first_node_type = "clickEffect" if s_pos == 0 and not opening else "afterEffect"
+            mid_par = etree.SubElement(outer_children, f"{{{P_NS}}}par")
+            mid_ctn = etree.SubElement(mid_par, f"{{{P_NS}}}cTn", id=str(next(ids)), fill="hold")
+            mid_st = etree.SubElement(mid_ctn, f"{{{P_NS}}}stCondLst")
+            etree.SubElement(mid_st, f"{{{P_NS}}}cond", delay=str(offset))
+            mid_children = etree.SubElement(mid_ctn, f"{{{P_NS}}}childTnLst")
+            for s_idx, sh in enumerate(step["shapes"]):
+                spid = int(sh.shape_id)
+                grp = groups.get(spid, -1) + 1
+                groups[spid] = grp
+                builds.append((spid, grp))
+                nt = first_node_type if s_idx == 0 else "withEffect"
+                if effect == "pulse":
+                    anim_par = _build_pulse_anim_par(ids, spid, nt, delay_ms=0, grp_id=grp)
+                else:
+                    anim_par = _build_entrance_anim_par(ids, spid, nt, effect=effect, delay_ms=0, grp_id=grp)
+                mid_children.append(anim_par)
+            offset += _effect_ms(effect)
 
     prev_lst = etree.SubElement(seq, f"{{{P_NS}}}prevCondLst")
     prev_cond = etree.SubElement(prev_lst, f"{{{P_NS}}}cond", evt="onPrev", delay="0")
@@ -298,8 +326,8 @@ def set_slide_animations(slide: Any, steps: list[dict[str, Any]]) -> None:
     etree.SubElement(tgt_next, f"{{{P_NS}}}sldTgt")
 
     bld_lst = etree.SubElement(timing, f"{{{P_NS}}}bldLst")
-    for spid in bld_spids:
-        etree.SubElement(bld_lst, f"{{{P_NS}}}bldP", spid=str(spid), grpId="0", animBg="1")
+    for spid, grp in builds:
+        etree.SubElement(bld_lst, f"{{{P_NS}}}bldP", spid=str(spid), grpId=str(grp), animBg="1")
 
     _insert_before_tags(sld, timing, (f"{{{P_NS}}}extLst",))
 
