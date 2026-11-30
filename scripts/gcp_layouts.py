@@ -709,10 +709,20 @@ def _validate_footer_progress(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: 'progreso' debe cumplir 1 <= actual <= total <= 8")
 
 
-def _progress_title_width(m: int, cx: float) -> float:
+def _progress_title_width(m: int, cx: float, alternate: bool = False) -> float:
     """Title width that still centers under the node without leaving the content margins."""
     spacing = (d.CONTENT_W - 1.2) / (m - 1)
-    return min(2.2, spacing - 0.1, 2 * (cx - d.X0), 2 * (d.X1 - cx))
+    reach = (2 * spacing - 0.15) if alternate else min(2.2, spacing - 0.1)
+    return min(reach, 2 * (cx - d.X0), 2 * (d.X1 - cx))
+
+
+def _progress_alternates(titles: list[str], m: int) -> bool:
+    """True when the titles need two lines at a width too narrow for neighbors, so they alternate above and below."""
+    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    return any(
+        len(d.wrap_lines(t, 14, _progress_title_width(m, d.X0 + 0.6 + i * spacing), d.FONT["semibold"])) > 2
+        for i, t in enumerate(titles)
+    )
 
 
 def _validate_progress_map(lam: dict[str, Any], where: str) -> None:
@@ -728,9 +738,10 @@ def _validate_progress_map(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: falta 'meta'")
     m = len(bloques)
     spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    alternate = _progress_alternates([b["titulo"] for b in bloques], m)
     for i, b in enumerate(bloques):
         cx = d.X0 + 0.6 + i * spacing
-        tw = _progress_title_width(m, cx)
+        tw = _progress_title_width(m, cx, alternate)
         if len(d.wrap_lines(b["titulo"], 14, tw, d.FONT["semibold"])) > 2:
             raise ValueError(f"{where}: el título del bloque {i + 1} no cabe en dos líneas: '{b['titulo']}'")
 
@@ -2445,6 +2456,9 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     ay = 3.55
     spacing = (d.CONTENT_W - 1.2) / (m - 1)
     centers = [d.X0 + 0.6 + i * spacing for i in range(m)]
+    alternate = _progress_alternates([b["titulo"] for b in bloques], m)
+    # Alternating: odd blocks put the title below the axis, even blocks above it.
+    pill_below = alternate and actual % 2 == 0
     axis = d.line(slide, centers[0], ay, centers[-1], ay, d.C["border"], 3.0, label="Progress axis")
     done_line = d.line(slide, centers[0], ay, centers[actual - 1], ay, d.C[color], 4.0, label="Progress line") if actual > 1 else None
     auto: list[Any] = [axis]
@@ -2461,17 +2475,23 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             current_circle = d.rect(slide, cx - 0.45, ay - 0.45, 0.9, 0.9, fill=d.C["bg_content"], line=d.C[color], line_pt=3.0, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
             icon = deck.symbol(slide, b.get("icono") or "flag", cx - 0.25, ay - 0.25, 0.5, color, chip=False)
             fill, fg = d.chip_colors(color, 10.5)
-            now = d.pill(slide, cx - 0.45, ay - 0.95, "Ahora", fill, fg, w=0.9, label_name="Progress now")
+            now = d.pill(slide, cx - 0.45, ay + 0.6 if pill_below else ay - 0.95, "Ahora", fill, fg, w=0.9, label_name="Progress now")
             current_shapes = [current_circle] + icon + [now]
         else:
             node = d.rect(slide, cx - 0.25, ay - 0.25, 0.5, 0.5, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.5, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
             d.shape_text(node, str(k), 12, d.C["text_secondary"], "semibold")
             auto.append(node)
-        tw = _progress_title_width(m, cx)
+        tw = _progress_title_width(m, cx, alternate)
         is_current = k == actual
-        auto.append(d.text(slide, cx - tw / 2, ay + 0.6, tw, 0.75, b["titulo"], 14 if is_current else 13,
+        above = alternate and k % 2 == 0
+        if above:
+            ty, th, anchor = ay - 1.35, 0.75, MSO_ANCHOR.BOTTOM
+        else:
+            ty = ay + (0.95 if pill_below else 0.6)
+            th, anchor = (0.7 if pill_below else 0.75), MSO_ANCHOR.TOP
+        auto.append(d.text(slide, cx - tw / 2, ty, tw, th, b["titulo"], 14 if is_current else 13,
                            d.C["text_primary"] if is_current else d.C["text_secondary"],
-                           "semibold" if is_current else "regular", PP_ALIGN.CENTER, label=f"Progress title {k}"))
+                           "semibold" if is_current else "regular", PP_ALIGN.CENTER, anchor=anchor, label=f"Progress title {k}"))
     goal = band(slide, 5.25, 0.7, f"Meta de este bloque: {lam['meta']}", 15, color, "target")
     _after(deck, slide, auto, "fade")
     if done_line is not None:
