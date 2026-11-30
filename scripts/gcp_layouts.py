@@ -565,6 +565,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("progreso") is not None:
+            _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
             if ref not in slide_ids:
                 raise ValueError(f"laminas[{i}]: la referencia '{ref}' no apunta a ningún 'id' de lámina")
@@ -600,6 +602,16 @@ def _validate_pause(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
     if not str(lam.get("al_volver", "")).strip():
         raise ValueError(f"{where}: falta 'al_volver'")
+
+
+def _validate_footer_progress(lam: dict[str, Any], where: str) -> None:
+    prog = lam.get("progreso")
+    if not isinstance(prog, dict):
+        raise ValueError(f"{where}: 'progreso' debe ser un objeto con 'actual' y 'total'")
+    actual, total = prog.get("actual"), prog.get("total")
+    is_int = lambda v: isinstance(v, int) and not isinstance(v, bool)  # noqa: E731
+    if not is_int(actual) or not is_int(total) or not 1 <= actual <= total <= 8:
+        raise ValueError(f"{where}: 'progreso' debe cumplir 1 <= actual <= total <= 8")
 
 
 def _progress_title_width(m: int, cx: float) -> float:
@@ -831,6 +843,27 @@ def content_chrome(deck: Deck, slide: Any, lam: dict[str, Any], number: int, sec
     chapter_pill(deck, slide, section, subtopic, color, ch)
     style_title(slide, lam.get("titular") or lam.get("titulo", ""), accent=color)
     d.footer(slide, deck.brand, f"{number:02d}")
+
+
+def footer_progress(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
+    prog = lam["progreso"]
+    actual, total = prog["actual"], prog["total"]
+    w, h, gap = 0.26, 0.08, 0.05
+    y = d.Y_FOOTER + 0.09
+    last_right = d.X1 - 0.75
+    for i in range(1, total + 1):
+        x = last_right - (total - i + 1) * w - (total - i) * gap
+        if i < actual:
+            fill = d.C["green"]
+        elif i == actual:
+            fill = d.C[deck.chapter_color(lam.get("capitulo"))]
+        else:
+            fill = d.C["border"]
+        d.rect(slide, x, y, w, h, fill=fill, label=f"!!Footer progress {i}")
+    first_x = last_right - total * w - (total - 1) * gap
+    d.text(slide, first_x - 0.12 - 1.4, d.Y_FOOTER, 1.4, 0.26, f"Bloque {actual} de {total}",
+           d.TYPE_SCALE["meta.footer"]["size_pt"], d.C["text_secondary"], "regular", PP_ALIGN.RIGHT,
+           MSO_ANCHOR.MIDDLE, wrap=False, label="!!Footer progress label")
 
 
 def band(slide: Any, y: float, h: float, content: str, size: float = 15, accent: str = "blue", icon_id: str | None = None) -> list[Any]:
@@ -2286,6 +2319,8 @@ def render_deck(spec: dict[str, Any], catalog: dict[str, Any] | None = None) -> 
                 sub, accent = lam.get("subtema") or DEFAULT_SUBTOPIC.get(lam["tipo"], ""), deck.chapter_color(lam["capitulo"])
             content_chrome(deck, slide, lam, number, section, sub, accent)
         RENDERERS[lname](deck, slide, lam, number)
+        if lam.get("progreso") and lname not in ("M01_Cover_Dark", "M02_Section_Break", "M04_Agenda_Pills"):
+            footer_progress(deck, slide, lam)
         notes = lam["notas"]
         if deck.photo_notes.get(id(slide)):
             notes += "\n\nCRÉDITO DE FOTO (no se muestra en la lámina): " + " | ".join(deck.photo_notes[id(slide)])
