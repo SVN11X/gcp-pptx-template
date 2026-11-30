@@ -65,6 +65,7 @@ TYPE_TO_LAYOUT = {
     "repaso": "M10_Risk_Cards_Grid",
     "repaso_progresivo": "M10_Risk_Cards_Grid",
     "quiz": "M10_Risk_Cards_Grid",
+    "prediccion": "M10_Risk_Cards_Grid",
     "indice_qa": "M10_Risk_Cards_Grid",
     "glosario": "M10_Risk_Cards_Grid",
     "hoja_de_ruta": "M11_Timeline_Roadmap",
@@ -72,6 +73,8 @@ TYPE_TO_LAYOUT = {
     "cierre": "M12_Decision_Closure",
 }
 SUPPORTED_TYPES = set(TYPE_TO_LAYOUT)
+
+BOTTOM = 6.33  # content must end here or above so a two-line footnote fits
 
 CHAPTER_COLORS = ["blue", "green", "yellow", "red"]
 COLOR_WORDS = {
@@ -554,9 +557,23 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
     for i, lam in enumerate(laminas):
         if lam.get("tipo") == "quiz":
             _validate_quiz(lam, f"laminas[{i}] (quiz)")
+        if lam.get("tipo") == "prediccion":
+            _validate_prediction(lam, f"laminas[{i}] (prediccion)")
         for ref in lam.get("referencias", []) or []:
             if ref not in slide_ids:
                 raise ValueError(f"laminas[{i}]: la referencia '{ref}' no apunta a ningún 'id' de lámina")
+
+
+def _validate_prediction(lam: dict[str, Any], where: str) -> None:
+    opts = lam.get("opciones") or []
+    if not 2 <= len(opts) <= 4:
+        raise ValueError(f"{where}: usa entre 2 y 4 'opciones'")
+    if any(not str(o.get("texto", "")).strip() for o in opts):
+        raise ValueError(f"{where}: cada opción necesita 'texto'")
+    if not any(o.get("correcta") for o in opts):
+        raise ValueError(f"{where}: marca al menos una opción con 'correcta': true")
+    if not str(lam.get("explicacion", "")).strip():
+        raise ValueError(f"{where}: falta 'explicacion'")
 
 
 def _validate_quiz(lam: dict[str, Any], where: str) -> None:
@@ -1328,6 +1345,8 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_index(deck, slide, lam, n)
     if tipo == "quiz":
         return r_quiz(deck, slide, lam, n)
+    if tipo == "prediccion":
+        return r_prediction(deck, slide, lam, n)
     items = lam.get("tarjetas") or [{"titulo": q["pregunta"], "detalle": q["respuesta"], "etiqueta": q.get("etiqueta", "")} for q in lam.get("preguntas", [])]
     y0 = d.Y_BODY
     if lam.get("idea_clave"):
@@ -1373,6 +1392,49 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "wheel", "trigger": "click"})
         else:
             deck.anim(slide, group, ("circle" if tipo == "riesgos" else "zoom"))
+
+
+def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """A quick question of the author's own: the options enter on their own, click 1 marks the answer, click 2 explains it."""
+    consigna = lam.get("consigna") or "Responde en voz alta antes del clic"
+    head = band(slide, d.Y_BODY, 0.55, consigna, 14, "yellow", "bolt")
+    opts = lam["opciones"]
+    nopt = len(opts)
+    gap = 0.3
+    ty = d.Y_BODY + 0.8
+    tw = (d.CONTENT_W - gap * (nopt - 1)) / nopt
+    text_w = tw - 1.0
+    lines = max(len(d.wrap_lines(o["texto"], 15, text_w, d.FONT["semibold"])) for o in opts)
+    th = min(2.0, max(1.2, 0.6 + lines * d.line_height_in(15)))
+    marks: list[Any] = []
+    boxes: list[Any] = []
+    rows: list[dict[str, Any]] = []
+    for i, o in enumerate(opts):
+        letter = "ABCD"[i]
+        x = d.X0 + i * (tw + gap)
+        box = d.rect(slide, x, ty, tw, th, fill=d.C["bg_content"], line=d.C["border"], radius=0.14, label=f"!!Quiz option box {letter}")
+        chip_y = ty + (th - 0.4) / 2
+        chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, "blue", 13)
+        d.name(chip, f"!!Quiz option chip {letter}")
+        txt = d.text(slide, x + 0.75, ty, text_w, th, o["texto"], 15, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Prediction option {letter}")
+        row = {"letter": letter, "shapes": [box, chip, txt], "correct": bool(o.get("correcta")), "y": ty, "h": th, "chip_y": chip_y}
+        rows.append(row)
+        m, b = _draw_marks(slide, [row], x, tw)
+        marks += m
+        boxes += b
+    ey = ty + th + 0.35
+    text = f"Por qué: {lam['explicacion']}"
+    eh = max(0.62, len(d.wrap_lines(text, 14, d.CONTENT_W - 1.0, d.FONT["medium"])) * d.line_height_in(14) + 0.25)
+    if ey + eh > BOTTOM:
+        raise ValueError(f"La explicación de la predicción no cabe en la lámina ('{lam.get('titular', '')}'): acorta 'explicacion'")
+    expl = band(slide, ey, eh, text, 14, "green", "lightbulb")
+    _after(deck, slide, head, "fade")
+    for r in rows:
+        _after(deck, slide, r["shapes"], "fly_up")
+    _click(deck, slide, marks, "fade")
+    _after(deck, slide, boxes, "pulse")
+    _click(deck, slide, expl, "wipe_right")
+
 
 
 # ---------------------------------------------------------------------------
@@ -1876,6 +1938,7 @@ DEFAULT_SUBTOPIC = {
     "ruta_pasos": "Hoja de ruta",
     "cierre": "Decisiones",
     "quiz": "Quiz",
+    "prediccion": "Predice",
 }
 
 
