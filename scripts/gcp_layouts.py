@@ -1527,7 +1527,7 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
     return [card, *dots, head, box]
 
 
-CODE_SIZES = (13, 12.5, 12, 11.5, 11, 10.5, 10)
+CODE_SIZES = (15, 14, 13, 12.5, 12, 11.5, 11, 10.5, 10)
 
 
 def _mix(a: Any, b: Any, t: float) -> Any:
@@ -1554,14 +1554,18 @@ def _code_box(slide: Any, x: float, y: float, w: float, h: float, lines: list[st
 def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Code card with one highlighted block per click and the explanation of that block on the right."""
     lines, focos = lam["lineas"], lam["focos"]
-    card_w, card_h = 0.57 * d.CONTENT_W, BOTTOM - d.Y_BODY
+    card_w, max_h = 0.57 * d.CONTENT_W, BOTTOM - d.Y_BODY
+    cw = card_w - 1.0
+    size = next((s for s in CODE_SIZES if len(lines) * s * 1.4 / 72 <= max_h - 0.8 and all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
+    if size is None:
+        raise ValueError(f"El código de la lámina '{lam.get('titular', '')}' no cabe en la tarjeta: acorta las líneas o reduce su número")
+    pw = d.X1 - (d.X0 + card_w + 0.4)
+    panel_h = sum(0.4 + len(d.wrap_lines(f["detalle"], 13, pw - 0.6)) * d.line_height_in(13) + 0.05 + 0.18 for f in focos) - 0.18
+    card_h = min(max_h, max(0.6 + len(lines) * size * 1.4 / 72 + 0.3, panel_h))
     card = d.rect(slide, d.X0, d.Y_BODY, card_w, card_h, fill=d.C["bg_cover"], radius=0.14, label="Code card")
     dots = [d.rect(slide, d.X0 + 0.25 + i * 0.2, d.Y_BODY + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label="Code dot") for i, c in enumerate(("red", "yellow", "green"))]
     head = d.text(slide, d.X0 + 0.95, d.Y_BODY + 0.1, card_w - 1.2, 0.32, lam["archivo"], 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Code file")
-    top, cw = d.Y_BODY + 0.6, card_w - 1.0
-    size = next((s for s in CODE_SIZES if len(lines) * s * 1.4 / 72 <= card_h - 0.8 and all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
-    if size is None:
-        raise ValueError(f"El código de la lámina '{lam.get('titular', '')}' no cabe en la tarjeta: acorta las líneas o reduce su número")
+    top = d.Y_BODY + 0.6
     pitch = size * 1.4 / 72
     hl_groups = []
     for k, f in enumerate(focos, 1):
@@ -1576,7 +1580,6 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     gutter = _code_box(slide, d.X0 + 0.2, top, 0.45, len(lines) * pitch, [str(i + 1) for i in range(len(lines))], size, [muted] * len(lines), PP_ALIGN.RIGHT, "Terminal code gutter")
     code = _code_box(slide, d.X0 + 0.8, top, cw, len(lines) * pitch, lines, size, [muted if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
     px = d.X0 + card_w + 0.4
-    pw = d.X1 - px
     y = d.Y_BODY
     panel = []
     for k, f in enumerate(focos, 1):
@@ -2458,7 +2461,8 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     centers = [d.X0 + 0.6 + i * spacing for i in range(m)]
     alternate = _progress_alternates([b["titulo"] for b in bloques], m)
     # Alternating: odd blocks put the title below the axis, even blocks above it.
-    pill_below = alternate and actual % 2 == 0
+    # The "Ahora" pill then sits on the title's side, beyond its last line, so no neighbour title shares its band.
+    pill_below = alternate and actual % 2 == 1
     axis = d.line(slide, centers[0], ay, centers[-1], ay, d.C["border"], 3.0, label="Progress axis")
     done_line = d.line(slide, centers[0], ay, centers[actual - 1], ay, d.C[color], 4.0, label="Progress line") if actual > 1 else None
     auto: list[Any] = [axis]
@@ -2475,7 +2479,12 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             current_circle = d.rect(slide, cx - 0.45, ay - 0.45, 0.9, 0.9, fill=d.C["bg_content"], line=d.C[color], line_pt=3.0, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
             icon = deck.symbol(slide, b.get("icono") or "flag", cx - 0.25, ay - 0.25, 0.5, color, chip=False)
             fill, fg = d.chip_colors(color, 10.5)
-            now = d.pill(slide, cx - 0.45, ay + 0.6 if pill_below else ay - 0.95, "Ahora", fill, fg, w=0.9, label_name="Progress now")
+            if alternate:
+                cur_h = d.line_height_in(14) * len(d.wrap_lines(b["titulo"], 14, _progress_title_width(m, cx, True), d.FONT["semibold"]))
+                pill_y = ay + 0.6 + cur_h + 0.08 if pill_below else ay - 0.6 - cur_h - 0.08 - d.PILL_H
+            else:
+                pill_y = ay - 0.95
+            now = d.pill(slide, cx - 0.45, pill_y, "Ahora", fill, fg, w=0.9, label_name="Progress now")
             current_shapes = [current_circle] + icon + [now]
         else:
             node = d.rect(slide, cx - 0.25, ay - 0.25, 0.5, 0.5, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.5, shape_type=MSO_SHAPE.OVAL, label=f"Progress node {k}")
@@ -2487,8 +2496,10 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if above:
             ty, th, anchor = ay - 1.35, 0.75, MSO_ANCHOR.BOTTOM
         else:
-            ty = ay + (0.95 if pill_below else 0.6)
-            th, anchor = (0.7 if pill_below else 0.75), MSO_ANCHOR.TOP
+            ty, th, anchor = ay + 0.6, 0.75, MSO_ANCHOR.TOP
+        if alternate and is_current:
+            th = cur_h
+            ty = ay - 0.6 - th if above else ty
         auto.append(d.text(slide, cx - tw / 2, ty, tw, th, b["titulo"], 14 if is_current else 13,
                            d.C["text_primary"] if is_current else d.C["text_secondary"],
                            "semibold" if is_current else "regular", PP_ALIGN.CENTER, anchor=anchor, label=f"Progress title {k}"))
