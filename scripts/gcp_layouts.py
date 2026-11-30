@@ -63,6 +63,7 @@ TYPE_TO_LAYOUT = {
     "caso_financiero": "M08_Financial_Chart",
     "desglose_financiero": "M08_Financial_Chart",
     "pilares": "M09_Phased_Pillars",
+    "arbol_decision": "M09_Phased_Pillars",
     "riesgos": "M10_Risk_Cards_Grid",
     "tarjetas": "M10_Risk_Cards_Grid",
     "concepto_tarjetas": "M10_Risk_Cards_Grid",
@@ -582,6 +583,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("tipo") == "arbol_decision":
+            _validate_decision_tree(lam, f"laminas[{i}] (arbol_decision)")
         if lam.get("tipo") == "flujo_eventos":
             _validate_event_flow(lam, f"laminas[{i}] (flujo_eventos)")
         if lam.get("tipo") == "codigo_paso":
@@ -623,6 +626,38 @@ def _validate_pause(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: la acción '{a['texto']}' no cabe en su fila")
     if not str(lam.get("al_volver", "")).strip():
         raise ValueError(f"{where}: falta 'al_volver'")
+
+
+def _tree_leaves(node: dict[str, Any]) -> int:
+    return 1 if "respuesta" in node else _tree_leaves(node["si"]) + _tree_leaves(node["no"])
+
+
+def _validate_tree_node(node: Any, where: str, questions: int, ms_ids: set[str]) -> None:
+    if not isinstance(node, dict):
+        raise ValueError(f"{where}: cada rama del 'arbol' debe ser una pregunta o una respuesta")
+    if "respuesta" in node:
+        if not str(node["respuesta"]).strip():
+            raise ValueError(f"{where}: cada respuesta del 'arbol' necesita texto")
+        if node.get("icono") and node["icono"] not in ms_ids:
+            raise ValueError(f"{where}: Material Symbol desconocido '{node['icono']}' en el 'arbol'")
+        return
+    if not str(node.get("pregunta", "")).strip():
+        raise ValueError(f"{where}: cada pregunta del 'arbol' necesita texto")
+    if questions > 3:
+        raise ValueError(f"{where}: el 'arbol' admite como máximo 3 preguntas en un mismo camino")
+    if "si" not in node or "no" not in node:
+        raise ValueError(f"{where}: cada pregunta del 'arbol' necesita las ramas 'si' y 'no'")
+    for branch in ("si", "no"):
+        _validate_tree_node(node[branch], where, questions + 1, ms_ids)
+
+
+def _validate_decision_tree(lam: dict[str, Any], where: str) -> None:
+    tree = lam.get("arbol")
+    if not isinstance(tree, dict) or "pregunta" not in tree:
+        raise ValueError(f"{where}: el 'arbol' debe empezar con una pregunta")
+    _validate_tree_node(tree, where, 1, si.catalog_ids())
+    if not 2 <= _tree_leaves(tree) <= 5:
+        raise ValueError(f"{where}: el 'arbol' necesita entre 2 y 5 respuestas")
 
 
 def _validate_event_flow(lam: dict[str, Any], where: str) -> None:
@@ -1729,6 +1764,8 @@ def r_financial_breakdown(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -
 
 
 def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    if lam.get("tipo") == "arbol_decision":
+        return r_decision_tree(deck, slide, lam, n)
     cols = lam.get("columnas") or [{"estado": "", "badge": b.get("pilar", ""), "titulo": b.get("pilar", ""), "vinetas": b.get("vinetas", []), "color": b.get("color_hex")} for b in lam.get("bloques", [])]
     y_cards = d.Y_BODY + 0.35
     if lam.get("pregunta") or lam.get("criterio"):
@@ -1780,6 +1817,113 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = c.get("vinetas") or c.get("detalle", "")
         group.append(d.text(slide, x + 0.3, ty, col_w - 0.6, y_cards + h - ty - 0.2, body, 13, d.C["text_secondary"], "regular", para_gap_pt=5))
         deck.anim(slide, group, "box")
+
+
+TREE_BOX_H = 0.85
+
+
+def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """A yes or no tree: the root question is there from the start and each click opens one question."""
+    where = f"La lámina '{lam.get('titular', '')}'"
+    leaves: list[dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []  # question or leaf, with depth and the entries of its two branches
+
+    def build(node: dict[str, Any], depth: int) -> dict[str, Any]:
+        entry: dict[str, Any] = {"node": node, "depth": depth, "leaf": "respuesta" in node}
+        if entry["leaf"]:
+            entry["index"] = len(leaves)
+            leaves.append(entry)
+        else:
+            entry["si"], entry["no"] = build(node["si"], depth + 1), build(node["no"], depth + 1)
+        return entry
+
+    root = build(lam["arbol"], 0)
+    count = len(leaves)
+    slot_w = d.CONTENT_W / count
+    levels = max(e["depth"] for e in leaves) + 1
+    avail = BOTTOM - d.Y_BODY
+    vgap = min(0.8, max(0.3, (avail - levels * TREE_BOX_H) / max(1, levels - 1)))
+    bh = min(TREE_BOX_H, (avail - vgap * (levels - 1)) / levels)  # a tall tree trades box height for the gap
+
+    def place(entry: dict[str, Any]) -> None:
+        if entry["leaf"]:
+            entry["cx"] = d.X0 + slot_w * (entry["index"] + 0.5)
+        else:
+            place(entry["si"])
+            place(entry["no"])
+            entry["cx"] = (entry["si"]["cx"] + entry["no"]["cx"]) / 2
+        entry["y"] = d.Y_BODY + entry["depth"] * (bh + vgap)
+        entries.append(entry)
+
+    place(root)
+    leaf_w = min(2.8, slot_w - 0.2)
+    q_w = min(3.2, max(2.2, 1.6 * slot_w))
+    while q_w > 1.4 and any(
+        abs(a["cx"] - b["cx"]) < (q_w if not a["leaf"] else leaf_w) / 2 + (q_w if not b["leaf"] else leaf_w) / 2 + 0.15
+        for a in entries for b in entries if a is not b and a["depth"] == b["depth"]
+    ):
+        q_w -= 0.1
+    order: list[dict[str, Any]] = []  # questions breadth first
+    queue = [root]
+    while queue:
+        e = queue.pop(0)
+        if not e["leaf"]:
+            order.append(e)
+            queue += [e["si"], e["no"]]
+    for q, e in enumerate(order, 1):
+        e["q"] = q
+    for e in entries:
+        e["w"] = leaf_w if e["leaf"] else q_w
+    for a in entries:
+        for b in entries:
+            if a is not b and a["depth"] == b["depth"] and a["cx"] < b["cx"] and a["cx"] + a["w"] / 2 + 0.15 > b["cx"] - b["w"] / 2:
+                raise ValueError(f"{where}: las cajas del árbol no caben en una fila: simplifica el 'arbol'")
+
+    def draw(e: dict[str, Any]) -> list[Any]:
+        x, y, w, cy = e["cx"] - e["w"] / 2, e["y"], e["w"], e["y"] + bh / 2
+        node = e["node"]
+        if not e["leaf"]:
+            if len(d.wrap_lines(node["pregunta"], 13, w - 0.3, d.FONT["semibold"])) > 2:
+                raise ValueError(f"{where}: la pregunta '{node['pregunta']}' no cabe en dos líneas")
+            box = d.rect(slide, x, y, w, bh, fill=d.C["bg_content"], line=d.C["blue"], line_pt=1.5, radius=0.14, label=f"Tree question {e['q']}")
+            return [box, d.text(slide, x + 0.15, y, w - 0.3, bh, node["pregunta"], 13, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.05)]
+        color = CHAPTER_COLORS[e["index"] % 4]
+        box = d.rect(slide, x, y, w, bh, fill=d.tint(d.C[color], 0.85), line=d.C[color], line_pt=1.5, radius=0.14, label=f"Tree leaf {e['index'] + 1}")
+        shapes = [box]
+        icon = node.get("icono")
+        if icon:
+            shapes += deck.symbol(slide, icon, x + 0.15, cy - 0.21, 0.42, color, chip=False)
+        tx, tw = (x + 0.65, w - 0.75) if icon else (x + 0.1, w - 0.2)
+        align = PP_ALIGN.LEFT if icon else PP_ALIGN.CENTER
+        detail = node.get("detalle", "")
+        r_lines = len(d.wrap_lines(node["respuesta"], 14, tw, d.FONT["semibold"]))
+        d_lines = len(d.wrap_lines(detail, 12, tw, d.FONT["regular"])) if detail else 0
+        if r_lines + d_lines > 2:
+            raise ValueError(f"{where}: la respuesta '{node['respuesta']}' no cabe en dos líneas con su detalle")
+        r_h, d_h = r_lines * d.line_height_in(14), d_lines * d.line_height_in(12)
+        top = cy - (r_h + d_h) / 2
+        shapes.append(d.text(slide, tx, top, tw, r_h, node["respuesta"], 14, d.C["text_primary"], "semibold", align))
+        if detail:
+            shapes.append(d.text(slide, tx, top + r_h, tw, d_h, detail, 12, d.C["text_secondary"], "regular", align))
+        return shapes
+
+    for e in entries:
+        e["shapes"] = draw(e)
+    steps: list[tuple[list[Any], list[Any]]] = []
+    for e in order:
+        edges: list[Any] = []
+        for branch, suffix, fallback, tone in (("si", "a", "Sí", "green"), ("no", "b", "No", "red")):
+            child = e[branch]
+            x1, y1, x2, y2 = e["cx"], e["y"] + bh, child["cx"], child["y"]
+            edges.append(d.line(slide, x1, y1, x2, y2, d.C["text_secondary"], 1.5, arrow=True, label=f"Tree edge {e['q']}{suffix}"))
+            label = e["node"].get(f"etiqueta_{branch}") or fallback
+            lw = d.pill_width(label)
+            edges.append(d.pill(slide, (x1 + x2) / 2 - lw / 2, (y1 + y2) / 2 - 0.16, label, d.C["bg_content"], d.text_color(tone, 10.5, True), d.C[tone], label_name=f"Tree label {e['q']}{suffix}"))
+        steps.append((edges, e["si"]["shapes"] + e["no"]["shapes"]))
+    _after(deck, slide, root["shapes"], "fade")
+    for edges, children in steps:
+        _click(deck, slide, edges, "wipe_up")
+        _after(deck, slide, children, "zoom")
 
 
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2433,6 +2577,7 @@ DEFAULT_SUBTOPIC = {
     "pausa": "Pausa",
     "codigo_paso": "Código",
     "flujo_eventos": "Flujo de eventos",
+    "arbol_decision": "Decisión",
 }
 
 
