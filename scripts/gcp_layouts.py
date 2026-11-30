@@ -583,6 +583,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pause(lam, f"laminas[{i}] (pausa)")
         if lam.get("tipo") == "mapa_progreso":
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
+        if lam.get("tipo") in ("tabla", "comparativa"):
+            _validate_table_cells(lam, f"laminas[{i}] ({lam.get('tipo')})")
         if lam.get("tipo") == "arbol_decision":
             _validate_decision_tree(lam, f"laminas[{i}] (arbol_decision)")
         if lam.get("tipo") == "flujo_eventos":
@@ -594,6 +596,17 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
         for ref in lam.get("referencias", []) or []:
             if ref not in slide_ids:
                 raise ValueError(f"laminas[{i}]: la referencia '{ref}' no apunta a ningún 'id' de lámina")
+
+
+def _validate_table_cells(lam: dict[str, Any], where: str) -> None:
+    for ri, row in enumerate(lam.get("filas") or []):
+        for ci, cell in enumerate(row):
+            if isinstance(cell, dict):
+                value = _semaforo_value(cell)
+                if value not in SEMAFORO_COLORS:
+                    raise ValueError(f"{where}: la celda de la fila {ri + 1}, columna {ci + 1} usa el semáforo '{cell.get('semaforo')}': elige verde, amarillo o rojo")
+                if not str(cell.get("texto", "")).strip():
+                    raise ValueError(f"{where}: la celda con semáforo de la fila {ri + 1}, columna {ci + 1} necesita 'texto'")
 
 
 def _validate_prediction(lam: dict[str, Any], where: str) -> None:
@@ -1453,15 +1466,44 @@ def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         for ci, cell in enumerate(r):
             weight = "semibold" if ci == 0 else "regular"
             col = d.C["text_primary"] if ci in (0, hl) else d.C["text_secondary"]
-            group.append(d.text(slide, xs[ci] + 0.15, y + 0.1, widths[ci] - 0.3, rh - 0.15, str(cell), 13, col, weight, label=f"Cell r{ri} c{ci}"))
+            tx, tw = xs[ci] + 0.15, widths[ci] - 0.3
+            if isinstance(cell, dict):
+                group += _traffic_light(slide, tx, y + 0.1 + 0.085, SEMAFORO_COLORS[_semaforo_value(cell)], f"r{ri} c{ci}")
+                tx, tw = tx + TRAFFIC_W + 0.15, tw - TRAFFIC_W - 0.15
+                cell = cell["texto"]
+            group.append(d.text(slide, tx, y + 0.1, tw, rh - 0.15, str(cell), 13, col, weight, label=f"Cell r{ri} c{ci}"))
         y += rh
         group.append(d.line(slide, d.X0, y, d.X1, y, d.C["border"], 0.75))
         deck.anim(slide, group, "wipe_right")
 
 
+SEMAFORO_COLORS = {"rojo": "red", "amarillo": "yellow", "verde": "green"}
+TRAFFIC_W, TRAFFIC_H = 0.74, 0.26
+
+
+def _semaforo_value(cell: dict[str, Any]) -> str:
+    value = str(cell.get("semaforo", "")).strip().lower()
+    return {"red": "rojo", "yellow": "amarillo", "green": "verde"}.get(value, value)
+
+
+def _traffic_light(slide: Any, x: float, y: float, lit: str, tag: str) -> list[Any]:
+    """A horizontal three-light traffic light (red, amber, green) with only the `lit` lamp on."""
+    shapes = [d.rect(slide, x, y, TRAFFIC_W, TRAFFIC_H, fill=d.C["bg_cover"], radius=TRAFFIC_H / 2, label=f"Traffic light {tag}")]
+    lamp = 0.18
+    for i, name in enumerate(("red", "yellow", "green")):
+        on = name == lit
+        shapes.append(d.rect(slide, x + 0.06 + i * (lamp + 0.05), y + (TRAFFIC_H - lamp) / 2, lamp, lamp, fill=d.C[name] if on else d.C["text_secondary"],
+                             shape_type=MSO_SHAPE.OVAL, label=f"Traffic lamp {'on' if on else 'off'} {tag} {name}"))
+    return shapes
+
+
+def _cell_text(cell: Any) -> str:
+    return str(cell["texto"]) if isinstance(cell, dict) else str(cell)
+
+
 def _row_h(row: list[Any], widths: list[float]) -> float:
-    lines = max(len(d.wrap_lines(str(c), 13, w - 0.3)) for c, w in zip(row, widths))
-    return 0.25 + lines * d.line_height_in(13)
+    lines = max(len(d.wrap_lines(_cell_text(c), 13, w - 0.3 - (TRAFFIC_W + 0.15 if isinstance(c, dict) else 0))) for c, w in zip(row, widths))
+    return 0.25 + max(lines * d.line_height_in(13), TRAFFIC_H + 0.17 if any(isinstance(c, dict) for c in row) else 0)
 
 
 LAYER_DEFAULT_ICONS = [("legacy", "identity_and_access_management"), ("legacy", "cloud_armor"), ("legacy", "key_management_service"), ("legacy", "cloud_monitoring")]
