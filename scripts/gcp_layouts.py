@@ -846,13 +846,17 @@ def r_agenda(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         deck.anim(slide, [chip, body, t1, t2] + extra, "wipe_right", follow=True)
 
 
+AGENDA_FOOTNOTE_ROOM = 0.48
+
+
 def _agenda_two_columns(deck: Deck, slide: Any, chapters: list[dict[str, Any]]) -> None:
     """Agenda for 6 to 10 chapters: two columns read top to bottom, title over its summary."""
     rows = (len(chapters) + 1) // 2
-    col_gap, gap = 0.4, 0.16
+    col_gap, gap = 0.4, 0.12
     col_w = (d.CONTENT_W - col_gap) / 2
-    row_h = min(0.74, (d.Y_BODY_END - d.Y_BODY - gap * (rows - 1)) / rows)
-    y0 = d.Y_BODY + max(0.0, (d.Y_BODY_END - d.Y_BODY - rows * row_h - gap * (rows - 1)) / 2) - 0.05
+    bottom = d.Y_FOOTER - AGENDA_FOOTNOTE_ROOM  # chapter summaries often hold a first mention, so leave room for a two-line footnote
+    row_h = min(0.74, (bottom - d.Y_BODY - gap * (rows - 1)) / rows)
+    y0 = d.Y_BODY + max(0.0, (bottom - d.Y_BODY - rows * row_h - gap * (rows - 1)) / 2) - 0.05
     for i, ch in enumerate(chapters):
         x = d.X0 + (i // rows) * (col_w + col_gap)
         y = y0 + (i % rows) * (row_h + gap)
@@ -909,6 +913,7 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     nz = len(zones)
     gap = 0.62
     col_w = (d.CONTENT_W - gap * (nz - 1)) / nz
+    icon, icon_x, text_x = (0.44, 0.32, 0.9) if nz >= 4 else (0.56, 0.36, 1.1)  # four narrow zones leave room for names like Binary Authorization
     top, h = d.Y_BODY, 3.6
     for zi, z in enumerate(zones):
         x = d.X0 + zi * (col_w + gap)
@@ -920,11 +925,15 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         for vi, svc in enumerate(svcs):
             sy = top + 0.68 + vi * step
             card = d.rect(slide, x + 0.2, sy, col_w - 0.4, step - 0.14, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.1)
-            ic = deck.icon(slide, svc["icon_type"], svc["icon_id"], x + 0.36, sy + (step - 0.14 - 0.56) / 2, 0.56, f"zone-{zi + 1}")
-            t1 = d.text(slide, x + 1.1, sy + 0.12, col_w - 1.4, 0.32, svc["servicio"], 14, d.C["text_primary"], "semibold", wrap=False, label=f"Defined|{svc['servicio']}" if svc.get("funcion") else None)
+            ic = deck.icon(slide, svc["icon_type"], svc["icon_id"], x + icon_x, sy + (step - 0.14 - icon) / 2, icon, f"zone-{zi + 1}")
+            tw = col_w - text_x - 0.3
+            name_size = next((s for s in (14, 13, 12) if d.text_width_in(svc["servicio"], s, d.FONT["semibold"]) <= tw), None)
+            name_lines = 1 if name_size else len(d.wrap_lines(svc["servicio"], 13, tw, d.FONT["semibold"]))
+            name_h = 0.32 if name_size else name_lines * d.line_height_in(13, 1.05) + 0.04
+            t1 = d.text(slide, x + text_x, sy + 0.12, tw, name_h, svc["servicio"], name_size or 13, d.C["text_primary"], "semibold", wrap=not name_size, spacing=1.05, label=f"Defined|{svc['servicio']}" if svc.get("funcion") else None)
             if svc.get("funcion"):
                 deck.inplace.setdefault(id(slide), set()).add(svc["servicio"])
-            t2 = d.text(slide, x + 1.1, sy + 0.46, col_w - 1.4, step - 0.62, svc.get("funcion", ""), 12, d.C["text_secondary"], "regular")
+            t2 = d.text(slide, x + text_x, sy + 0.14 + name_h, tw, step - 0.30 - name_h, svc.get("funcion", ""), 12, d.C["text_secondary"], "regular")
             group += [card, ic, t1, t2]
         deck.anim(slide, group, "wipe_right")
         if zi < nz - 1:
@@ -1944,6 +1953,35 @@ def term_in_text(term: str, text: str) -> bool:
     return False
 
 
+FOOTNOTE_SEP = "   |   "
+FOOTNOTE_SIZES = (10.5, 10, 9.5)
+FOOTNOTE_MAX_LINES = 2
+FOOTNOTE_SPACING = 1.1
+FOOTNOTE_ONE_LINE_H = 0.28
+FOOTNOTE_SAFETY = 0.15  # the term runs are semibold, wider than the regular font used to measure
+
+
+def footnote_layout(items: list[str]) -> tuple[float | None, int, set[int]]:
+    """Fit the definitions in one line, else in two lines broken between terms, else wrapped freely.
+
+    Returns (size, lines, indexes that start a new line). Size is None when two lines are not enough.
+    """
+    room = d.CONTENT_W - FOOTNOTE_SAFETY
+    fits = lambda parts, s: d.text_width_in(FOOTNOTE_SEP.join(parts), s) <= room  # noqa: E731
+    for s in FOOTNOTE_SIZES:
+        if fits(items, s):
+            return s, 1, set()
+    for s in FOOTNOTE_SIZES:
+        for k in range(1, len(items)):
+            if fits(items[:k], s) and fits(items[k:], s):
+                return s, 2, {k}
+    for s in FOOTNOTE_SIZES:
+        n = len(d.wrap_lines(FOOTNOTE_SEP.join(items), s, room))
+        if n <= FOOTNOTE_MAX_LINES:
+            return s, n, set()
+    return None, 0, set()
+
+
 def first_mention_footnotes(deck: Deck) -> None:
     """Define each dictionary term (acronyms and English concepts) once, at the foot of the slide where it first appears."""
     if not deck.terms:
@@ -1962,19 +2000,25 @@ def first_mention_footnotes(deck: Deck) -> None:
             continue
         on_color = lam["tipo"] == "portadilla_capitulo"
         fg = d.chip_colors(deck.chapter_color(lam.get("capitulo")), 10.5)[1] if on_color else d.C["text_secondary"]
-        box = slide.shapes.add_textbox(Inches(d.X0), Inches(d.Y_FOOTER - 0.32), Inches(d.CONTENT_W), Inches(0.28))
+        size, lines, wrap = footnote_layout([f"{t}: {deck.terms[t].rstrip('.')}" for t in new])
+        if size is None:
+            raise ValueError(f"La nota al pie de {new} no cabe en {FOOTNOTE_MAX_LINES} líneas: acorta las definiciones")
+        h = FOOTNOTE_ONE_LINE_H if lines == 1 else lines * d.line_height_in(size, FOOTNOTE_SPACING) + 0.06
+        box = slide.shapes.add_textbox(Inches(d.X0), Inches(d.Y_FOOTER - 0.04 - h), Inches(d.CONTENT_W), Inches(h))
         tf = box.text_frame
-        tf.word_wrap = False
-        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.word_wrap = lines > 1
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE if lines == 1 else MSO_ANCHOR.BOTTOM
         tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-        full = "   |   ".join(f"{t}: {deck.terms[t].rstrip('.')}" for t in new)
-        size = 10.5 if d.text_width_in(full, 10.5) <= d.CONTENT_W else (10 if d.text_width_in(full, 10) <= d.CONTENT_W else 9.5)
         p = tf.paragraphs[0]
         for i, t in enumerate(new):
-            if i:
+            if i in wrap:
+                p = tf.add_paragraph()
+            elif i:
                 sep = p.add_run()
-                sep.text = "   |   "
+                sep.text = FOOTNOTE_SEP
                 d._style_run(sep, size, fg, d.FONT["regular"])
+            if lines > 1:
+                p.line_spacing = FOOTNOTE_SPACING
             r1 = p.add_run()
             r1.text = f"{t}: "
             d._style_run(r1, size, fg, d.FONT["semibold"])
