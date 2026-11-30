@@ -1485,7 +1485,7 @@ def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             col = d.C["text_primary"] if ci in (0, hl) else d.C["text_secondary"]
             tx, tw = xs[ci] + 0.15, widths[ci] - 0.3
             if isinstance(cell, dict):
-                group += _traffic_light(slide, tx, y + 0.1 + 0.085, SEMAFORO_COLORS[_semaforo_value(cell)], f"r{ri} c{ci}")
+                group += _traffic_light(slide, tx, y + 0.08, SEMAFORO_COLORS[_semaforo_value(cell)], f"r{ri} c{ci}")
                 tx, tw = tx + TRAFFIC_W + 0.15, tw - TRAFFIC_W - 0.15
                 cell = cell["texto"]
             group.append(d.text(slide, tx, y + 0.1, tw, rh - 0.15, str(cell), 13, col, weight, label=f"Cell r{ri} c{ci}"))
@@ -1838,7 +1838,7 @@ def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     bar_fix = d.rect(slide, x, y + bar_h - 0.14, w, 0.14, fill=d.C["bg_current_state"], label="Mockup title bar base")
     dots = [d.rect(slide, x + 0.22 + i * 0.24, y + bar_h / 2 - 0.07, 0.14, 0.14, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label=f"Mockup dot {i + 1}") for i, c in enumerate(("red", "yellow", "green"))]
     title = d.text(slide, x + 1.1, y, w - 1.4, bar_h, lam["ventana"], 13, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Mockup title")
-    side = d.rect(slide, x, y + bar_h, side_w, h - bar_h, fill=d.C["bg_architecture"], label="Mockup sidebar")
+    side = d.rect(slide, x + 0.01, y + bar_h, side_w - 0.01, h - bar_h - 0.02, fill=d.C["bg_architecture"], label="Mockup sidebar")
     divider = d.line(slide, x + side_w, y + bar_h, x + side_w, y + h, d.C["border"], 1.0)
     items = []
     for i, item in enumerate(lam["menu"]):
