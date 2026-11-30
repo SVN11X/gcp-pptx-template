@@ -59,6 +59,7 @@ TYPE_TO_LAYOUT = {
     "codigo_paso": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
+    "maqueta": "M07_Layered_Stack_Detail",
     "matriz_capas": "M07_Layered_Stack_Detail",
     "matriz_responsabilidad": "M07_Layered_Stack_Detail",
     "caso_financiero": "M08_Financial_Chart",
@@ -543,7 +544,7 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             raise ValueError(f"Icono de capítulo desconocido: '{c['icono']}' (usa un id de assets/icons/material-symbols/catalog.json)")
     photos = {e["path"] for g in ("collected_open_web", "editorial_backgrounds", "unsplash_reference") for e in json.loads(PHOTO_MANIFEST.read_text(encoding="utf-8")).get(g, [])}
     for i, lam in enumerate(laminas):
-        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas", "bloques", "nodos"):
+        for key in ("tarjetas", "columnas", "fases", "pasos", "capas", "preguntas", "bloques", "nodos", "paneles"):
             for item in lam.get(key, []) or []:
                 if isinstance(item, dict) and item.get("icono") and item["icono"] not in ms_ids:
                     raise ValueError(f"laminas[{i}].{key}: Material Symbol desconocido '{item['icono']}'")
@@ -586,6 +587,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_progress_map(lam, f"laminas[{i}] (mapa_progreso)")
         if lam.get("tipo") == "origen":
             _validate_origin(lam, f"laminas[{i}] (origen)", photos)
+        if lam.get("tipo") == "maqueta":
+            _validate_mockup(lam, f"laminas[{i}] (maqueta)")
         if lam.get("tipo") in ("tabla", "comparativa"):
             _validate_table_cells(lam, f"laminas[{i}] ({lam.get('tipo')})")
         if lam.get("tipo") == "arbol_decision":
@@ -1521,6 +1524,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_concept(deck, slide, lam, n)
     if lam.get("tipo") == "origen":
         return r_origin(deck, slide, lam, n)
+    if lam.get("tipo") == "maqueta":
+        return r_mockup(deck, slide, lam, n)
     layers = lam.get("capas", [])
     if lam.get("variante") == "torre_capas":
         layers = sorted(layers, key=lambda c: -int(c.get("numero", 0)))[::-1]
@@ -1745,6 +1750,30 @@ def _validate_origin(lam: dict[str, Any], where: str, photos: set[str]) -> None:
         raise ValueError(f"{where}: el nombre, el rol o la organización no caben en la tarjeta del retrato")
 
 
+def _validate_mockup(lam: dict[str, Any], where: str) -> None:
+    if not str(lam.get("ventana", "")).strip():
+        raise ValueError(f"{where}: falta 'ventana' (el título de la barra)")
+    menu = lam.get("menu") or []
+    if not 2 <= len(menu) <= 6 or any(not str(m).strip() for m in menu):
+        raise ValueError(f"{where}: 'menu' necesita entre 2 y 6 textos")
+    panels = lam.get("paneles") or []
+    if not 2 <= len(panels) <= 4:
+        raise ValueError(f"{where}: usa entre 2 y 4 'paneles'")
+    if any(not str(p.get("titulo", "")).strip() or not str(p.get("icono", "")).strip() for p in panels):
+        raise ValueError(f"{where}: cada panel necesita 'titulo' e 'icono'")
+
+
+def _clip(text: str, size: float, width: float, family: str, max_lines: int) -> str:
+    """The text wrapped to at most `max_lines` lines, the last one cut with an ellipsis when more was left."""
+    lines = d.wrap_lines(text, size, width, family)
+    if len(lines) <= max_lines:
+        return "\n".join(lines)
+    last = lines[max_lines - 1] + " " + " ".join(lines[max_lines:])
+    while last and d.text_width_in(last + "…", size, family) > width:
+        last = last[:-1]
+    return "\n".join(lines[:max_lines - 1] + [last.rstrip() + "…"])
+
+
 def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Who created a concept, when, which problem it solved and where it shows up, with a geometric portrait card."""
     tone = CHAPTER_COLORS[sum(map(ord, lam["nombre"])) % 4]
@@ -1787,6 +1816,41 @@ def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if lam.get("imagen"):
         _after(deck, slide, deck.photo(slide, lam["imagen"], d.X1 - ORIGIN_PHOTO_W, y, ORIGIN_PHOTO_W, h), "dissolve")
     deck.credit_box = slide
+
+
+def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """A geometric mockup of a console or an app window, for when there is no real screenshot to show."""
+    x, y, w, h = d.X0, d.Y_BODY, d.CONTENT_W, BOTTOM - d.Y_BODY - 0.1
+    bar_h, side_w = 0.45, 2.4
+    frame = d.rect(slide, x, y, w, h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.25, radius=0.14, label="Mockup window")
+    bar = d.rect(slide, x, y, w, bar_h, fill=d.C["bg_current_state"], radius=0.14, label="Mockup title bar")
+    bar_fix = d.rect(slide, x, y + bar_h - 0.14, w, 0.14, fill=d.C["bg_current_state"], label="Mockup title bar base")
+    dots = [d.rect(slide, x + 0.22 + i * 0.24, y + bar_h / 2 - 0.07, 0.14, 0.14, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label=f"Mockup dot {i + 1}") for i, c in enumerate(("red", "yellow", "green"))]
+    title = d.text(slide, x + 1.1, y, w - 1.4, bar_h, lam["ventana"], 13, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Mockup title")
+    side = d.rect(slide, x, y + bar_h, side_w, h - bar_h, fill=d.C["bg_architecture"], label="Mockup sidebar")
+    divider = d.line(slide, x + side_w, y + bar_h, x + side_w, y + h, d.C["border"], 1.0)
+    items = []
+    for i, item in enumerate(lam["menu"]):
+        iy = y + bar_h + 0.25 + i * 0.5
+        if i == 0:
+            items.append(d.rect(slide, x + 0.15, iy - 0.06, side_w - 0.3, 0.42, fill=d.tint(d.C["blue"], 0.86), radius=0.08, label="Mockup menu active"))
+        items.append(d.text(slide, x + 0.3, iy, side_w - 0.6, 0.3, _clip(str(item), 13, side_w - 0.6, d.FONT["medium"], 1), 13, d.C["text_primary"], "semibold" if i == 0 else "medium", wrap=False, label=f"Mockup menu {i + 1}"))
+    _after(deck, slide, [frame, bar, bar_fix, *dots, title, side, divider, *items], "fade")
+    panels = lam["paneles"]
+    gap = 0.25
+    bx, bw = x + side_w + 0.3, w - side_w - 0.6
+    pw = (bw - gap * (len(panels) - 1)) / len(panels)
+    ph = h - bar_h - 0.6
+    for i, p in enumerate(panels):
+        px, py = bx + i * (pw + gap), y + bar_h + 0.3
+        card = d.rect(slide, px, py, pw, ph, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Mockup panel {i + 1}")
+        icon = deck.symbol(slide, p["icono"], px + 0.25, py + 0.25, 0.6, CHAPTER_COLORS[i % 4])
+        tw = pw - 0.5
+        label = d.text(slide, px + 0.25, py + 1.05, tw, 2 * d.line_height_in(15), _clip(str(p["titulo"]), 15, tw, d.FONT["semibold"], 2), 15, d.C["text_primary"], "semibold", label=f"Mockup label {i + 1}")
+        group = [card, *icon, label]
+        if p.get("detalle"):
+            group.append(d.text(slide, px + 0.25, py + 1.1 + 2 * d.line_height_in(15) + 0.1, tw, 3 * d.line_height_in(12), _clip(str(p["detalle"]), 12, tw, d.FONT["regular"], 3), 12, d.C["text_secondary"], "regular", label=f"Mockup detail {i + 1}"))
+        _click(deck, slide, group, "zoom")
 
 
 def r_responsibility(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2813,6 +2877,7 @@ DEFAULT_SUBTOPIC = {
     "flujo_eventos": "Flujo de eventos",
     "arbol_decision": "Decisión",
     "origen": "Origen",
+    "maqueta": "Maqueta",
 }
 
 
