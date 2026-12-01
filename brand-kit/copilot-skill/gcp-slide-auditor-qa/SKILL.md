@@ -44,7 +44,7 @@ Entrega siempre:
 2. **Test secuencial de titulares:** lista exacta de títulos leídos en secuencia y corrección de cualquier titular genérico.
 3. **Tabla de correcciones accionables:** `Lámina | Problema detectado | Qué mover a Notas / Respaldo | Texto o cambio exacto propuesto`.
 
-## 3. Lista de verificación del linter UX (`scripts/ux_lint.py`, reglas R1 a R11)
+## 3. Lista de verificación del linter UX (`scripts/ux_lint.py`, reglas R1 a R12)
 
 Ejecuta `python scripts/ux_lint.py archivo.pptx` (o un `.json`, que se renderiza primero) y revisa estas reglas como checklist adicional. Cada una es un FALLO si no se cumple:
 
@@ -59,5 +59,6 @@ Ejecuta `python scripts/ux_lint.py archivo.pptx` (o un `.json`, que se renderiza
 9. **R9 Créditos:** ninguna lámina muestra créditos; las notas del cierre listan exactamente las fuentes, sets de iconos, Material Symbols y fotos usados, y las notas de cada lámina con foto llevan su autor, licencia y fuente.
 10. **R10 Animaciones:** cada efecto sobre una forma usa su propio grupo de animación, los pasos automáticos nunca esperan un clic y un quiz muestra todas las alternativas antes del primer clic y la marca de la respuesta solo después.
 11. **R11 Una línea:** el texto que no se ajusta cabe en su caja, y la nota al pie cabe en 2 líneas sin tapar contenido.
+12. **R12 Pasos de aprendizaje:** dos resaltados de código nunca se ven a la vez ni antes del primer clic, y cada paso de un flujo de eventos, árbol de decisión o código espera su propio clic en orden.
 
 Avisos (no bloquean): **W1** desborde de texto y **W2** espacio en blanco insuficiente.

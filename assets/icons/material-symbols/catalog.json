@@ -1338,6 +1338,108 @@
       "domain": "Desarrollo de aplicaciones",
       "usage_es": "Mazos de estudio Professional Cloud Developer",
       "svg": "assets/icons/material-symbols/svg/sync_problem.svg"
+    },
+    {
+      "id": "explore",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/explore.svg"
+    },
+    {
+      "id": "self_improvement",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/self_improvement.svg"
+    },
+    {
+      "id": "local_cafe",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/local_cafe.svg"
+    },
+    {
+      "id": "directions_walk",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/directions_walk.svg"
+    },
+    {
+      "id": "accessibility_new",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/accessibility_new.svg"
+    },
+    {
+      "id": "visibility_off",
+      "domain": "Aprendizaje",
+      "usage_es": "Pausas activas y rutas de estudio",
+      "svg": "assets/icons/material-symbols/svg/visibility_off.svg"
+    },
+    {
+      "id": "restaurant",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/restaurant.svg"
+    },
+    {
+      "id": "shopping_cart",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/shopping_cart.svg"
+    },
+    {
+      "id": "call_split",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/call_split.svg"
+    },
+    {
+      "id": "repeat",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/repeat.svg"
+    },
+    {
+      "id": "alarm",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/alarm.svg"
+    },
+    {
+      "id": "event_repeat",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/event_repeat.svg"
+    },
+    {
+      "id": "low_priority",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/low_priority.svg"
+    },
+    {
+      "id": "route",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/route.svg"
+    },
+    {
+      "id": "filter_alt",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/filter_alt.svg"
+    },
+    {
+      "id": "photo_library",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/photo_library.svg"
+    },
+    {
+      "id": "mark_email_read",
+      "domain": "Integración y eventos",
+      "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
+      "svg": "assets/icons/material-symbols/svg/mark_email_read.svg"
     }
   ]
 }

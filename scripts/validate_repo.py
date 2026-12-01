@@ -24,7 +24,7 @@ import ux_lint  # noqa: E402
 
 TEMPLATE_SLIDES = 24
 CLASSIC_SLIDES = 18
-STUDY_SLIDES = 30
+STUDY_SLIDES = 40
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
@@ -160,7 +160,7 @@ def check_single_root_readme(errors: list[str]) -> None:
     found = [
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("README.md")
-        if not {".git", "dist", ".claude"} & set(p.relative_to(ROOT).parts)
+        if not {".git", "dist", ".claude", "tests"} & set(p.relative_to(ROOT).parts)
     ]
     if found != ["README.md"]:
         errors.append(f"Debe existir unicamente README.md en la raiz del repositorio; encontrados: {found}")
@@ -178,6 +178,7 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     jpgs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
     pngs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".png"]
     collected_jpgs = [f for f in (photos_dir / "collected").glob("*.jpg") if f.is_file()]
+    collected_pngs = [f for f in (photos_dir / "collected").glob("*.png") if f.is_file()]
 
     if len(core_icons) != 38:
         errors.append(f"Se esperaban 38 archivos Core (19 PNG + 19 SVG), encontrados: {len(core_icons)}")
@@ -225,9 +226,9 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     else:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         collected = manifest.get("collected_open_web", [])
-        if len(collected) != len(collected_jpgs):
+        if len(collected) != len(collected_jpgs) + len(collected_pngs):
             errors.append(
-                f"manifest.json tiene {len(collected)} fotos en collected_open_web pero hay {len(collected_jpgs)} JPG en disco"
+                f"manifest.json tiene {len(collected)} fotos en collected_open_web pero hay {len(collected_jpgs)} JPG y {len(collected_pngs)} PNG en disco"
             )
         for group_name in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"):
             for entry in manifest.get(group_name, []):

@@ -115,7 +115,15 @@
               "matriz_capas",
               "ruta_pasos",
               "repaso_progresivo",
-              "quiz"
+              "quiz",
+              "prediccion",
+              "pausa",
+              "mapa_progreso",
+              "codigo_paso",
+              "flujo_eventos",
+              "arbol_decision",
+              "origen",
+              "maqueta"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -225,8 +233,22 @@
             "type": "array",
             "items": {
               "type": "array",
-              "items": {"type": "string"}
-            }
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "required": ["semaforo", "texto"],
+                    "properties": {
+                      "semaforo": {"type": "string", "enum": ["verde", "amarillo", "rojo"], "description": "Luz encendida del semáforo que se dibuja junto al texto."},
+                      "texto": {"type": "string"}
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "description": "tabla: cada celda es un texto o un objeto {semaforo, texto} que dibuja un semáforo de tres luces con solo una encendida y el texto a su lado."
           },
           "col_destacada": {"type": "integer"},
           "capas": {
@@ -253,6 +275,7 @@
             "description": "concepto_visual: una sola pieza visual a la izquierda.",
             "properties": {
               "imagen": {"type": "string", "description": "Ruta registrada en assets/photos/manifest.json (el crédito se agrega solo)."},
+              "ajuste": {"type": "string", "enum": ["cubrir", "contener"], "default": "cubrir", "description": "cubrir recorta la imagen para llenar la caja. contener muestra la imagen entera, sin recortar, centrada sobre una tarjeta clara con borde fino: úsalo con capturas de pantalla."},
               "terminal": {
                 "type": "array",
                 "items": {"type": "string"},
@@ -283,12 +306,18 @@
           "moneda": {"type": "string", "default": "USD"},
           "titulo_grafico": {"type": "string"},
           "actual": {
-            "type": "object",
-            "required": ["etiqueta", "valor"],
-            "properties": {
-              "etiqueta": {"type": "string"},
-              "valor": {"type": "number"}
-            }
+            "anyOf": [
+              {
+                "type": "object",
+                "required": ["etiqueta", "valor"],
+                "properties": {
+                  "etiqueta": {"type": "string"},
+                  "valor": {"type": "number"}
+                }
+              },
+              {"type": "integer", "minimum": 1}
+            ],
+            "description": "caso_financiero: objeto {etiqueta, valor}. mapa_progreso: número entero (desde 1) del bloque en curso."
           },
           "propuesta": {
             "type": "object",
@@ -434,12 +463,171 @@
             },
             "description": "quiz: alternativas. Entran solas tras la transición y el primer clic marca la correcta en verde y atenúa las demás."
           },
-          "explicacion": {"type": "string", "description": "quiz: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
+          "explicacion": {"type": "string", "description": "quiz y prediccion: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
           "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
-          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
+          "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
           "notas_respuesta": {"type": "string", "description": "quiz: notas del orador para la lámina de respuesta cuando la pregunta no cabe en una sola lámina."},
+          "opciones": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["texto"],
+              "properties": {
+                "texto": {"type": "string"},
+                "correcta": {"type": "boolean", "description": "true en la opción correcta. Al menos una."}
+              }
+            },
+            "description": "prediccion: de 2 a 4 opciones que entran solas. Un clic marca la correcta y atenúa las demás."
+          },
+          "consigna": {"type": "string", "description": "prediccion: texto de la banda superior. Por defecto Responde en voz alta antes del clic."},
+          "minutos": {"type": "integer", "minimum": 1, "maximum": 15, "description": "pausa: minutos de descanso, de 1 a 15."},
+          "acciones": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["texto", "icono"],
+              "properties": {
+                "texto": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."}
+              }
+            },
+            "description": "pausa: de 2 a 3 acciones de descanso con su icono. Entran solas."
+          },
+          "al_volver": {"type": "string", "description": "pausa: qué se hace al volver, por ejemplo la primera pregunta del siguiente bloque."},
+          "bloques": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["titulo"],
+              "properties": {
+                "titulo": {"type": "string", "description": "Hasta dos líneas. Si los títulos no caben, alternan arriba y abajo del eje."},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."}
+              }
+            },
+            "description": "mapa_progreso: de 2 a 8 bloques del capítulo. Los hechos salen en verde, el actual resaltado y los pendientes numerados."
+          },
+          "meta": {"type": "string", "description": "mapa_progreso: objetivo del bloque actual."},
+          "archivo": {"type": "string", "description": "codigo_paso: nombre del archivo que se muestra en la cabecera de la tarjeta de código."},
+          "lineas": {"type": "array", "minItems": 3, "maxItems": 18, "items": {"type": "string"}, "description": "codigo_paso: de 3 a 18 líneas de código con su sangría. Las que empiezan con # se atenúan."},
+          "focos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["desde", "hasta", "titulo", "detalle"],
+              "properties": {
+                "desde": {"type": "integer", "minimum": 1},
+                "hasta": {"type": "integer", "minimum": 1},
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"}
+              }
+            },
+            "description": "codigo_paso: de 2 a 5 bloques de líneas (desde y hasta, base 1). Cada clic resalta uno y explica qué hace."
+          },
+          "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
+          "nodos": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["id", "titulo"],
+              "properties": {
+                "id": {"type": "string", "description": "Identificador único dentro de la lámina, usado en eventos."},
+                "titulo": {"type": "string"},
+                "detalle": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."},
+                "icon_type": {"type": "string", "enum": ["core", "category", "legacy"]},
+                "icon_id": {"type": "string"}
+              }
+            },
+            "description": "flujo_eventos: de 3 a 6 servicios por los que viaja el evento."
+          },
+          "eventos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["desde", "hasta", "evento", "detalle"],
+              "properties": {
+                "desde": {"type": "string", "description": "Id del nodo de origen."},
+                "hasta": {"type": "string", "description": "Id del nodo de destino. Distinto de desde."},
+                "evento": {"type": "string"},
+                "detalle": {"type": "string"}
+              }
+            },
+            "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos."
+          },
+          "año": {"anyOf": [{"type": "integer"}, {"type": "string"}], "description": "origen: año en que se creó el concepto."},
+          "nombre": {"type": "string", "description": "origen: quién lo creó. Las iniciales de la tarjeta salen de este nombre."},
+          "rol": {"type": "string", "description": "origen: cargo o rol de la persona."},
+          "organizacion": {"type": "string", "description": "origen: empresa o institución."},
+          "problema": {"type": "string", "description": "origen: problema que resolvió, en tres líneas como máximo."},
+          "casos": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string"}, "description": "origen: de 1 a 3 casos reales cortos, uno por clic."},
+          "ventana": {"type": "string", "description": "maqueta: título de la barra de la ventana."},
+          "menu": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"type": "string"}, "description": "maqueta: opciones de la barra lateral. La primera se muestra activa."},
+          "paneles": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "icono"],
+              "properties": {
+                "titulo": {"type": "string", "description": "Se corta con puntos suspensivos si pasa de dos líneas."},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."},
+                "detalle": {"type": "string", "description": "Opcional, hasta tres líneas."}
+              }
+            },
+            "description": "maqueta: de 2 a 4 paneles con icono y etiqueta. Cada clic muestra uno."
+          },
+          "arbol": {
+            "type": "object",
+            "description": "arbol_decision: nodo raíz. Si cada pregunta tiene una respuesta de un lado, el árbol se dibuja como escalera sin ningún campo extra: una pregunta por fila, la respuesta a la derecha y la rama que sigue hacia abajo. Pregunta: {pregunta, si, no, etiqueta_si, etiqueta_no} donde si y no son otra pregunta o una respuesta. Respuesta: {respuesta, detalle, icono}. Cada pregunta abre un clic, con como máximo 3 preguntas en un camino y de 2 a 5 respuestas.",
+            "properties": {
+              "pregunta": {"type": "string"},
+              "si": {"type": "object"},
+              "no": {"type": "object"},
+              "etiqueta_si": {"type": "string", "description": "Por defecto Sí."},
+              "etiqueta_no": {"type": "string", "description": "Por defecto No."},
+              "respuesta": {"type": "string"},
+              "detalle": {"type": "string"},
+              "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."}
+            }
+          },
+          "progreso": {
+            "type": "object",
+            "required": ["actual", "total"],
+            "properties": {
+              "actual": {"type": "integer", "minimum": 1},
+              "total": {"type": "integer", "minimum": 1, "maximum": 8}
+            },
+            "description": "Cualquier lámina de contenido: barra de bloques en el pie (Bloque N de M). actual no supera total y total llega a 8."
+          },
+          "insignias": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["texto"],
+              "properties": {
+                "texto": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."},
+                "color": {"type": "string", "description": "Nombre de color de la marca (blue, green, yellow, red). Por defecto yellow."}
+              }
+            },
+            "description": "Cualquier lámina de contenido: hasta 2 insignias a la derecha de la fila de píldoras."
+          },
           "fases": {
             "type": "array",
             "minItems": 2,
@@ -560,6 +748,28 @@
           {
             "if": {
               "properties": {
+                "tipo": {"const": "origen"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "año", "nombre", "rol", "organizacion", "problema", "casos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "maqueta"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "ventana", "menu", "paneles"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
                 "tipo": {"const": "concepto_visual"}
               },
               "required": ["tipo"]
@@ -643,6 +853,72 @@
             },
             "then": {
               "required": ["titular", "pregunta", "alternativas", "explicacion"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "prediccion"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "opciones", "explicacion"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "pausa"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "minutos", "acciones", "al_volver"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "mapa_progreso"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "bloques", "actual", "meta"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "codigo_paso"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "archivo", "lineas", "focos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "flujo_eventos"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "nodos", "eventos"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {"const": "arbol_decision"}
+              },
+              "required": ["tipo"]
+            },
+            "then": {
+              "required": ["titular", "arbol"]
             }
           },
           {
