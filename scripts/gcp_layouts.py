@@ -1257,6 +1257,97 @@ def _event_color(k: int) -> str:
     return EVENT_COLORS[(k - 1) % len(EVENT_COLORS)]
 
 
+LANE_PITCH = 0.34  # distance between parallel arrows of one pair, a bit more than a marker
+ELBOW_PITCH = 0.36  # distance between the horizontal runs of two elbows above the row
+ELBOW_PITCH_MIN = 0.22
+ELBOW_LIFT = 0.2  # the lowest run sits this far above the node tops
+ELBOW_MARKER_LEN = 0.5
+
+
+def _lane_offsets(count: int, h: float) -> list[float]:
+    """Vertical offsets of `count` parallel lanes centered on a node of height h, each at least 0.2 in from the next."""
+    if count < 2:
+        return [0.0] * count
+    pitch = max(0.2, min(LANE_PITCH, (h - 0.1) / (count - 1)))
+    return [(i - (count - 1) / 2) * pitch for i in range(count)]
+
+
+def _lane_map(keys: list[Any], h: float) -> dict[int, float]:
+    """Offset of each event: events that share a key take their own lane in event order."""
+    members: dict[Any, list[int]] = {}
+    for k, key in enumerate(keys):
+        members.setdefault(key, []).append(k)
+    out: dict[int, float] = {}
+    for ks in members.values():
+        for k, off in zip(ks, _lane_offsets(len(ks), h)):
+            out[k] = off
+    return out
+
+
+def _elbow_plan(events: list[dict[str, Any]], index: dict[str, int], cxs: list[float], w: float, top: float, pitch: float) -> list[dict[str, Any]]:
+    """Geometry of the elbows above the row. A longer span sits higher than a shorter one, and the ends of the
+    elbows are spread along the top edge of each node so that no two vertical runs share an x."""
+    elbows = []
+    for k, e in enumerate(events):
+        i, j = index[e["desde"]], index[e["hasta"]]
+        if abs(i - j) > 1:
+            elbows.append({"k": k, "i": i, "j": j, "lo": min(i, j), "hi": max(i, j)})
+    for level, el in enumerate(sorted(elbows, key=lambda el: (el["hi"] - el["lo"], el["lo"], el["k"]))):
+        el["level"] = level
+        el["y"] = top - ELBOW_LIFT - level * pitch
+    ends: dict[int, list[tuple[Any, ...]]] = {}
+    for el in elbows:
+        for node, other, key in ((el["i"], el["j"], "xs"), (el["j"], el["i"], "xe")):
+            ends.setdefault(node, []).append((other > node, el["level"], el, key))
+    for node, items in ends.items():
+        # left-going ends first, shortest to longest, then right-going ends, longest to shortest
+        items.sort(key=lambda t: (t[0], t[1] if t[0] is False else -t[1]))
+        step = min(0.3, (w - 0.5) / max(1, len(items) - 1)) if len(items) > 1 else 0.0
+        for n_, (_, _, el, key) in enumerate(items):
+            el[key] = cxs[node] + (n_ - (len(items) - 1) / 2) * step
+    for el in elbows:
+        el["sign"] = 1 if el["j"] > el["i"] else -1
+    by_level = sorted(elbows, key=lambda el: el["level"])
+    boxes: list[tuple[float, float, float, float]] = []
+    for el in by_level:
+        a, b = sorted((el["xs"], el["xe"]))
+        mid = (a + b) / 2
+        verticals = [x for o in elbows if o["level"] > el["level"] for x in (o["xs"], o["xe"])]
+        half = ELBOW_MARKER_LEN / 2 + 0.08
+        span = max(0.0, (b - a) / 2 - half)
+        pick = mid
+        for off in sorted((t * 0.05 for t in range(-int(span / 0.05), int(span / 0.05) + 1)), key=abs):
+            c = mid + off
+            box = (c - half, el["y"] - MARKER_H / 2 - 0.02, c + half, el["y"] + MARKER_H / 2 + 0.02)
+            if any(box[0] < x < box[2] for x in verticals):
+                continue
+            if any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in boxes):
+                continue
+            pick = c
+            break
+        el["mx"] = pick
+        boxes.append((pick - half, el["y"] - MARKER_H / 2 - 0.02, pick + half, el["y"] + MARKER_H / 2 + 0.02))
+    return elbows
+
+
+def _elbow_room(events: list[dict[str, Any]], index: dict[str, int], rows_h: float, where: str) -> tuple[float, float]:
+    """Space above the row for the elbows: returns (distance from Y_BODY to the node tops, pitch between runs)."""
+    count = sum(1 for e in events if abs(index[e["desde"]] - index[e["hasta"]]) > 1)
+    total = len(events)
+    def avail(n_events: int) -> float:
+        return BOTTOM - 0.45 - 0.3 * n_events - 0.3 - rows_h - d.Y_BODY
+    need = lambda c, p: ELBOW_LIFT + MARKER_H / 2 + (c - 1) * p if c else 0.0
+    if need(count, ELBOW_PITCH_MIN) > avail(total):
+        remove = 1
+        while count - remove > 0 and need(count - remove, ELBOW_PITCH_MIN) > avail(total - remove):
+            remove += 1
+        raise ValueError(f"{where} tiene demasiados saltos entre nodos lejanos para el espacio sobre la fila: quita {remove} {'evento' if remove == 1 else 'eventos'}")
+    pitch = ELBOW_PITCH
+    if count > 1:
+        pitch = min(ELBOW_PITCH, (avail(total) - ELBOW_LIFT - MARKER_H / 2) / (count - 1))
+    return max(0.8, need(count, pitch)), pitch
+
+
 def _marker_len(span: float) -> float:
     return min(0.5, max(0.28, 0.4 * span))
 
@@ -1328,7 +1419,8 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     count = len(nodes)
     h = 1.3 if any(nd.get("detalle") for nd in nodes) else 1.05
     w = min(FLOW_ROW_W, (d.CONTENT_W - 0.8 * (count - 1)) / count)
-    cy = d.Y_BODY + 0.8 + h / 2
+    lift, elbow_pitch = _elbow_room(events, index, h, where)
+    cy = d.Y_BODY + lift + h / 2
     cxs = [d.X0 + w / 2 + i * (d.CONTENT_W - w) / (count - 1) for i in range(count)]
     gap = cxs[1] - cxs[0] - w
     fixed: list[Any] = []
@@ -1337,29 +1429,26 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         group = _flow_node(deck, slide, nd, cx, cy, w, h, where)
         cards[nd["id"]] = group[0]
         fixed += group
-    pairs = {(e["desde"], e["hasta"]) for e in events}
-    lane = 0
+    pair_key = [frozenset((e["desde"], e["hasta"])) for e in events]
+    offsets = _lane_map(pair_key, h)
+    elbows = {el["k"]: el for el in _elbow_plan(events, index, cxs, w, cy - h / 2, elbow_pitch)}
+    bottom = cy - h / 2
     hops: list[list[Any]] = []
     for k, e in enumerate(events, 1):
         i, j = index[e["desde"]], index[e["hasta"]]
         sign = 1 if j > i else -1
-        both = (e["hasta"], e["desde"]) in pairs
         if abs(i - j) == 1:
-            ay = cy + ((-0.2 if i < j else 0.2) if both else 0.0)  # the two arrows of a pair run apart so their markers never touch
+            ay = cy + offsets[k - 1]
             x1, x2 = cxs[i] + sign * (w / 2 + 0.04), cxs[j] - sign * (w / 2 + 0.04)
             arrow = _flow_arrow(slide, k, x1, ay, x2, ay, f"Flow arrow {k}")
             hops.append([arrow, _flow_step(slide, k, x2, ay, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
         else:
-            if lane > 2:
-                raise ValueError(f"{where} tiene demasiados saltos entre nodos lejanos: usa como máximo 3")
-            top, bottom = cy - h / 2 - 0.3 - 0.22 * lane, cy - h / 2
-            xs, xe = cxs[i] + sign * 0.15 * lane, cxs[j] - sign * 0.15 * lane
+            el = elbows[k - 1]
+            xs, xe, top = el["xs"], el["xe"], el["y"]
             segs = [_flow_arrow(slide, k, xs, bottom, xs, top, f"Flow arrow {k}.1"),
                     _flow_arrow(slide, k, xs, top, xe, top, f"Flow arrow {k}.2"),
                     _flow_arrow(slide, k, xe, top, xe, bottom, f"Flow arrow {k}.3", head=True)]
-            length = 0.5
-            hops.append([*segs, _flow_step(slide, k, (xs + xe) / 2 + sign * length / 2, top, 0 if sign > 0 else 180, length)])
-            lane += 1
+            hops.append([*segs, _flow_step(slide, k, el["mx"] + sign * ELBOW_MARKER_LEN / 2, top, 0 if sign > 0 else 180, ELBOW_MARKER_LEN)])
     log_y = cy + h / 2 + 0.3
     pitch = 0.3
     if log_y + 0.45 + pitch * len(events) > BOTTOM:
@@ -1410,13 +1499,13 @@ def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
         group = _flow_node(deck, slide, nd, cx, cy, w, hh, where, content_h=h if nd is nodes[0] else None)
         cards[nd["id"]] = group[0]
         fixed += group
-    pairs = {(e["desde"], e["hasta"]) for e in events}
+    spoke_key = [e["hasta"] if e["desde"] == nodes[0]["id"] else e["desde"] for e in events]
+    offsets = _lane_map(spoke_key, node_h)
     hops: list[list[Any]] = []
     for k, e in enumerate(events, 1):
         (ax, ay, aw, _), (bx, by, bw, _) = centers[e["desde"]], centers[e["hasta"]]
         sign = 1 if bx > ax else -1
-        both = (e["hasta"], e["desde"]) in pairs
-        y = (ay if e["desde"] != nodes[0]["id"] else by) + ((-0.2 if sign > 0 else 0.2) if both else 0.0)
+        y = (ay if e["desde"] != nodes[0]["id"] else by) + offsets[k - 1]
         x1, x2 = ax + sign * (aw / 2 + 0.04), bx - sign * (bw / 2 + 0.04)
         arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}")
         hops.append([arrow, _flow_step(slide, k, x2, y, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])

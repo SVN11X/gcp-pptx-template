@@ -24,7 +24,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R12 learning steps  code highlights never show together, and each flow step, tree edge or code highlight
                    waits for its own click, later than the step before it.
   R13 step markers  an arrow is longer than its step marker and the marker does not cover it.
-  R14 connectors   two flow arrows or tree edges of different hops never touch or overlap.
+  R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
+                   and arrows of different colors may cross at one point.
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
@@ -490,6 +491,26 @@ def _seg_dist(a: tuple[float, float, float, float], b: tuple[float, float, float
     return min(point_seg(*b[:2], a), point_seg(*b[2:], a), point_seg(*a[:2], b), point_seg(*a[2:], b))
 
 
+def _crosses(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    """True when two segments cross at a single interior point, not at an end or along each other."""
+    def cross(ox, oy, px, py, qx, qy):
+        return (px - ox) * (qy - oy) - (py - oy) * (qx - ox)
+
+    eps = CONNECTOR_GAP / 2
+    d1, d2 = cross(*a[:2], *a[2:], *b[:2]), cross(*a[:2], *a[2:], *b[2:])
+    d3, d4 = cross(*b[:2], *b[2:], *a[:2]), cross(*b[:2], *b[2:], *a[2:])
+    if not (d1 * d2 < 0 and d3 * d4 < 0):
+        return False
+    return all(_pt_seg(p, s) > eps for p, s in ((a[:2], b), (a[2:], b), (b[:2], a), (b[2:], a)))
+
+
+def _pt_seg(p: tuple[float, float], s: tuple[float, float, float, float]) -> float:
+    x1, y1, x2, y2 = s
+    dx, dy = x2 - x1, y2 - y1
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((p[0] - x1) * dx + (p[1] - y1) * dy) / (dx * dx + dy * dy)))
+    return ((p[0] - x1 - t * dx) ** 2 + (p[1] - y1 - t * dy) ** 2) ** 0.5
+
+
 def _marker_box(shp: Any) -> tuple[float, float, float, float]:
     """Visual bounds of a marker, which may be rotated a quarter turn."""
     cx, cy = (shp.left + shp.width / 2) / 914400, (shp.top + shp.height / 2) / 914400
@@ -555,10 +576,28 @@ def check_connectors(info: SlideInfo, rep: Report) -> None:
                 return m.group(1)
         return s.name
 
+    def color(s: Any) -> Any:
+        try:
+            return s.line.color.rgb
+        except (AttributeError, TypeError):
+            return None
+
+    crossings: dict[tuple[str, str], int] = {}
     for i, a in enumerate(conns):
         for b in conns[i + 1:]:
-            if group(a) != group(b) and _seg_dist(_segment(a), _segment(b)) < CONNECTOR_GAP:
-                rep.err("R14", info.where, f"las conexiones '{a.name}' y '{b.name}' se tocan o se cruzan")
+            ga, gb = group(a), group(b)
+            if ga == gb:
+                continue
+            sa, sb = _segment(a), _segment(b)
+            if _seg_dist(sa, sb) >= CONNECTOR_GAP:
+                continue
+            if _crosses(sa, sb) and color(a) != color(b):
+                pair = (ga, gb)
+                crossings[pair] = crossings.get(pair, 0) + 1
+                if crossings[pair] > 1:
+                    rep.err("R14", info.where, f"las conexiones '{ga}' y '{gb}' se cruzan en más de un punto")
+                continue
+            rep.err("R14", info.where, f"las conexiones '{a.name}' y '{b.name}' se tocan o se cruzan")
     boxes = [s for s in shapes if s.name.startswith(("Tree question ", "Tree leaf "))]
     for lab in (s for s in shapes if s.name.startswith("Tree label ")):
         for bx in boxes:
