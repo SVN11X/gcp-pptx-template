@@ -123,7 +123,11 @@
               "flujo_eventos",
               "arbol_decision",
               "origen",
-              "maqueta"
+              "maqueta",
+              "caza_error",
+              "terminal_paso",
+              "linea_instancias",
+              "anatomia_pregunta"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -300,7 +304,7 @@
                 "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
               }
             },
-            "description": "Pasos que aparecen uno por clic en concepto_visual."
+            "description": "Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
           },
           "hallazgo": {"type": "string", "description": "Recuadro 'Concepto clave' con icono de ampolleta."},
           "moneda": {"type": "string", "default": "USD"},
@@ -533,6 +537,65 @@
             },
             "description": "codigo_paso: de 2 a 5 bloques de líneas (desde y hasta, base 1). Cada clic resalta uno y explica qué hace."
           },
+          "pista": {"type": "string", "description": "caza_error: pista opcional que se ve antes del primer clic."},
+          "error": {
+            "type": "object",
+            "required": ["desde", "hasta", "titulo", "detalle"],
+            "properties": {
+              "desde": {"type": "integer", "minimum": 1},
+              "hasta": {"type": "integer", "minimum": 1},
+              "titulo": {"type": "string"},
+              "detalle": {"type": "string"}
+            },
+            "description": "caza_error: líneas con el error (base 1). El primer clic las marca en rojo y explica la falla."
+          },
+          "arreglo": {
+            "type": "object",
+            "required": ["lineas", "titulo", "detalle"],
+            "properties": {
+              "lineas": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string"}},
+              "titulo": {"type": "string"},
+              "detalle": {"type": "string"}
+            },
+            "description": "caza_error: de 1 a 5 líneas corregidas. El segundo clic las muestra con su explicación."
+          },
+          "nota_salida": {"type": "string", "description": "terminal_paso: texto bajo la terminal, por ejemplo Salida resumida de la documentación oficial."},
+          "carriles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {"type": "object", "required": ["id", "titulo"], "properties": {"id": {"type": "string"}, "titulo": {"type": "string"}}},
+            "description": "linea_instancias: de 1 a 4 filas, una por instancia."
+          },
+          "tramos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["carril", "desde", "hasta", "estado", "etiqueta", "detalle"],
+              "properties": {
+                "carril": {"type": "string"},
+                "desde": {"type": "number", "minimum": 0},
+                "hasta": {"type": "number", "minimum": 0},
+                "estado": {"type": "string", "enum": ["frio", "atiende", "ociosa", "apagada"]},
+                "etiqueta": {"type": "string"},
+                "detalle": {"type": "string", "description": "Hasta 2 líneas."}
+              }
+            },
+            "description": "linea_instancias: de 2 a 6 tramos en unidades de tiempo relativas, sin cifras inventadas. Cada clic suma un tramo y su narración reemplaza a la anterior."
+          },
+          "eje": {"type": "string", "default": "Tiempo", "description": "linea_instancias: rótulo del eje horizontal."},
+          "enunciado": {"type": "string", "description": "anatomia_pregunta: enunciado tipo examen de hasta 80 palabras, en su idioma original."},
+          "pistas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {"type": "object", "required": ["frase", "nota"], "properties": {"frase": {"type": "string", "description": "Copia exacta de un trozo del enunciado."}, "nota": {"type": "string"}}},
+            "description": "anatomia_pregunta: de 2 a 4 frases que deciden la respuesta. Cada clic resalta una y explica qué pide."
+          },
+          "respuesta": {"type": "string", "description": "anatomia_pregunta: letra de la opción correcta."},
+          "por_que": {"type": "string", "description": "anatomia_pregunta: por qué esa opción, en una o dos frases."},
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",
@@ -898,6 +961,22 @@
             "then": {
               "required": ["titular", "archivo", "lineas", "focos"]
             }
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "caza_error"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "archivo", "lineas", "error", "arreglo"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "terminal_paso"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "pasos"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "linea_instancias"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "carriles", "tramos"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "anatomia_pregunta"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "fuente", "enunciado", "pistas", "opciones", "respuesta", "por_que"]}
           },
           {
             "if": {

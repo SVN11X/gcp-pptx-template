@@ -9,6 +9,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
   R2 footnotes     each term is defined once, at the foot of the slide where it first appears (no glossary slide).
   R3 acronyms      every acronym is explained (footnote or in-place tile) on the slide where it first appears.
+                   Command output in a terminal is machine text and is not scanned.
   R4 density       titles <= 14 words, body <= 65 words (main), <= 85 (annex) or <= 130 (quiz, not counting
                    the exam text kept verbatim), <= 4 cards per row.
   R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
@@ -21,8 +22,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    for a click, and a quiz shows every option before the first click and its answer mark only after.
   R11 one line     text that does not wrap fits its box, no word is wider than its box, and a footnote fits in
                    2 lines without covering content.
-  R12 learning steps  code highlights never show together, and each flow step, tree edge or code highlight
-                   waits for its own click, later than the step before it.
+  R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
+                   terminal command, instance bar or question clue waits for its own click, later than the step before it.
   R13 step markers  an arrow is longer than its step marker and the marker does not cover it.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
                    and arrows of different colors may cross at one point.
@@ -431,7 +432,7 @@ def check_animation(info: SlideInfo, rep: Report) -> None:
         rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
 
 
-STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight) (\d+)[a-z]?$")
+STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight) (\d+)[a-z]?$")
 HIGHLIGHT_RE = re.compile(r"^Code highlight (\d+)$")
 
 
@@ -732,7 +733,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     for i in infos:
         if i.kind == "cover":
             continue
-        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", QUIZ_SOURCE)))
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", "Terminal code output", QUIZ_SOURCE)))
         for acr in sorted(acronyms(scan) - allow):
             first_seen.setdefault(acr, i)
     for acr, i in first_seen.items():

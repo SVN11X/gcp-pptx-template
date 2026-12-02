@@ -68,6 +68,10 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `arbol_decision` | Un árbol de sí o no que abre una pregunta por clic | M09 |
 | `origen` | Quién creó un concepto, cuándo, qué problema resolvió y casos reales | M07 |
 | `maqueta` | Un dibujo de una consola o app hecho con formas, sin captura real | M07 |
+| `caza_error` | Código con un error escondido: una pista, luego la falla y la corrección | M07 |
+| `terminal_paso` | Una sesión de terminal: cada clic escribe un comando y su salida | M07 |
+| `linea_instancias` | Instancias en el tiempo: arranque en frío, reutilización y escalado | M07 |
+| `anatomia_pregunta` | Un enunciado tipo examen con las frases que deciden la respuesta | M07 |
 
 ### `prediccion`
 
@@ -182,6 +186,60 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "paneles": [{"titulo": "Un solo script", "icono": "code"}, {"titulo": "Una sola base de datos", "icono": "database"}], "notas": "..."}
 ```
 
+### `caza_error`
+
+- **Campos:** `titular`, `archivo`, `lineas` (3 a 16), `pista` opcional, `error` (`{desde, hasta, titulo, detalle}`) y `arreglo` (`{lineas, titulo, detalle}` con 1 a 5 líneas corregidas).
+- **Qué aparece:** el código y la pista entran solos, para que la persona busque el error antes de ver nada. El primer clic marca en rojo las líneas con la falla y la explica. El segundo muestra las líneas corregidas en una tarjeta con borde verde.
+- **Límites:** el código se reduce de 15 a 10 pt y la corrección de 13 a 10 pt. Si no caben, o el panel pasa del límite inferior, el render se detiene.
+
+```json
+{"tipo": "caza_error", "capitulo": 1, "titular": "La función responde 200 aunque falte un dato", "archivo": "main.py",
+ "pista": "Mira qué pasa después del error 400.",
+ "lineas": ["@functions_framework.http", "def precio(request):", "    zona = request.args.get(\"zona\")", "    if zona is None:", "        resp = (\"Falta la zona\", 400)", "    return f\"Zona {zona}\""],
+ "error": {"desde": 4, "hasta": 5, "titulo": "El 400 no sale", "detalle": "Arma el error, pero la función sigue y responde 200."},
+ "arreglo": {"lineas": ["    if zona is None:", "        return (\"Falta la zona\", 400)"], "titulo": "Devuelve el error", "detalle": "Con return la función termina ahí."}, "notas": "..."}
+```
+
+### `terminal_paso`
+
+- **Campos:** `titular`, `titulo` opcional de la terminal (por defecto Cloud Shell), `nota_salida` opcional bajo la terminal y `pasos` (2 a 4, cada uno `{comando, salida, titulo, detalle}`). `comando` es un texto o una lista de hasta 6 líneas para comandos con `\`. `salida` es opcional, con hasta 6 líneas.
+- **Qué aparece:** la terminal vacía entra sola. Cada clic escribe un comando con su explicación al lado, y la salida aparece sola después. La salida es texto de máquina: el linter no la revisa como siglas.
+- **Límites:** el texto baja de 13 a 10 pt hasta caber. Usa solo salidas reales, por ejemplo de la documentación oficial, y márcalas con `nota_salida` si las recortas.
+
+```json
+{"tipo": "terminal_paso", "capitulo": 1, "titular": "Dos comandos despliegan y describen una función",
+ "nota_salida": "Salida resumida de la documentación oficial",
+ "pasos": [{"comando": ["gcloud functions deploy vender \\", "  --gen2 --region=us-central1 --trigger-http"], "titulo": "Desplegar", "detalle": "Sube el código y crea la función."},
+           {"comando": "gcloud functions describe vender --region=us-central1", "salida": ["state: ACTIVE"], "titulo": "Revisar", "detalle": "Muestra el estado y la URL."}], "notas": "..."}
+```
+
+### `linea_instancias`
+
+- **Campos:** `titular`, `eje` opcional (por defecto Tiempo), `carriles` (1 a 4, cada uno `{id, titulo}`) y `tramos` (2 a 6, cada uno `{carril, desde, hasta, estado, etiqueta, detalle}`). `estado` es `frio`, `atiende`, `ociosa` o `apagada`. `desde` y `hasta` son unidades relativas, sin cifras de tiempo inventadas.
+- **Qué aparece:** la leyenda de estados usados, los carriles vacíos y el eje entran solos. Cada clic dibuja un tramo numerado con el color de su estado, y su narración (etiqueta y detalle) reemplaza a la anterior bajo el eje.
+- **Límites:** dos tramos del mismo carril no se superponen, un tramo mide al menos 0.45 in y cada detalle ocupa hasta 2 líneas.
+
+```json
+{"tipo": "linea_instancias", "capitulo": 1, "titular": "La primera petición espera el arranque y la segunda no",
+ "carriles": [{"id": "a", "titulo": "Instancia 1"}],
+ "tramos": [{"carril": "a", "desde": 0, "hasta": 2, "estado": "frio", "etiqueta": "Arranque en frío", "detalle": "Sin instancias, la primera petición espera."},
+            {"carril": "a", "desde": 2, "hasta": 4, "estado": "atiende", "etiqueta": "Atiende", "detalle": "La instancia responde."}], "notas": "..."}
+```
+
+### `anatomia_pregunta`
+
+- **Campos:** `titular`, `fuente` (por ejemplo Práctica propia o el número del banco de preguntas), `enunciado` (hasta 80 palabras, en su idioma original), `pistas` (2 a 4, cada una `{frase, nota}` con `frase` copiada tal cual del enunciado), `opciones` (2 a 4, cada una `{letra, texto}`), `respuesta` (una letra) y `por_que`.
+- **Qué aparece:** el enunciado y las opciones entran solos. Cada clic resalta una frase con su color y explica qué pide. El último clic marca en verde la opción correcta y muestra el porqué.
+- **Límites:** el enunciado baja de 15 a 12 pt hasta caber con las opciones. Dos pistas no marcan el mismo texto. El enunciado y las opciones siguen las reglas del texto de examen: el linter no les aplica densidad ni siglas.
+
+```json
+{"tipo": "anatomia_pregunta", "capitulo": 1, "titular": "Dos frases del enunciado deciden la respuesta", "fuente": "Práctica propia",
+ "enunciado": "A function sees slow responses only for the first buyers after a quiet period. You need to fix it with minimal code changes. What should you do?",
+ "pistas": [{"frase": "only for the first buyers", "nota": "Lentitud solo al inicio: arranque en frío."}, {"frase": "minimal code changes", "nota": "La solución es de configuración."}],
+ "opciones": [{"letra": "A", "texto": "Rewrite the function in Go."}, {"letra": "B", "texto": "Set a minimum number of instances."}],
+ "respuesta": "B", "por_que": "Las instancias mínimas quedan calientes sin tocar el código.", "notas": "..."}
+```
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -195,7 +253,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella.
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos` o una arista de `arbol_decision` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias` o una pista de `anatomia_pregunta` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
