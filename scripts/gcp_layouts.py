@@ -1186,8 +1186,10 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         cname = color_name(k.get("color") or k.get("color_hex"), ["green", "blue", "text_primary"][i % 3])
         size = next((sz for sz in (80, 76, 72, 68, 64, 58, 52, 46, 40) if len(d.wrap_lines(k["valor"], sz, w, d.FONT["medium"])) == 1), 40)
         v = d.text(slide, x, 3.05, w, 1.25, k["valor"], size, d.C[cname], "medium", anchor=MSO_ANCHOR.BOTTOM, spacing=1.0, label=f"KPI {i + 1}")
-        lab = d.text(slide, x, 4.45, w, 0.4, k["etiqueta"], 16, d.C["text_primary"], "semibold")
-        ev = d.text(slide, x, 4.9, w, 0.95, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
+        lab_h = len(d.wrap_lines(k["etiqueta"], 16, w, d.FONT["semibold"])) * d.line_height_in(16)
+        lab = d.text(slide, x, 4.45, w, max(0.4, lab_h), k["etiqueta"], 16, d.C["text_primary"], "semibold")
+        ev_y = max(4.9, 4.45 + lab_h + 0.08)
+        ev = d.text(slide, x, ev_y, w, 5.85 - ev_y, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
         if i > 0:
             d.line(slide, d.X0 + i * col_w + 0.05, 3.2, d.X0 + i * col_w + 0.05, 5.75, d.C["border"], 1.0)
         deck.anim(slide, [v], "zoom")
@@ -1560,8 +1562,10 @@ def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for i, r in enumerate(rows):
         x = d.X0 + i * (col_w + gap)
         top = d.rect(slide, x, 2.55, col_w, 1.38, fill=d.C["bg_current_state"], radius=0.12)
-        c1 = d.text(slide, x + 0.22, 2.72, col_w - 0.44, 0.34, r["criterio"], 14, d.C["text_primary"], "semibold")
-        c2 = d.text(slide, x + 0.22, 3.1, col_w - 0.44, 0.75, r["actual"], 13, d.C["text_secondary"], "regular")
+        crit_h = len(d.wrap_lines(r["criterio"], 14, col_w - 0.44, d.FONT["semibold"])) * d.line_height_in(14)
+        c1 = d.text(slide, x + 0.22, 2.72, col_w - 0.44, max(0.34, crit_h), r["criterio"], 14, d.C["text_primary"], "semibold")
+        c2_y = max(3.1, 2.72 + crit_h + 0.06)
+        c2 = d.text(slide, x + 0.22, c2_y, col_w - 0.44, 3.85 - c2_y, r["actual"], 13, d.C["text_secondary"], "regular")
         card = d.rect(slide, x, 4.67, col_w, 1.72, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12)
         dcol = color_name(r.get("delta_color"), "green" if str(r.get("delta", "")).strip().startswith(("-", "+")) else "blue")
         size = d.fit_size(r.get("delta", ""), col_w - 0.44, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
@@ -3411,16 +3415,21 @@ def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if f.get("icono"):
             sym = deck.symbol(slide, f["icono"], x, (2.58 if up else 5.0), 0.42, col)
             nx = x + 0.52
+        name, nw = f.get("fase", ""), cw - (nx - x)
+        ns = next((sz for sz in (16, 15, 14, 13) if len(d.wrap_lines(name, sz, nw, d.FONT["semibold"])) == 1), 13)
+        nh = len(d.wrap_lines(name, ns, nw, d.FONT["semibold"])) * d.line_height_in(ns)
         if up:
             tick = d.line(slide, x, ay - 0.2, x, 3.72, d.C["border"], 1.0)
             ph = d.pill(slide, x, 2.2, hz, d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], 1.0, label_name=f"Horizon {i + 1}") if hz else None
-            name_t = d.text(slide, nx, 2.62, cw - (nx - x), 0.36, f.get("fase", ""), 16, d.C["text_primary"], "semibold")
-            body = d.text(slide, x, 2.98, cw, 0.75, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
+            name_t = d.text(slide, nx, 2.62, nw, max(0.36, nh), name, ns, d.C["text_primary"], "semibold")
+            by = max(2.98, 2.62 + nh + 0.06)
+            body = d.text(slide, x, by, cw, 3.73 - by, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
         else:
             tick = d.line(slide, x, ay + 0.2, x, 4.52, d.C["border"], 1.0)
             ph = d.pill(slide, x, 4.62, hz, d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], 1.0, label_name=f"Horizon {i + 1}") if hz else None
-            name_t = d.text(slide, nx, 5.04, cw - (nx - x), 0.36, f.get("fase", ""), 16, d.C["text_primary"], "semibold")
-            body = d.text(slide, x, 5.4, cw, 0.9, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
+            name_t = d.text(slide, nx, 5.04, nw, max(0.36, nh), name, ns, d.C["text_primary"], "semibold")
+            by = max(5.4, 5.04 + nh + 0.06)
+            body = d.text(slide, x, by, cw, 6.3 - by, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
         deck.anim(slide, [axis], "wipe_right")
         deck.anim(slide, [node], "zoom", follow=True)
         deck.anim(slide, [tick, ph, name_t, body] + sym, "fade", follow=True)
