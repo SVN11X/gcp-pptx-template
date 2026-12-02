@@ -24,7 +24,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    2 lines without covering content.
   R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
                    terminal command, instance bar or question clue waits for its own click, later than the step before it.
-  R13 step markers  an arrow is longer than its step marker and the marker does not cover it.
+  R13 step markers  an arrow is longer than its step marker and the marker does not cover it. The number sits in a
+                   circle of its own, never inside the arrow tip, and every tip keeps 0.06 in from the card it points to.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
                    and arrows of different colors may cross at one point.
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
@@ -46,7 +47,7 @@ from typing import Any
 
 from pptx import Presentation
 from pptx.enum.action import PP_ACTION
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -546,8 +547,18 @@ def _rect_gap(a: tuple[float, float, float, float], b: tuple[float, float, float
     return max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3], 0.0)
 
 
+TIP_BREATH = 0.06
+
+
+def _point_box_gap(p: tuple[float, float], box: tuple[float, float, float, float]) -> float:
+    dx = max(box[0] - p[0], 0.0, p[0] - box[2])
+    dy = max(box[1] - p[1], 0.0, p[1] - box[3])
+    return (dx * dx + dy * dy) ** 0.5
+
+
 def check_connectors(info: SlideInfo, rep: Report) -> None:
     shapes = list(info.slide.shapes)
+    cards = [s for s in shapes if s.name.startswith("Flow node ")]
     hops: dict[str, list[Any]] = {}
     for s in shapes:
         m = HOP_RE.match(s.name)
@@ -563,6 +574,13 @@ def check_connectors(info: SlideInfo, rep: Report) -> None:
         if longest < length:
             rep.err("R13", info.where, f"la flecha del paso {k} mide {longest:.2f} in y es más corta que su marcador ({length:.2f} in)")
             continue
+        if marker.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and marker.auto_shape_type != MSO_SHAPE.OVAL:
+            rep.err("R13", info.where, f"el número del paso {k} va dentro de una forma de flecha: ponlo en un círculo aparte")
+        tip = _segment(max(segs, key=lambda s: s.name))[2:]
+        for card in cards:
+            gap = _point_box_gap(tip, _bbox(card))
+            if gap < TIP_BREATH:
+                rep.err("R13", info.where, f"la punta de la flecha del paso {k} queda a {gap:.2f} in de '{card.name}' (mínimo {TIP_BREATH} in)")
         box = _marker_box(marker)
         for seg in segs:
             x1, y1, x2, y2 = _segment(seg)

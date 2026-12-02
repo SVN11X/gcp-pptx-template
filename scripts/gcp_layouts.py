@@ -1285,6 +1285,11 @@ ELBOW_PITCH = 0.36  # distance between the horizontal runs of two elbows above t
 ELBOW_PITCH_MIN = 0.22
 ELBOW_LIFT = 0.2  # the lowest run sits this far above the node tops
 ELBOW_MARKER_LEN = 0.5
+FLOW_BREATH = 0.1  # clear space between a card and the start or the tip of an arrow
+FLOW_BADGE = 0.26  # step number circle that sits on a long arrow
+FLOW_BADGE_SMALL = 0.22  # step number circle that sits above a short arrow
+FLOW_WIDE_MIN = 0.9  # an arrow at least this long carries its number on the line, a shorter one above it
+FLOW_LINE_PT = 1.75
 
 
 def _lane_offsets(count: int, h: float) -> list[float]:
@@ -1371,27 +1376,26 @@ def _elbow_room(events: list[dict[str, Any]], index: dict[str, int], rows_h: flo
     return max(0.8, need(count, pitch)), pitch
 
 
-def _marker_len(span: float) -> float:
-    return min(0.5, max(0.28, 0.4 * span))
-
-
-def _flow_step(slide: Any, k: int, tip_x: float, tip_y: float, angle: float, length: float, color: str | None = None) -> Any:
-    """A pentagon that points along the hop with the step number inside. The tip sits at (tip_x, tip_y)."""
-    color = color or _event_color(k)
-    ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-    cx, cy = tip_x - ux * length / 2, tip_y - uy * length / 2
-    fill, fg = d.chip_colors(color, 11)
-    shp = d.rect(slide, cx - length / 2, cy - MARKER_H / 2, length, MARKER_H, fill=fill, shape_type=MSO_SHAPE.PENTAGON)
-    d.shape_text(shp, str(k), 11, fg, "semibold", inset=0.0)
-    shp.text_frame.margin_right = Inches(0.06)
-    if angle:
-        shp.rotation = angle
-        shp.text_frame._txBody.find(qn("a:bodyPr")).set("rot", str(int(-angle % 360 * 60000)))
-    return d.name(shp, f"Flow step {k}")
+def _flow_badge(slide: Any, k: int, cx: float, cy: float, size: float, color: str | None = None) -> Any:
+    """The step number in a small circle with a white ring, so it cuts the line cleanly. It is never the arrow tip."""
+    chip = d.number_chip(slide, cx - size / 2, cy - size / 2, size, str(k), color or _event_color(k), 11 if size >= FLOW_BADGE else 10)
+    chip.line.color.rgb = d.C["bg_content"]
+    chip.line.width = Pt(2.25)
+    return d.name(chip, f"Flow step {k}")
 
 
 def _flow_arrow(slide: Any, k: int, x1: float, y1: float, x2: float, y2: float, label: str, head: bool = False) -> Any:
-    return d.line(slide, x1, y1, x2, y2, d.C[_event_color(k)], 2.25, arrow=head, label=label)
+    return d.line(slide, x1, y1, x2, y2, d.C[_event_color(k)], FLOW_LINE_PT, arrow=head, label=label)
+
+
+def _straight_hop(slide: Any, k: int, x1: float, x2: float, y: float, shared: bool) -> list[Any]:
+    """A thin arrow with a small tip and its step badge. A long arrow carries the badge at its middle. A short one
+    gets the badge above it, so line, number and tip never squeeze on one axis. Parallel lanes keep it on the line."""
+    arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}", head=True)
+    mid = (x1 + x2) / 2
+    if abs(x2 - x1) >= FLOW_WIDE_MIN or shared:
+        return [arrow, _flow_badge(slide, k, mid, y, FLOW_BADGE)]
+    return [arrow, _flow_badge(slide, k, mid, y - FLOW_BADGE_SMALL / 2 - 0.07, FLOW_BADGE_SMALL)]
 
 
 def _log_card(slide: Any, x: float, y: float, w: float, h: float) -> list[Any]:
@@ -1455,23 +1459,21 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     pair_key = [frozenset((e["desde"], e["hasta"])) for e in events]
     offsets = _lane_map(pair_key, h)
     elbows = {el["k"]: el for el in _elbow_plan(events, index, cxs, w, cy - h / 2, elbow_pitch)}
-    bottom = cy - h / 2
+    bottom = cy - h / 2 - FLOW_BREATH
     hops: list[list[Any]] = []
     for k, e in enumerate(events, 1):
         i, j = index[e["desde"]], index[e["hasta"]]
         sign = 1 if j > i else -1
         if abs(i - j) == 1:
-            ay = cy + offsets[k - 1]
-            x1, x2 = cxs[i] + sign * (w / 2 + 0.04), cxs[j] - sign * (w / 2 + 0.04)
-            arrow = _flow_arrow(slide, k, x1, ay, x2, ay, f"Flow arrow {k}")
-            hops.append([arrow, _flow_step(slide, k, x2, ay, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
+            x1, x2 = cxs[i] + sign * (w / 2 + FLOW_BREATH), cxs[j] - sign * (w / 2 + FLOW_BREATH)
+            hops.append(_straight_hop(slide, k, x1, x2, cy + offsets[k - 1], pair_key.count(pair_key[k - 1]) > 1))
         else:
             el = elbows[k - 1]
             xs, xe, top = el["xs"], el["xe"], el["y"]
             segs = [_flow_arrow(slide, k, xs, bottom, xs, top, f"Flow arrow {k}.1"),
                     _flow_arrow(slide, k, xs, top, xe, top, f"Flow arrow {k}.2"),
                     _flow_arrow(slide, k, xe, top, xe, bottom, f"Flow arrow {k}.3", head=True)]
-            hops.append([*segs, _flow_step(slide, k, el["mx"] + sign * ELBOW_MARKER_LEN / 2, top, 0 if sign > 0 else 180, ELBOW_MARKER_LEN)])
+            hops.append([*segs, _flow_badge(slide, k, el["mx"], top, FLOW_BADGE)])
     log_y = cy + h / 2 + 0.3
     pitch = 0.3
     if log_y + 0.45 + pitch * len(events) > BOTTOM:
@@ -1529,9 +1531,8 @@ def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
         (ax, ay, aw, _), (bx, by, bw, _) = centers[e["desde"]], centers[e["hasta"]]
         sign = 1 if bx > ax else -1
         y = (ay if e["desde"] != nodes[0]["id"] else by) + offsets[k - 1]
-        x1, x2 = ax + sign * (aw / 2 + 0.04), bx - sign * (bw / 2 + 0.04)
-        arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}")
-        hops.append([arrow, _flow_step(slide, k, x2, y, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
+        x1, x2 = ax + sign * (aw / 2 + FLOW_BREATH), bx - sign * (bw / 2 + FLOW_BREATH)
+        hops.append(_straight_hop(slide, k, x1, x2, y, spoke_key.count(spoke_key[k - 1]) > 1))
     log_x, log_w = d.X0 + 7.5, d.X1 - d.X0 - 7.5
     log = _log_card(slide, log_x, d.Y_BODY, log_w, BOTTOM - d.Y_BODY)
     y = d.Y_BODY + 0.45

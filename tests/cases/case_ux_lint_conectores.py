@@ -3,6 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import render, slide_of, ux_lint  # noqa: E402
+from pptx.oxml.ns import qn  # noqa: E402
 
 EMU = 914400
 fila = {"tipo": "flujo_eventos", "titular": "Un archivo nuevo dispara una cadena de eventos",
@@ -48,6 +49,20 @@ bad = ux_lint.lint_presentation(prs, "tapa")
 assert any("tapa" in e for e in bad.errors), bad.errors
 marker.left = marker.left - (width - marker.width)
 marker.width = width
+assert "R13" not in rules(ux_lint.lint_presentation(prs, "ok"))
+
+# R13: a tip that touches the card it points to, and a number inside an arrow shape
+card = named(row, "Flow node arc")
+end = arrow.end_x
+arrow.end_x = card.left
+bad = ux_lint.lint_presentation(prs, "punta")
+assert any("punta de la flecha del paso 1" in e for e in bad.errors), bad.errors
+arrow.end_x = end
+geom = marker._element.spPr.find(qn("a:prstGeom"))
+geom.set("prst", "homePlate")
+bad = ux_lint.lint_presentation(prs, "pentagono")
+assert any("forma de flecha" in e for e in bad.errors), bad.errors
+geom.set("prst", "ellipse")
 assert "R13" not in rules(ux_lint.lint_presentation(prs, "ok"))
 
 # R14: two connectors that overlap, and the pair that runs apart

@@ -126,7 +126,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 
 - **Campos:** `titular`, `disposicion` (`fila` por defecto, o `estrella`), `nodos` (3 a 6, cada uno `{id, titulo, detalle opcional, icono o icon_type e icon_id}`) y `eventos` (2 a 5, cada uno `{desde, hasta, evento, detalle}` con los `id` de los nodos).
 - **Qué aparece:** los nodos y el registro de eventos entran solos. Cada clic dibuja una flecha, escribe una línea en el registro y hace pulsar el nodo de destino.
-- **Marcador y color:** el número va dentro de un marcador en forma de flecha que apunta en la dirección del evento, en la punta de su flecha. Cada evento usa un color propio, en orden azul, verde, amarillo y rojo, y a partir del quinto vuelve al azul. El color es el mismo en la flecha, el marcador y el número del registro. Si dos eventos van en sentidos opuestos entre los mismos nodos, sus flechas corren en dos carriles separados. En `estrella` el primer nodo es una tarjeta alta con una columna de servicios a cada lado y una flecha recta hacia cada uno, de modo que se vea la dirección.
+- **Flecha, número y color:** cada salto es una línea fina con una punta triangular pequeña, a 0.1 in de cada tarjeta. El número va aparte, en un círculo con anillo blanco: al centro de la línea si la flecha mide 0.9 in o más, y encima de ella si es más corta, como pasa con 5 o 6 nodos. Cada evento usa un color propio, en orden azul, verde, amarillo y rojo, y a partir del quinto vuelve al azul. El color es el mismo en la flecha, el círculo y el número del registro. Si dos eventos van en sentidos opuestos entre los mismos nodos, sus flechas corren en dos carriles separados. En `estrella` el primer nodo es una tarjeta alta con una columna de servicios a cada lado y una flecha recta hacia cada uno, de modo que se vea la dirección.
 - **Límites:** `desde` y `hasta` deben ser nodos distintos. En `estrella` el primer nodo va al centro y todos los eventos deben tocarlo. Cada título de nodo cabe en su caja y el registro cabe sobre el borde inferior.
 
 ```json
@@ -250,7 +250,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 
 ### Linter y efectos
 
-- **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella.
+- **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella. El número va en un círculo propio, nunca dentro de la punta, y cada punta queda a 0.06 in o más de la tarjeta a la que llega.
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
