@@ -9,7 +9,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
   R2 footnotes     each term is defined once, at the foot of the slide where it first appears (no glossary slide).
   R3 acronyms      every acronym is explained (footnote or in-place tile) on the slide where it first appears.
-                   Command output in a terminal is machine text and is not scanned.
+                   Code, commands and their output are literal text and are not scanned.
   R4 density       titles <= 14 words, body <= 65 words (main), <= 85 (annex) or <= 130 (quiz, not counting
                    the exam text kept verbatim), <= 4 cards per row.
   R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
@@ -733,7 +733,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     for i in infos:
         if i.kind == "cover":
             continue
-        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", "Terminal code output", QUIZ_SOURCE)))
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", "Terminal code", QUIZ_SOURCE)))
         for acr in sorted(acronyms(scan) - allow):
             first_seen.setdefault(acr, i)
     for acr, i in first_seen.items():

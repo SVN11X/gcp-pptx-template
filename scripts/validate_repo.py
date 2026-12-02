@@ -441,11 +441,12 @@ def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]
     """Verifica 0 ocurrencias de ';', '—', '•', '·', '~', comillas simples y la palabra 'computo'.
 
     El texto de examen de un quiz (formas '!!Quiz source') queda fuera: se conserva tal como en la fuente.
+    El código y los comandos de terminal (formas 'Terminal code') también: son texto literal, no prosa.
     """
     for idx, slide in enumerate(prs.slides, 1):
         chunks = []
         for sh in slide.shapes:
-            if sh.name.startswith(ux_lint.QUIZ_SOURCE):
+            if sh.name.startswith((ux_lint.QUIZ_SOURCE, "Terminal code")):
                 continue
             if sh.has_text_frame:
                 chunks.append(sh.text_frame.text)
