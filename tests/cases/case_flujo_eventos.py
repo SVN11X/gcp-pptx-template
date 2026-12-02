@@ -78,4 +78,10 @@ b2, b3 = box(m2), box(m3)
 assert max(b2[1], b3[1]) - min(b2[3], b3[3]) > 0, f"markers of a pair touch: {b2} {b3}"
 a2, a3 = (next(x for x in row.shapes if x.name == f"Flow arrow {n}") for n in (2, 3))
 assert abs(box(a2)[1] - box(a3)[1]) > 0.3, "the arrows of a pair run apart"
+long_name = {**fila, "nodos": [{**n, "titulo": "pago-confirmado"} if i == 1 else n for i, n in enumerate(fila["nodos"])]}
+long_name["nodos"] += [{"id": f"x{i}", "titulo": f"Nodo {i}", "icono": "hub"} for i in range(5 - len(long_name["nodos"]))]
+prs2, rep2 = render([long_name])
+assert_clean(rep2)
+title = next(x for x in slide_of(prs2, 1).shapes if x.has_text_frame and x.text_frame.text == "pago-confirmado")
+assert title.text_frame.paragraphs[0].runs[0].font.size.pt < 13, "a long node name shrinks to fit a row of 5"
 print("T4 OK")
