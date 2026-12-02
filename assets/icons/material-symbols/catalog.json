@@ -1440,6 +1440,30 @@
       "domain": "Integración y eventos",
       "usage_es": "Casos de estudio, colas, reintentos y flujos de eventos",
       "svg": "assets/icons/material-symbols/svg/mark_email_read.svg"
+    },
+    {
+      "id": "confirmation_number",
+      "domain": "Actores y negocio",
+      "usage_es": "Entrada o ticket de un evento, por ejemplo en el caso Boletería",
+      "svg": "assets/icons/material-symbols/svg/confirmation_number.svg"
+    },
+    {
+      "id": "qr_code",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Código QR de una entrada o de un enlace",
+      "svg": "assets/icons/material-symbols/svg/qr_code.svg"
+    },
+    {
+      "id": "music_note",
+      "domain": "Actores y negocio",
+      "usage_es": "Música, festival o concierto",
+      "svg": "assets/icons/material-symbols/svg/music_note.svg"
+    },
+    {
+      "id": "device_thermostat",
+      "domain": "Dispositivos y conectividad",
+      "usage_es": "Temperatura o termómetro, como el conversor del laboratorio de funciones",
+      "svg": "assets/icons/material-symbols/svg/device_thermostat.svg"
     }
   ]
 }
