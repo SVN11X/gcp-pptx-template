@@ -583,7 +583,7 @@
                 "detalle": {"type": "string", "description": "Hasta 2 líneas."}
               }
             },
-            "description": "linea_instancias: de 2 a 6 tramos en unidades de tiempo relativas, sin cifras inventadas. Cada clic suma un tramo y su narración reemplaza a la anterior."
+            "description": "linea_instancias: de 2 a 6 tramos en unidades de tiempo relativas, sin cifras inventadas. Cada clic suma un tramo y su narración, que queda en una grilla numerada bajo el eje."
           },
           "eje": {"type": "string", "default": "Tiempo", "description": "linea_instancias: rótulo del eje horizontal."},
           "enunciado": {"type": "string", "description": "anatomia_pregunta: enunciado tipo examen de hasta 80 palabras, en su idioma original."},

@@ -1728,6 +1728,7 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
 
 
 CODE_SIZES = (15, 14, 13, 12.5, 12, 11.5, 11, 10.5, 10)
+CODE_CHIP_X = 0.15  # the step chip straddles the right edge of the code card, so it never covers a line of code
 
 
 def _mix(a: Any, b: Any, t: float) -> Any:
@@ -1768,12 +1769,18 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     top = d.Y_BODY + 0.6
     pitch = size * 1.4 / 72
     hl_groups = []
+    chip_tops: list[float] = []
     for k, f in enumerate(focos, 1):
         hy = top + (f["desde"] - 1) * pitch - 0.02
         hh = (f["hasta"] - f["desde"] + 1) * pitch + 0.04
         hl = d.rect(slide, d.X0 + 0.12, hy, card_w - 0.24, hh, fill=_mix(d.C["bg_cover"], d.C["blue"], 0.35), radius=0.04, label=f"Code highlight {k}")
         bar = d.rect(slide, d.X0 + 0.12, hy, 0.06, hh, fill=d.C["yellow"], label=f"Code highlight bar {k}")
-        chip = d.number_chip(slide, d.X0 + card_w - 0.45, hy + hh / 2 - 0.15, 0.3, str(k), "yellow", 11)
+        cy = hy + hh / 2 - 0.15
+        for other in chip_tops:
+            if abs(cy - other) < 0.32:
+                cy = other + 0.32 if cy >= other else other - 0.32
+        chip_tops.append(cy)
+        chip = d.number_chip(slide, d.X0 + card_w - CODE_CHIP_X, cy, 0.3, str(k), "yellow", 11)
         d.name(chip, f"Code step chip {k}")
         hl_groups.append([hl, bar, chip])
     muted = d.C["text_on_dark_muted"]
@@ -1871,7 +1878,7 @@ def r_bug_hunt(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     hh = (err["hasta"] - err["desde"] + 1) * pitch + 0.04
     mark = [d.rect(slide, d.X0 + 0.12, hy, card_w - 0.24, hh, fill=_mix(d.C["bg_cover"], d.C["red"], 0.45), radius=0.04, label="Bug highlight"),
             d.rect(slide, d.X0 + 0.12, hy, 0.06, hh, fill=d.C["red"], label="Bug highlight bar"),
-            d.name(d.number_chip(slide, d.X0 + card_w - 0.45, hy + hh / 2 - 0.15, 0.3, "!", "red", 11), "Bug highlight chip")]
+            d.name(d.number_chip(slide, d.X0 + card_w - CODE_CHIP_X, hy + hh / 2 - 0.15, 0.3, "!", "red", 11), "Bug highlight chip")]
     muted = d.C["text_on_dark_muted"]
     gutter = _code_box(slide, d.X0 + 0.2, top, 0.45, len(lines) * pitch, [str(i + 1) for i in range(len(lines))], size, [muted] * len(lines), PP_ALIGN.RIGHT, "Terminal code gutter")
     code = _code_box(slide, d.X0 + 0.8, top, card_w - 1.0, len(lines) * pitch, lines, size, [muted if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
@@ -1991,6 +1998,23 @@ INSTANCE_STATES = {"frio": ("yellow", "Arranque en frío"), "atiende": ("blue", 
 INSTANCE_LABEL_W = 1.75
 
 
+INSTANCE_NOTE_COLS = 3
+INSTANCE_NOTE_GAP = 0.3
+INSTANCE_ROW_GAP = 0.12
+
+
+def _instance_note_w(count: int) -> float:
+    cols = min(INSTANCE_NOTE_COLS, count)
+    return (d.CONTENT_W - INSTANCE_NOTE_GAP * (cols - 1)) / cols
+
+
+def _instance_note_rows(pasos: list[dict[str, Any]]) -> list[float]:
+    """Height of each row of the narration grid, filled left to right in step order."""
+    w = _instance_note_w(len(pasos))
+    rows = [pasos[i:i + INSTANCE_NOTE_COLS] for i in range(0, len(pasos), INSTANCE_NOTE_COLS)]
+    return [max(sum(_step_h(p["etiqueta"], p["detalle"], w)) + 0.04 for p in row) for row in rows]
+
+
 def _validate_instance_timeline(lam: dict[str, Any], where: str) -> None:
     lanes = lam.get("carriles") or []
     if not 1 <= len(lanes) <= 4:
@@ -2011,7 +2035,7 @@ def _validate_instance_timeline(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: el 'estado' del tramo {k} debe ser uno de {sorted(INSTANCE_STATES)}")
         if not str(p.get("etiqueta", "")).strip() or not str(p.get("detalle", "")).strip():
             raise ValueError(f"{where}: el tramo {k} necesita 'etiqueta' y 'detalle'")
-        if len(d.wrap_lines(p["detalle"], 13, d.CONTENT_W - 0.6)) > 2:
+        if len(d.wrap_lines(p["detalle"], 13, _instance_note_w(len(pasos)) - 0.6)) > 2:
             raise ValueError(f"{where}: el 'detalle' del tramo {k} ocupa más de 2 líneas, acórtalo")
     for lane in ids:
         spans = sorted((p["desde"], p["hasta"]) for p in pasos if p["carril"] == lane)
@@ -2020,7 +2044,8 @@ def _validate_instance_timeline(lam: dict[str, Any], where: str) -> None:
 
 
 def r_instance_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
-    """Instances on lanes over time: each click adds one numbered state bar and its narration replaces the previous one."""
+    """Instances on lanes over time: each click adds one numbered state bar and its narration.
+    The narrations stay in a numbered grid below the lanes, so a PDF export reads them in order."""
     lanes, pasos = lam["carriles"], lam["tramos"]
     who = lam.get("titular", "")
     used = list(dict.fromkeys(p["estado"] for p in pasos))
@@ -2032,8 +2057,11 @@ def r_instance_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
         legend.append(d.text(slide, x + 0.32, d.Y_BODY, lw, 0.32, label, 12, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Instance legend"))
         x += 0.32 + lw + 0.3
     top = d.Y_BODY + 0.5
-    note_h = 0.4 + 2 * d.line_height_in(13) + 0.05
-    lane_h = min(0.8, (BOTTOM - note_h - 0.5 - top) / len(lanes))
+    row_h = _instance_note_rows(pasos)
+    notes_h = sum(row_h) + INSTANCE_ROW_GAP * (len(row_h) - 1)
+    lane_h = min(0.8, (BOTTOM - notes_h - 0.5 - top) / len(lanes))
+    if lane_h < 0.45:
+        raise ValueError(f"La línea de tiempo de la lámina '{who}' no cabe: usa menos carriles o tramos más cortos")
     bar_h = min(0.5, lane_h - 0.16)
     tl_x = d.X0 + INSTANCE_LABEL_W + 0.1
     tl_w = d.X1 - tl_x
@@ -2052,7 +2080,7 @@ def r_instance_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     base.append(d.text(slide, d.X1 - aw, axis_y + 0.04, aw, 0.3, axis_label, 12, d.C["text_secondary"], "regular", wrap=False, label="Instance axis label"))
     _after(deck, slide, [*legend, *base], "fade")
     note_y = axis_y + 0.42
-    previous: list[Any] = []
+    note_w = _instance_note_w(len(pasos))
     for k, p in enumerate(pasos, 1):
         acc = INSTANCE_STATES[p["estado"]][0]
         bx = tl_x + p["desde"] * unit + 0.02
@@ -2062,13 +2090,12 @@ def r_instance_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
         by = rows[p["carril"]]
         bar = [d.rect(slide, bx, by, bw, bar_h, fill=d.tint(d.C[acc], 0.72), line=d.C[acc], line_pt=1.25, radius=0.08, label=f"Instance step {k}"),
                d.name(d.number_chip(slide, bx + 0.07, by + (bar_h - 0.3) / 2, 0.3, str(k), acc, 11), f"Instance chip {k}")]
-        note = _panel_step(slide, d.X0, note_y, d.CONTENT_W, str(k), acc, p["etiqueta"], p["detalle"], f"Instance note {k}")
+        r, c = divmod(k - 1, INSTANCE_NOTE_COLS)
+        ny = note_y + sum(row_h[:r]) + INSTANCE_ROW_GAP * r
+        note = _panel_step(slide, d.X0 + c * (note_w + INSTANCE_NOTE_GAP), ny, note_w, str(k), acc, p["etiqueta"], p["detalle"], f"Instance note {k}")
         _click(deck, slide, bar, "wipe_right")
-        if previous:
-            _after(deck, slide, previous, "fade_out")
         _after(deck, slide, note, "fade")
-        previous = note
-    if note_y + note_h > BOTTOM + 0.01:
+    if note_y + notes_h > BOTTOM + 0.01:
         raise ValueError(f"La línea de tiempo de la lámina '{who}' no cabe: usa menos carriles")
 
 
@@ -2367,7 +2394,8 @@ def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         card = d.rect(slide, px, py, pw, ph, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Mockup panel {i + 1}")
         icon = deck.symbol(slide, p["icono"], px + 0.25, py + 0.25, 0.6, CHAPTER_COLORS[i % 4])
         tw = pw - 0.5
-        label = d.text(slide, px + 0.25, py + 1.05, tw, 2 * d.line_height_in(15), _clip(str(p["titulo"]), 15, tw, d.FONT["semibold"], 2), 15, d.C["text_primary"], "semibold", label=f"Mockup label {i + 1}")
+        ls = next((s for s in (15, 14, 13, 12) if all(d.text_width_in(w, s, d.FONT["semibold"]) <= tw for w in str(p["titulo"]).split())), 12)
+        label = d.text(slide, px + 0.25, py + 1.05, tw, 2 * d.line_height_in(15), _clip(str(p["titulo"]), ls, tw, d.FONT["semibold"], 2), ls, d.C["text_primary"], "semibold", label=f"Mockup label {i + 1}")
         group = [card, *icon, label]
         if p.get("detalle"):
             group.append(d.text(slide, px + 0.25, py + 1.1 + 2 * d.line_height_in(15) + 0.1, tw, 3 * d.line_height_in(12), _clip(str(p["detalle"]), 12, tw, d.FONT["regular"], 3), 12, d.C["text_secondary"], "regular", label=f"Mockup detail {i + 1}"))
@@ -2728,6 +2756,13 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         _after(deck, slide, children, "zoom")
 
 
+def _card_tag_h(tag: str, cw: float) -> float:
+    """Height of the small label under a card title, with every line it wraps to."""
+    if not tag:
+        return 0.3
+    return max(0.3, len(d.wrap_lines(tag, 11, cw - 1.2, d.FONT["medium"])) * d.line_height_in(11) + 0.04)
+
+
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     tipo = lam["tipo"]
     if tipo == "indice_qa":
@@ -2752,7 +2787,7 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for it in items:
         lines_t = len(d.wrap_lines(it["titulo"], 16, cw - 1.2, d.FONT["semibold"]))
         lines_b = len(d.wrap_lines(it.get("detalle", ""), 13, cw - 1.2))
-        need = max(need, 0.3 + 0.36 * lines_t + 0.12 + 0.3 + lines_b * d.line_height_in(13) + 0.35)
+        need = max(need, 0.3 + 0.36 * lines_t + 0.12 + _card_tag_h(it.get("etiqueta", ""), cw) + lines_b * d.line_height_in(13) + 0.35)
     ch = min(ch, max(1.6, need))
     for i, it in enumerate(items):
         x = d.X0 + (i % ncol) * (cw + gap)
@@ -2772,8 +2807,9 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         group = [card, chip, t] + chip_shapes[1:]
         tag = "Mitigación" if risk else it.get("etiqueta", "")
         if tag:
-            group.append(d.text(slide, x + 0.92, ty, cw - 1.2, 0.28, tag, 11, d.C["text_green"] if risk else d.C["text_secondary"], "medium"))
-            ty += 0.3
+            tag_h = _card_tag_h(tag, cw)
+            group.append(d.text(slide, x + 0.92, ty, cw - 1.2, tag_h - 0.02, tag, 11, d.C["text_green"] if risk else d.C["text_secondary"], "medium"))
+            ty += tag_h
         body = d.text(slide, x + 0.92, ty, cw - 1.2, y + ch - ty - 0.15, it.get("detalle", ""), 13, d.C["text_secondary"], "regular")
         group.append(body)
         if tipo in ("repaso", "repaso_progresivo"):

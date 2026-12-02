@@ -28,6 +28,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
                    and arrows of different colors may cross at one point.
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
+  R16 static view  no two texts overlap when every shape shows at once, as in a PDF export or a printout.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -46,7 +47,7 @@ from typing import Any
 from pptx import Presentation
 from pptx.enum.action import PP_ACTION
 from pptx.enum.shapes import MSO_SHAPE_TYPE
-from pptx.enum.text import MSO_ANCHOR
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -650,6 +651,57 @@ def check_single_lines(info: SlideInfo, rep: Report) -> None:
             rep.err("R11", info.where, f"la nota al pie tapa '{s.name}'")
 
 
+STATIC_OVERLAP_MIN = 0.05
+
+
+def _ink_lines(shp: Any) -> list[tuple[float, float, float, float]]:
+    """One box per painted line of text, so a chip beside a short code line does not count as covering it.
+    A filled or outlined shape paints its whole box."""
+    box = _ink_box(shp)
+    if _solid_fill_hex(shp):
+        return [box]
+    try:
+        if shp.line.fill.type is not None:
+            return [box]
+    except (AttributeError, TypeError):
+        pass
+    tf = shp.text_frame
+    x0, y, x1, _ = box
+    w = shp.width / 914400
+    left = x0 + (tf.margin_left or 0) / 914400
+    out = []
+    for p in tf.paragraphs:
+        run = next((r for r in p.runs if r.font.size), None)
+        if run is None:
+            continue
+        size = run.font.size.pt
+        ls = p.line_spacing
+        spacing = ls if isinstance(ls, float) else (ls.pt / size if ls is not None and hasattr(ls, "pt") else 1.18)
+        fam = run.font.name or d.FONT["regular"]
+        lh = d.line_height_in(size, spacing)
+        for line in (d.wrap_lines(p.text, size, w, fam) if tf.word_wrap is not False else [p.text]):
+            lw = min(x1 - left, d.text_width_in(line, size, fam))
+            lx = x1 - lw if p.alignment == PP_ALIGN.RIGHT else left + (x1 - left - lw) / 2 if p.alignment == PP_ALIGN.CENTER else left
+            if line.strip():
+                out.append((lx, y, lx + lw, y + lh))
+            y += lh
+        y += (p.space_after.pt / 72) if p.space_after is not None else 0
+    return out
+
+
+def _boxes_meet(a: list[tuple[float, float, float, float]], b: list[tuple[float, float, float, float]]) -> bool:
+    return any(min(p[2], q[2]) - max(p[0], q[0]) > STATIC_OVERLAP_MIN and min(p[3], q[3]) - max(p[1], q[1]) > STATIC_OVERLAP_MIN for p in a for q in b)
+
+
+def check_static_overlap(info: SlideInfo, rep: Report) -> None:
+    """A PDF export shows every animated shape at once, so two texts must never paint over each other."""
+    inks = [(text, _ink_lines(shp)) for shp, text in info.texts() if text.strip()]
+    pairs = [(ta, tb) for i, (ta, a) in enumerate(inks) for tb, b in inks[i + 1:] if _boxes_meet(a, b)]
+    if pairs:
+        ta, tb = pairs[0]
+        rep.err("R16", info.where, f"en vista estática se tapan {len(pairs)} pares de textos, por ejemplo '{ta[:30]}' y '{tb[:30]}': dales lugares propios")
+
+
 def check_whitespace(info: SlideInfo, rep: Report) -> None:
     step = 0.1
     cols, rows = int(d.SLIDE_W / step), int(d.SLIDE_H / step)
@@ -782,6 +834,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_learning_steps(i, rep)
         check_connectors(i, rep)
         check_single_lines(i, rep)
+        check_static_overlap(i, rep)
         check_whitespace(i, rep)
 
     # R9 credits: in the notes, never on the slide

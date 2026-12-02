@@ -216,7 +216,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 ### `linea_instancias`
 
 - **Campos:** `titular`, `eje` opcional (por defecto Tiempo), `carriles` (1 a 4, cada uno `{id, titulo}`) y `tramos` (2 a 6, cada uno `{carril, desde, hasta, estado, etiqueta, detalle}`). `estado` es `frio`, `atiende`, `ociosa` o `apagada`. `desde` y `hasta` son unidades relativas, sin cifras de tiempo inventadas.
-- **Qué aparece:** la leyenda de estados usados, los carriles vacíos y el eje entran solos. Cada clic dibuja un tramo numerado con el color de su estado, y su narración (etiqueta y detalle) reemplaza a la anterior bajo el eje.
+- **Qué aparece:** la leyenda de estados usados, los carriles vacíos y el eje entran solos. Cada clic dibuja un tramo numerado con el color de su estado, y su narración (etiqueta y detalle) se suma bajo el eje, en una grilla numerada de hasta 3 columnas. Las narraciones no se tapan, así un PDF las muestra en orden.
 - **Límites:** dos tramos del mismo carril no se superponen, un tramo mide al menos 0.45 in y cada detalle ocupa hasta 2 líneas.
 
 ```json
@@ -253,6 +253,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella.
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
+- **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias` o una pista de `anatomia_pregunta` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 

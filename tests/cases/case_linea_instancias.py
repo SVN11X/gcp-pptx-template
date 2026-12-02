@@ -19,8 +19,11 @@ ap = clicks(s)
 gone = ux_lint.disappear(s)
 by = {x.name: x for x in s.shapes}
 assert [ap[by[f"Instance step {k}"].shape_id] for k in range(1, 6)] == [1, 2, 3, 4, 5]
-assert ap[by["Instance note 1"].shape_id] == 1 and gone.get(by["Instance note 1"].shape_id) == 2
-assert by["Instance note 5"].shape_id not in gone
+assert [ap[by[f"Instance note {k}"].shape_id] for k in range(1, 6)] == [1, 2, 3, 4, 5]
+assert not gone, "every narration stays, so a static export shows them all in order"
+notes = [by[f"Instance note {k}"] for k in range(1, 6)]
+assert notes[0].top == notes[1].top == notes[2].top < notes[3].top == notes[4].top
+assert notes[0].left < notes[1].left < notes[2].left and notes[3].left == notes[0].left
 assert len([x for x in s.shapes if x.name == "Instance legend"]) == 4
 assert_inside(s, ("Instance",))
 expect_error([{**tl, "tramos": [*tl["tramos"], {"carril": "a", "desde": 1, "hasta": 3, "estado": "atiende", "etiqueta": "x", "detalle": "y"}]}], "superponen")
