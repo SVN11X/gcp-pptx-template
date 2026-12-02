@@ -2245,6 +2245,39 @@ def r_question_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> N
     _after(deck, slide, [box, head, option, why], "wipe_right")
 
 
+MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
+MINI_FLOW_BREATH = 0.07
+
+
+def _mini_flow(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, nodes: list[dict[str, Any]], who: str) -> list[Any]:
+    """A small top to bottom flow on a light panel: one card per node with its icon, its text and an optional note,
+    and a short arrow between cards that keeps 0.06 in from each card."""
+    if not 2 <= len(nodes) <= 4:
+        raise ValueError(f"La lámina '{who}': 'visual.flujo' usa entre 2 y 4 nodos")
+    pad = 0.2
+    nh = (h - 2 * pad - MINI_FLOW_GAP * (len(nodes) - 1)) / len(nodes)
+    nx, nw = x + 0.4, w - 0.8
+    tx, tw = nx + 0.75, nw - 0.95
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], radius=0.16, label="Visual flow panel")]
+    for i, nd in enumerate(nodes):
+        ny = y + pad + i * (nh + MINI_FLOW_GAP)
+        col = color_name(nd.get("color"), CHAPTER_COLORS[i % 4])
+        note = str(nd.get("nota", "")).strip()
+        th, noh = d.line_height_in(14), d.line_height_in(12) if note else 0.0
+        if any(d.text_width_in(t, sz, d.FONT[f]) > tw for t, sz, f in ((nd["texto"], 14, "semibold"), (note, 12, "regular")) if t) or th + noh > nh - 0.08:
+            raise ValueError(f"La lámina '{who}': el nodo '{nd['texto']}' de 'visual.flujo' no cabe en una línea: acórtalo")
+        top = ny + (nh - th - noh) / 2
+        out.append(d.rect(slide, nx, ny, nw, nh, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Visual flow node {i + 1}"))
+        out += deck.symbol(slide, nd["icono"], nx + 0.22, ny + (nh - 0.36) / 2, 0.36, col)
+        out.append(d.text(slide, tx, top, tw, th, nd["texto"], 14, d.C["text_primary"], "semibold", wrap=False, label=f"Visual flow text {i + 1}"))
+        if note:
+            out.append(d.text(slide, tx, top + th, tw, noh, note, 12, d.C["text_secondary"], "regular", wrap=False, label=f"Visual flow note {i + 1}"))
+        if i:
+            ax = nx + nw / 2
+            out.append(d.line(slide, ax, ny - MINI_FLOW_GAP + MINI_FLOW_BREATH, ax, ny - MINI_FLOW_BREATH, d.C["blue"], FLOW_LINE_PT, arrow=True, label=f"Visual flow arrow {i}"))
+    return out
+
+
 def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Learning layout: one visual on the left and 2 to 4 numbered steps revealed one at a time."""
     vis = lam.get("visual") or {}
@@ -2260,6 +2293,8 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         first = terminal(slide, vx, vy, left_w, vh, vis["terminal"], vis.get("titulo", "Cloud Shell"))
     elif vis.get("codigo"):
         first = terminal(slide, vx, vy, left_w, vh, vis["codigo"], vis.get("archivo", "main.py"), prompt=False)
+    elif vis.get("flujo"):
+        first = _mini_flow(deck, slide, vx, vy, left_w, vh, vis["flujo"], lam.get("titular", ""))
     elif vis.get("icono"):
         first = [d.rect(slide, vx, vy, left_w, vh, fill=d.C["bg_architecture"], radius=0.16)]
         first += deck.symbol(slide, vis["icono"], vx + left_w / 2 - 0.9, vy + vh / 2 - 0.9, 1.8, color_name(vis.get("color"), "blue"))

@@ -291,6 +291,13 @@
                 "description": "Líneas de un archivo de código, sin el prompt $ de la terminal. El título de la tarjeta es 'archivo'."
               },
               "archivo": {"type": "string", "default": "main.py", "description": "Nombre del archivo que muestra 'codigo'."},
+              "flujo": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {"type": "object", "required": ["texto", "icono"], "properties": {"texto": {"type": "string"}, "icono": {"type": "string"}, "nota": {"type": "string", "description": "Una línea bajo el texto, por ejemplo quién puede llamar."}, "color": {"type": "string"}}},
+                "description": "Flujo corto de arriba abajo con flechas finas entre tarjetas. Cada texto y cada nota caben en una línea."
+              },
               "titulo": {"type": "string"},
               "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
               "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
