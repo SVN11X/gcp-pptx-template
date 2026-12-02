@@ -161,7 +161,7 @@ La plantilla [`templates/plantilla-gcp-2026.pptx`](templates/plantilla-gcp-2026.
 - **Movimiento:** transiciones por momento: *Reveal* al salir de la portada, *Morph* entre láminas del cuerpo (el icono del capítulo viaja de la agenda al separador y a la píldora), *Puertas* al llegar a las decisiones, *Prisma* al entrar al anexo y *Galería* entre respaldos, todas con respaldo *Fade*. Entradas distintas por contenido: *Barrido* en flujos, tablas y agenda, *Split* en comparativa y cierre, *Círculo* en riesgos y el halo del separador, *Caja* en pilares y concepto clave, *Zoom* con pulso en cifras héroe, *Disolver* en fotos e índice y *Rueda* en respuestas de repaso. En modo aprendizaje el contenido aparece una idea por clic.
 - **Fotos reales:** láminas `concepto_visual` con foto, autor y licencia: "Escenario actual" (técnico ante un rack de servidores) y "Piloto" (equipo frente a pantallas) en la plantilla, y "Red privada" (switch de red) en el estudio. Puedes descargar más imágenes abiertas con `scripts/fetch_gcp_images.py`, siempre con créditos.
 - **Material Symbols:** 155 incluidos. `python scripts/fetch_material_symbols.py` descarga más por nombre desde `github.com/google/material-design-icons` (Apache 2.0) y los registra en el catálogo.
-- **Ahorra tokens al revisar:** `python scripts/inspect_deck.py <archivo.pptx|.json>` imprime una línea de texto por lámina (master, color de capítulo, título, notas al pie, iconos, fotos, transición, animaciones y palabras). `python scripts/preview_deck.py` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint). `python scripts/snap_slideshow.py archivo.pptx --slides 8,36` corre la presentación real en una ventana y captura cada lámina antes del primer clic y después de cada clic, para ver lo que ve el público (respuestas que se adelantan, pasos que esperan un clic). Úsalos antes de renderizar imágenes.
+- **Ahorra tokens al revisar:** `python scripts/inspect_deck.py <archivo.pptx|.json>` imprime una línea de texto por lámina (master, color de capítulo, título, notas al pie, iconos, fotos, transición, animaciones y palabras). `python scripts/preview_deck.py` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint). `python scripts/snap_slideshow.py archivo.pptx --slides 8,36` corre la presentación real en una ventana y captura cada lámina antes del primer clic y después de cada clic, para ver lo que ve el público (respuestas que se adelantan, pasos que esperan un clic). `python scripts/pdf_text.py archivo.pptx --slides 46,55 --grep "source"` exporta a PDF con PowerPoint e imprime lo que un lector de PDF encuentra en esas láminas, para comprobar en una llamada un error que alguien reportó leyendo un PDF. Úsalos antes de renderizar imágenes.
 
 ### Modo aprendizaje GCP
 
@@ -197,7 +197,7 @@ Para evitar datos desactualizados o cifras inventadas, consulta siempre las fuen
 
 ## 6. Comandos de mantenimiento y validación
 
-`validate_repo.py` ejecuta también el linter sobre la plantilla y los dos ejemplos.
+`validate_repo.py` ejecuta también el linter sobre la plantilla y los dos ejemplos. En cada pull request, el workflow `Check` corre `python -m unittest discover -s tests` y `validate_repo.py`.
 
 ```bash
 python scripts/generate_catalog_docs.py

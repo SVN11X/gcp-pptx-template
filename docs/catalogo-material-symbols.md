@@ -9,7 +9,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (238 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (242 SVG Outlined 48px)
 
 > Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
@@ -253,6 +253,10 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Integración y eventos | `filter_alt` | Casos de estudio, colas, reintentos y flujos de eventos | `assets/icons/material-symbols/svg/filter_alt.svg` |
 | Integración y eventos | `photo_library` | Casos de estudio, colas, reintentos y flujos de eventos | `assets/icons/material-symbols/svg/photo_library.svg` |
 | Integración y eventos | `mark_email_read` | Casos de estudio, colas, reintentos y flujos de eventos | `assets/icons/material-symbols/svg/mark_email_read.svg` |
+| Actores y negocio | `confirmation_number` | Entrada o ticket de un evento, por ejemplo en el caso Boletería | `assets/icons/material-symbols/svg/confirmation_number.svg` |
+| Dispositivos y conectividad | `qr_code` | Código QR de una entrada o de un enlace | `assets/icons/material-symbols/svg/qr_code.svg` |
+| Actores y negocio | `music_note` | Música, festival o concierto | `assets/icons/material-symbols/svg/music_note.svg` |
+| Dispositivos y conectividad | `device_thermostat` | Temperatura o termómetro, como el conversor del laboratorio de funciones | `assets/icons/material-symbols/svg/device_thermostat.svg` |
 
 ---
 

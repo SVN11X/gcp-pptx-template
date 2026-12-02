@@ -1,0 +1,30 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install runtime dependencies
+        run: python -m pip install --upgrade pip python-pptx lxml pypdf fonttools pillow jsonschema
+
+      - name: Run the layout and lint tests
+        run: python -m unittest discover -s tests
+
+      - name: Validate repository integrity
+        run: python scripts/validate_repo.py

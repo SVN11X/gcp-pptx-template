@@ -15,7 +15,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 
 ---
 
-## 2. Fotografías capturadas de fuentes abiertas (71)
+## 2. Fotografías capturadas de fuentes abiertas (74)
 
 | Archivo | Tema | Cuándo usar | Proveedor / Autor | Licencia | Dimensiones |
 | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -32,6 +32,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 | `assets/photos/collected/pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg` | Equipos y cultura DevOps/SRE | Ilustrar adopción del equipo, trabajo diario de ingeniería, FinOps o portales SaaS. | pixabay · Ylanite | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
 | `assets/photos/collected/unsplash-a-blueprint-of-a-building-with-a-bunch-of-windows.jpg` | Diseño y arquitectura | Planificar arquitecturas, buenas prácticas de diseño y documentación técnica. | unsplash · Amsterdam City Archives | [Unsplash License](https://unsplash.com/license) | 1920×1344 |
 | `assets/photos/collected/unsplash-a-chef-in-a-white-coat-chopping-vegetables-on-a-green-b.jpg` | Contexto empresarial y cloud | Recurso visual limpio para apertura de sección o contexto general de negocio. | unsplash · Pylyp Sukhenko | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-a-close-up-of-a-light-bulb-on-a-table.jpg` | Analogía de funciones por eventos | Bombilla inteligente con sensores: código que se enciende solo cuando llega un evento. | unsplash · Jakub Żerdzicki | [Unsplash License](https://unsplash.com/license) | 1920×1274 |
 | `assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg` | Redes y conectividad híbrida | Ilustrar Cloud Interconnect, fibra dedicada y redes privadas entre on-premises y VPC. | unsplash · Dimitri Karastelev | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
 | `assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg` | Seguridad, identidad y secretos | Ilustrar IAM, cuentas de servicio, Secret Manager, cifrado y autenticación. | unsplash · Kaffeebart | [Unsplash License](https://unsplash.com/license) | 1920×1272 |
 | `assets/photos/collected/unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg` | IA generativa y Gemini | Apoyar láminas de Gemini, agentes inteligentes, analítica predictiva y Vertex AI. | unsplash · Steve A Johnson | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
@@ -55,6 +56,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 | `assets/photos/collected/unsplash-magnifying-glass-on-white-table.jpg` | Diagnóstico y depuración | Error Reporting, Cloud Trace, búsqueda de causa raíz y revisión de logs. | unsplash · Markus Winkler | [Unsplash License](https://unsplash.com/license) | 1920×1280 |
 | `assets/photos/collected/unsplash-man-programming-using-laptop.jpg` | Código y herramientas de desarrollo | Cloud Code, Cloud SDK, bibliotecas cliente, gcloud CLI y código de aplicaciones. | unsplash · Danial Igdery | [Unsplash License](https://unsplash.com/license) | 1920×1280 |
 | `assets/photos/collected/unsplash-map-of-the-united-states-covered-in-colorful-pins.jpg` | Mapas globales y regiones | Mostrar alcance multi-región, cables submarinos, baja latencia y cobertura internacional. | unsplash · Stephen Harlan | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
+| `assets/photos/collected/unsplash-people-gathering-on-concert-field.jpg` | Caso Boletería y picos de tráfico | Público de un festival: el pico de tráfico al abrir la venta de entradas del caso Boletería. | unsplash · Danny Howe | [Unsplash License](https://unsplash.com/license) | 1920×1281 |
 | `assets/photos/collected/unsplash-round-black-and-white-analog-alarm-clock.jpg` | Contexto empresarial y cloud | Recurso visual limpio para apertura de sección o contexto general de negocio. | unsplash · insung yoon | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
 | `assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | unsplash · Domaintechnik | [Unsplash License](https://unsplash.com/license) | 1920×1080 |
 | `assets/photos/collected/unsplash-smiling-woman-presenting-at-whiteboard.jpg` | Aprendizaje y clases | Portadas de módulos de estudio, explicaciones guiadas y repasos. | unsplash · ThisisEngineering | [Unsplash License](https://unsplash.com/license) | 1920×1281 |
@@ -89,6 +91,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 | `assets/photos/collected/wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg` | Servidores, hardware y migración | Representar migración física/Transfer Appliance, infraestructura on-premises o HPC. | wikimedia · Derrick Coetzee from Berkeley, CA, USA | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 1920×1275 |
 | `assets/photos/collected/wikimedia-tensor-processing-unit-3-0.jpg` | IA, TensorFlow y hardware TPU | Casos de IA a escala, Vertex AI, TensorFlow y procesamiento en Tensor Processing Units de Google. | wikimedia · Zinskauf | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1920×1080 |
 | `assets/photos/collected/wikimedia-tpu-v4.jpg` | IA, TensorFlow y hardware TPU | Casos de IA a escala, Vertex AI, TensorFlow y procesamiento en Tensor Processing Units de Google. | wikimedia · Norman P. Jouppi, George Kurian, Sheng Li, Peter Ma, Rahul Nagarajan, Lifeng Nai, Nishant Patil, Suvinay Subramanian, Andy Swing, Brian Towles, Cliff Young, Xiang Zhou, Zongwei Zhou, and David Patterson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1920×1080 |
+| `assets/photos/collected/wikimedia-werner-vogels-1.jpg` | Origen de las funciones como servicio | Retrato para la lámina de origen de AWS Lambda, que Werner Vogels presentó en re:Invent 2014. | wikimedia · Ed Schipul from Houston, TX, US | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | 1920×1281 |
 | `assets/photos/collected/wikimedia-windorah-solar-farm-2019.jpg` | GCP ecológico y sostenibilidad | Sustentar huella de carbono cero, energía renovable 24/7 y centros de datos verdes. | wikimedia · Kerry Raymond | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1920×1080 |
 
 ---

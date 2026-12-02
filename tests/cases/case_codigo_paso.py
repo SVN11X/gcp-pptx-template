@@ -32,4 +32,15 @@ r = ux_lint.Report()
 ux_lint.check_learning_steps(ux_lint.SlideInfo(4, s), r)
 assert any("R12" in str(e) for e in r.errors), r.errors
 expect_error([{**code, "focos": [{"desde": 4, "hasta": 40, "titulo": "x", "detalle": "y"}, code["focos"][0]]}], "focos")
+tight = {**code, "lineas": ["const functions = require('@google-cloud/functions-framework');", *code["lineas"][1:]],
+         "focos": [{"desde": 1, "hasta": 1, "titulo": "La biblioteca", "detalle": "Conecta el código."},
+                   {"desde": 2, "hasta": 2, "titulo": "Los pasos", "detalle": "Empieza la lista."},
+                   {"desde": 3, "hasta": 3, "titulo": "Un paso", "detalle": "Tiene nombre."}]}
+prs, rep = render([tight])
+assert_clean(rep)
+s = slide_of(prs, 1)
+chips = sorted((x for x in s.shapes if x.name.startswith("Code step chip")), key=lambda x: x.top)
+assert all(b.top - a.top >= int(0.3 * 914400) for a, b in zip(chips, chips[1:])), "chips of neighbor lines never overlap"
+code_box = next(x for x in s.shapes if x.name == "Terminal code")
+assert code_box.left + code_box.width <= chips[0].left, "the code never runs under a chip"
 print("T3 OK")

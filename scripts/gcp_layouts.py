@@ -57,6 +57,10 @@ TYPE_TO_LAYOUT = {
     "comparativa": "M06_Before_After_Split",
     "capas": "M07_Layered_Stack_Detail",
     "codigo_paso": "M07_Layered_Stack_Detail",
+    "caza_error": "M07_Layered_Stack_Detail",
+    "terminal_paso": "M07_Layered_Stack_Detail",
+    "linea_instancias": "M07_Layered_Stack_Detail",
+    "anatomia_pregunta": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -599,6 +603,14 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_event_flow(lam, f"laminas[{i}] (flujo_eventos)")
         if lam.get("tipo") == "codigo_paso":
             _validate_code_steps(lam, f"laminas[{i}] (codigo_paso)")
+        if lam.get("tipo") == "caza_error":
+            _validate_bug_hunt(lam, f"laminas[{i}] (caza_error)")
+        if lam.get("tipo") == "terminal_paso":
+            _validate_terminal_steps(lam, f"laminas[{i}] (terminal_paso)")
+        if lam.get("tipo") == "linea_instancias":
+            _validate_instance_timeline(lam, f"laminas[{i}] (linea_instancias)")
+        if lam.get("tipo") == "anatomia_pregunta":
+            _validate_question_anatomy(lam, f"laminas[{i}] (anatomia_pregunta)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -780,6 +792,15 @@ def _validate_quiz(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: marca al menos una alternativa con 'correcta': true")
     if not str(lam.get("explicacion", "")).strip():
         raise ValueError(f"{where}: falta 'explicacion'")
+    claves = lam.get("claves") or []
+    paras = [t for kind, v in quiz_stem_blocks(lam) if kind == "text" for t in v]
+    stem = " ".join(paras)
+    if len(claves) > 3 or any(not str(k).strip() or not any(k in t for t in paras) for k in claves):
+        raise ValueError(f"{where}: 'claves' lleva hasta 3 frases copiadas tal cual de 'pregunta'")
+    if claves and ("[[" in stem or "{{" in stem):
+        raise ValueError(f"{where}: con 'claves', 'pregunta' no puede llevar [[ ni {{{{")
+    if lam.get("resumen") is not None and not 1 <= words(str(lam["resumen"])) <= QUIZ_SUMMARY_WORDS:
+        raise ValueError(f"{where}: 'resumen' necesita entre 1 y {QUIZ_SUMMARY_WORDS} palabras")
     images = [v for kind, v in quiz_stem_blocks(lam) if kind == "image"] + [i for a in alts for i in _as_list(a.get("imagen"))]
     missing = [i for i in images if not quiz_image_path(i).exists()]
     if missing:
@@ -1165,8 +1186,10 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         cname = color_name(k.get("color") or k.get("color_hex"), ["green", "blue", "text_primary"][i % 3])
         size = next((sz for sz in (80, 76, 72, 68, 64, 58, 52, 46, 40) if len(d.wrap_lines(k["valor"], sz, w, d.FONT["medium"])) == 1), 40)
         v = d.text(slide, x, 3.05, w, 1.25, k["valor"], size, d.C[cname], "medium", anchor=MSO_ANCHOR.BOTTOM, spacing=1.0, label=f"KPI {i + 1}")
-        lab = d.text(slide, x, 4.45, w, 0.4, k["etiqueta"], 16, d.C["text_primary"], "semibold")
-        ev = d.text(slide, x, 4.9, w, 0.95, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
+        lab_h = len(d.wrap_lines(k["etiqueta"], 16, w, d.FONT["semibold"])) * d.line_height_in(16)
+        lab = d.text(slide, x, 4.45, w, max(0.4, lab_h), k["etiqueta"], 16, d.C["text_primary"], "semibold")
+        ev_y = max(4.9, 4.45 + lab_h + 0.08)
+        ev = d.text(slide, x, ev_y, w, 5.85 - ev_y, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
         if i > 0:
             d.line(slide, d.X0 + i * col_w + 0.05, 3.2, d.X0 + i * col_w + 0.05, 5.75, d.C["border"], 1.0)
         deck.anim(slide, [v], "zoom")
@@ -1262,6 +1285,11 @@ ELBOW_PITCH = 0.36  # distance between the horizontal runs of two elbows above t
 ELBOW_PITCH_MIN = 0.22
 ELBOW_LIFT = 0.2  # the lowest run sits this far above the node tops
 ELBOW_MARKER_LEN = 0.5
+FLOW_BREATH = 0.1  # clear space between a card and the start or the tip of an arrow
+FLOW_BADGE = 0.26  # step number circle that sits on a long arrow
+FLOW_BADGE_SMALL = 0.22  # step number circle that sits above a short arrow
+FLOW_WIDE_MIN = 0.9  # an arrow at least this long carries its number on the line, a shorter one above it
+FLOW_LINE_PT = 1.75
 
 
 def _lane_offsets(count: int, h: float) -> list[float]:
@@ -1348,27 +1376,26 @@ def _elbow_room(events: list[dict[str, Any]], index: dict[str, int], rows_h: flo
     return max(0.8, need(count, pitch)), pitch
 
 
-def _marker_len(span: float) -> float:
-    return min(0.5, max(0.28, 0.4 * span))
-
-
-def _flow_step(slide: Any, k: int, tip_x: float, tip_y: float, angle: float, length: float, color: str | None = None) -> Any:
-    """A pentagon that points along the hop with the step number inside. The tip sits at (tip_x, tip_y)."""
-    color = color or _event_color(k)
-    ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-    cx, cy = tip_x - ux * length / 2, tip_y - uy * length / 2
-    fill, fg = d.chip_colors(color, 11)
-    shp = d.rect(slide, cx - length / 2, cy - MARKER_H / 2, length, MARKER_H, fill=fill, shape_type=MSO_SHAPE.PENTAGON)
-    d.shape_text(shp, str(k), 11, fg, "semibold", inset=0.0)
-    shp.text_frame.margin_right = Inches(0.06)
-    if angle:
-        shp.rotation = angle
-        shp.text_frame._txBody.find(qn("a:bodyPr")).set("rot", str(int(-angle % 360 * 60000)))
-    return d.name(shp, f"Flow step {k}")
+def _flow_badge(slide: Any, k: int, cx: float, cy: float, size: float, color: str | None = None) -> Any:
+    """The step number in a small circle with a white ring, so it cuts the line cleanly. It is never the arrow tip."""
+    chip = d.number_chip(slide, cx - size / 2, cy - size / 2, size, str(k), color or _event_color(k), 11 if size >= FLOW_BADGE else 10)
+    chip.line.color.rgb = d.C["bg_content"]
+    chip.line.width = Pt(2.25)
+    return d.name(chip, f"Flow step {k}")
 
 
 def _flow_arrow(slide: Any, k: int, x1: float, y1: float, x2: float, y2: float, label: str, head: bool = False) -> Any:
-    return d.line(slide, x1, y1, x2, y2, d.C[_event_color(k)], 2.25, arrow=head, label=label)
+    return d.line(slide, x1, y1, x2, y2, d.C[_event_color(k)], FLOW_LINE_PT, arrow=head, label=label)
+
+
+def _straight_hop(slide: Any, k: int, x1: float, x2: float, y: float, shared: bool) -> list[Any]:
+    """A thin arrow with a small tip and its step badge. A long arrow carries the badge at its middle. A short one
+    gets the badge above it, so line, number and tip never squeeze on one axis. Parallel lanes keep it on the line."""
+    arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}", head=True)
+    mid = (x1 + x2) / 2
+    if abs(x2 - x1) >= FLOW_WIDE_MIN or shared:
+        return [arrow, _flow_badge(slide, k, mid, y, FLOW_BADGE)]
+    return [arrow, _flow_badge(slide, k, mid, y - FLOW_BADGE_SMALL / 2 - 0.07, FLOW_BADGE_SMALL)]
 
 
 def _log_card(slide: Any, x: float, y: float, w: float, h: float) -> list[Any]:
@@ -1432,23 +1459,21 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     pair_key = [frozenset((e["desde"], e["hasta"])) for e in events]
     offsets = _lane_map(pair_key, h)
     elbows = {el["k"]: el for el in _elbow_plan(events, index, cxs, w, cy - h / 2, elbow_pitch)}
-    bottom = cy - h / 2
+    bottom = cy - h / 2 - FLOW_BREATH
     hops: list[list[Any]] = []
     for k, e in enumerate(events, 1):
         i, j = index[e["desde"]], index[e["hasta"]]
         sign = 1 if j > i else -1
         if abs(i - j) == 1:
-            ay = cy + offsets[k - 1]
-            x1, x2 = cxs[i] + sign * (w / 2 + 0.04), cxs[j] - sign * (w / 2 + 0.04)
-            arrow = _flow_arrow(slide, k, x1, ay, x2, ay, f"Flow arrow {k}")
-            hops.append([arrow, _flow_step(slide, k, x2, ay, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
+            x1, x2 = cxs[i] + sign * (w / 2 + FLOW_BREATH), cxs[j] - sign * (w / 2 + FLOW_BREATH)
+            hops.append(_straight_hop(slide, k, x1, x2, cy + offsets[k - 1], pair_key.count(pair_key[k - 1]) > 1))
         else:
             el = elbows[k - 1]
             xs, xe, top = el["xs"], el["xe"], el["y"]
             segs = [_flow_arrow(slide, k, xs, bottom, xs, top, f"Flow arrow {k}.1"),
                     _flow_arrow(slide, k, xs, top, xe, top, f"Flow arrow {k}.2"),
                     _flow_arrow(slide, k, xe, top, xe, bottom, f"Flow arrow {k}.3", head=True)]
-            hops.append([*segs, _flow_step(slide, k, el["mx"] + sign * ELBOW_MARKER_LEN / 2, top, 0 if sign > 0 else 180, ELBOW_MARKER_LEN)])
+            hops.append([*segs, _flow_badge(slide, k, el["mx"], top, FLOW_BADGE)])
     log_y = cy + h / 2 + 0.3
     pitch = 0.3
     if log_y + 0.45 + pitch * len(events) > BOTTOM:
@@ -1506,9 +1531,8 @@ def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
         (ax, ay, aw, _), (bx, by, bw, _) = centers[e["desde"]], centers[e["hasta"]]
         sign = 1 if bx > ax else -1
         y = (ay if e["desde"] != nodes[0]["id"] else by) + offsets[k - 1]
-        x1, x2 = ax + sign * (aw / 2 + 0.04), bx - sign * (bw / 2 + 0.04)
-        arrow = _flow_arrow(slide, k, x1, y, x2, y, f"Flow arrow {k}")
-        hops.append([arrow, _flow_step(slide, k, x2, y, 0 if sign > 0 else 180, _marker_len(abs(x2 - x1)))])
+        x1, x2 = ax + sign * (aw / 2 + FLOW_BREATH), bx - sign * (bw / 2 + FLOW_BREATH)
+        hops.append(_straight_hop(slide, k, x1, x2, y, spoke_key.count(spoke_key[k - 1]) > 1))
     log_x, log_w = d.X0 + 7.5, d.X1 - d.X0 - 7.5
     log = _log_card(slide, log_x, d.Y_BODY, log_w, BOTTOM - d.Y_BODY)
     y = d.Y_BODY + 0.45
@@ -1539,8 +1563,10 @@ def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for i, r in enumerate(rows):
         x = d.X0 + i * (col_w + gap)
         top = d.rect(slide, x, 2.55, col_w, 1.38, fill=d.C["bg_current_state"], radius=0.12)
-        c1 = d.text(slide, x + 0.22, 2.72, col_w - 0.44, 0.34, r["criterio"], 14, d.C["text_primary"], "semibold")
-        c2 = d.text(slide, x + 0.22, 3.1, col_w - 0.44, 0.75, r["actual"], 13, d.C["text_secondary"], "regular")
+        crit_h = len(d.wrap_lines(r["criterio"], 14, col_w - 0.44, d.FONT["semibold"])) * d.line_height_in(14)
+        c1 = d.text(slide, x + 0.22, 2.72, col_w - 0.44, max(0.34, crit_h), r["criterio"], 14, d.C["text_primary"], "semibold")
+        c2_y = max(3.1, 2.72 + crit_h + 0.06)
+        c2 = d.text(slide, x + 0.22, c2_y, col_w - 0.44, 3.85 - c2_y, r["actual"], 13, d.C["text_secondary"], "regular")
         card = d.rect(slide, x, 4.67, col_w, 1.72, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12)
         dcol = color_name(r.get("delta_color"), "green" if str(r.get("delta", "")).strip().startswith(("-", "+")) else "blue")
         size = d.fit_size(r.get("delta", ""), col_w - 0.44, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
@@ -1618,6 +1644,14 @@ LAYER_DEFAULT_ICONS = [("legacy", "identity_and_access_management"), ("legacy", 
 def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if lam.get("tipo") == "codigo_paso":
         return r_code_steps(deck, slide, lam, n)
+    if lam.get("tipo") == "caza_error":
+        return r_bug_hunt(deck, slide, lam, n)
+    if lam.get("tipo") == "terminal_paso":
+        return r_terminal_steps(deck, slide, lam, n)
+    if lam.get("tipo") == "linea_instancias":
+        return r_instance_timeline(deck, slide, lam, n)
+    if lam.get("tipo") == "anatomia_pregunta":
+        return r_question_anatomy(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -1681,8 +1715,8 @@ def _terminal_size(lines: list[str], w: float, h: float) -> float:
     return TERMINAL_SIZES[-1]
 
 
-def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], title: str = "Cloud Shell") -> list[Any]:
-    """Generic dark terminal card for gcloud commands (no product UI is imitated)."""
+def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], title: str = "Cloud Shell", prompt: bool = True) -> list[Any]:
+    """Generic dark terminal card for gcloud commands (no product UI is imitated). Without `prompt` it shows a code file."""
     card = d.rect(slide, x, y, w, h, fill=d.C["bg_cover"], radius=0.14, label="Terminal")
     dots = [d.rect(slide, x + 0.25 + i * 0.2, y + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL) for i, c in enumerate(("red", "yellow", "green"))]
     head = d.text(slide, x + 0.95, y + 0.1, w - 1.2, 0.32, title, 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False)
@@ -1696,7 +1730,7 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
         p.line_spacing = Pt(size * TERMINAL_LEADING)
         p.space_after = Pt(size * TERMINAL_GAP)
         comment = ln.strip().startswith("#")
-        if not comment:
+        if prompt and not comment:
             r0 = p.add_run()
             r0.text = "$ "
             d._style_run(r0, size, d.C["green_light"], d.FONT["mono"])
@@ -1708,6 +1742,7 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
 
 
 CODE_SIZES = (15, 14, 13, 12.5, 12, 11.5, 11, 10.5, 10)
+CODE_CHIP_X = 0.15  # the step chip straddles the right edge of the code card, so it never covers a line of code
 
 
 def _mix(a: Any, b: Any, t: float) -> Any:
@@ -1748,12 +1783,18 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     top = d.Y_BODY + 0.6
     pitch = size * 1.4 / 72
     hl_groups = []
+    chip_tops: list[float] = []
     for k, f in enumerate(focos, 1):
         hy = top + (f["desde"] - 1) * pitch - 0.02
         hh = (f["hasta"] - f["desde"] + 1) * pitch + 0.04
         hl = d.rect(slide, d.X0 + 0.12, hy, card_w - 0.24, hh, fill=_mix(d.C["bg_cover"], d.C["blue"], 0.35), radius=0.04, label=f"Code highlight {k}")
         bar = d.rect(slide, d.X0 + 0.12, hy, 0.06, hh, fill=d.C["yellow"], label=f"Code highlight bar {k}")
-        chip = d.number_chip(slide, d.X0 + card_w - 0.45, hy + hh / 2 - 0.15, 0.3, str(k), "yellow", 11)
+        cy = hy + hh / 2 - 0.15
+        for other in chip_tops:
+            if abs(cy - other) < 0.32:
+                cy = other + 0.32 if cy >= other else other - 0.32
+        chip_tops.append(cy)
+        chip = d.number_chip(slide, d.X0 + card_w - CODE_CHIP_X, cy, 0.3, str(k), "yellow", 11)
         d.name(chip, f"Code step chip {k}")
         hl_groups.append([hl, bar, chip])
     muted = d.C["text_on_dark_muted"]
@@ -1779,6 +1820,464 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         _after(deck, slide, panel[k], "wipe_right")
 
 
+def _code_size(lines: list[str], width: float, height: float, sizes: tuple[float, ...] = CODE_SIZES) -> float | None:
+    """Largest mono size whose lines fit the width without wrapping and whose rows fit the height."""
+    return next((s for s in sizes if len(lines) * s * 1.4 / 72 <= height and all(d.text_width_in(ln, s, d.FONT["mono"]) <= width for ln in lines)), None)
+
+
+def _dark_card(slide: Any, x: float, y: float, w: float, h: float, title: str, prefix: str) -> list[Any]:
+    """Dark card with three window dots and a file or tool name."""
+    card = d.rect(slide, x, y, w, h, fill=d.C["bg_cover"], radius=0.14, label=f"{prefix} card")
+    dots = [d.rect(slide, x + 0.25 + i * 0.2, y + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label=f"{prefix} dot") for i, c in enumerate(("red", "yellow", "green"))]
+    head = d.text(slide, x + 0.95, y + 0.1, w - 1.2, 0.32, title, 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label=f"{prefix} file")
+    return [card, *dots, head]
+
+
+def _step_h(title: str, detail: str, w: float) -> tuple[float, float]:
+    """Heights of the title and the detail of a numbered side panel step that is w wide."""
+    th = len(d.wrap_lines(title, 15, w - 0.6, d.FONT["semibold"])) * d.line_height_in(15)
+    return th, len(d.wrap_lines(detail, 13, w - 0.6)) * d.line_height_in(13) + 0.05
+
+
+def _panel_step(slide: Any, x: float, y: float, w: float, chip: str, color: str, title: str, detail: str, label: str, gap: float = 0.0) -> list[Any]:
+    """Numbered chip, title and detail of a side panel, with `gap` inches left free between title and detail."""
+    th, bh = _step_h(title, detail, w)
+    c = d.number_chip(slide, x, y + 0.02, 0.42, chip, color, 13)
+    t = d.text(slide, x + 0.6, y, w - 0.6, th, title, 15, d.C["text_primary"], "semibold", label=label)
+    b = d.text(slide, x + 0.6, y + th + 0.04 + gap, w - 0.6, bh, detail, 13, d.C["text_secondary"], "regular", markup=True)
+    return [c, t, b]
+
+
+def _validate_bug_hunt(lam: dict[str, Any], where: str) -> None:
+    lines = lam.get("lineas") or []
+    if not 3 <= len(lines) <= 16:
+        raise ValueError(f"{where}: usa entre 3 y 16 'lineas'")
+    err, fix = lam.get("error") or {}, lam.get("arreglo") or {}
+    desde, hasta = err.get("desde"), err.get("hasta")
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in (desde, hasta)) or not 1 <= desde <= hasta <= len(lines):
+        raise ValueError(f"{where}: 'error' debe cumplir 1 <= desde <= hasta <= {len(lines)} (número de 'lineas')")
+    if not 1 <= len(fix.get("lineas") or []) <= 5:
+        raise ValueError(f"{where}: 'arreglo' necesita entre 1 y 5 'lineas'")
+    for key, part in (("error", err), ("arreglo", fix)):
+        if not str(part.get("titulo", "")).strip() or not str(part.get("detalle", "")).strip():
+            raise ValueError(f"{where}: '{key}' necesita 'titulo' y 'detalle'")
+
+
+def r_bug_hunt(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Code with a hidden bug: a hint first, one click marks the faulty lines and the next shows the fix."""
+    lines, err, fix = lam["lineas"], lam["error"], lam["arreglo"]
+    who = lam.get("titular", "")
+    card_w, max_h = 0.57 * d.CONTENT_W, BOTTOM - d.Y_BODY
+    size = _code_size(lines, card_w - 1.0, max_h - 0.9)
+    if size is None:
+        raise ValueError(f"El código de la lámina '{who}' no cabe en la tarjeta: acorta las líneas o reduce su número")
+    pitch = size * 1.4 / 72
+    px = d.X0 + card_w + 0.4
+    pw = d.X1 - px
+    fix_size = _code_size(fix["lineas"], pw - 1.0, 5 * 13 * 1.4 / 72, tuple(s for s in CODE_SIZES if s <= 13))
+    if fix_size is None:
+        raise ValueError(f"La corrección de la lámina '{who}' no cabe en el panel: acorta sus líneas")
+    fix_h = 0.3 + len(fix["lineas"]) * fix_size * 1.4 / 72
+    hint = str(lam.get("pista", "")).strip()
+    hint_h = len(d.wrap_lines(f"Pista: {hint}", 13, pw - 0.5)) * d.line_height_in(13) + 0.3 if hint else 0.0
+    t1, b1 = _step_h(err["titulo"], err["detalle"], pw)
+    t2, b2 = _step_h(fix["titulo"], fix["detalle"], pw)
+    panel_h = (hint_h + 0.18 if hint else 0.0) + t1 + 0.04 + b1 + 0.18 + t2 + 0.04 + fix_h + 0.12 + b2
+    if panel_h > max_h:
+        raise ValueError(f"La pista, el error y la corrección de la lámina '{who}' no caben junto al código: acorta sus textos")
+    card_h = min(max_h, max(0.9 + len(lines) * pitch, panel_h))
+    card = _dark_card(slide, d.X0, d.Y_BODY, card_w, card_h, lam["archivo"], "Bug")
+    top = d.Y_BODY + 0.6
+    hy = top + (err["desde"] - 1) * pitch - 0.02
+    hh = (err["hasta"] - err["desde"] + 1) * pitch + 0.04
+    mark = [d.rect(slide, d.X0 + 0.12, hy, card_w - 0.24, hh, fill=_mix(d.C["bg_cover"], d.C["red"], 0.45), radius=0.04, label="Bug highlight"),
+            d.rect(slide, d.X0 + 0.12, hy, 0.06, hh, fill=d.C["red"], label="Bug highlight bar"),
+            d.name(d.number_chip(slide, d.X0 + card_w - CODE_CHIP_X, hy + hh / 2 - 0.15, 0.3, "!", "red", 11), "Bug highlight chip")]
+    muted = d.C["text_on_dark_muted"]
+    gutter = _code_box(slide, d.X0 + 0.2, top, 0.45, len(lines) * pitch, [str(i + 1) for i in range(len(lines))], size, [muted] * len(lines), PP_ALIGN.RIGHT, "Terminal code gutter")
+    code = _code_box(slide, d.X0 + 0.8, top, card_w - 1.0, len(lines) * pitch, lines, size, [muted if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
+    _after(deck, slide, [*card, gutter, code], "fade")
+    y = d.Y_BODY
+    if hint:
+        _after(deck, slide, [d.rect(slide, px, y, pw, hint_h, fill=d.tint(d.C["yellow"], 0.82), radius=0.12, label="Bug hint card"),
+                             d.text(slide, px + 0.25, y + 0.15, pw - 0.5, hint_h - 0.3, f"Pista: {hint}", 13, d.C["text_primary"], "regular", markup=True, label="Bug hint")], "fade")
+        y += hint_h + 0.18
+    found = _panel_step(slide, px, y, pw, "1", "red", err["titulo"], err["detalle"], "Bug step 1")
+    y += t1 + 0.04 + b1 + 0.18
+    fixed = _panel_step(slide, px, y, pw, "2", "green", fix["titulo"], fix["detalle"], "Bug step 2", gap=fix_h + 0.12)
+    fy = y + t2 + 0.04
+    fix_card = [d.rect(slide, px + 0.6, fy, pw - 0.6, fix_h, fill=d.C["bg_cover"], radius=0.1, label="Bug fix card"),
+                d.rect(slide, px + 0.6, fy, 0.06, fix_h, fill=d.C["green"], label="Bug fix bar")]
+    fix_code = _code_box(slide, px + 0.85, fy + 0.15, pw - 1.0, fix_h - 0.3, fix["lineas"], fix_size, [d.C["text_inverse"]] * len(fix["lineas"]), PP_ALIGN.LEFT, "Terminal code fix")
+    _click(deck, slide, mark, "fade")
+    _after(deck, slide, found, "wipe_right")
+    _click(deck, slide, fixed[:2], "fade")
+    _after(deck, slide, [*fix_card, fix_code, fixed[2]], "wipe_right")
+
+
+TERMINAL_STEP_SIZES = (13, 12.5, 12, 11.5, 11, 10.5, 10)
+TERMINAL_STEP_PITCH = 1.32  # line pitch relative to the font size
+
+
+def _command_lines(step: dict[str, Any]) -> list[str]:
+    cmd = step["comando"]
+    return [cmd] if isinstance(cmd, str) else list(cmd)
+
+
+def _mono_rows(lines: list[str], size: float, w: float) -> int:
+    return sum(len(d.wrap_lines(ln or " ", size, w, d.FONT["mono"])) for ln in lines)
+
+
+def _mono_box(slide: Any, x: float, y: float, w: float, h: float, paras: list[list[tuple[str, Any]]], size: float, label: str) -> Any:
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, runs in enumerate(paras):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.line_spacing = Pt(size * TERMINAL_STEP_PITCH)
+        p.space_after = Pt(0)
+        for text_, color in runs:
+            r = p.add_run()
+            r.text = text_
+            d._style_run(r, size, color, d.FONT["mono"])
+    d.name(box, label)
+    return box
+
+
+def _validate_terminal_steps(lam: dict[str, Any], where: str) -> None:
+    pasos = lam.get("pasos") or []
+    if not 2 <= len(pasos) <= 4:
+        raise ValueError(f"{where}: usa entre 2 y 4 'pasos'")
+    for k, p in enumerate(pasos, 1):
+        cmd = p.get("comando")
+        cmds = [cmd] if isinstance(cmd, str) else cmd
+        if not isinstance(cmds, list) or not 1 <= len(cmds) <= 6 or not all(isinstance(c, str) and c.strip() for c in cmds):
+            raise ValueError(f"{where}: el paso {k} necesita 'comando', un texto o una lista de 1 a 6 líneas")
+        salida = p.get("salida", [])
+        if not isinstance(salida, list) or len(salida) > 6 or not all(isinstance(s, str) for s in salida):
+            raise ValueError(f"{where}: la 'salida' del paso {k} debe ser una lista de hasta 6 líneas")
+        if not str(p.get("titulo", "")).strip() or not str(p.get("detalle", "")).strip():
+            raise ValueError(f"{where}: el paso {k} necesita 'titulo' y 'detalle'")
+
+
+def r_terminal_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Terminal session: each click types one command, its output follows, and the side panel explains it."""
+    pasos = lam["pasos"]
+    who = lam.get("titular", "")
+    term_w, max_h = 0.6 * d.CONTENT_W, BOTTOM - d.Y_BODY
+    note = str(lam.get("nota_salida", "")).strip()
+    card_max = max_h - (0.4 if note else 0.0)
+    tw = term_w - 0.6
+    gap = 0.14
+    shown = [([f"$ {c}" if i == 0 else f"  {c}" for i, c in enumerate(_command_lines(p))], p.get("salida", [])) for p in pasos]
+    size = next((s for s in TERMINAL_STEP_SIZES if sum((_mono_rows(c, s, tw) + _mono_rows(o, s, tw)) * s * TERMINAL_STEP_PITCH / 72 for c, o in shown) + gap * (len(shown) - 1) <= card_max - 0.8), None)
+    if size is None:
+        raise ValueError(f"Los comandos de la lámina '{who}' no caben en la terminal: acorta los comandos o las salidas")
+    pitch = size * TERMINAL_STEP_PITCH / 72
+    px = d.X0 + term_w + 0.4
+    pw = d.X1 - px
+    heights = [_step_h(p["titulo"], p["detalle"], pw) for p in pasos]
+    panel_h = sum(t + 0.04 + b for t, b in heights) + 0.18 * (len(pasos) - 1)
+    if panel_h > max_h:
+        raise ValueError(f"Las explicaciones de la lámina '{who}' no caben junto a la terminal: acorta los 'detalle' de los pasos")
+    used = sum((_mono_rows(c, size, tw) + _mono_rows(o, size, tw)) * pitch for c, o in shown) + gap * (len(shown) - 1)
+    card_h = min(card_max, max(0.8 + used, panel_h))
+    card = _dark_card(slide, d.X0, d.Y_BODY, term_w, card_h, lam.get("titulo", "Cloud Shell"), "Terminal")
+    extra = []
+    if note:
+        extra.append(d.text(slide, d.X0, d.Y_BODY + card_h + 0.08, term_w, 0.3, note, 12, d.C["text_secondary"], "regular", label="Terminal output note"))
+    _after(deck, slide, [*card, *extra], "fade")
+    y, py = d.Y_BODY + 0.6, d.Y_BODY
+    for k, ((cmd, out), p, (th, bh)) in enumerate(zip(shown, pasos, heights), 1):
+        ch = _mono_rows(cmd, size, tw) * pitch
+        paras = [[("$ ", d.C["green_light"]), (c[2:], d.C["text_inverse"])] if i == 0 else [(c, d.C["text_inverse"])] for i, c in enumerate(cmd)]
+        cmd_box = _mono_box(slide, d.X0 + 0.3, y, tw, ch, paras, size, f"Terminal code step {k}")
+        y += ch
+        out_box = None
+        if out:
+            oh = _mono_rows(out, size, tw) * pitch
+            out_box = _mono_box(slide, d.X0 + 0.3, y, tw, oh, [[(o, d.C["text_on_dark_muted"])] for o in out], size, f"Terminal code output {k}")
+            y += oh
+        y += gap
+        panel = _panel_step(slide, px, py, pw, str(k), "blue", p["titulo"], p["detalle"], f"Terminal note {k}")
+        py += th + 0.04 + bh + 0.18
+        _click(deck, slide, [cmd_box], "wipe_right")
+        _after(deck, slide, panel, "wipe_right")
+        if out_box is not None:
+            _after(deck, slide, [out_box], "fade")
+
+
+INSTANCE_STATES = {"frio": ("yellow", "Arranque en frío"), "atiende": ("blue", "Atiende peticiones"), "ociosa": ("green", "Ociosa y lista"), "apagada": ("red", "Apagada")}
+INSTANCE_LABEL_W = 1.75
+
+
+INSTANCE_NOTE_COLS = 3
+INSTANCE_NOTE_GAP = 0.3
+INSTANCE_ROW_GAP = 0.12
+
+
+def _instance_note_w(count: int) -> float:
+    cols = min(INSTANCE_NOTE_COLS, count)
+    return (d.CONTENT_W - INSTANCE_NOTE_GAP * (cols - 1)) / cols
+
+
+def _instance_note_rows(pasos: list[dict[str, Any]]) -> list[float]:
+    """Height of each row of the narration grid, filled left to right in step order."""
+    w = _instance_note_w(len(pasos))
+    rows = [pasos[i:i + INSTANCE_NOTE_COLS] for i in range(0, len(pasos), INSTANCE_NOTE_COLS)]
+    return [max(sum(_step_h(p["etiqueta"], p["detalle"], w)) + 0.04 for p in row) for row in rows]
+
+
+def _validate_instance_timeline(lam: dict[str, Any], where: str) -> None:
+    lanes = lam.get("carriles") or []
+    if not 1 <= len(lanes) <= 4:
+        raise ValueError(f"{where}: usa entre 1 y 4 'carriles'")
+    ids = [c.get("id") for c in lanes]
+    if len(set(ids)) != len(ids) or not all(ids) or not all(str(c.get("titulo", "")).strip() for c in lanes):
+        raise ValueError(f"{where}: cada carril necesita un 'id' único y un 'titulo'")
+    pasos = lam.get("tramos") or []
+    if not 2 <= len(pasos) <= 6:
+        raise ValueError(f"{where}: usa entre 2 y 6 'tramos'")
+    is_num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    for k, p in enumerate(pasos, 1):
+        if p.get("carril") not in ids:
+            raise ValueError(f"{where}: el tramo {k} apunta a un 'carril' que no existe")
+        if not is_num(p.get("desde")) or not is_num(p.get("hasta")) or not 0 <= p["desde"] < p["hasta"]:
+            raise ValueError(f"{where}: el tramo {k} debe cumplir 0 <= desde < hasta")
+        if p.get("estado") not in INSTANCE_STATES:
+            raise ValueError(f"{where}: el 'estado' del tramo {k} debe ser uno de {sorted(INSTANCE_STATES)}")
+        if not str(p.get("etiqueta", "")).strip() or not str(p.get("detalle", "")).strip():
+            raise ValueError(f"{where}: el tramo {k} necesita 'etiqueta' y 'detalle'")
+        if len(d.wrap_lines(p["detalle"], 13, _instance_note_w(len(pasos)) - 0.6)) > 2:
+            raise ValueError(f"{where}: el 'detalle' del tramo {k} ocupa más de 2 líneas, acórtalo")
+    for lane in ids:
+        spans = sorted((p["desde"], p["hasta"]) for p in pasos if p["carril"] == lane)
+        if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
+            raise ValueError(f"{where}: dos tramos del carril '{lane}' se superponen en el tiempo")
+
+
+def r_instance_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Instances on lanes over time: each click adds one numbered state bar and its narration.
+    The narrations stay in a numbered grid below the lanes, so a PDF export reads them in order."""
+    lanes, pasos = lam["carriles"], lam["tramos"]
+    who = lam.get("titular", "")
+    used = list(dict.fromkeys(p["estado"] for p in pasos))
+    legend, x = [], d.X0
+    for est in used:
+        acc, label = INSTANCE_STATES[est]
+        legend.append(d.rect(slide, x, d.Y_BODY + 0.05, 0.22, 0.22, fill=d.tint(d.C[acc], 0.72), line=d.C[acc], radius=0.04, label="Instance legend swatch"))
+        lw = d.text_width_in(label, 12) + 0.1
+        legend.append(d.text(slide, x + 0.32, d.Y_BODY, lw, 0.32, label, 12, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Instance legend"))
+        x += 0.32 + lw + 0.3
+    top = d.Y_BODY + 0.5
+    row_h = _instance_note_rows(pasos)
+    notes_h = sum(row_h) + INSTANCE_ROW_GAP * (len(row_h) - 1)
+    lane_h = min(0.8, (BOTTOM - notes_h - 0.5 - top) / len(lanes))
+    if lane_h < 0.45:
+        raise ValueError(f"La línea de tiempo de la lámina '{who}' no cabe: usa menos carriles o tramos más cortos")
+    bar_h = min(0.5, lane_h - 0.16)
+    tl_x = d.X0 + INSTANCE_LABEL_W + 0.1
+    tl_w = d.X1 - tl_x
+    unit = tl_w / max(p["hasta"] for p in pasos)
+    rows: dict[str, float] = {}
+    base = []
+    for i, lane in enumerate(lanes):
+        ly = top + i * lane_h
+        rows[lane["id"]] = ly + (lane_h - bar_h) / 2
+        base.append(d.text(slide, d.X0, ly, INSTANCE_LABEL_W, lane_h, lane["titulo"], 13, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Instance lane {i + 1}"))
+        base.append(d.rect(slide, tl_x, rows[lane["id"]], tl_w, bar_h, line=d.C["border"], radius=0.08, dash=True, label="Instance track"))
+    axis_y = top + len(lanes) * lane_h + 0.08
+    base.append(d.line(slide, tl_x, axis_y, d.X1, axis_y, d.C["muted_badge"], 1.25, arrow=True, label="Instance axis"))
+    axis_label = lam.get("eje", "Tiempo")
+    aw = d.text_width_in(axis_label, 12) + 0.1
+    base.append(d.text(slide, d.X1 - aw, axis_y + 0.04, aw, 0.3, axis_label, 12, d.C["text_secondary"], "regular", wrap=False, label="Instance axis label"))
+    _after(deck, slide, [*legend, *base], "fade")
+    note_y = axis_y + 0.42
+    note_w = _instance_note_w(len(pasos))
+    for k, p in enumerate(pasos, 1):
+        acc = INSTANCE_STATES[p["estado"]][0]
+        bx = tl_x + p["desde"] * unit + 0.02
+        bw = (p["hasta"] - p["desde"]) * unit - 0.04
+        if bw < 0.45:
+            raise ValueError(f"El tramo {k} de la lámina '{who}' es demasiado corto para verse: alárgalo o acorta la escala")
+        by = rows[p["carril"]]
+        bar = [d.rect(slide, bx, by, bw, bar_h, fill=d.tint(d.C[acc], 0.72), line=d.C[acc], line_pt=1.25, radius=0.08, label=f"Instance step {k}"),
+               d.name(d.number_chip(slide, bx + 0.07, by + (bar_h - 0.3) / 2, 0.3, str(k), acc, 11), f"Instance chip {k}")]
+        r, c = divmod(k - 1, INSTANCE_NOTE_COLS)
+        ny = note_y + sum(row_h[:r]) + INSTANCE_ROW_GAP * r
+        note = _panel_step(slide, d.X0 + c * (note_w + INSTANCE_NOTE_GAP), ny, note_w, str(k), acc, p["etiqueta"], p["detalle"], f"Instance note {k}")
+        _click(deck, slide, bar, "wipe_right")
+        _after(deck, slide, note, "fade")
+    if note_y + notes_h > BOTTOM + 0.01:
+        raise ValueError(f"La línea de tiempo de la lámina '{who}' no cabe: usa menos carriles")
+
+
+CLUE_COLORS = ["yellow", "blue", "green", "pink"]
+ANATOMY_SIZES = (15, 14, 13.5, 13, 12.5, 12)
+ANATOMY_PITCH = 1.3
+
+
+def _wrap_spans(text: str, size: float, width: float, family: str) -> list[tuple[int, int]]:
+    """Greedy word wrap that keeps the character span of each line, so a highlight can sit over its words."""
+    spans: list[tuple[int, int]] = []
+    start = end = -1
+    for m in re.finditer(r"\S+", text):
+        if start < 0:
+            start, end = m.start(), m.end()
+            continue
+        if d.text_width_in(text[start:m.end()], size, family) > width:
+            spans.append((start, end))
+            start = m.start()
+        end = m.end()
+    if start >= 0:
+        spans.append((start, end))
+    return spans
+
+
+def _validate_question_anatomy(lam: dict[str, Any], where: str) -> None:
+    stem = str(lam.get("enunciado", "")).strip()
+    if not stem or words(stem) > 80:
+        raise ValueError(f"{where}: 'enunciado' necesita entre 1 y 80 palabras")
+    if not str(lam.get("fuente", "")).strip() or not str(lam.get("por_que", "")).strip():
+        raise ValueError(f"{where}: faltan 'fuente' o 'por_que'")
+    pistas = lam.get("pistas") or []
+    if not 2 <= len(pistas) <= 4:
+        raise ValueError(f"{where}: usa entre 2 y 4 'pistas'")
+    spans = []
+    for k, p in enumerate(pistas, 1):
+        frase = str(p.get("frase", ""))
+        if not frase.strip() or frase not in stem:
+            raise ValueError(f"{where}: la 'frase' de la pista {k} debe copiarse tal cual del 'enunciado'")
+        if not str(p.get("nota", "")).strip():
+            raise ValueError(f"{where}: la pista {k} necesita 'nota'")
+        s = stem.find(frase)
+        spans.append((s, s + len(frase)))
+    spans.sort()
+    if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
+        raise ValueError(f"{where}: dos pistas marcan el mismo texto")
+    opciones = lam.get("opciones") or []
+    letras = [o.get("letra") for o in opciones]
+    if not 2 <= len(opciones) <= 4 or len(set(letras)) != len(letras) or not all(str(o.get("texto", "")).strip() for o in opciones):
+        raise ValueError(f"{where}: usa entre 2 y 4 'opciones' con 'letra' única y 'texto'")
+    if lam.get("respuesta") not in letras:
+        raise ValueError(f"{where}: 'respuesta' debe ser la letra de una opción")
+
+
+def r_question_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Exam style question: each click highlights the words that decide it and explains them, the last click answers."""
+    stem, pistas, opciones = lam["enunciado"].strip(), lam["pistas"], lam["opciones"]
+    who = lam.get("titular", "")
+    left_w, max_h, pad = 0.58 * d.CONTENT_W, BOTTOM - d.Y_BODY, 0.22
+    tw, ow = left_w - 2 * pad, left_w - 0.55
+    family = d.FONT["regular"]
+    opt_h = [max(0.36, len(d.wrap_lines(o["texto"], 13, ow)) * d.line_height_in(13)) for o in opciones]
+    plan = None
+    for size in ANATOMY_SIZES:
+        spans = _wrap_spans(stem, size, tw, family)
+        pitch = size * ANATOMY_PITCH / 72
+        card_h = 0.5 + len(spans) * pitch + pad
+        if card_h + 0.15 + sum(h + 0.1 for h in opt_h) <= max_h:
+            plan = size, spans, pitch, card_h
+            break
+    if plan is None:
+        raise ValueError(f"El enunciado y las opciones de la lámina '{who}' no caben: acórtalos")
+    size, spans, pitch, card_h = plan
+    px = d.X0 + left_w + 0.35
+    pw = d.X1 - px
+    note_h = [max(0.42, len(d.wrap_lines(p["nota"], 13, pw - 0.6)) * d.line_height_in(13)) for p in pistas]
+    why_h = len(d.wrap_lines(lam["por_que"], 13, pw - 0.5)) * d.line_height_in(13)
+    chosen = next(o["texto"] for o in opciones if o["letra"] == lam["respuesta"])
+    chosen_h = len(d.wrap_lines(chosen, 12, pw - 0.5, d.FONT["medium"])) * d.line_height_in(12)
+    answer_h = 0.2 + d.line_height_in(15) + 0.06 + chosen_h + 0.1 + why_h + 0.2
+    if sum(h + 0.16 for h in note_h) + answer_h > max_h:
+        raise ValueError(f"Las notas y la respuesta de la lámina '{who}' no caben en el panel: acórtalas")
+    card = d.rect(slide, d.X0, d.Y_BODY, left_w, card_h, fill=d.C["bg_content"], line=d.C["border"], radius=0.14, label="Anatomy card")
+    source = d.text(slide, d.X0 + pad, d.Y_BODY + 0.12, tw, 0.3, f"Fuente: {lam['fuente']}", 12, d.C["text_secondary"], "medium", wrap=False, label="Anatomy source")
+    tx, ty = d.X0 + pad, d.Y_BODY + 0.5
+    raw = lambda s: d.text_width_in(s, size, family) / d.MEASURE_SAFETY  # noqa: E731
+    marks = []
+    for k, p in enumerate(pistas, 1):
+        s = stem.find(p["frase"])
+        e = s + len(p["frase"])
+        segs = []
+        for i, (ls, le) in enumerate(spans):
+            a, b = max(s, ls), min(e, le)
+            if a < b:
+                suffix = "" if not segs else chr(ord("a") + len(segs))
+                segs.append(d.rect(slide, tx + raw(stem[ls:a]) - 0.03, ty + i * pitch, raw(stem[a:b]) + 0.06, pitch, fill=d.tint(d.C[CLUE_COLORS[k - 1]], 0.62), radius=0.04, label=f"Clue highlight {k}{suffix}"))
+        marks.append(segs)
+    stem_box = slide.shapes.add_textbox(Inches(tx), Inches(ty), Inches(tw + 0.1), Inches(len(spans) * pitch))
+    tf = stem_box.text_frame
+    tf.word_wrap = False
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, (ls, le) in enumerate(spans):
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        para.line_spacing = Pt(size * ANATOMY_PITCH)
+        para.space_after = Pt(0)
+        r = para.add_run()
+        r.text = stem[ls:le]
+        d._style_run(r, size, d.C["text_primary"], family)
+    d.name(stem_box, "!!Quiz source stem")
+    y = d.Y_BODY + card_h + 0.15
+    answer_row = None
+    rows = []
+    for o, h in zip(opciones, opt_h):
+        if o["letra"] == lam["respuesta"]:
+            answer_row = d.rect(slide, d.X0 - 0.05, y - 0.05, left_w + 0.1, h + 0.1, fill=d.tint(d.C["green"], 0.8), radius=0.08, label="Anatomy answer row")
+        rows.append(d.number_chip(slide, d.X0 + 0.05, y + 0.01, 0.34, o["letra"], "blue", 12))
+        rows.append(d.text(slide, d.X0 + 0.55, y, ow, h, o["texto"], 13, d.C["text_primary"], "regular", label=f"!!Quiz source option {o['letra']}"))
+        y += h + 0.1
+    _after(deck, slide, [card, source, stem_box, *rows], "fade")
+    py = d.Y_BODY
+    for k, (p, h) in enumerate(zip(pistas, note_h), 1):
+        chip = d.number_chip(slide, px, py + 0.02, 0.42, str(k), CLUE_COLORS[k - 1], 13)
+        note = d.text(slide, px + 0.6, py, pw - 0.6, h, p["nota"], 13, d.C["text_primary"], "regular", markup=True, label=f"Clue note {k}")
+        _click(deck, slide, marks[k - 1], "fade")
+        _after(deck, slide, [chip, note], "wipe_right")
+        py += h + 0.16
+    box = d.rect(slide, px, py, pw, answer_h, fill=d.tint(d.C["green"], 0.85), line=d.C["green"], radius=0.12, label="Anatomy answer card")
+    hy = py + 0.2 + d.line_height_in(15) + 0.06
+    head = d.text(slide, px + 0.25, py + 0.2, pw - 0.5, d.line_height_in(15), f"Respuesta {lam['respuesta']}", 15, d.C["text_green"], "semibold", label="Anatomy answer")
+    option = d.text(slide, px + 0.25, hy, pw - 0.5, chosen_h, chosen, 12, d.C["text_secondary"], "medium", label="!!Quiz source answer")
+    why = d.text(slide, px + 0.25, hy + chosen_h + 0.1, pw - 0.5, why_h, lam["por_que"], 13, d.C["text_primary"], "regular", markup=True, label="Anatomy why")
+    _click(deck, slide, [answer_row], "fade")
+    _after(deck, slide, [box, head, option, why], "wipe_right")
+
+
+MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
+MINI_FLOW_BREATH = 0.07
+
+
+def _mini_flow(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, nodes: list[dict[str, Any]], who: str) -> list[Any]:
+    """A small top to bottom flow on a light panel: one card per node with its icon, its text and an optional note,
+    and a short arrow between cards that keeps 0.06 in from each card."""
+    if not 2 <= len(nodes) <= 4:
+        raise ValueError(f"La lámina '{who}': 'visual.flujo' usa entre 2 y 4 nodos")
+    pad = 0.2
+    nh = (h - 2 * pad - MINI_FLOW_GAP * (len(nodes) - 1)) / len(nodes)
+    nx, nw = x + 0.4, w - 0.8
+    tx, tw = nx + 0.75, nw - 0.95
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], radius=0.16, label="Visual flow panel")]
+    for i, nd in enumerate(nodes):
+        ny = y + pad + i * (nh + MINI_FLOW_GAP)
+        col = color_name(nd.get("color"), CHAPTER_COLORS[i % 4])
+        note = str(nd.get("nota", "")).strip()
+        th, noh = d.line_height_in(14), d.line_height_in(12) if note else 0.0
+        if any(d.text_width_in(t, sz, d.FONT[f]) > tw for t, sz, f in ((nd["texto"], 14, "semibold"), (note, 12, "regular")) if t) or th + noh > nh - 0.08:
+            raise ValueError(f"La lámina '{who}': el nodo '{nd['texto']}' de 'visual.flujo' no cabe en una línea: acórtalo")
+        top = ny + (nh - th - noh) / 2
+        out.append(d.rect(slide, nx, ny, nw, nh, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Visual flow node {i + 1}"))
+        out += deck.symbol(slide, nd["icono"], nx + 0.22, ny + (nh - 0.36) / 2, 0.36, col)
+        out.append(d.text(slide, tx, top, tw, th, nd["texto"], 14, d.C["text_primary"], "semibold", wrap=False, label=f"Visual flow text {i + 1}"))
+        if note:
+            out.append(d.text(slide, tx, top + th, tw, noh, note, 12, d.C["text_secondary"], "regular", wrap=False, label=f"Visual flow note {i + 1}"))
+        if i:
+            ax = nx + nw / 2
+            out.append(d.line(slide, ax, ny - MINI_FLOW_GAP + MINI_FLOW_BREATH, ax, ny - MINI_FLOW_BREATH, d.C["blue"], FLOW_LINE_PT, arrow=True, label=f"Visual flow arrow {i}"))
+    return out
+
+
 def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Learning layout: one visual on the left and 2 to 4 numbered steps revealed one at a time."""
     vis = lam.get("visual") or {}
@@ -1792,6 +2291,10 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh, vis.get("ajuste", "cubrir"))
     elif vis.get("terminal"):
         first = terminal(slide, vx, vy, left_w, vh, vis["terminal"], vis.get("titulo", "Cloud Shell"))
+    elif vis.get("codigo"):
+        first = terminal(slide, vx, vy, left_w, vh, vis["codigo"], vis.get("archivo", "main.py"), prompt=False)
+    elif vis.get("flujo"):
+        first = _mini_flow(deck, slide, vx, vy, left_w, vh, vis["flujo"], lam.get("titular", ""))
     elif vis.get("icono"):
         first = [d.rect(slide, vx, vy, left_w, vh, fill=d.C["bg_architecture"], radius=0.16)]
         first += deck.symbol(slide, vis["icono"], vx + left_w / 2 - 0.9, vy + vh / 2 - 0.9, 1.8, color_name(vis.get("color"), "blue"))
@@ -1946,7 +2449,8 @@ def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         card = d.rect(slide, px, py, pw, ph, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Mockup panel {i + 1}")
         icon = deck.symbol(slide, p["icono"], px + 0.25, py + 0.25, 0.6, CHAPTER_COLORS[i % 4])
         tw = pw - 0.5
-        label = d.text(slide, px + 0.25, py + 1.05, tw, 2 * d.line_height_in(15), _clip(str(p["titulo"]), 15, tw, d.FONT["semibold"], 2), 15, d.C["text_primary"], "semibold", label=f"Mockup label {i + 1}")
+        ls = next((s for s in (15, 14, 13, 12) if all(d.text_width_in(w, s, d.FONT["semibold"]) <= tw for w in str(p["titulo"]).split())), 12)
+        label = d.text(slide, px + 0.25, py + 1.05, tw, 2 * d.line_height_in(15), _clip(str(p["titulo"]), ls, tw, d.FONT["semibold"], 2), ls, d.C["text_primary"], "semibold", label=f"Mockup label {i + 1}")
         group = [card, *icon, label]
         if p.get("detalle"):
             group.append(d.text(slide, px + 0.25, py + 1.1 + 2 * d.line_height_in(15) + 0.1, tw, 3 * d.line_height_in(12), _clip(str(p["detalle"]), 12, tw, d.FONT["regular"], 3), 12, d.C["text_secondary"], "regular", label=f"Mockup detail {i + 1}"))
@@ -2092,6 +2596,9 @@ def r_financial_breakdown(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -
         d.text(slide, rx, 5.6, d.X1 - rx, 0.8, lam["regla"], 12.5, d.C["text_secondary"], "regular", markup=True, label="Protection rule")
 
 
+PILLAR_NOTE_H = 0.55
+
+
 def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if lam.get("tipo") == "arbol_decision":
         return r_decision_tree(deck, slide, lam, n)
@@ -2112,7 +2619,9 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = c.get("vinetas") or [c.get("detalle", "")]
         hh += sum(len(d.wrap_lines(b, 13, col_w - 0.6)) for b in body) * d.line_height_in(13) + 0.07 * len(body) + 0.35
         return hh
-    h = min(d.Y_BODY_END - y_cards - 0.1, max(2.6, max(needed(c) for c in cols)))
+    note = str(lam.get("nota", "")).strip()
+    bottom = d.Y_BODY_END - (PILLAR_NOTE_H + 0.2 if note else 0)
+    h = min(bottom - y_cards - 0.1, max(2.6 if not note else 2.0, max(needed(c) for c in cols)))
     for i, c in enumerate(cols):
         x = d.X0 + i * (col_w + gap)
         state = str(c.get("estado", "")).lower().strip()
@@ -2146,6 +2655,8 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = c.get("vinetas") or c.get("detalle", "")
         group.append(d.text(slide, x + 0.3, ty, col_w - 0.6, y_cards + h - ty - 0.2, body, 13, d.C["text_secondary"], "regular", para_gap_pt=5))
         deck.anim(slide, group, "box")
+    if note:
+        deck.anim(slide, band(slide, y_cards + h + 0.2, PILLAR_NOTE_H, note, 14, "yellow", "info"), "box")
 
 
 TREE_BOX_H = 0.85
@@ -2307,6 +2818,13 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         _after(deck, slide, children, "zoom")
 
 
+def _card_tag_h(tag: str, cw: float) -> float:
+    """Height of the small label under a card title, with every line it wraps to."""
+    if not tag:
+        return 0.3
+    return max(0.3, len(d.wrap_lines(tag, 11, cw - 1.2, d.FONT["medium"])) * d.line_height_in(11) + 0.04)
+
+
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     tipo = lam["tipo"]
     if tipo == "indice_qa":
@@ -2331,7 +2849,7 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for it in items:
         lines_t = len(d.wrap_lines(it["titulo"], 16, cw - 1.2, d.FONT["semibold"]))
         lines_b = len(d.wrap_lines(it.get("detalle", ""), 13, cw - 1.2))
-        need = max(need, 0.3 + 0.36 * lines_t + 0.12 + 0.3 + lines_b * d.line_height_in(13) + 0.35)
+        need = max(need, 0.3 + 0.36 * lines_t + 0.12 + _card_tag_h(it.get("etiqueta", ""), cw) + lines_b * d.line_height_in(13) + 0.35)
     ch = min(ch, max(1.6, need))
     for i, it in enumerate(items):
         x = d.X0 + (i % ncol) * (cw + gap)
@@ -2351,8 +2869,9 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         group = [card, chip, t] + chip_shapes[1:]
         tag = "Mitigación" if risk else it.get("etiqueta", "")
         if tag:
-            group.append(d.text(slide, x + 0.92, ty, cw - 1.2, 0.28, tag, 11, d.C["text_green"] if risk else d.C["text_secondary"], "medium"))
-            ty += 0.3
+            tag_h = _card_tag_h(tag, cw)
+            group.append(d.text(slide, x + 0.92, ty, cw - 1.2, tag_h - 0.02, tag, 11, d.C["text_green"] if risk else d.C["text_secondary"], "medium"))
+            ty += tag_h
         body = d.text(slide, x + 0.92, ty, cw - 1.2, y + ch - ty - 0.15, it.get("detalle", ""), 13, d.C["text_secondary"], "regular")
         group.append(body)
         if tipo in ("repaso", "repaso_progresivo"):
@@ -2414,6 +2933,8 @@ QUIZ_BOTTOM = 6.40
 QUIZ_GAP = 0.25
 QUIZ_LEFT_W = 6.15
 QUIZ_PAD = 0.2
+QUIZ_SUMMARY_SIZE = 12
+QUIZ_SUMMARY_WORDS = 25
 QUIZ_IMG_MAX_H = 2.4
 QUIZ_OPT_IMG_MAX_H = 1.3
 QUIZ_GRID_BOTTOM = d.Y_FOOTER - 0.17  # the options slide carries only source text, so it never gets a footnote
@@ -2496,8 +3017,16 @@ def _stem_img_max(w: float) -> float:
     return QUIZ_IMG_MAX_H_WIDE if w >= d.CONTENT_W - 0.01 else QUIZ_IMG_MAX_H
 
 
+def _summary_h(lam: dict[str, Any], w: float) -> float:
+    """Height of the Spanish one line summary under the stem label, 0 without 'resumen'."""
+    text = str(lam.get("resumen", "")).strip()
+    if not text:
+        return 0.0
+    return _paras_h([f"En corto: {text}"], QUIZ_SUMMARY_SIZE, w - 2 * QUIZ_PAD, family=d.FONT["medium"]) + 0.1
+
+
 def _stem_h(lam: dict[str, Any], size: float, w: float) -> float:
-    return QUIZ_PAD + 0.36 + _blocks_h(quiz_stem_blocks(lam), size, w - 2 * QUIZ_PAD, _stem_img_max(w)) + QUIZ_PAD
+    return QUIZ_PAD + 0.36 + _summary_h(lam, w) + _blocks_h(quiz_stem_blocks(lam), size, w - 2 * QUIZ_PAD, _stem_img_max(w)) + QUIZ_PAD
 
 
 def _prefers_wide(lam: dict[str, Any]) -> bool:
@@ -2629,17 +3158,38 @@ def _draw_stem(deck: Deck, slide: Any, lam: dict[str, Any], x: float, y: float, 
     label = f"{lam.get('etiqueta_pregunta') or 'Pregunta'}  |  Elige {k}"
     head = d.text(slide, x + QUIZ_PAD, y + QUIZ_PAD - 0.02, w - 2 * QUIZ_PAD, 0.3, label, 12, d.C["text_secondary"], "semibold", label="Quiz label")
     shapes = [card, bar, head]
-    shapes += _draw_blocks(slide, quiz_stem_blocks(lam), x + QUIZ_PAD, y + QUIZ_PAD + 0.36, w - 2 * QUIZ_PAD, size, _stem_img_max(w), "stem")
+    sy = y + QUIZ_PAD + 0.36
+    sh = _summary_h(lam, w)
+    if sh:
+        shapes.append(d.text(slide, x + QUIZ_PAD, sy, w - 2 * QUIZ_PAD, sh - 0.08, f"En corto: {lam['resumen'].strip()}", QUIZ_SUMMARY_SIZE, d.C["text_secondary"], "medium", label="Quiz summary"))
+        sy += sh
+    shapes += _draw_blocks(slide, quiz_stem_blocks(lam), x + QUIZ_PAD, sy, w - 2 * QUIZ_PAD, size, _stem_img_max(w), "stem", lam.get("claves") or [])
     return shapes
 
 
-def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, w: float, size: float, max_img_h: float, tag: str) -> list[Any]:
-    """Draw text and image blocks top to bottom. Every shape is named '!!Quiz source ...' so the source rules skip it."""
+def _mark_keys(para: str, claves: list[str]) -> str:
+    """Wrap the first occurrence of each key phrase in [[...]] so it renders highlighted."""
+    for k in sorted(claves, key=para.find, reverse=True):
+        at = para.find(k)
+        if at >= 0:
+            para = f"{para[:at]}[[{k}]]{para[at + len(k):]}"
+    return para
+
+
+def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, w: float, size: float, max_img_h: float, tag: str, claves: list[str] | None = None) -> list[Any]:
+    """Draw text and image blocks top to bottom. Every shape is named '!!Quiz source ...' so the source rules skip it.
+    Key phrases of the stem ('claves') are colored and underlined, so the color is not the only cue."""
     shapes = []
     for i, (kind, value) in enumerate(blocks, 1):
         if kind == "text":
             h = _paras_h(value, size, w)
-            shapes.append(d.text(slide, x, y, w, h + 0.04, value, size, d.C["text_primary"], "regular", para_gap_pt=4, label=f"!!Quiz source {tag} {i}"))
+            paras = [_mark_keys(p, claves) for p in value] if claves else value
+            box = d.text(slide, x, y, w, h + 0.04, paras, size, d.C["text_primary"], "regular", para_gap_pt=4, markup=bool(claves), label=f"!!Quiz source {tag} {i}")
+            for p in box.text_frame.paragraphs if claves else []:
+                for r in p.runs:
+                    if r.text in claves:
+                        r.font.underline = True
+            shapes.append(box)
         else:
             iw, h = _quiz_image_box(value, w, max_img_h)
             pic = slide.shapes.add_picture(str(quiz_image_path(value)), Inches(x), Inches(y), Inches(iw), Inches(h))
@@ -2901,16 +3451,21 @@ def r_timeline(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if f.get("icono"):
             sym = deck.symbol(slide, f["icono"], x, (2.58 if up else 5.0), 0.42, col)
             nx = x + 0.52
+        name, nw = f.get("fase", ""), cw - (nx - x)
+        ns = next((sz for sz in (16, 15, 14, 13) if len(d.wrap_lines(name, sz, nw, d.FONT["semibold"])) == 1), 13)
+        nh = len(d.wrap_lines(name, ns, nw, d.FONT["semibold"])) * d.line_height_in(ns)
         if up:
             tick = d.line(slide, x, ay - 0.2, x, 3.72, d.C["border"], 1.0)
             ph = d.pill(slide, x, 2.2, hz, d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], 1.0, label_name=f"Horizon {i + 1}") if hz else None
-            name_t = d.text(slide, nx, 2.62, cw - (nx - x), 0.36, f.get("fase", ""), 16, d.C["text_primary"], "semibold")
-            body = d.text(slide, x, 2.98, cw, 0.75, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
+            name_t = d.text(slide, nx, 2.62, nw, max(0.36, nh), name, ns, d.C["text_primary"], "semibold")
+            by = max(2.98, 2.62 + nh + 0.06)
+            body = d.text(slide, x, by, cw, 3.73 - by, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
         else:
             tick = d.line(slide, x, ay + 0.2, x, 4.52, d.C["border"], 1.0)
             ph = d.pill(slide, x, 4.62, hz, d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], 1.0, label_name=f"Horizon {i + 1}") if hz else None
-            name_t = d.text(slide, nx, 5.04, cw - (nx - x), 0.36, f.get("fase", ""), 16, d.C["text_primary"], "semibold")
-            body = d.text(slide, x, 5.4, cw, 0.9, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
+            name_t = d.text(slide, nx, 5.04, nw, max(0.36, nh), name, ns, d.C["text_primary"], "semibold")
+            by = max(5.4, 5.04 + nh + 0.06)
+            body = d.text(slide, x, by, cw, 6.3 - by, f.get("entregable", ""), 13, d.C["text_secondary"], "regular")
         deck.anim(slide, [axis], "wipe_right")
         deck.anim(slide, [node], "zoom", follow=True)
         deck.anim(slide, [tick, ph, name_t, body] + sym, "fade", follow=True)
@@ -2974,6 +3529,10 @@ DEFAULT_SUBTOPIC = {
     "prediccion": "Predice",
     "pausa": "Pausa",
     "codigo_paso": "Código",
+    "caza_error": "Caza el error",
+    "terminal_paso": "Terminal",
+    "linea_instancias": "Instancias",
+    "anatomia_pregunta": "Anatomía de pregunta",
     "flujo_eventos": "Flujo de eventos",
     "arbol_decision": "Decisión",
     "origen": "Origen",

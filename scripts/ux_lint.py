@@ -9,6 +9,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R1 chapters      chapters, section breaks and agenda must match one to one, no cross numbering.
   R2 footnotes     each term is defined once, at the foot of the slide where it first appears (no glossary slide).
   R3 acronyms      every acronym is explained (footnote or in-place tile) on the slide where it first appears.
+                   Code, commands and their output are literal text and are not scanned.
   R4 density       titles <= 14 words, body <= 65 words (main), <= 85 (annex) or <= 130 (quiz, not counting
                    the exam text kept verbatim), <= 4 cards per row.
   R5 icons         no undeclared mix of core (4 colors) and legacy (mono) icons inside one card group.
@@ -21,12 +22,14 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    for a click, and a quiz shows every option before the first click and its answer mark only after.
   R11 one line     text that does not wrap fits its box, no word is wider than its box, and a footnote fits in
                    2 lines without covering content.
-  R12 learning steps  code highlights never show together, and each flow step, tree edge or code highlight
-                   waits for its own click, later than the step before it.
-  R13 step markers  an arrow is longer than its step marker and the marker does not cover it.
+  R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
+                   terminal command, instance bar or question clue waits for its own click, later than the step before it.
+  R13 step markers  an arrow is longer than its step marker and the marker does not cover it. The number sits in a
+                   circle of its own, never inside the arrow tip, and every tip keeps 0.06 in from the card it points to.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
                    and arrows of different colors may cross at one point.
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
+  R16 static view  no two texts overlap when every shape shows at once, as in a PDF export or a printout.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -44,8 +47,8 @@ from typing import Any
 
 from pptx import Presentation
 from pptx.enum.action import PP_ACTION
-from pptx.enum.shapes import MSO_SHAPE_TYPE
-from pptx.enum.text import MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -431,7 +434,7 @@ def check_animation(info: SlideInfo, rep: Report) -> None:
         rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
 
 
-STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight) (\d+)[a-z]?$")
+STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight) (\d+)[a-z]?$")
 HIGHLIGHT_RE = re.compile(r"^Code highlight (\d+)$")
 
 
@@ -544,8 +547,18 @@ def _rect_gap(a: tuple[float, float, float, float], b: tuple[float, float, float
     return max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3], 0.0)
 
 
+TIP_BREATH = 0.06
+
+
+def _point_box_gap(p: tuple[float, float], box: tuple[float, float, float, float]) -> float:
+    dx = max(box[0] - p[0], 0.0, p[0] - box[2])
+    dy = max(box[1] - p[1], 0.0, p[1] - box[3])
+    return (dx * dx + dy * dy) ** 0.5
+
+
 def check_connectors(info: SlideInfo, rep: Report) -> None:
     shapes = list(info.slide.shapes)
+    cards = [s for s in shapes if s.name.startswith("Flow node ")]
     hops: dict[str, list[Any]] = {}
     for s in shapes:
         m = HOP_RE.match(s.name)
@@ -561,6 +574,13 @@ def check_connectors(info: SlideInfo, rep: Report) -> None:
         if longest < length:
             rep.err("R13", info.where, f"la flecha del paso {k} mide {longest:.2f} in y es más corta que su marcador ({length:.2f} in)")
             continue
+        if marker.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and marker.auto_shape_type != MSO_SHAPE.OVAL:
+            rep.err("R13", info.where, f"el número del paso {k} va dentro de una forma de flecha: ponlo en un círculo aparte")
+        tip = _segment(max(segs, key=lambda s: s.name))[2:]
+        for card in cards:
+            gap = _point_box_gap(tip, _bbox(card))
+            if gap < TIP_BREATH:
+                rep.err("R13", info.where, f"la punta de la flecha del paso {k} queda a {gap:.2f} in de '{card.name}' (mínimo {TIP_BREATH} in)")
         box = _marker_box(marker)
         for seg in segs:
             x1, y1, x2, y2 = _segment(seg)
@@ -649,6 +669,57 @@ def check_single_lines(info: SlideInfo, rep: Report) -> None:
             rep.err("R11", info.where, f"la nota al pie tapa '{s.name}'")
 
 
+STATIC_OVERLAP_MIN = 0.05
+
+
+def _ink_lines(shp: Any) -> list[tuple[float, float, float, float]]:
+    """One box per painted line of text, so a chip beside a short code line does not count as covering it.
+    A filled or outlined shape paints its whole box."""
+    box = _ink_box(shp)
+    if _solid_fill_hex(shp):
+        return [box]
+    try:
+        if shp.line.fill.type is not None:
+            return [box]
+    except (AttributeError, TypeError):
+        pass
+    tf = shp.text_frame
+    x0, y, x1, _ = box
+    w = shp.width / 914400
+    left = x0 + (tf.margin_left or 0) / 914400
+    out = []
+    for p in tf.paragraphs:
+        run = next((r for r in p.runs if r.font.size), None)
+        if run is None:
+            continue
+        size = run.font.size.pt
+        ls = p.line_spacing
+        spacing = ls if isinstance(ls, float) else (ls.pt / size if ls is not None and hasattr(ls, "pt") else 1.18)
+        fam = run.font.name or d.FONT["regular"]
+        lh = d.line_height_in(size, spacing)
+        for line in (d.wrap_lines(p.text, size, w, fam) if tf.word_wrap is not False else [p.text]):
+            lw = min(x1 - left, d.text_width_in(line, size, fam))
+            lx = x1 - lw if p.alignment == PP_ALIGN.RIGHT else left + (x1 - left - lw) / 2 if p.alignment == PP_ALIGN.CENTER else left
+            if line.strip():
+                out.append((lx, y, lx + lw, y + lh))
+            y += lh
+        y += (p.space_after.pt / 72) if p.space_after is not None else 0
+    return out
+
+
+def _boxes_meet(a: list[tuple[float, float, float, float]], b: list[tuple[float, float, float, float]]) -> bool:
+    return any(min(p[2], q[2]) - max(p[0], q[0]) > STATIC_OVERLAP_MIN and min(p[3], q[3]) - max(p[1], q[1]) > STATIC_OVERLAP_MIN for p in a for q in b)
+
+
+def check_static_overlap(info: SlideInfo, rep: Report) -> None:
+    """A PDF export shows every animated shape at once, so two texts must never paint over each other."""
+    inks = [(text, _ink_lines(shp)) for shp, text in info.texts() if text.strip()]
+    pairs = [(ta, tb) for i, (ta, a) in enumerate(inks) for tb, b in inks[i + 1:] if _boxes_meet(a, b)]
+    if pairs:
+        ta, tb = pairs[0]
+        rep.err("R16", info.where, f"en vista estática se tapan {len(pairs)} pares de textos, por ejemplo '{ta[:30]}' y '{tb[:30]}': dales lugares propios")
+
+
 def check_whitespace(info: SlideInfo, rep: Report) -> None:
     step = 0.1
     cols, rows = int(d.SLIDE_W / step), int(d.SLIDE_H / step)
@@ -732,7 +803,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     for i in infos:
         if i.kind == "cover":
             continue
-        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", QUIZ_SOURCE)))
+        scan = "\n".join(t for shp, t in i.texts() if not shp.name.startswith(LABEL_SHAPES + ("Link ", "Term footnote", "!!Footer", "Photo credit", "Terminal code", QUIZ_SOURCE)))
         for acr in sorted(acronyms(scan) - allow):
             first_seen.setdefault(acr, i)
     for acr, i in first_seen.items():
@@ -781,6 +852,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_learning_steps(i, rep)
         check_connectors(i, rep)
         check_single_lines(i, rep)
+        check_static_overlap(i, rep)
         check_whitespace(i, rep)
 
     # R9 credits: in the notes, never on the slide

@@ -42,13 +42,13 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
 3. **Titulares bicolor:** dentro del título del JSON marca 2 o 3 palabras clave con `[[azul]]` o `{{verde}}`.
 4. **Revisa la calidad con el linter UX:** `python scripts/ux_lint.py templates/plantilla-gcp-2026.pptx` (también acepta un `.json`, que se renderiza primero). Comprueba capítulos y agenda, notas al pie (R2), siglas explicadas (R3), densidad, iconos, enlaces, payback con inversión inicial, contraste WCAG AA, créditos, animaciones y pasos de aprendizaje (R12). `python scripts/validate_repo.py` lo ejecuta sobre la plantilla y los dos ejemplos.
 5. **Reglas de datos que el renderizador exige:** payback o ROI solo con la **inversión inicial visible** (payback = inversión inicial / ahorro mensual) y las columnas numéricas con cifras reales.
-6. **Modo aprendizaje GCP:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx` genera un deck de 40 láminas con `modo_uso` `aprendizaje_gcp`. El contenido aparece **una idea por clic**, las láminas `concepto_visual` combinan una foto (su crédito va a las notas del orador y a `CREDITS.md`) o una terminal `gcloud` con 2 a 4 pasos, hay llamadas **"Concepto clave"**, términos definidos en notas al pie y láminas **"Repaso rápido"** cuyas respuestas aparecen al clic. Está pensado para personas con dificultades de atención.
-   - **Quiz tipo examen (`quiz`):** copia `pregunta` y `alternativas` tal como en la fuente (pueden ir en inglés, como en el examen) y escribe `explicacion` en español. Marca cada alternativa correcta con `"correcta": true`. Con `referencias` (hasta 2 `id` de otras láminas) aparece el botón **"Repasa lámina N"** con el titular de esa lámina. Si la fuente marcaba otra letra, ponla en `respuesta_fuente` y la lámina lo avisa en ámbar. Las alternativas entran solas, el clic 1 marca la correcta en verde y atenúa las demás, y el clic 2 muestra la explicación. Si todo no cabe a 12 pt, el render agrega una lámina de respuesta con el botón "◂ Ver pregunta". `pregunta` también acepta una lista que mezcla texto y `{"imagen": ruta}` para dejar cada imagen en su lugar, y cada alternativa acepta `imagen`. Cuando las alternativas son imágenes grandes, el render usa tres láminas: enunciado, alternativas en dos columnas y respuesta. Con más de 5 capítulos la agenda pasa a dos columnas. El texto de la fuente queda fuera de las reglas de densidad, siglas y puntuación, porque se conserva tal cual.
+6. **Modo aprendizaje GCP:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx` genera un deck de 40 láminas con `modo_uso` `aprendizaje_gcp`. El contenido aparece **una idea por clic**, las láminas `concepto_visual` combinan una foto (su crédito va a las notas del orador y a `CREDITS.md`), una terminal `gcloud`, un archivo de código (`visual.codigo` con `visual.archivo`, sin el prompt `$`) o un flujo corto de arriba abajo (`visual.flujo`, de 2 a 4 nodos con `texto`, `icono` y una `nota` opcional) con 2 a 4 pasos, las láminas `pilares` aceptan una `nota` de una línea bajo las columnas, hay llamadas **"Concepto clave"**, términos definidos en notas al pie y láminas **"Repaso rápido"** cuyas respuestas aparecen al clic. Está pensado para personas con dificultades de atención.
+   - **Quiz tipo examen (`quiz`):** copia `pregunta` y `alternativas` tal como en la fuente (pueden ir en inglés, como en el examen) y escribe `explicacion` en español. Marca cada alternativa correcta con `"correcta": true`. Con `referencias` (hasta 2 `id` de otras láminas) aparece el botón **"Repasa lámina N"** con el titular de esa lámina. Si la fuente marcaba otra letra, ponla en `respuesta_fuente` y la lámina lo avisa en ámbar. Para quien estudia con poco inglés, `resumen` agrega una línea en español ("En corto") sobre el enunciado y `claves` (hasta 3 frases copiadas del enunciado) las muestra en azul y subrayadas. Las alternativas entran solas, el clic 1 marca la correcta en verde y atenúa las demás, y el clic 2 muestra la explicación. Si todo no cabe a 12 pt, el render agrega una lámina de respuesta con el botón "◂ Ver pregunta". `pregunta` también acepta una lista que mezcla texto y `{"imagen": ruta}` para dejar cada imagen en su lugar, y cada alternativa acepta `imagen`. Cuando las alternativas son imágenes grandes, el render usa tres láminas: enunciado, alternativas en dos columnas y respuesta. Con más de 5 capítulos la agenda pasa a dos columnas. El texto de la fuente queda fuera de las reglas de densidad, siglas y puntuación, porque se conserva tal cual.
    - **Color e icono por capítulo:** en `capitulos` cada capítulo recibe color en orden (1 azul `#1A73E8`, 2 verde `#188038`, 3 amarillo `#FBBC04` con texto oscuro, 4 rojo `#C5221F`; `color` lo cambia), un `icono` (id de Material Symbols, recoloreado según el fondo) y un `resumen` de una línea. El color pinta la portadilla, la píldora de contexto y las palabras `[[...]]`.
    - **Términos al pie:** no hay lámina de glosario. Define siglas y conceptos en inglés en la clave `terminos` (`{termino, definicion}`, usa `A / B` para variantes). Cada uno se explica una sola vez al pie de la lámina donde aparece (máx. 3 por lámina, nunca en portada ni cierre). Si un término no aparece o hay más de 3 nuevos en una lámina, el render falla. Los `glosario` antiguos se convierten solos.
    - **Fotos reales:** las láminas `concepto_visual` llevan foto con autor y licencia. Para más imágenes abiertas usa `scripts/fetch_gcp_images.py`, siempre con créditos.
    - **Capturas de pantalla:** `visual.ajuste` vale `cubrir` (por defecto, la foto se recorta para llenar la caja) o `contener`, que muestra la imagen entera sin recortar, centrada sobre una tarjeta clara con borde fino y esquinas redondeadas. Usa `contener` con capturas de consolas para que no se corten. El crédito va a las notas igual en los dos casos.
-   - **Herramientas que ahorran tokens:** `python scripts/inspect_deck.py archivo.pptx` (o `.json`) imprime una línea por lámina con master, color, título, notas al pie, iconos, fotos, transición, animaciones y palabras. `python scripts/preview_deck.py archivo.pptx` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint). `python scripts/snap_slideshow.py archivo.pptx --slides 8,36` corre la presentación real en una ventana y captura cada lámina antes del primer clic y después de cada clic, para ver lo que ve el público (respuestas que se adelantan, pasos que esperan un clic).
+   - **Herramientas que ahorran tokens:** `python scripts/inspect_deck.py archivo.pptx` (o `.json`) imprime una línea por lámina con master, color, título, notas al pie, iconos, fotos, transición, animaciones y palabras. `python scripts/preview_deck.py archivo.pptx` genera hojas de contacto PNG en `dist/preview` (Windows con PowerPoint). `python scripts/snap_slideshow.py archivo.pptx --slides 8,36` corre la presentación real en una ventana y captura cada lámina antes del primer clic y después de cada clic, para ver lo que ve el público (respuestas que se adelantan, pasos que esperan un clic). `python scripts/pdf_text.py archivo.pptx --slides 46,55 --grep "source"` exporta a PDF con PowerPoint e imprime lo que un lector de PDF encuentra en esas láminas, para comprobar en una llamada un error que alguien reportó leyendo un PDF.
 7. **Para aprender o enseñar Google Cloud:** aprovecha comparativas (`Compute Engine vs. GKE vs. Cloud Run`, `Cloud SQL vs. BigQuery`), diagramas con [`docs/catalogo-imagenes.md`](catalogo-imagenes.md) (34 fotos), comandos `gcloud` y flashcards en `R1..Rn`.
 8. **Flujo visual en diagramas:** dibuja de **izquierda a derecha** (Usuario -> Borde/Red -> Servidores y Apps -> Datos/IA). Consulta detalles en [`docs/guia-diagramas-arquitectura.md`](guia-diagramas-arquitectura.md).
 
@@ -68,6 +68,10 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `arbol_decision` | Un árbol de sí o no que abre una pregunta por clic | M09 |
 | `origen` | Quién creó un concepto, cuándo, qué problema resolvió y casos reales | M07 |
 | `maqueta` | Un dibujo de una consola o app hecho con formas, sin captura real | M07 |
+| `caza_error` | Código con un error escondido: una pista, luego la falla y la corrección | M07 |
+| `terminal_paso` | Una sesión de terminal: cada clic escribe un comando y su salida | M07 |
+| `linea_instancias` | Instancias en el tiempo: arranque en frío, reutilización y escalado | M07 |
+| `anatomia_pregunta` | Un enunciado tipo examen con las frases que deciden la respuesta | M07 |
 
 ### `prediccion`
 
@@ -122,7 +126,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 
 - **Campos:** `titular`, `disposicion` (`fila` por defecto, o `estrella`), `nodos` (3 a 6, cada uno `{id, titulo, detalle opcional, icono o icon_type e icon_id}`) y `eventos` (2 a 5, cada uno `{desde, hasta, evento, detalle}` con los `id` de los nodos).
 - **Qué aparece:** los nodos y el registro de eventos entran solos. Cada clic dibuja una flecha, escribe una línea en el registro y hace pulsar el nodo de destino.
-- **Marcador y color:** el número va dentro de un marcador en forma de flecha que apunta en la dirección del evento, en la punta de su flecha. Cada evento usa un color propio, en orden azul, verde, amarillo y rojo, y a partir del quinto vuelve al azul. El color es el mismo en la flecha, el marcador y el número del registro. Si dos eventos van en sentidos opuestos entre los mismos nodos, sus flechas corren en dos carriles separados. En `estrella` el primer nodo es una tarjeta alta con una columna de servicios a cada lado y una flecha recta hacia cada uno, de modo que se vea la dirección.
+- **Flecha, número y color:** cada salto es una línea fina con una punta triangular pequeña, a 0.1 in de cada tarjeta. El número va aparte, en un círculo con anillo blanco: al centro de la línea si la flecha mide 0.9 in o más, y encima de ella si es más corta, como pasa con 5 o 6 nodos. Cada evento usa un color propio, en orden azul, verde, amarillo y rojo, y a partir del quinto vuelve al azul. El color es el mismo en la flecha, el círculo y el número del registro. Si dos eventos van en sentidos opuestos entre los mismos nodos, sus flechas corren en dos carriles separados. En `estrella` el primer nodo es una tarjeta alta con una columna de servicios a cada lado y una flecha recta hacia cada uno, de modo que se vea la dirección.
 - **Límites:** `desde` y `hasta` deben ser nodos distintos. En `estrella` el primer nodo va al centro y todos los eventos deben tocarlo. Cada título de nodo cabe en su caja y el registro cabe sobre el borde inferior.
 
 ```json
@@ -182,6 +186,60 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "paneles": [{"titulo": "Un solo script", "icono": "code"}, {"titulo": "Una sola base de datos", "icono": "database"}], "notas": "..."}
 ```
 
+### `caza_error`
+
+- **Campos:** `titular`, `archivo`, `lineas` (3 a 16), `pista` opcional, `error` (`{desde, hasta, titulo, detalle}`) y `arreglo` (`{lineas, titulo, detalle}` con 1 a 5 líneas corregidas).
+- **Qué aparece:** el código y la pista entran solos, para que la persona busque el error antes de ver nada. El primer clic marca en rojo las líneas con la falla y la explica. El segundo muestra las líneas corregidas en una tarjeta con borde verde.
+- **Límites:** el código se reduce de 15 a 10 pt y la corrección de 13 a 10 pt. Si no caben, o el panel pasa del límite inferior, el render se detiene.
+
+```json
+{"tipo": "caza_error", "capitulo": 1, "titular": "La función responde 200 aunque falte un dato", "archivo": "main.py",
+ "pista": "Mira qué pasa después del error 400.",
+ "lineas": ["@functions_framework.http", "def precio(request):", "    zona = request.args.get(\"zona\")", "    if zona is None:", "        resp = (\"Falta la zona\", 400)", "    return f\"Zona {zona}\""],
+ "error": {"desde": 4, "hasta": 5, "titulo": "El 400 no sale", "detalle": "Arma el error, pero la función sigue y responde 200."},
+ "arreglo": {"lineas": ["    if zona is None:", "        return (\"Falta la zona\", 400)"], "titulo": "Devuelve el error", "detalle": "Con return la función termina ahí."}, "notas": "..."}
+```
+
+### `terminal_paso`
+
+- **Campos:** `titular`, `titulo` opcional de la terminal (por defecto Cloud Shell), `nota_salida` opcional bajo la terminal y `pasos` (2 a 4, cada uno `{comando, salida, titulo, detalle}`). `comando` es un texto o una lista de hasta 6 líneas para comandos con `\`. `salida` es opcional, con hasta 6 líneas.
+- **Qué aparece:** la terminal vacía entra sola. Cada clic escribe un comando con su explicación al lado, y la salida aparece sola después. La salida es texto de máquina: el linter no la revisa como siglas.
+- **Límites:** el texto baja de 13 a 10 pt hasta caber. Usa solo salidas reales, por ejemplo de la documentación oficial, y márcalas con `nota_salida` si las recortas.
+
+```json
+{"tipo": "terminal_paso", "capitulo": 1, "titular": "Dos comandos despliegan y describen una función",
+ "nota_salida": "Salida resumida de la documentación oficial",
+ "pasos": [{"comando": ["gcloud functions deploy vender \\", "  --gen2 --region=us-central1 --trigger-http"], "titulo": "Desplegar", "detalle": "Sube el código y crea la función."},
+           {"comando": "gcloud functions describe vender --region=us-central1", "salida": ["state: ACTIVE"], "titulo": "Revisar", "detalle": "Muestra el estado y la URL."}], "notas": "..."}
+```
+
+### `linea_instancias`
+
+- **Campos:** `titular`, `eje` opcional (por defecto Tiempo), `carriles` (1 a 4, cada uno `{id, titulo}`) y `tramos` (2 a 6, cada uno `{carril, desde, hasta, estado, etiqueta, detalle}`). `estado` es `frio`, `atiende`, `ociosa` o `apagada`. `desde` y `hasta` son unidades relativas, sin cifras de tiempo inventadas.
+- **Qué aparece:** la leyenda de estados usados, los carriles vacíos y el eje entran solos. Cada clic dibuja un tramo numerado con el color de su estado, y su narración (etiqueta y detalle) se suma bajo el eje, en una grilla numerada de hasta 3 columnas. Las narraciones no se tapan, así un PDF las muestra en orden.
+- **Límites:** dos tramos del mismo carril no se superponen, un tramo mide al menos 0.45 in y cada detalle ocupa hasta 2 líneas.
+
+```json
+{"tipo": "linea_instancias", "capitulo": 1, "titular": "La primera petición espera el arranque y la segunda no",
+ "carriles": [{"id": "a", "titulo": "Instancia 1"}],
+ "tramos": [{"carril": "a", "desde": 0, "hasta": 2, "estado": "frio", "etiqueta": "Arranque en frío", "detalle": "Sin instancias, la primera petición espera."},
+            {"carril": "a", "desde": 2, "hasta": 4, "estado": "atiende", "etiqueta": "Atiende", "detalle": "La instancia responde."}], "notas": "..."}
+```
+
+### `anatomia_pregunta`
+
+- **Campos:** `titular`, `fuente` (por ejemplo Práctica propia o el número del banco de preguntas), `enunciado` (hasta 80 palabras, en su idioma original), `pistas` (2 a 4, cada una `{frase, nota}` con `frase` copiada tal cual del enunciado), `opciones` (2 a 4, cada una `{letra, texto}`), `respuesta` (una letra) y `por_que`.
+- **Qué aparece:** el enunciado y las opciones entran solos. Cada clic resalta una frase con su color y explica qué pide. El último clic marca en verde la opción correcta y muestra el porqué.
+- **Límites:** el enunciado baja de 15 a 12 pt hasta caber con las opciones. Dos pistas no marcan el mismo texto. El enunciado y las opciones siguen las reglas del texto de examen: el linter no les aplica densidad ni siglas.
+
+```json
+{"tipo": "anatomia_pregunta", "capitulo": 1, "titular": "Dos frases del enunciado deciden la respuesta", "fuente": "Práctica propia",
+ "enunciado": "A function sees slow responses only for the first buyers after a quiet period. You need to fix it with minimal code changes. What should you do?",
+ "pistas": [{"frase": "only for the first buyers", "nota": "Lentitud solo al inicio: arranque en frío."}, {"frase": "minimal code changes", "nota": "La solución es de configuración."}],
+ "opciones": [{"letra": "A", "texto": "Rewrite the function in Go."}, {"letra": "B", "texto": "Set a minimum number of instances."}],
+ "respuesta": "B", "por_que": "Las instancias mínimas quedan calientes sin tocar el código.", "notas": "..."}
+```
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -192,10 +250,11 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 
 ### Linter y efectos
 
-- **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella.
+- **R13 marcadores de paso:** una flecha de `flujo_eventos` debe ser más larga que su marcador y el marcador no puede tapar más de la mitad de ella. El número va en un círculo propio, nunca dentro de la punta, y cada punta queda a 0.06 in o más de la tarjeta a la que llega.
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos` o una arista de `arbol_decision` no espere su propio clic en orden.
+- **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias` o una pista de `anatomia_pregunta` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

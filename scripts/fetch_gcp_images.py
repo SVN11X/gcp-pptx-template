@@ -158,6 +158,9 @@ DEVELOPER_TOPICS: list[tuple[tuple[str, ...], str, str]] = [
     (("bunch-of-code", "man-programming"), "Código y herramientas de desarrollo", "Cloud Code, Cloud SDK, bibliotecas cliente, gcloud CLI y código de aplicaciones."),
     (("street-lights-at-night",), "Tráfico y eventos", "Representar tráfico de usuarios, solicitudes concurrentes y eventos en tiempo real."),
     (("woman-reading-glasses",), "Estudio y lectura", "Planes de estudio, documentación oficial y preparación de examen."),
+    (("werner-vogels",), "Origen de las funciones como servicio", "Retrato para la lámina de origen de AWS Lambda, que Werner Vogels presentó en re:Invent 2014."),
+    (("concert-field",), "Caso Boletería y picos de tráfico", "Público de un festival: el pico de tráfico al abrir la venta de entradas del caso Boletería."),
+    (("light-bulb-on-a-table",), "Analogía de funciones por eventos", "Bombilla inteligente con sensores: código que se enciende solo cuando llega un evento."),
 ]
 
 

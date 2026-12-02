@@ -5,6 +5,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from harness import assert_clean, box, assert_inside, clicks, expect_error, overlaps, render, shapes, slide_of  # noqa: E402
 import gcp_design as d  # noqa: E402
 from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
+from pptx.oxml.ns import qn  # noqa: E402
 
 fila = {"tipo": "flujo_eventos", "titular": "Un archivo nuevo dispara una cadena de eventos",
         "nodos": [{"id": "gcs", "titulo": "Cloud Storage", "icono": "inventory_2"}, {"id": "arc", "titulo": "Eventarc", "icono": "hub"},
@@ -51,11 +52,14 @@ for k, spec in ((1, fila), (2, estrella)):
     steps = sorted((x for x in s.shapes if x.name.startswith("Flow step ")), key=lambda x: int(x.name.split()[-1]))
     for i, st in enumerate(steps, 1):
         name = COLORS[(i - 1) % 4]
-        assert st.auto_shape_type == MSO_SHAPE.PENTAGON, "the marker points: it is not an ellipse"
-        assert st.text_frame.text == str(i), "the number sits inside the marker"
+        assert st.auto_shape_type == MSO_SHAPE.OVAL, "the number sits in a circle of its own, never in the arrow tip"
+        assert st.text_frame.text == str(i), "the number sits inside the badge"
         assert st.fill.fore_color.rgb == d.chip_colors(name, 11)[0], f"marker {i} color"
+        assert st.line.color.rgb == d.C["bg_content"], "a white ring cuts the line cleanly"
         arrow = [x for x in s.shapes if x.name.startswith(f"Flow arrow {i}")][0]
         assert arrow.line.color.rgb == d.C[name], f"arrow {i} color"
+        last = max((x for x in s.shapes if x.name.split(".")[0] == f"Flow arrow {i}"), key=lambda x: x.name)
+        assert last._element.find(".//" + qn("a:tailEnd")) is not None, "every hop ends in a small tip"
         log = [x for x in s.shapes if x.name == f"Flow log {i}"][0]
         assert log.text_frame.paragraphs[0].runs[0].font.color.rgb is not None
     if k == 2:

@@ -123,7 +123,11 @@
               "flujo_eventos",
               "arbol_decision",
               "origen",
-              "maqueta"
+              "maqueta",
+              "caza_error",
+              "terminal_paso",
+              "linea_instancias",
+              "anatomia_pregunta"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -281,6 +285,19 @@
                 "items": {"type": "string"},
                 "description": "Comandos gcloud, una línea cada uno. Líneas con # son comentarios."
               },
+              "codigo": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Líneas de un archivo de código, sin el prompt $ de la terminal. El título de la tarjeta es 'archivo'."
+              },
+              "archivo": {"type": "string", "default": "main.py", "description": "Nombre del archivo que muestra 'codigo'."},
+              "flujo": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {"type": "object", "required": ["texto", "icono"], "properties": {"texto": {"type": "string"}, "icono": {"type": "string"}, "nota": {"type": "string", "description": "Una línea bajo el texto, por ejemplo quién puede llamar."}, "color": {"type": "string"}}},
+                "description": "Flujo corto de arriba abajo con flechas finas entre tarjetas. Cada texto y cada nota caben en una línea."
+              },
               "titulo": {"type": "string"},
               "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
               "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
@@ -300,9 +317,10 @@
                 "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
               }
             },
-            "description": "Pasos que aparecen uno por clic en concepto_visual."
+            "description": "Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
           },
           "hallazgo": {"type": "string", "description": "Recuadro 'Concepto clave' con icono de ampolleta."},
+          "nota": {"type": "string", "description": "pilares: franja amarilla bajo las columnas con una indicación de una línea, por ejemplo cómo leer una etiqueta del mazo."},
           "moneda": {"type": "string", "default": "USD"},
           "titulo_grafico": {"type": "string"},
           "actual": {
@@ -465,6 +483,8 @@
           },
           "explicacion": {"type": "string", "description": "quiz y prediccion: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
           "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
+          "claves": {"type": "array", "maxItems": 3, "items": {"type": "string"}, "description": "quiz: hasta 3 frases copiadas tal cual de 'pregunta' que deciden la respuesta. Se ven en azul y subrayadas desde el inicio."},
+          "resumen": {"type": "string", "description": "quiz: una línea en español, de hasta 25 palabras, que resume el escenario del enunciado. Aparece como 'En corto' sobre el enunciado."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
           "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
@@ -533,6 +553,65 @@
             },
             "description": "codigo_paso: de 2 a 5 bloques de líneas (desde y hasta, base 1). Cada clic resalta uno y explica qué hace."
           },
+          "pista": {"type": "string", "description": "caza_error: pista opcional que se ve antes del primer clic."},
+          "error": {
+            "type": "object",
+            "required": ["desde", "hasta", "titulo", "detalle"],
+            "properties": {
+              "desde": {"type": "integer", "minimum": 1},
+              "hasta": {"type": "integer", "minimum": 1},
+              "titulo": {"type": "string"},
+              "detalle": {"type": "string"}
+            },
+            "description": "caza_error: líneas con el error (base 1). El primer clic las marca en rojo y explica la falla."
+          },
+          "arreglo": {
+            "type": "object",
+            "required": ["lineas", "titulo", "detalle"],
+            "properties": {
+              "lineas": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string"}},
+              "titulo": {"type": "string"},
+              "detalle": {"type": "string"}
+            },
+            "description": "caza_error: de 1 a 5 líneas corregidas. El segundo clic las muestra con su explicación."
+          },
+          "nota_salida": {"type": "string", "description": "terminal_paso: texto bajo la terminal, por ejemplo Salida resumida de la documentación oficial."},
+          "carriles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {"type": "object", "required": ["id", "titulo"], "properties": {"id": {"type": "string"}, "titulo": {"type": "string"}}},
+            "description": "linea_instancias: de 1 a 4 filas, una por instancia."
+          },
+          "tramos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["carril", "desde", "hasta", "estado", "etiqueta", "detalle"],
+              "properties": {
+                "carril": {"type": "string"},
+                "desde": {"type": "number", "minimum": 0},
+                "hasta": {"type": "number", "minimum": 0},
+                "estado": {"type": "string", "enum": ["frio", "atiende", "ociosa", "apagada"]},
+                "etiqueta": {"type": "string"},
+                "detalle": {"type": "string", "description": "Hasta 2 líneas."}
+              }
+            },
+            "description": "linea_instancias: de 2 a 6 tramos en unidades de tiempo relativas, sin cifras inventadas. Cada clic suma un tramo y su narración, que queda en una grilla numerada bajo el eje."
+          },
+          "eje": {"type": "string", "default": "Tiempo", "description": "linea_instancias: rótulo del eje horizontal."},
+          "enunciado": {"type": "string", "description": "anatomia_pregunta: enunciado tipo examen de hasta 80 palabras, en su idioma original."},
+          "pistas": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {"type": "object", "required": ["frase", "nota"], "properties": {"frase": {"type": "string", "description": "Copia exacta de un trozo del enunciado."}, "nota": {"type": "string"}}},
+            "description": "anatomia_pregunta: de 2 a 4 frases que deciden la respuesta. Cada clic resalta una y explica qué pide."
+          },
+          "respuesta": {"type": "string", "description": "anatomia_pregunta: letra de la opción correcta."},
+          "por_que": {"type": "string", "description": "anatomia_pregunta: por qué esa opción, en una o dos frases."},
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",
@@ -898,6 +977,22 @@
             "then": {
               "required": ["titular", "archivo", "lineas", "focos"]
             }
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "caza_error"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "archivo", "lineas", "error", "arreglo"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "terminal_paso"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "pasos"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "linea_instancias"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "carriles", "tramos"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "anatomia_pregunta"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "fuente", "enunciado", "pistas", "opciones", "respuesta", "por_que"]}
           },
           {
             "if": {
