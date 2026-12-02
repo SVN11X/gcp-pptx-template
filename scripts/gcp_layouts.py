@@ -1261,10 +1261,12 @@ def r_architecture(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 
 
 FLOW_ROW_W = 1.9
+FLOW_TITLE_SIZES = (13, 12.5, 12, 11.5, 11)  # a long function name in a row of 5 nodes shrinks before it is refused
 
 
 def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: float, w: float, h: float, where: str, content_h: float | None = None) -> list[Any]:
-    if d.text_width_in(node["titulo"], 13, d.FONT["semibold"]) > w - 0.1:
+    size = next((s for s in FLOW_TITLE_SIZES if d.text_width_in(node["titulo"], s, d.FONT["semibold"]) <= w - 0.1), None)
+    if size is None:
         raise ValueError(f"{where}: el título del nodo '{node['titulo']}' no cabe en su caja: acórtalo")
     x, y = cx - w / 2, cy - h / 2
     detail = node.get("detalle")
@@ -1276,7 +1278,7 @@ def _flow_node(deck: Deck, slide: Any, node: dict[str, Any], cx: float, cy: floa
         shapes.append(deck.icon(slide, node["icon_type"], node["icon_id"], cx - 0.25, y + 0.12, 0.5, "flow"))
     if detail:
         deck.inplace.setdefault(id(slide), set()).add(node["titulo"])
-    shapes.append(d.text(slide, x + 0.05, y + 0.66, w - 0.1, 0.3, node["titulo"], 13, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label=f"Defined|{node['titulo']}" if detail else None))
+    shapes.append(d.text(slide, x + 0.05, y + 0.66, w - 0.1, 0.3, node["titulo"], size, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label=f"Defined|{node['titulo']}" if detail else None))
     if detail:
         shapes.append(d.text(slide, x + 0.05, y + 0.96, w - 0.1, 0.28, detail, 12, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, wrap=False))
     return shapes
