@@ -300,6 +300,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-a-close-up-of-a-light-bulb-on-a-table.jpg",
+      "provider": "unsplash",
+      "title": "a close up of a light bulb on a table",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Jakub Żerdzicki",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-close-up-of-a-light-bulb-on-a-table-z_nks-MiWpM",
+      "width": 1920,
+      "height": 1274,
+      "sha256": "9f5746353dfdf19c5eca05a52b68dd6f40df18a1a0cb9521ba2def711e9aa4e9",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg",
       "provider": "unsplash",
       "title": "a close up of a network switch box",
@@ -642,6 +657,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "461377e945163c446baec12c3ebeee08c18076180cf49da5321116b310193f70",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-people-gathering-on-concert-field.jpg",
+      "provider": "unsplash",
+      "title": "people gathering on concert field",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Danny Howe",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/people-gathering-on-concert-field-bn-D2bCvpik",
+      "width": 1920,
+      "height": 1281,
+      "sha256": "e73c6af4a0cac19d40072d7237df2c9b3c6b367d62b50b0e21f0b27b09398387",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -1152,6 +1182,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "f7a0a51c5dad147bebe6eed1b50948df8051bf7059d8fe41e72cfeaa91b62436",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-werner-vogels-1.jpg",
+      "provider": "wikimedia",
+      "title": "Werner Vogels 1",
+      "topic": "Contexto empresarial y cloud",
+      "when_to_use": "Recurso visual limpio para apertura de sección o contexto general de negocio.",
+      "author": "Ed Schipul from Houston, TX, US",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Werner_Vogels_1.jpg",
+      "width": 1920,
+      "height": 1281,
+      "sha256": "ab3aeacd98b34059929c225712c84fa29f272fb526505334d394dc5c76975717",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
