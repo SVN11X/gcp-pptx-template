@@ -72,6 +72,10 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `terminal_paso` | Una sesión de terminal: cada clic escribe un comando y su salida | M07 |
 | `linea_instancias` | Instancias en el tiempo: arranque en frío, reutilización y escalado | M07 |
 | `anatomia_pregunta` | Un enunciado tipo examen con las frases que deciden la respuesta | M07 |
+| `completa_comando` | Un comando real con un hueco: eliges la pieza que falta | M07 |
+| `matriz_permisos` | Quién puede llamar a qué: cada clic destapa una celda con su motivo | M07 |
+| `ordena_pasos` | Pasos mezclados: cada clic pone el número de orden de uno | M07 |
+| `mito_realidad` | Frases que un principiante cree: cada clic dice si es mito o realidad | M07 |
 
 ### `prediccion`
 
@@ -240,6 +244,53 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "respuesta": "B", "por_que": "Las instancias mínimas quedan calientes sin tocar el código.", "notas": "..."}
 ```
 
+### `completa_comando`
+
+- **Campos:** `titular`, `titulo` opcional de la terminal (Cloud Shell por defecto), `lineas` (1 a 8 líneas de un comando real con un solo hueco `____`, sin el prompt `$`), `pista` opcional, `opciones` (2 a 4, cada una `{letra, texto}`), `respuesta` (una letra) y `por_que`.
+- **Qué aparece:** el comando con el hueco marcado y las opciones entran solos. Un clic escribe la respuesta en el hueco, marca en verde la opción correcta y muestra el porqué.
+- **Límites:** cada línea con la respuesta escrita cabe en la tarjeta, de 14 a 10 pt. Cada palabra de una opción cabe en el panel sin cortarse. El código y las opciones son texto literal: el linter no les aplica las reglas de prosa.
+
+```json
+{"tipo": "completa_comando", "capitulo": 2, "titular": "Una bandera elige qué evento del bucket despierta la función",
+ "lineas": ["gcloud functions deploy crear-entrada \\", "  --trigger-event-filters=\"type=____\""],
+ "opciones": [{"letra": "A", "texto": "google.cloud.storage.object.v1.finalized"}, {"letra": "B", "texto": "google.cloud.storage.object.v1.deleted"}],
+ "respuesta": "A", "por_que": "finalized llega cuando un objeto nuevo termina de escribirse.", "notas": "..."}
+```
+
+### `matriz_permisos`
+
+- **Campos:** `titular`, `identidades` (2 o 3 filas), `destinos` (2 o 3 columnas, 6 celdas como máximo) y `celdas` (una por cada identidad y destino, cada una `{identidad, destino, valor, motivo}` con `valor` `si` o `no`), en el orden en que se destapan.
+- **Qué aparece:** la grilla vacía entra sola. Cada clic llena una celda con Sí en verde o No en rojo y suma su motivo numerado bajo la grilla. En un PDF se ve la grilla completa con todos los motivos en orden.
+- **Límites:** cada motivo cabe en 2 líneas.
+
+```json
+{"tipo": "matriz_permisos", "capitulo": 3, "titular": "Solo quien tiene el rol de invocador llama a cada función",
+ "identidades": ["allUsers", "Cuenta del lector"], "destinos": ["vender", "validar-puerta"],
+ "celdas": [{"identidad": "allUsers", "destino": "vender", "valor": "si", "motivo": "vender acepta llamadas sin autenticar."}, "..."], "notas": "..."}
+```
+
+### `ordena_pasos`
+
+- **Campos:** `titular`, `consigna` opcional, `pasos` (3 a 5 `{titulo, detalle opcional, icono opcional}` escritos en el orden correcto) y `desorden` (el número de paso que va en cada posición, de izquierda a derecha, distinto del orden correcto).
+- **Qué aparece:** las tarjetas entran mezcladas. Cada clic pone el número 1, luego el 2 y así, sobre su tarjeta, con un borde de color.
+- **Límites:** los textos caben en la altura disponible.
+
+```json
+{"tipo": "ordena_pasos", "capitulo": 4, "titular": "Una función remota de BigQuery se arma en tres pasos",
+ "pasos": [{"titulo": "Crear la conexión"}, {"titulo": "Dar el rol de invocador"}, {"titulo": "Crear la función"}], "desorden": [2, 3, 1], "notas": "..."}
+```
+
+### `mito_realidad`
+
+- **Campos:** `titular` y `frases` (3 o 4, cada una `{frase, veredicto, motivo}` con `veredicto` `mito` o `realidad`, y al menos una de cada).
+- **Qué aparece:** las frases entran solas. Cada clic pone la etiqueta Mito en rojo o Realidad en verde a la derecha de una frase, con su motivo.
+- **Límites:** las frases y sus motivos caben en la altura disponible.
+
+```json
+{"tipo": "mito_realidad", "capitulo": 5, "titular": "Tres ideas sobre funciones que conviene revisar",
+ "frases": [{"frase": "Una variable global se pierde en cada llamada.", "veredicto": "mito", "motivo": "Vive mientras la instancia sigue activa."}, "..."], "notas": "..."}
+```
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -254,7 +305,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias` o una pista de `anatomia_pregunta` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos` o una etiqueta de `mito_realidad` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

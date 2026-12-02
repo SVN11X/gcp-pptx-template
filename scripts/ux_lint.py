@@ -23,7 +23,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R11 one line     text that does not wrap fits its box, no word is wider than its box, and a footnote fits in
                    2 lines without covering content.
   R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
-                   terminal command, instance bar or question clue waits for its own click, later than the step before it.
+                   terminal command, instance bar, question clue, matrix cell, order number or myth label waits for its own click,
+                   later than the step before it.
   R13 step markers  an arrow is longer than its step marker and the marker does not cover it. The number sits in a
                    circle of its own, never inside the arrow tip, and every tip keeps 0.06 in from the card it points to.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
@@ -434,7 +435,7 @@ def check_animation(info: SlideInfo, rep: Report) -> None:
         rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
 
 
-STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight) (\d+)[a-z]?$")
+STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight|Matrix step|Order step|Myth step) (\d+)[a-z]?$")
 HIGHLIGHT_RE = re.compile(r"^Code highlight (\d+)$")
 
 
@@ -674,7 +675,7 @@ STATIC_OVERLAP_MIN = 0.05
 
 def _ink_lines(shp: Any) -> list[tuple[float, float, float, float]]:
     """One box per painted line of text, so a chip beside a short code line does not count as covering it.
-    A filled or outlined shape paints its whole box."""
+    A filled or outlined shape paints its whole box. A monospaced line has an exact width, so it skips the safety margin."""
     box = _ink_box(shp)
     if _solid_fill_hex(shp):
         return [box]
@@ -698,7 +699,7 @@ def _ink_lines(shp: Any) -> list[tuple[float, float, float, float]]:
         fam = run.font.name or d.FONT["regular"]
         lh = d.line_height_in(size, spacing)
         for line in (d.wrap_lines(p.text, size, w, fam) if tf.word_wrap is not False else [p.text]):
-            lw = min(x1 - left, d.text_width_in(line, size, fam))
+            lw = min(x1 - left, d.text_width_in(line, size, fam) / (d.MEASURE_SAFETY if fam == d.FONT["mono"] else 1.0))
             lx = x1 - lw if p.alignment == PP_ALIGN.RIGHT else left + (x1 - left - lw) / 2 if p.alignment == PP_ALIGN.CENTER else left
             if line.strip():
                 out.append((lx, y, lx + lw, y + lh))
