@@ -20,6 +20,8 @@ by = {x.name: x for x in s.shapes}
 assert ap[by["Clue highlight 1"].shape_id] == 1 and ap[by["Clue note 1"].shape_id] == 1
 assert ap[by["Clue highlight 2"].shape_id] == 2
 assert ap[by["Anatomy answer row"].shape_id] == 3 and ap[by["Anatomy answer card"].shape_id] == 3
+chosen = next(o["texto"] for o in an["opciones"] if o["letra"] == an["respuesta"])
+assert by["!!Quiz source answer"].text_frame.text == chosen and ap[by["!!Quiz source answer"].shape_id] == 3
 assert ap[by["!!Quiz source option B"].shape_id] == 0
 stem = by["!!Quiz source stem"]
 hl = by["Clue highlight 2"]

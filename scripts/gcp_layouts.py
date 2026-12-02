@@ -792,6 +792,15 @@ def _validate_quiz(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: marca al menos una alternativa con 'correcta': true")
     if not str(lam.get("explicacion", "")).strip():
         raise ValueError(f"{where}: falta 'explicacion'")
+    claves = lam.get("claves") or []
+    paras = [t for kind, v in quiz_stem_blocks(lam) if kind == "text" for t in v]
+    stem = " ".join(paras)
+    if len(claves) > 3 or any(not str(k).strip() or not any(k in t for t in paras) for k in claves):
+        raise ValueError(f"{where}: 'claves' lleva hasta 3 frases copiadas tal cual de 'pregunta'")
+    if claves and ("[[" in stem or "{{" in stem):
+        raise ValueError(f"{where}: con 'claves', 'pregunta' no puede llevar [[ ni {{{{")
+    if lam.get("resumen") is not None and not 1 <= words(str(lam["resumen"])) <= QUIZ_SUMMARY_WORDS:
+        raise ValueError(f"{where}: 'resumen' necesita entre 1 y {QUIZ_SUMMARY_WORDS} palabras")
     images = [v for kind, v in quiz_stem_blocks(lam) if kind == "image"] + [i for a in alts for i in _as_list(a.get("imagen"))]
     missing = [i for i in images if not quiz_image_path(i).exists()]
     if missing:
@@ -1701,8 +1710,8 @@ def _terminal_size(lines: list[str], w: float, h: float) -> float:
     return TERMINAL_SIZES[-1]
 
 
-def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], title: str = "Cloud Shell") -> list[Any]:
-    """Generic dark terminal card for gcloud commands (no product UI is imitated)."""
+def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str], title: str = "Cloud Shell", prompt: bool = True) -> list[Any]:
+    """Generic dark terminal card for gcloud commands (no product UI is imitated). Without `prompt` it shows a code file."""
     card = d.rect(slide, x, y, w, h, fill=d.C["bg_cover"], radius=0.14, label="Terminal")
     dots = [d.rect(slide, x + 0.25 + i * 0.2, y + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL) for i, c in enumerate(("red", "yellow", "green"))]
     head = d.text(slide, x + 0.95, y + 0.1, w - 1.2, 0.32, title, 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False)
@@ -1716,7 +1725,7 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
         p.line_spacing = Pt(size * TERMINAL_LEADING)
         p.space_after = Pt(size * TERMINAL_GAP)
         comment = ln.strip().startswith("#")
-        if not comment:
+        if prompt and not comment:
             r0 = p.add_run()
             r0.text = "$ "
             d._style_run(r0, size, d.C["green_light"], d.FONT["mono"])
@@ -2173,7 +2182,9 @@ def r_question_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> N
     pw = d.X1 - px
     note_h = [max(0.42, len(d.wrap_lines(p["nota"], 13, pw - 0.6)) * d.line_height_in(13)) for p in pistas]
     why_h = len(d.wrap_lines(lam["por_que"], 13, pw - 0.5)) * d.line_height_in(13)
-    answer_h = 0.2 + d.line_height_in(15) + 0.06 + why_h + 0.2
+    chosen = next(o["texto"] for o in opciones if o["letra"] == lam["respuesta"])
+    chosen_h = len(d.wrap_lines(chosen, 12, pw - 0.5, d.FONT["medium"])) * d.line_height_in(12)
+    answer_h = 0.2 + d.line_height_in(15) + 0.06 + chosen_h + 0.1 + why_h + 0.2
     if sum(h + 0.16 for h in note_h) + answer_h > max_h:
         raise ValueError(f"Las notas y la respuesta de la lámina '{who}' no caben en el panel: acórtalas")
     card = d.rect(slide, d.X0, d.Y_BODY, left_w, card_h, fill=d.C["bg_content"], line=d.C["border"], radius=0.14, label="Anatomy card")
@@ -2221,10 +2232,12 @@ def r_question_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> N
         _after(deck, slide, [chip, note], "wipe_right")
         py += h + 0.16
     box = d.rect(slide, px, py, pw, answer_h, fill=d.tint(d.C["green"], 0.85), line=d.C["green"], radius=0.12, label="Anatomy answer card")
+    hy = py + 0.2 + d.line_height_in(15) + 0.06
     head = d.text(slide, px + 0.25, py + 0.2, pw - 0.5, d.line_height_in(15), f"Respuesta {lam['respuesta']}", 15, d.C["text_green"], "semibold", label="Anatomy answer")
-    why = d.text(slide, px + 0.25, py + 0.2 + d.line_height_in(15) + 0.06, pw - 0.5, why_h, lam["por_que"], 13, d.C["text_primary"], "regular", markup=True, label="Anatomy why")
+    option = d.text(slide, px + 0.25, hy, pw - 0.5, chosen_h, chosen, 12, d.C["text_secondary"], "medium", label="!!Quiz source answer")
+    why = d.text(slide, px + 0.25, hy + chosen_h + 0.1, pw - 0.5, why_h, lam["por_que"], 13, d.C["text_primary"], "regular", markup=True, label="Anatomy why")
     _click(deck, slide, [answer_row], "fade")
-    _after(deck, slide, [box, head, why], "wipe_right")
+    _after(deck, slide, [box, head, option, why], "wipe_right")
 
 
 def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -2240,6 +2253,8 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         first = deck.photo(slide, vis["imagen"], vx, vy, left_w, vh, vis.get("ajuste", "cubrir"))
     elif vis.get("terminal"):
         first = terminal(slide, vx, vy, left_w, vh, vis["terminal"], vis.get("titulo", "Cloud Shell"))
+    elif vis.get("codigo"):
+        first = terminal(slide, vx, vy, left_w, vh, vis["codigo"], vis.get("archivo", "main.py"), prompt=False)
     elif vis.get("icono"):
         first = [d.rect(slide, vx, vy, left_w, vh, fill=d.C["bg_architecture"], radius=0.16)]
         first += deck.symbol(slide, vis["icono"], vx + left_w / 2 - 0.9, vy + vh / 2 - 0.9, 1.8, color_name(vis.get("color"), "blue"))
@@ -2541,6 +2556,9 @@ def r_financial_breakdown(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -
         d.text(slide, rx, 5.6, d.X1 - rx, 0.8, lam["regla"], 12.5, d.C["text_secondary"], "regular", markup=True, label="Protection rule")
 
 
+PILLAR_NOTE_H = 0.55
+
+
 def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if lam.get("tipo") == "arbol_decision":
         return r_decision_tree(deck, slide, lam, n)
@@ -2561,7 +2579,9 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = c.get("vinetas") or [c.get("detalle", "")]
         hh += sum(len(d.wrap_lines(b, 13, col_w - 0.6)) for b in body) * d.line_height_in(13) + 0.07 * len(body) + 0.35
         return hh
-    h = min(d.Y_BODY_END - y_cards - 0.1, max(2.6, max(needed(c) for c in cols)))
+    note = str(lam.get("nota", "")).strip()
+    bottom = d.Y_BODY_END - (PILLAR_NOTE_H + 0.2 if note else 0)
+    h = min(bottom - y_cards - 0.1, max(2.6 if not note else 2.0, max(needed(c) for c in cols)))
     for i, c in enumerate(cols):
         x = d.X0 + i * (col_w + gap)
         state = str(c.get("estado", "")).lower().strip()
@@ -2595,6 +2615,8 @@ def r_pillars(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         body = c.get("vinetas") or c.get("detalle", "")
         group.append(d.text(slide, x + 0.3, ty, col_w - 0.6, y_cards + h - ty - 0.2, body, 13, d.C["text_secondary"], "regular", para_gap_pt=5))
         deck.anim(slide, group, "box")
+    if note:
+        deck.anim(slide, band(slide, y_cards + h + 0.2, PILLAR_NOTE_H, note, 14, "yellow", "info"), "box")
 
 
 TREE_BOX_H = 0.85
@@ -2871,6 +2893,8 @@ QUIZ_BOTTOM = 6.40
 QUIZ_GAP = 0.25
 QUIZ_LEFT_W = 6.15
 QUIZ_PAD = 0.2
+QUIZ_SUMMARY_SIZE = 12
+QUIZ_SUMMARY_WORDS = 25
 QUIZ_IMG_MAX_H = 2.4
 QUIZ_OPT_IMG_MAX_H = 1.3
 QUIZ_GRID_BOTTOM = d.Y_FOOTER - 0.17  # the options slide carries only source text, so it never gets a footnote
@@ -2953,8 +2977,16 @@ def _stem_img_max(w: float) -> float:
     return QUIZ_IMG_MAX_H_WIDE if w >= d.CONTENT_W - 0.01 else QUIZ_IMG_MAX_H
 
 
+def _summary_h(lam: dict[str, Any], w: float) -> float:
+    """Height of the Spanish one line summary under the stem label, 0 without 'resumen'."""
+    text = str(lam.get("resumen", "")).strip()
+    if not text:
+        return 0.0
+    return _paras_h([f"En corto: {text}"], QUIZ_SUMMARY_SIZE, w - 2 * QUIZ_PAD, family=d.FONT["medium"]) + 0.1
+
+
 def _stem_h(lam: dict[str, Any], size: float, w: float) -> float:
-    return QUIZ_PAD + 0.36 + _blocks_h(quiz_stem_blocks(lam), size, w - 2 * QUIZ_PAD, _stem_img_max(w)) + QUIZ_PAD
+    return QUIZ_PAD + 0.36 + _summary_h(lam, w) + _blocks_h(quiz_stem_blocks(lam), size, w - 2 * QUIZ_PAD, _stem_img_max(w)) + QUIZ_PAD
 
 
 def _prefers_wide(lam: dict[str, Any]) -> bool:
@@ -3086,17 +3118,38 @@ def _draw_stem(deck: Deck, slide: Any, lam: dict[str, Any], x: float, y: float, 
     label = f"{lam.get('etiqueta_pregunta') or 'Pregunta'}  |  Elige {k}"
     head = d.text(slide, x + QUIZ_PAD, y + QUIZ_PAD - 0.02, w - 2 * QUIZ_PAD, 0.3, label, 12, d.C["text_secondary"], "semibold", label="Quiz label")
     shapes = [card, bar, head]
-    shapes += _draw_blocks(slide, quiz_stem_blocks(lam), x + QUIZ_PAD, y + QUIZ_PAD + 0.36, w - 2 * QUIZ_PAD, size, _stem_img_max(w), "stem")
+    sy = y + QUIZ_PAD + 0.36
+    sh = _summary_h(lam, w)
+    if sh:
+        shapes.append(d.text(slide, x + QUIZ_PAD, sy, w - 2 * QUIZ_PAD, sh - 0.08, f"En corto: {lam['resumen'].strip()}", QUIZ_SUMMARY_SIZE, d.C["text_secondary"], "medium", label="Quiz summary"))
+        sy += sh
+    shapes += _draw_blocks(slide, quiz_stem_blocks(lam), x + QUIZ_PAD, sy, w - 2 * QUIZ_PAD, size, _stem_img_max(w), "stem", lam.get("claves") or [])
     return shapes
 
 
-def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, w: float, size: float, max_img_h: float, tag: str) -> list[Any]:
-    """Draw text and image blocks top to bottom. Every shape is named '!!Quiz source ...' so the source rules skip it."""
+def _mark_keys(para: str, claves: list[str]) -> str:
+    """Wrap the first occurrence of each key phrase in [[...]] so it renders highlighted."""
+    for k in sorted(claves, key=para.find, reverse=True):
+        at = para.find(k)
+        if at >= 0:
+            para = f"{para[:at]}[[{k}]]{para[at + len(k):]}"
+    return para
+
+
+def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, w: float, size: float, max_img_h: float, tag: str, claves: list[str] | None = None) -> list[Any]:
+    """Draw text and image blocks top to bottom. Every shape is named '!!Quiz source ...' so the source rules skip it.
+    Key phrases of the stem ('claves') are colored and underlined, so the color is not the only cue."""
     shapes = []
     for i, (kind, value) in enumerate(blocks, 1):
         if kind == "text":
             h = _paras_h(value, size, w)
-            shapes.append(d.text(slide, x, y, w, h + 0.04, value, size, d.C["text_primary"], "regular", para_gap_pt=4, label=f"!!Quiz source {tag} {i}"))
+            paras = [_mark_keys(p, claves) for p in value] if claves else value
+            box = d.text(slide, x, y, w, h + 0.04, paras, size, d.C["text_primary"], "regular", para_gap_pt=4, markup=bool(claves), label=f"!!Quiz source {tag} {i}")
+            for p in box.text_frame.paragraphs if claves else []:
+                for r in p.runs:
+                    if r.text in claves:
+                        r.font.underline = True
+            shapes.append(box)
         else:
             iw, h = _quiz_image_box(value, w, max_img_h)
             pic = slide.shapes.add_picture(str(quiz_image_path(value)), Inches(x), Inches(y), Inches(iw), Inches(h))
