@@ -127,7 +127,11 @@
               "caza_error",
               "terminal_paso",
               "linea_instancias",
-              "anatomia_pregunta"
+              "anatomia_pregunta",
+              "completa_comando",
+              "matriz_permisos",
+              "ordena_pasos",
+              "mito_realidad"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -536,7 +540,7 @@
           },
           "meta": {"type": "string", "description": "mapa_progreso: objetivo del bloque actual."},
           "archivo": {"type": "string", "description": "codigo_paso: nombre del archivo que se muestra en la cabecera de la tarjeta de código."},
-          "lineas": {"type": "array", "minItems": 3, "maxItems": 18, "items": {"type": "string"}, "description": "codigo_paso: de 3 a 18 líneas de código con su sangría. Las que empiezan con # se atenúan."},
+          "lineas": {"type": "array", "minItems": 1, "maxItems": 18, "items": {"type": "string"}, "description": "codigo_paso: de 3 a 18 líneas de código con su sangría. Las que empiezan con # se atenúan. completa_comando: de 1 a 8 líneas de un comando real con un solo hueco ____, sin el prompt $ (se agrega solo a las líneas sin sangría)."},
           "focos": {
             "type": "array",
             "minItems": 2,
@@ -611,7 +615,22 @@
             "description": "anatomia_pregunta: de 2 a 4 frases que deciden la respuesta. Cada clic resalta una y explica qué pide."
           },
           "respuesta": {"type": "string", "description": "anatomia_pregunta: letra de la opción correcta."},
-          "por_que": {"type": "string", "description": "anatomia_pregunta: por qué esa opción, en una o dos frases."},
+          "por_que": {"type": "string", "description": "anatomia_pregunta y completa_comando: por qué esa opción, en una o dos frases."},
+          "identidades": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}, "description": "matriz_permisos: filas, quién intenta llamar (por ejemplo allUsers o una cuenta de servicio)."},
+          "destinos": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}, "description": "matriz_permisos: columnas, a qué se llama. Con las identidades suman 6 celdas como máximo."},
+          "celdas": {
+            "type": "array",
+            "items": {"type": "object", "required": ["identidad", "destino", "valor", "motivo"], "properties": {"identidad": {"type": "string"}, "destino": {"type": "string"}, "valor": {"type": "string", "enum": ["si", "no"]}, "motivo": {"type": "string", "description": "Hasta 2 líneas."}}},
+            "description": "matriz_permisos: una celda por cada identidad y destino, en el orden en que se destapan, una por clic."
+          },
+          "desorden": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "ordena_pasos: el número de paso que va en cada posición, de izquierda a derecha. Una permutación de 1 a N distinta del orden correcto."},
+          "frases": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4,
+            "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}}},
+            "description": "mito_realidad: de 3 a 4 frases que un principiante podría creer, mezclando mitos y realidades. Cada clic da vuelta una."
+          },
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",
@@ -993,6 +1012,22 @@
           {
             "if": {"properties": {"tipo": {"const": "anatomia_pregunta"}}, "required": ["tipo"]},
             "then": {"required": ["titular", "fuente", "enunciado", "pistas", "opciones", "respuesta", "por_que"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "completa_comando"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "lineas", "opciones", "respuesta", "por_que"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "matriz_permisos"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "identidades", "destinos", "celdas"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "ordena_pasos"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "pasos", "desorden"]}
+          },
+          {
+            "if": {"properties": {"tipo": {"const": "mito_realidad"}}, "required": ["tipo"]},
+            "then": {"required": ["titular", "frases"]}
           },
           {
             "if": {
