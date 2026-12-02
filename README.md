@@ -197,7 +197,7 @@ Para evitar datos desactualizados o cifras inventadas, consulta siempre las fuen
 
 ## 6. Comandos de mantenimiento y validación
 
-`validate_repo.py` ejecuta también el linter sobre la plantilla y los dos ejemplos.
+`validate_repo.py` ejecuta también el linter sobre la plantilla y los dos ejemplos. En cada pull request, el workflow `Check` corre `python -m unittest discover -s tests` y `validate_repo.py`.
 
 ```bash
 python scripts/generate_catalog_docs.py
