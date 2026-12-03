@@ -65,6 +65,9 @@ TYPE_TO_LAYOUT = {
     "matriz_permisos": "M07_Layered_Stack_Detail",
     "ordena_pasos": "M07_Layered_Stack_Detail",
     "mito_realidad": "M07_Layered_Stack_Detail",
+    "capas_imagen": "M07_Layered_Stack_Detail",
+    "pipeline_cicd": "M07_Layered_Stack_Detail",
+    "duelo_plataformas": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -623,6 +626,12 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_order_steps(lam, f"laminas[{i}] (ordena_pasos)")
         if lam.get("tipo") == "mito_realidad":
             _validate_myth_reality(lam, f"laminas[{i}] (mito_realidad)")
+        if lam.get("tipo") == "capas_imagen":
+            _validate_image_layers(lam, f"laminas[{i}] (capas_imagen)")
+        if lam.get("tipo") == "pipeline_cicd":
+            _validate_pipeline_cicd(lam, f"laminas[{i}] (pipeline_cicd)")
+        if lam.get("tipo") == "duelo_plataformas":
+            _validate_platform_duel(lam, f"laminas[{i}] (duelo_plataformas)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1674,6 +1683,12 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_order_steps(deck, slide, lam, n)
     if lam.get("tipo") == "mito_realidad":
         return r_myth_reality(deck, slide, lam, n)
+    if lam.get("tipo") == "capas_imagen":
+        return r_image_layers(deck, slide, lam, n)
+    if lam.get("tipo") == "pipeline_cicd":
+        return r_pipeline_cicd(deck, slide, lam, n)
+    if lam.get("tipo") == "duelo_plataformas":
+        return r_platform_duel(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -2530,6 +2545,232 @@ def r_myth_reality(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         _after(deck, slide, [why], "fade")
         y += h + gap
     deck.anims.setdefault(id(slide), []).insert(0, {"shapes": base, "effect": "fade", "trigger": "after"})
+
+
+LAYER_STATES = {
+    "cache": ("green", "En caché", "text_green"),
+    "nueva": ("yellow", "Se reconstruye", "text_primary"),
+    "descartada": ("red", "Descartada", "text_red"),
+}
+
+
+def _validate_image_layers(lam: dict[str, Any], where: str) -> None:
+    layers = lam.get("capas_imagen") or []
+    if not 3 <= len(layers) <= 6:
+        raise ValueError(f"{where}: usa entre 3 y 6 'capas_imagen'")
+    for k, layer in enumerate(layers, 1):
+        for key in ("instruccion", "detalle", "tamano"):
+            if not str(layer.get(key, "")).strip():
+                raise ValueError(f"{where}: la capa {k} necesita '{key}'")
+        if layer.get("estado") not in LAYER_STATES:
+            raise ValueError(f"{where}: el 'estado' de la capa {k} es 'cache', 'nueva' o 'descartada'")
+
+
+def r_image_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Dockerfile layers revealed one click at a time with cache status, size and final takeaway."""
+    who = lam.get("titular", "")
+    layers = lam["capas_imagen"]
+    resumen = str(lam.get("resumen", "")).strip()
+    band_h = 0.0
+    if resumen:
+        rlines = d.wrap_lines(resumen, 13.5, d.CONTENT_W - 0.8)
+        band_h = max(0.54, len(rlines) * d.line_height_in(13.5) + 0.24)
+    avail_h = BOTTOM - d.Y_BODY - (band_h + 0.16 if resumen else 0.0)
+    gap = 0.09 if len(layers) >= 5 else 0.12
+    ch = min(0.86, (avail_h - gap * (len(layers) - 1)) / len(layers))
+    if ch < 0.54:
+        raise ValueError(f"Las capas de la lámina '{who}' no caben: quita una capa o acorta el resumen")
+    mono = d.FONT["mono"]
+    exact = lambda t, sz: d.text_width_in(t, sz, mono) / d.MEASURE_SAFETY  # noqa: E731
+    mw = d.CONTENT_W - 0.75 - 2.95
+    pill_w = max(d.pill_width(label, 10.5) for _, label, _ in LAYER_STATES.values()) + 0.08
+    size_w = 0.95
+    slots = []
+    for k in range(len(layers)):
+        y = d.Y_BODY + k * (ch + gap)
+        slots.append(d.rect(slide, d.X0, y, d.CONTENT_W, ch, line=d.C["border"], radius=0.12, dash=True, label="Layer slot"))
+    _after(deck, slide, slots, "fade")
+
+    det_size = 11.5 if ch < 0.64 else 12.0
+    for k, layer in enumerate(layers, 1):
+        y = d.Y_BODY + (k - 1) * (ch + gap)
+        acc, state_label, ink = LAYER_STATES[layer["estado"]]
+        isz = next((s for s in ((12.0, 11.5, 11.0, 10.5) if ch < 0.64 else (12.5, 12.0, 11.5, 11.0, 10.5)) if exact(layer["instruccion"], s) <= mw), None)
+        if isz is None:
+            raise ValueError(f"La instrucción '{layer['instruccion'][:30]}' de la lámina '{who}' no cabe en una línea")
+        if len(d.wrap_lines(layer["detalle"], det_size, mw)) > 1:
+            raise ValueError(f"El detalle '{layer['detalle'][:30]}' de la lámina '{who}' ocupa más de 1 línea: acórtalo")
+        ih = d.line_height_in(isz)
+        dh = d.line_height_in(det_size)
+        ty = y + (ch - ih - dh - 0.02) / 2
+        pill_fill = d.tint(d.C[acc], 0.78) if acc == "yellow" else d.C["bg_content"]
+        card = d.rect(slide, d.X0, y, d.CONTENT_W, ch, fill=d.C["bg_content"], line=d.C[acc], line_pt=1.25, radius=0.12, label=f"Layer step {k}")
+        bar = d.rect(slide, d.X0, y, 0.07, ch, fill=d.C[acc], label=f"Layer bar {k}")
+        chip = d.number_chip(slide, d.X0 + 0.22, y + (ch - 0.34) / 2, 0.34, str(k), acc, 11)
+        cmd = d.text(slide, d.X0 + 0.72, ty, mw, ih, layer["instruccion"], isz, d.C["text_primary"], "mono", wrap=False, label=f"Terminal code layer {k}")
+        det = d.text(slide, d.X0 + 0.72, ty + ih + 0.02, mw, dh, layer["detalle"], det_size, d.C["text_secondary"], "regular", wrap=False, markup=True, label=f"Layer detail {k}")
+        sz_box = d.text(slide, d.X1 - 0.24 - pill_w - 0.18 - size_w, y + (ch - 0.28) / 2, size_w, 0.28, layer["tamano"], 12, d.C["text_primary"], "mono", align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE, wrap=False, label=f"Layer size {k}")
+        st_pill = d.pill(slide, d.X1 - 0.2 - pill_w, y + (ch - d.PILL_H) / 2, state_label, pill_fill, d.C[ink], d.C[acc], 1.25, size=10.5, w=pill_w, label_name=f"Layer pill {k}")
+        _click(deck, slide, [card, bar, chip, cmd, det, sz_box, st_pill], "fade")
+
+    if resumen:
+        by = d.Y_BODY + len(layers) * (ch + gap) - gap + 0.16
+        _after(deck, slide, band(slide, by, band_h, resumen, 13.5, "blue", "layers"), "wipe_right")
+
+
+PIPELINE_STATES = ("ok", "bloqueo")
+
+
+def _validate_pipeline_cicd(lam: dict[str, Any], where: str) -> None:
+    stages = lam.get("etapas") or []
+    if not 3 <= len(stages) <= 5:
+        raise ValueError(f"{where}: usa entre 3 y 5 'etapas'")
+    for k, st in enumerate(stages, 1):
+        if not str(st.get("titulo", "")).strip() or not str(st.get("salida", "")).strip():
+            raise ValueError(f"{where}: la etapa {k} necesita 'titulo' y 'salida'")
+        if st.get("estado", "ok") not in PIPELINE_STATES:
+            raise ValueError(f"{where}: el 'estado' de la etapa {k} es 'ok' o 'bloqueo'")
+
+
+def r_pipeline_cicd(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Horizontal CI/CD stages revealed one click at a time with arrows and optional gate state."""
+    who = lam.get("titular", "")
+    stages = lam["etapas"]
+    nota = str(lam.get("nota_pipeline", "")).strip()
+    band_h = 0.0
+    if nota:
+        nlines = d.wrap_lines(nota, 13.5, d.CONTENT_W - 0.8)
+        band_h = max(0.54, len(nlines) * d.line_height_in(13.5) + 0.24)
+    avail_h = BOTTOM - d.Y_BODY - (band_h + 0.25 if nota else 0.0)
+    gap = 0.36
+    cw = (d.CONTENT_W - gap * (len(stages) - 1)) / len(stages)
+    tw = cw - 0.4
+    need = 0.0
+    for st in stages:
+        th = len(d.wrap_lines(st["titulo"], 14, tw, d.FONT["semibold"])) * d.line_height_in(14)
+        sh = 0.36 if st.get("servicio") else 0.0
+        eh = len(d.wrap_lines(f"Entra: {st['entrada']}", 11.5, tw)) * d.line_height_in(11.5) + 0.08 if st.get("entrada") else 0.0
+        oh = len(d.wrap_lines(f"Sale: {st['salida']}", 12, tw)) * d.line_height_in(12)
+        bh = 0.42 if st.get("estado") == "bloqueo" else 0.0
+        need = max(need, 0.78 + th + 0.1 + sh + eh + oh + bh + 0.24)
+    if need > avail_h:
+        raise ValueError(f"Las etapas de la lámina '{who}' no caben: acorta los textos o reduce el número de etapas")
+    ch = min(avail_h, max(need, 2.55))
+
+    for k, st in enumerate(stages, 1):
+        x = d.X0 + (k - 1) * (cw + gap)
+        y = d.Y_BODY
+        blocked = st.get("estado") == "bloqueo"
+        col = "red" if blocked else CHAPTER_COLORS[(k - 1) % 4]
+        shapes: list[Any] = [
+            d.rect(slide, x, y, cw, ch, fill=d.C["bg_content"], line=d.C[col], line_pt=1.75 if blocked else 1.25, radius=0.14, label=f"Pipeline step {k}"),
+            d.name(d.number_chip(slide, x + cw - 0.54, y + 0.18, 0.34, str(k), col, 12), f"Pipeline chip {k}"),
+        ]
+        if st.get("icono"):
+            shapes += deck.symbol(slide, st["icono"], x + 0.2, y + 0.18, 0.38, col)
+        cy = y + 0.72
+        th = len(d.wrap_lines(st["titulo"], 14, tw, d.FONT["semibold"])) * d.line_height_in(14)
+        shapes.append(d.text(slide, x + 0.2, cy, tw, th, st["titulo"], 14, d.C["text_primary"], "semibold", label=f"Pipeline title {k}"))
+        cy += th + 0.1
+        if st.get("servicio"):
+            pw = min(tw, d.pill_width(st["servicio"], 10.0))
+            shapes.append(d.pill(slide, x + 0.2, cy, st["servicio"], d.C["bg_content"], d.C["text_blue"], d.C["border"], 1.0, size=10.0, h=0.28, w=pw, label_name=f"Pipeline svc {k}"))
+            cy += 0.36
+        if st.get("entrada"):
+            eh = len(d.wrap_lines(f"Entra: {st['entrada']}", 11.5, tw)) * d.line_height_in(11.5)
+            shapes.append(d.text(slide, x + 0.2, cy, tw, eh, f"Entra: {st['entrada']}", 11.5, d.C["text_secondary"], "regular", markup=True, label=f"Pipeline in {k}"))
+            cy += eh + 0.08
+        oh = len(d.wrap_lines(f"Sale: {st['salida']}", 12, tw)) * d.line_height_in(12)
+        shapes.append(d.text(slide, x + 0.2, cy, tw, oh, f"Sale: {st['salida']}", 12, d.C["text_primary"], "medium", markup=True, label=f"Pipeline out {k}"))
+        if blocked:
+            gp = "Frena fallo"
+            gw = min(tw, d.pill_width(gp, 10.0))
+            shapes.append(d.pill(slide, x + 0.2, y + ch - 0.44, gp, d.C["bg_content"], d.C["text_red"], d.C["red"], 1.25, size=10.0, h=0.28, w=gw, label_name=f"Pipeline gate {k}"))
+        if k > 1:
+            ax1 = x - gap + 0.07
+            ax2 = x - 0.07
+            ay = y + ch / 2
+            shapes.append(d.line(slide, ax1, ay, ax2, ay, d.C[col], 2.25, arrow=True, label=f"Pipeline arrow {k}"))
+        _click(deck, slide, shapes, "fade")
+
+    if nota:
+        by = d.Y_BODY + ch + 0.25
+        _after(deck, slide, band(slide, by, band_h, nota, 13.5, "blue", "rocket_launch"), "wipe_right")
+
+
+def _validate_platform_duel(lam: dict[str, Any], where: str) -> None:
+    if not str(lam.get("escenario", "")).strip():
+        raise ValueError(f"{where}: falta 'escenario'")
+    if not str(lam.get("regla", "")).strip():
+        raise ValueError(f"{where}: falta 'regla'")
+    cands = lam.get("candidatos") or []
+    if not 2 <= len(cands) <= 3:
+        raise ValueError(f"{where}: usa 2 o 3 'candidatos'")
+    winners = [c for c in cands if c.get("gana") is True]
+    if len(winners) != 1:
+        raise ValueError(f"{where}: exactamente un candidato debe tener 'gana': true")
+    for k, c in enumerate(cands, 1):
+        if not str(c.get("nombre", "")).strip() or not str(c.get("motivo", "")).strip():
+            raise ValueError(f"{where}: el candidato {k} necesita 'nombre' y 'motivo'")
+
+
+def r_platform_duel(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Compare 2 or 3 platforms for an exam scenario: click 1 rules out losers, click 2 crowns winner and rule."""
+    who = lam.get("titular", "")
+    cands = lam["candidatos"]
+    scen_lines = d.wrap_lines(lam["escenario"], 14, d.CONTENT_W - 0.9)
+    scen_h = max(0.56, len(scen_lines) * d.line_height_in(14) + 0.24)
+    regla_text = f"Regla de examen: {lam['regla']}"
+    regla_lines = d.wrap_lines(regla_text, 13.5, d.CONTENT_W - 0.9)
+    regla_h = max(0.56, len(regla_lines) * d.line_height_in(13.5) + 0.24)
+    y0 = d.Y_BODY + scen_h + 0.22
+    ry = BOTTOM - regla_h
+    ch = ry - 0.22 - y0
+    if ch < 1.85:
+        raise ValueError(f"La lámina '{who}' no tiene altura suficiente para las tarjetas: acorta el escenario o la regla")
+
+    gap = 0.28
+    cw = (d.CONTENT_W - gap * (len(cands) - 1)) / len(cands)
+    tw = cw - 0.45
+    _after(deck, slide, band(slide, d.Y_BODY, scen_h, lam["escenario"], 14, "blue", "quiz"), "fade")
+
+    base = []
+    losers: list[Any] = []
+    winner: list[Any] = []
+    loser_named = False
+    for idx, c in enumerate(cands):
+        x = d.X0 + idx * (cw + gap)
+        base.append(d.rect(slide, x, y0, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.14, label=f"Duel card {idx + 1}"))
+        ny = y0 + 0.22
+        if c.get("icono"):
+            base += deck.symbol(slide, c["icono"], x + 0.22, ny, 0.38, "blue")
+        nh = len(d.wrap_lines(c["nombre"], 15, tw - (0.5 if c.get("icono") else 0), d.FONT["semibold"])) * d.line_height_in(15)
+        nx = x + (0.72 if c.get("icono") else 0.22)
+        nw = cw - (0.94 if c.get("icono") else 0.44)
+        base.append(d.text(slide, nx, ny + 0.02, nw, nh, c["nombre"], 15, d.C["text_primary"], "semibold", label=f"Duel name {idx + 1}"))
+        content_top = max(ny + 0.44, ny + nh + 0.14) + 0.14
+        pw = d.pill_width("Descartada", 10.5)
+        mh = len(d.wrap_lines(c["motivo"], 13, tw)) * d.line_height_in(13)
+        if content_top + d.PILL_H + 0.14 + mh > y0 + ch - 0.16:
+            raise ValueError(f"El motivo de '{c['nombre']}' en '{who}' no cabe en la tarjeta: acórtalo")
+
+        is_win = bool(c.get("gana"))
+        acc = "green" if is_win else "red"
+        ink = "text_green" if is_win else "text_red"
+        label_txt = "Elegida" if is_win else "Descartada"
+        pill_name = "Duel step 2" if is_win else ("Duel step 1" if not loser_named else f"Duel loser {idx + 1}")
+        if not is_win:
+            loser_named = True
+        ring = d.rect(slide, x, y0, cw, ch, fill=None, line=d.C[acc], line_pt=2.0 if is_win else 1.5, radius=0.14, label=f"Duel ring {idx + 1}")
+        st = d.pill(slide, x + 0.22, content_top, label_txt, d.C["bg_content"], d.C[ink], d.C[acc], 1.5, size=10.5, w=pw if not is_win else d.pill_width("Elegida", 10.5), label_name=pill_name)
+        why = d.text(slide, x + 0.22, content_top + d.PILL_H + 0.14, tw, mh, c["motivo"], 13, d.C["text_primary"] if is_win else d.C["text_secondary"], "regular", markup=True, label=f"Duel reason {idx + 1}")
+        target = winner if is_win else losers
+        target.extend([ring, st, why])
+
+    _after(deck, slide, base, "fade")
+    _click(deck, slide, losers, "fade")
+    _click(deck, slide, winner, "zoom")
+    _after(deck, slide, band(slide, ry, regla_h, regla_text, 13.5, "green", "verified"), "wipe_right")
 
 
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
