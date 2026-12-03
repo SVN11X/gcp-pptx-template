@@ -525,6 +525,36 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-black-canon-eos-rebel-series-dslr-camera.jpg",
+      "provider": "unsplash",
+      "title": "black Canon EOS Rebel-series DSLR camera",
+      "topic": "Caso FotoLab y aplicaciones",
+      "when_to_use": "Cámara réflex negra sobre mesa clara. Para el caso FotoLab, una app que procesa y optimiza fotografías en contenedores.",
+      "author": "Andrew Hutchings",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/black-canon-eos-rebel-series-dslr-camera-W2Dta_Yiwfw",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "640ca8719eae3768906c59c567e210644edab11ab727bcffa2ce5892b0bccd70",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-blue-and-red-cargo-ship-on-sea-during-daytime.jpg",
+      "provider": "unsplash",
+      "title": "blue and red cargo ship on sea during daytime",
+      "topic": "Contenedores e imágenes",
+      "when_to_use": "Buque portacontenedores en altamar. Para explicar cómo una imagen empaquetada viaja idéntica entre entornos.",
+      "author": "Ian Taylor",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/blue-and-red-cargo-ship-on-sea-during-daytime-jOqJbvo1P9g",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "24ac75a3fd2d28e134f895ff5f10d470e3a984492d67af92d31ee345fb130c70",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-blue-industrial-robot-arm-in-factory.jpg",
       "provider": "unsplash",
       "title": "blue industrial robot arm in factory",
@@ -855,6 +885,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/wikimedia-1u-rack-mount-server-cooling-system-fan-heat-sink.jpg",
+      "provider": "wikimedia",
+      "title": "1U rack mount server cooling system fan heat-sink",
+      "topic": "Servidores y sistema operativo",
+      "when_to_use": "Interior minimalista de un servidor 1U. Para Container-Optimized OS, un sistema mínimo diseñado solo para correr contenedores.",
+      "author": "Tobias Maier",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1U_rack_mount_server_cooling_system_fan_heat-sink.jpg",
+      "width": 1200,
+      "height": 675,
+      "sha256": "b27cd34bebd2af13013fc659a09202b7eb2abf81dd92c106f8702e39da430991",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-annapolisgraduation.jpg",
       "provider": "wikimedia",
       "title": "AnnapolisGraduation",
@@ -882,6 +927,36 @@
       "width": 1920,
       "height": 1064,
       "sha256": "b4f00b8eb6ba34679308fe9651c676e2afdbc8f9d90a174723eae7f23644f645",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-container-cranes-at-the-port-of-oakland.jpg",
+      "provider": "wikimedia",
+      "title": "Container cranes at the Port of Oakland-",
+      "topic": "Orquestación con Kubernetes y GKE",
+      "when_to_use": "Grúas portuarias en Oakland apilando contenedores. Para explicar cómo GKE programa, escala y reubica contenedores en nodos.",
+      "author": "Yair-haklai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Container_cranes_at_the_Port_of_Oakland-.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "e31da44f81ea5aa873f04b9825aba4e62ffd2dc8e3590ab45279bec32ed24413",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-dk-84-kbenhavn-copenhagen-denmark-shipping-containers.jpg",
+      "provider": "wikimedia",
+      "title": "DK-84 - København - Copenhagen - Denmark - Shipping Containers - Intermodal Containers (4890885214)",
+      "topic": "Contenedores y portabilidad",
+      "when_to_use": "Contenedores intermodales estandarizados en puerto. Para introducir qué es un contenedor y la estandarización OCI.",
+      "author": "CGP Grey",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:DK-84_-_K%C3%B8benhavn_-_Copenhagen_-_Denmark_-_Shipping_Containers_-_Intermodal_Containers_(4890885214).jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "1070aef4454210128a46319960cb9c767f0b23941d152bd57124902715ad5277",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {

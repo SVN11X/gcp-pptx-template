@@ -76,6 +76,9 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `matriz_permisos` | Quién puede llamar a qué: cada clic destapa una celda con su motivo | M07 |
 | `ordena_pasos` | Pasos mezclados: cada clic pone el número de orden de uno | M07 |
 | `mito_realidad` | Frases que un principiante cree: cada clic dice si es mito o realidad | M07 |
+| `capas_imagen` | Capas de un `Dockerfile`: cada clic revela una capa con caché y peso | M07 |
+| `pipeline_cicd` | Etapas de CI/CD en línea: cada clic avanza el artefacto o frena un fallo | M07 |
+| `duelo_plataformas` | Escenario de examen contra 2 o 3 plataformas: descarta y corona la ganadora | M07 |
 
 ### `prediccion`
 
@@ -291,6 +294,42 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "frases": [{"frase": "Una variable global se pierde en cada llamada.", "veredicto": "mito", "motivo": "Vive mientras la instancia sigue activa."}, "..."], "notas": "..."}
 ```
 
+### `capas_imagen`
+
+- **Campos:** `titular`, `capas_imagen` (3 a 6 `{instruccion, detalle, tamano, estado}` con `estado` `cache`, `nueva` o `descartada`) y `resumen` opcional.
+- **Qué aparece:** los huecos de las capas entran solos. Cada clic revela una capa con su instrucción, tamaño y etiqueta de caché. Al final aparece el `resumen` inferior si existe.
+- **Límites:** cada `instruccion` y cada `detalle` caben en una línea.
+
+```json
+{"tipo": "capas_imagen", "capitulo": 1, "titular": "Poner lo que cambia al final aprovecha la caché",
+ "capas_imagen": [{"instruccion": "FROM python:3.12-slim", "detalle": "Base ligera de Python.", "tamano": "45 MB", "estado": "cache"}, "..."],
+ "resumen": "Cambiar el código solo reconstruye las capas finales.", "notas": "..."}
+```
+
+### `pipeline_cicd`
+
+- **Campos:** `titular`, `etapas` (3 a 5 `{titulo, salida, servicio opcional, entrada opcional, icono opcional, estado opcional}` con `estado` `ok` o `bloqueo`) y `nota_pipeline` opcional.
+- **Qué aparece:** cada clic revela una etapa y la flecha que la conecta con la anterior. Una etapa con `estado` `bloqueo` se marca en rojo.
+- **Límites:** los textos de cada etapa caben en el alto disponible.
+
+```json
+{"tipo": "pipeline_cicd", "capitulo": 1, "titular": "Cloud Build convierte código fuente en una imagen firmada",
+ "etapas": [{"titulo": "Código", "salida": "Commit en main"}, {"titulo": "Compila", "servicio": "Cloud Build", "salida": "Imagen Docker"}, {"titulo": "Guarda", "servicio": "Artifact Registry", "salida": "v1.4 lista"}], "notas": "..."}
+```
+
+### `duelo_plataformas`
+
+- **Campos:** `titular`, `escenario`, `candidatos` (2 o 3 `{nombre, gana, motivo, icono opcional}` con exactamente un `gana: true`) y `regla`.
+- **Qué aparece:** el escenario y las tarjetas de candidatos entran solos. El clic 1 descarta los perdedores con su motivo. El clic 2 marca el ganador en verde y muestra la `regla` inferior.
+- **Límites:** los motivos caben dentro de cada tarjeta.
+
+```json
+{"tipo": "duelo_plataformas", "capitulo": 2, "titular": "Cuando no quieres gestionar clústeres, gana Cloud Run",
+ "escenario": "API HTTP sin estado que escala a cero.",
+ "candidatos": [{"nombre": "GKE", "gana": false, "motivo": "Exige administrar clúster y nodos."}, {"nombre": "Cloud Run", "gana": true, "motivo": "Ejecuta contenedores sin clúster."}],
+ "regla": "Sin requisitos de Kubernetes, elige Cloud Run.", "notas": "..."}
+```
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -305,7 +344,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos` o una etiqueta de `mito_realidad` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd` o un paso de `duelo_plataformas` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

@@ -131,7 +131,10 @@
               "completa_comando",
               "matriz_permisos",
               "ordena_pasos",
-              "mito_realidad"
+              "mito_realidad",
+              "capas_imagen",
+              "pipeline_cicd",
+              "duelo_plataformas"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -488,7 +491,7 @@
           "explicacion": {"type": "string", "description": "quiz y prediccion: por qué la respuesta es correcta y por qué se descartan las otras, en español. Aparece con el segundo clic y acepta énfasis [[azul]]."},
           "respuesta_fuente": {"type": "array", "items": {"type": "string"}, "description": "quiz: letras que marcaba la fuente cuando difieren de la respuesta verificada. La lámina lo avisa en ámbar."},
           "claves": {"type": "array", "maxItems": 3, "items": {"type": "string"}, "description": "quiz: hasta 3 frases copiadas tal cual de 'pregunta' que deciden la respuesta. Se ven en azul y subrayadas desde el inicio."},
-          "resumen": {"type": "string", "description": "quiz: una línea en español, de hasta 25 palabras, que resume el escenario del enunciado. Aparece como 'En corto' sobre el enunciado."},
+          "resumen": {"type": "string", "description": "quiz: una línea en español, de hasta 25 palabras, que resume el escenario del enunciado. capas_imagen: conclusión inferior opcional."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
           "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
@@ -631,6 +634,59 @@
             "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}}},
             "description": "mito_realidad: de 3 a 4 frases que un principiante podría creer, mezclando mitos y realidades. Cada clic da vuelta una."
           },
+          "capas_imagen": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["instruccion", "detalle", "tamano", "estado"],
+              "properties": {
+                "instruccion": {"type": "string"},
+                "detalle": {"type": "string"},
+                "tamano": {"type": "string"},
+                "estado": {"type": "string", "enum": ["cache", "nueva", "descartada"]}
+              }
+            },
+            "description": "capas_imagen: de 3 a 6 capas de un Dockerfile reveladas una por clic con tamaño y estado de caché."
+          },
+          "etapas": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["titulo", "salida"],
+              "properties": {
+                "titulo": {"type": "string"},
+                "servicio": {"type": "string"},
+                "entrada": {"type": "string"},
+                "salida": {"type": "string"},
+                "icono": {"type": "string"},
+                "estado": {"type": "string", "enum": ["ok", "bloqueo"], "default": "ok"}
+              }
+            },
+            "description": "pipeline_cicd: de 3 a 5 etapas horizontales de CI/CD reveladas una por clic."
+          },
+          "nota_pipeline": {"type": "string", "description": "pipeline_cicd: nota o conclusión inferior opcional."},
+          "escenario": {"type": "string", "description": "duelo_plataformas: requisito concreto de examen mostrado arriba desde el inicio."},
+          "candidatos": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["nombre", "gana", "motivo"],
+              "properties": {
+                "nombre": {"type": "string"},
+                "gana": {"type": "boolean"},
+                "motivo": {"type": "string"},
+                "icono": {"type": "string"}
+              }
+            },
+            "description": "duelo_plataformas: 2 o 3 opciones comparadas, con exactamente una ganadora."
+          },
+          "regla": {"type": "string", "description": "duelo_plataformas: regla de examen mostrada abajo en el segundo clic."},
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",
