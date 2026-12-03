@@ -68,6 +68,9 @@ TYPE_TO_LAYOUT = {
     "capas_imagen": "M07_Layered_Stack_Detail",
     "pipeline_cicd": "M07_Layered_Stack_Detail",
     "duelo_plataformas": "M07_Layered_Stack_Detail",
+    "ciclo_contenedor": "M07_Layered_Stack_Detail",
+    "cascada_iam": "M07_Layered_Stack_Detail",
+    "divisor_trafico": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -632,6 +635,12 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_pipeline_cicd(lam, f"laminas[{i}] (pipeline_cicd)")
         if lam.get("tipo") == "duelo_plataformas":
             _validate_platform_duel(lam, f"laminas[{i}] (duelo_plataformas)")
+        if lam.get("tipo") == "ciclo_contenedor":
+            _validate_container_cycle(lam, f"laminas[{i}] (ciclo_contenedor)")
+        if lam.get("tipo") == "cascada_iam":
+            _validate_iam_cascade(lam, f"laminas[{i}] (cascada_iam)")
+        if lam.get("tipo") == "divisor_trafico":
+            _validate_traffic_splitter(lam, f"laminas[{i}] (divisor_trafico)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1689,6 +1698,12 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_pipeline_cicd(deck, slide, lam, n)
     if lam.get("tipo") == "duelo_plataformas":
         return r_platform_duel(deck, slide, lam, n)
+    if lam.get("tipo") == "ciclo_contenedor":
+        return r_container_cycle(deck, slide, lam, n)
+    if lam.get("tipo") == "cascada_iam":
+        return r_iam_cascade(deck, slide, lam, n)
+    if lam.get("tipo") == "divisor_trafico":
+        return r_traffic_splitter(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -2771,6 +2786,305 @@ def r_platform_duel(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
     _click(deck, slide, losers, "fade")
     _click(deck, slide, winner, "zoom")
     _after(deck, slide, band(slide, ry, regla_h, regla_text, 13.5, "green", "verified"), "wipe_right")
+
+
+CYCLE_BILLING = {
+    "cobra": ("blue", "Cobra CPU", "text_blue"),
+    "sin_cobro": ("green", "Sin cobro", "text_green"),
+    "opcional": ("yellow", "Según plan", "text_primary"),
+}
+
+
+def _validate_container_cycle(lam: dict[str, Any], where: str) -> None:
+    states = lam.get("estados") or []
+    if not 3 <= len(states) <= 5:
+        raise ValueError(f"{where}: usa entre 3 y 5 'estados'")
+    for k, st in enumerate(states, 1):
+        if not str(st.get("nombre", "")).strip() or not str(st.get("detalle", "")).strip():
+            raise ValueError(f"{where}: el estado {k} necesita 'nombre' y 'detalle'")
+        if st.get("cobro") not in CYCLE_BILLING:
+            raise ValueError(f"{where}: el 'cobro' del estado {k} es 'cobra', 'sin_cobro' o 'opcional'")
+
+
+def r_container_cycle(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Container lifecycle states revealed one click at a time with billing pill, optional signal and transitions."""
+    who = lam.get("titular", "")
+    states = lam["estados"]
+    nota = str(lam.get("nota_ciclo", "")).strip()
+    band_h = 0.0
+    if nota:
+        nlines = d.wrap_lines(nota, 13.5, d.CONTENT_W - 0.8)
+        band_h = max(0.54, len(nlines) * d.line_height_in(13.5) + 0.24)
+    avail_h = BOTTOM - d.Y_BODY - (band_h + 0.25 if nota else 0.0)
+    gap = 0.36
+    cw = (d.CONTENT_W - gap * (len(states) - 1)) / len(states)
+    tw = cw - 0.32
+    mono = d.FONT["mono"]
+    exact = lambda t, sz: d.text_width_in(t, sz, mono) / d.MEASURE_SAFETY  # noqa: E731
+    pill_w = min(cw - 0.56, max(d.pill_width(lbl, 10.0, pad=0.10) for _, lbl, _ in CYCLE_BILLING.values()))
+
+    need = 0.0
+    sig_sizes: list[float | None] = []
+    for st in states:
+        nh = len(d.wrap_lines(st["nombre"], 14, tw, d.FONT["semibold"])) * d.line_height_in(14)
+        senal = str(st.get("senal", "")).strip()
+        ssz = None
+        if senal:
+            ssz = next((s for s in (11.5, 11.0, 10.5, 10.0) if exact(senal, s) <= tw - 0.14), None)
+            if ssz is None:
+                raise ValueError(f"La señal '{senal[:25]}' en '{who}' no cabe en una línea")
+        sig_sizes.append(ssz)
+        sh = 0.38 if senal else 0.0
+        dh = len(d.wrap_lines(st["detalle"], 12.5, tw)) * d.line_height_in(12.5)
+        need = max(need, 0.58 + nh + 0.1 + sh + dh + 0.22)
+    if need > avail_h:
+        raise ValueError(f"Los estados de la lámina '{who}' no caben: acorta los textos o quita un estado")
+    ch = min(avail_h, max(need, 2.55))
+
+    slots = [
+        d.rect(slide, d.X0 + k * (cw + gap), d.Y_BODY, cw, ch, line=d.C["border"], radius=0.14, dash=True, label="Cycle slot")
+        for k in range(len(states))
+    ]
+    _after(deck, slide, slots, "fade")
+
+    for k, (st, ssz) in enumerate(zip(states, sig_sizes), 1):
+        x = d.X0 + (k - 1) * (cw + gap)
+        y = d.Y_BODY
+        acc, bill_label, ink = CYCLE_BILLING[st["cobro"]]
+        pill_fill = d.tint(d.C[acc], 0.78) if acc == "yellow" else d.C["bg_content"]
+        shapes: list[Any] = [
+            d.rect(slide, x, y, cw, ch, fill=d.C["bg_content"], line=d.C[acc], line_pt=1.5, radius=0.14, label=f"Cycle step {k}"),
+            d.name(d.number_chip(slide, x + 0.16, y + 0.16, 0.32, str(k), acc, 11), f"Cycle chip {k}"),
+            d.pill(slide, x + cw - 0.14 - pill_w, y + 0.18, bill_label, pill_fill, d.C[ink], d.C[acc], 1.25, size=10.0, h=0.28, w=pill_w, label_name=f"Cycle pill {k}"),
+        ]
+        cy = y + 0.58
+        nh = len(d.wrap_lines(st["nombre"], 14, tw, d.FONT["semibold"])) * d.line_height_in(14)
+        shapes.append(d.text(slide, x + 0.16, cy, tw, nh, st["nombre"], 14, d.C["text_primary"], "semibold", label=f"Cycle name {k}"))
+        cy += nh + 0.1
+        senal = str(st.get("senal", "")).strip()
+        if senal and ssz is not None:
+            shapes.append(d.rect(slide, x + 0.16, cy, tw, 0.30, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.08, label=f"Cycle sigbox {k}"))
+            shapes.append(d.text(slide, x + 0.22, cy, tw - 0.12, 0.30, senal, ssz, d.C["text_primary"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label=f"Terminal code cycle {k}"))
+            cy += 0.38
+        dh = len(d.wrap_lines(st["detalle"], 12.5, tw)) * d.line_height_in(12.5)
+        shapes.append(d.text(slide, x + 0.16, cy, tw, dh, st["detalle"], 12.5, d.C["text_secondary"], "regular", markup=True, label=f"Cycle detail {k}"))
+        if k > 1:
+            shapes.append(d.line(slide, x - gap + 0.07, y + ch / 2, x - 0.07, y + ch / 2, d.C[acc], 2.25, arrow=True, label=f"Cycle arrow {k}"))
+        _click(deck, slide, shapes, "fade")
+
+    if nota:
+        _after(deck, slide, band(slide, d.Y_BODY + ch + 0.25, band_h, nota, 13.5, "blue", "autorenew"), "wipe_right")
+
+
+CASCADE_EFFECTS = {
+    "permite": ("green", "Permite", "text_green"),
+    "hereda": ("blue", "Heredado", "text_blue"),
+    "bloquea": ("red", "Deniega", "text_red"),
+}
+
+
+def _validate_iam_cascade(lam: dict[str, Any], where: str) -> None:
+    levels = lam.get("niveles") or []
+    if not 3 <= len(levels) <= 4:
+        raise ValueError(f"{where}: usa 3 o 4 'niveles'")
+    for k, lv in enumerate(levels, 1):
+        for key in ("nivel", "recurso", "politica"):
+            if not str(lv.get(key, "")).strip():
+                raise ValueError(f"{where}: el nivel {k} necesita '{key}'")
+        if lv.get("efecto") not in CASCADE_EFFECTS:
+            raise ValueError(f"{where}: el 'efecto' del nivel {k} es 'permite', 'hereda' o 'bloquea'")
+
+
+def r_iam_cascade(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Resource hierarchy IAM policy inheritance revealed top to bottom one level per click."""
+    who = lam.get("titular", "")
+    levels = lam["niveles"]
+    nota = str(lam.get("nota_iam", "")).strip()
+    band_h = 0.0
+    if nota:
+        nlines = d.wrap_lines(nota, 13.5, d.CONTENT_W - 0.8)
+        band_h = max(0.54, len(nlines) * d.line_height_in(13.5) + 0.24)
+    avail_h = BOTTOM - d.Y_BODY - (band_h + 0.20 if nota else 0.0)
+    gap = 0.16
+    ch = min(0.95, (avail_h - gap * (len(levels) - 1)) / len(levels))
+    if ch < 0.68:
+        raise ValueError(f"Los niveles de la lámina '{who}' no caben: quita un nivel o acorta la nota")
+
+    indent = 0.55
+    pill_w = max(d.pill_width(lbl, 10.5) for _, lbl, _ in CASCADE_EFFECTS.values()) + 0.08
+    slots = []
+    for k in range(len(levels)):
+        x = d.X0 + k * indent
+        y = d.Y_BODY + k * (ch + gap)
+        slots.append(d.rect(slide, x, y, d.X1 - x, ch, line=d.C["border"], radius=0.12, dash=True, label="Cascade slot"))
+    _after(deck, slide, slots, "fade")
+
+    for k, lv in enumerate(levels, 1):
+        x = d.X0 + (k - 1) * indent
+        w = d.X1 - x
+        y = d.Y_BODY + (k - 1) * (ch + gap)
+        acc, eff_label, ink = CASCADE_EFFECTS[lv["efecto"]]
+        shapes: list[Any] = [
+            d.rect(slide, x, y, w, ch, fill=d.C["bg_content"], line=d.C[acc], line_pt=1.5, radius=0.12, label=f"Cascade step {k}"),
+            d.rect(slide, x, y, 0.07, ch, fill=d.C[acc], label=f"Cascade bar {k}"),
+            d.name(d.number_chip(slide, x + 0.20, y + (ch - 0.34) / 2, 0.34, str(k), acc, 11), f"Cascade chip {k}"),
+            d.pill(slide, x + w - 0.20 - pill_w, y + (ch - d.PILL_H) / 2, eff_label, d.C["bg_content"], d.C[ink], d.C[acc], 1.25, size=10.5, w=pill_w, label_name=f"Cascade pill {k}"),
+        ]
+        tx = x + (1.08 if lv.get("icono") else 0.66)
+        if lv.get("icono"):
+            shapes += deck.symbol(slide, lv["icono"], x + 0.64, y + (ch - 0.34) / 2, 0.34, acc)
+        mw = x + w - 0.34 - pill_w - tx
+        head = f"{lv['nivel']}: {lv['recurso']}"
+        hsz = next((s for s in (13.5, 13.0, 12.5, 12.0) if d.text_width_in(head, s, d.FONT["semibold"]) <= mw), None)
+        if hsz is None:
+            raise ValueError(f"El título '{head[:30]}' del nivel {k} en '{who}' no cabe en una línea")
+        hh = d.line_height_in(hsz)
+        psz = next((s for s in (12.5, 12.0) if len(d.wrap_lines(lv["politica"], s, mw)) * d.line_height_in(s) + hh + 0.03 <= ch - 0.12), None)
+        if psz is None:
+            raise ValueError(f"La política '{lv['politica'][:30]}' del nivel {k} en '{who}' no cabe en la tarjeta: acórtala")
+        ph = len(d.wrap_lines(lv["politica"], psz, mw)) * d.line_height_in(psz)
+        ty = y + (ch - hh - ph - 0.03) / 2
+        shapes.append(d.text(slide, tx, ty, mw, hh, head, hsz, d.C["text_primary"], "semibold", wrap=False, label=f"Cascade head {k}"))
+        shapes.append(d.text(slide, tx, ty + hh + 0.03, mw, ph, lv["politica"], psz, d.C["text_secondary"], "regular", markup=True, label=f"Cascade policy {k}"))
+        if k > 1:
+            px = d.X0 + (k - 2) * indent
+            cy = y + ch / 2
+            shapes.append(d.line(slide, px + 0.28, y - gap + 0.02, px + 0.28, cy, d.C[acc], 1.75, label=f"Cascade link {k}a"))
+            shapes.append(d.line(slide, px + 0.28, cy, x - 0.06, cy, d.C[acc], 1.75, arrow=True, label=f"Cascade link {k}b"))
+        _click(deck, slide, shapes, "fade")
+
+    if nota:
+        by = d.Y_BODY + len(levels) * (ch + gap) - gap + 0.20
+        _after(deck, slide, band(slide, by, band_h, nota, 13.5, "blue", "account_tree"), "wipe_right")
+
+
+TRAFFIC_REV_STATES = {
+    "activa": "blue",
+    "nueva": "green",
+    "respaldo": "yellow",
+}
+
+
+def _validate_traffic_splitter(lam: dict[str, Any], where: str) -> None:
+    if not str(lam.get("escenario", "")).strip():
+        raise ValueError(f"{where}: falta 'escenario'")
+    steps = lam.get("pasos_trafico") or []
+    if not 2 <= len(steps) <= 4:
+        raise ValueError(f"{where}: usa entre 2 y 4 'pasos_trafico'")
+    for k, st in enumerate(steps, 1):
+        if not str(st.get("etiqueta", "")).strip() or not str(st.get("nota", "")).strip():
+            raise ValueError(f"{where}: el paso {k} necesita 'etiqueta' y 'nota'")
+        revs = st.get("revisiones") or []
+        if not 1 <= len(revs) <= 3:
+            raise ValueError(f"{where}: el paso {k} usa entre 1 y 3 'revisiones'")
+        total = 0
+        for r_idx, rev in enumerate(revs, 1):
+            if not str(rev.get("nombre", "")).strip():
+                raise ValueError(f"{where}: la revisión {r_idx} del paso {k} necesita 'nombre'")
+            pct = rev.get("porcentaje")
+            if not isinstance(pct, int) or isinstance(pct, bool) or not 0 <= pct <= 100:
+                raise ValueError(f"{where}: el porcentaje de '{rev['nombre']}' en paso {k} debe ser entero de 0 a 100")
+            if rev.get("estado") not in TRAFFIC_REV_STATES:
+                raise ValueError(f"{where}: el estado de '{rev['nombre']}' en paso {k} es 'activa', 'nueva' o 'respaldo'")
+            total += pct
+        if total != 100:
+            raise ValueError(f"{where}: los porcentajes del paso {k} suman {total} (deben sumar 100)")
+
+
+def r_traffic_splitter(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Immutable Cloud Run revisions and traffic splitting stages revealed one click at a time."""
+    who = lam.get("titular", "")
+    steps = lam["pasos_trafico"]
+    scen_lines = d.wrap_lines(lam["escenario"], 13.0, d.CONTENT_W - 0.9)
+    scen_h = max(0.46, len(scen_lines) * d.line_height_in(13.0) + 0.18)
+    regla = str(lam.get("regla", "")).strip()
+    regla_h = 0.0
+    if regla:
+        rlines = d.wrap_lines(regla, 13.0, d.CONTENT_W - 0.9)
+        regla_h = max(0.46, len(rlines) * d.line_height_in(13.0) + 0.18)
+
+    y0 = d.Y_BODY + scen_h + 0.12
+    ry = BOTTOM - regla_h - 0.12 if regla else BOTTOM
+    gap = 0.10 if len(steps) >= 4 else 0.12
+    rh = min(1.08, (ry - y0 - gap * (len(steps) - 1)) / len(steps))
+    if rh < 0.64:
+        raise ValueError(f"Los pasos de tráfico de '{who}' no caben: acorta escenario/regla o quita un paso")
+
+    _after(deck, slide, band(slide, d.Y_BODY, scen_h, lam["escenario"], 13.0, "blue", "alt_route"), "fade")
+    slots = [
+        d.rect(slide, d.X0, y0 + k * (rh + gap), d.CONTENT_W, rh, line=d.C["border"], radius=0.12, dash=True, label="Traffic slot")
+        for k in range(len(steps))
+    ]
+    _after(deck, slide, slots, "fade")
+
+    lx = d.X0 + 0.66
+    lw = 2.60
+    bx = d.X0 + 3.42
+    bw = d.X1 - 0.20 - bx
+    bh = 0.28 if rh < 0.78 else 0.32
+    top_pad = 0.09 if rh < 0.78 else 0.12
+    for k, st in enumerate(steps, 1):
+        y = y0 + (k - 1) * (rh + gap)
+        revs = st["revisiones"]
+        zero_revs = [r for r in revs if r["porcentaje"] == 0]
+        active_revs = [r for r in revs if r["porcentaje"] > 0]
+        main_col = TRAFFIC_REV_STATES[active_revs[-1]["estado"]] if active_revs else "blue"
+
+        eh = len(d.wrap_lines(st["etiqueta"], 13.5, lw, d.FONT["semibold"])) * d.line_height_in(13.5)
+        if eh > rh - 0.14:
+            raise ValueError(f"La etiqueta '{st['etiqueta'][:25]}' en '{who}' no cabe: acórtala")
+        nh = len(d.wrap_lines(st["nota"], 12.0, bw)) * d.line_height_in(12.0)
+        if top_pad + bh + 0.06 + nh > rh - 0.06:
+            raise ValueError(f"La nota '{st['nota'][:25]}' del paso {k} en '{who}' no cabe: acórtala")
+
+        shapes: list[Any] = [
+            d.rect(slide, d.X0, y, d.CONTENT_W, rh, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Traffic step {k}"),
+            d.name(d.number_chip(slide, d.X0 + 0.18, y + (rh - 0.34) / 2, 0.34, str(k), main_col, 11), f"Traffic chip {k}"),
+            d.text(slide, lx, y + (rh - eh) / 2, lw, eh, st["etiqueta"], 13.5, d.C["text_primary"], "semibold", label=f"Traffic stage {k}"),
+        ]
+
+        zero_labels = [
+            f"{zr['nombre']} 0% ({zr['tag']})" if zr.get("tag") else f"{zr['nombre']} 0%"
+            for zr in zero_revs
+        ]
+        zero_widths = [d.pill_width(zl, 10.0, pad=0.10) for zl in zero_labels]
+        zero_reserve = sum(zero_widths) + 0.08 * max(0, len(zero_widths) - 1) + (0.14 if zero_widths else 0.0)
+        bar_w = bw - zero_reserve
+        if bar_w < 3.2:
+            raise ValueError(f"Las etiquetas de revisión en 0% del paso {k} en '{who}' dejan poco espacio para la barra: acórtalas")
+
+        by = y + top_pad
+        cx = bx
+        for r_idx, rev in enumerate(active_revs):
+            seg_w = (bx + bar_w - cx) if r_idx == len(active_revs) - 1 else bar_w * (rev["porcentaje"] / 100.0)
+            col_name = TRAFFIC_REV_STATES[rev["estado"]]
+            fill_rgb, txt_rgb = d.chip_colors(col_name, 11.5)
+            seg = d.rect(slide, cx, by, seg_w, bh, fill=fill_rgb, line=d.C["bg_content"], line_pt=1.0, radius=0.06, label=f"Traffic bar {k}_{r_idx + 1}")
+            shapes.append(seg)
+            full_lbl = f"{rev['nombre']} ({rev['tag']}) {rev['porcentaje']}%" if rev.get("tag") else f"{rev['nombre']} {rev['porcentaje']}%"
+            short_lbl = f"{rev['nombre']} {rev['porcentaje']}%"
+            pct_lbl = f"{rev['porcentaje']}%"
+            inner = next(
+                (lbl for lbl in (full_lbl, short_lbl, pct_lbl) if d.text_width_in(lbl, 11.5, d.FONT["semibold"]) <= seg_w - 0.12),
+                "",
+            )
+            if inner:
+                shapes.append(d.text(slide, cx + 0.04, by, seg_w - 0.08, bh, inner, 11.5, txt_rgb, "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label=f"Traffic bar text {k}_{r_idx + 1}"))
+            cx += seg_w
+
+        zx = bx + bar_w + 0.14
+        for z_idx, (zr, zlbl, zw) in enumerate(zip(zero_revs, zero_labels, zero_widths)):
+            zcol = TRAFFIC_REV_STATES[zr["estado"]]
+            zink = d.TEXT_SAFE.get(zcol, "text_primary")
+            zfill = d.tint(d.C[zcol], 0.80) if zcol == "yellow" else d.C["bg_content"]
+            shapes.append(d.pill(slide, zx, by + (bh - 0.28) / 2, zlbl, zfill, d.C[zink] if zcol != "yellow" else d.C["text_primary"], d.C[zcol], 1.25, size=10.0, h=0.28, w=zw, label_name=f"Traffic tag {k}_{z_idx + 1}"))
+            zx += zw + 0.08
+
+        shapes.append(d.text(slide, bx, by + bh + 0.06, bw, nh, st["nota"], 12.0, d.C["text_secondary"], "regular", markup=True, label=f"Traffic note {k}"))
+        _click(deck, slide, shapes, "fade")
+
+    if regla:
+        _after(deck, slide, band(slide, BOTTOM - regla_h, regla_h, regla, 13.0, "green", "verified"), "wipe_right")
 
 
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
