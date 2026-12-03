@@ -105,6 +105,21 @@
   ],
   "collected_open_web": [
     {
+      "path": "assets/photos/collected/gcp-codelab-cloud-run-config.png",
+      "provider": "google-codelabs",
+      "title": "Cloud Run service CONFIGURATION section in Google Cloud console",
+      "topic": "Consola de Google Cloud",
+      "when_to_use": "Captura de la consola: sección CONFIGURATION de Cloud Run con variables, secretos, red VPC y cuenta de servicio.",
+      "author": "Google Codelabs",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://codelabs.developers.google.com/cloud-run-jobs-and-cloud-scheduler#gcp-codelab-cloud-run-config.png",
+      "width": 1600,
+      "height": 1284,
+      "sha256": "247059d08fee0d2653d46510e47be6e4f451932f82cde798d60e26fbed738ee5",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/gcp-codelab-eventarc-trigger.png",
       "provider": "google-codelabs",
       "title": "Eventarc trigger details, project ids blurred",
@@ -312,6 +327,21 @@
       "width": 1920,
       "height": 1274,
       "sha256": "9f5746353dfdf19c5eca05a52b68dd6f40df18a1a0cb9521ba2def711e9aa4e9",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-a-close-up-of-a-metal-door-with-a-lock.jpg",
+      "provider": "unsplash",
+      "title": "a close up of a metal door with a lock",
+      "topic": "Seguridad, identidad y secretos",
+      "when_to_use": "Puerta metálica de bóveda con cerradura. Para Secret Manager, almacenamiento cifrado de credenciales y rotación de secretos.",
+      "author": "David Trinks",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/a-close-up-of-a-metal-door-with-a-lock-tEP6TI8pXW4",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "a1e5bdf9547cdc4802aa4ae654e360f8f29cd7fe6186ba84b679eac3792408be",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -585,6 +615,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/unsplash-brown-cardboard-boxes-on-white-metal-rack.jpg",
+      "provider": "unsplash",
+      "title": "brown cardboard boxes on white metal rack",
+      "topic": "Caso RutaExpress y Jobs por lotes",
+      "when_to_use": "Estanterías de bodega con cajas listas para despacho. Para Cloud Run Jobs, Array Jobs y tareas paralelas por lotes.",
+      "author": "CHUTTERSNAP",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/brown-cardboard-boxes-on-white-metal-rack-BNBA1h-NgdY",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "df52aaaf50bc806d67db5e5581564ac5df40b3a68e0d07aca9ecf42b65183923",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-closeup-photo-of-white-robot-arm.jpg",
       "provider": "unsplash",
       "title": "closeup photo of white robot arm",
@@ -627,6 +672,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "38c2a86c592692ae3c826ddc9243f290def0de40690d9f9aac1b585051e547de",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-heavy-traffic-on-a-multi-lane-highway-during-golden-hou.jpg",
+      "provider": "unsplash",
+      "title": "Heavy traffic on a multi-lane highway during golden hour",
+      "topic": "Autoescalado, red y división de tráfico",
+      "when_to_use": "Autopista de varios carriles con tráfico denso. Para autoescalado, concurrencia, control de ingreso y división de tráfico.",
+      "author": "Aleksandr Popov",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/heavy-traffic-on-moscow-highway-Xbh_OGLRfUM",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "4553e53ffe542913925dbd93460962b6a88dd9b82fb8f95684f7f37472065c16",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -825,6 +885,21 @@
       "when_to_use": "Fachada blanca de concreto con formas repetidas. Fondo claro y geométrico para separadores."
     },
     {
+      "path": "assets/photos/collected/unsplash-white-van-on-road-near-trees-during-daytime.jpg",
+      "provider": "unsplash",
+      "title": "white van on road near trees during daytime",
+      "topic": "Caso RutaExpress y entregas",
+      "when_to_use": "Camioneta de reparto en ruta. Para el caso RutaExpress, plataforma de logística y rastreo de envíos en Cloud Run.",
+      "author": "JavyGo",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/white-van-on-road-near-trees-during-daytime-ZdySMOIicMo",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "353d9dd516b2f87b05a4682276e03eecd75e99f232feec86cd790841394b42a3",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/unsplash-wind-turbines-stand-tall-against-a-cloudy-blue-sky.jpg",
       "provider": "unsplash",
       "title": "Wind turbines stand tall against a cloudy blue sky",
@@ -837,6 +912,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "6818e44cc4933f8bd697201b3da91edfe7ead9363ed2738c9233d53604b987bf",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/unsplash-woman-in-blue-shirt-holding-blank-white-id-badge.jpg",
+      "provider": "unsplash",
+      "title": "Woman in blue shirt holding blank white id badge",
+      "topic": "Identidad de servicio y menor privilegio",
+      "when_to_use": "Persona con credencial de acceso blanca sin texto. Para cuentas de servicio, OIDC e identidad por servicio.",
+      "author": "Sasun Bughdaryan",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "source_url": "https://unsplash.com/photos/woman-in-blue-shirt-holding-blank-white-id-badge-StJ20FJTN8Q",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "6afc9022694a33d957eba59eb950e8bb9a6794e4ce46ab53b6144d6c3ebd5c06",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
