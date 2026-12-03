@@ -164,7 +164,73 @@ DEVELOPER_TOPICS: list[tuple[tuple[str, ...], str, str]] = [
 ]
 
 
+# One purpose per collected photo, by file name, so photos that the keyword rules would group can be told apart.
+# validate_repo.py fails when two photos share a when_to_use, so a new photo gets its own line here.
+PHOTO_PURPOSES: dict[str, tuple[str, str]] = {
+    "gcp-codelab-eventarc-trigger.png": ("Consola de Google Cloud", "Captura de la consola: detalle de un disparador de Eventarc con proveedor, tipo de evento y destino. Para maquetas de Eventarc."),
+    "gcp-codelab-scheduler-jobs.png": ("Consola de Google Cloud", "Captura de la consola: lista de trabajos de Cloud Scheduler con región, estado, frecuencia y destino."),
+    "gcp-docs-cloud-shell-editor.png": ("Consola de Google Cloud", "Captura de Cloud Shell Editor con el panel de tutorial y la terminal abajo. Para presentar laboratorios que corren en Cloud Shell."),
+    "gcp-docs-pubsub-delivery-latency.png": ("Consola de Google Cloud", "Gráfico de salud de entrega de una suscripción de Pub/Sub, con latencia de confirmación y solicitudes. Para monitorear Pub/Sub."),
+    "gcp-docs-tasks-queue-page.png": ("Consola de Google Cloud", "Franja de pestañas de una cola de Cloud Tasks (métricas, registros, tareas y configuración) con el aviso de registros apagados."),
+    "gcp-docs-workflows-execution-graph.png": ("Consola de Google Cloud", "Detalle de una ejecución de Workflows con el grafo de un paso fallido y el except que lo atrapa. Para manejo de errores en Workflows."),
+    "gcp-docs-workflows-executions.png": ("Consola de Google Cloud", "Pestaña de ejecuciones de un workflow con el estado, la revisión y la duración de cada una."),
+    "nasa-discover-supercomputer-4.jpg": ("Servidores, hardware y migración", "Pasillo de gabinetes de una supercomputadora de la NASA. Para cómputo de alto rendimiento o la escala física del hardware."),
+    "pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg": ("Fondos limpios y portadas", "Laptop en un escritorio blanco minimalista, con mucho aire. Fondo para portadas de módulos de desarrollo o de práctica personal."),
+    "pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg": ("Estudio y lectura", "Cuaderno abierto con lápiz y plantas sobre fondo blanco. Para tomar notas, planes de estudio o resúmenes de cierre."),
+    "unsplash-a-chef-in-a-white-coat-chopping-vegetables-on-a-green-b.jpg": ("Caso Comanda y monolitos", "Cocinero que prepara todo en una sola cocina. Para el caso Comanda o la analogía del monolito, un programa que hace todo."),
+    "unsplash-a-close-up-of-a-network-switch-box.jpg": ("Redes y conectividad híbrida", "Switch de red con cables de colores en un rack. Para VPC, subredes, firewall y conexiones privadas."),
+    "unsplash-a-close-up-of-a-padlock-on-a-door.jpg": ("Seguridad, identidad y secretos", "Candado en una puerta. Para proteger el acceso de usuarios con OAuth, IAP o autenticación."),
+    "unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg": ("IA generativa y Gemini", "Cerebro dibujado sobre un circuito. Para introducir la IA generativa y los modelos fundacionales."),
+    "unsplash-a-computer-screen-with-a-bunch-of-code-on-it.jpg": ("Código y herramientas de desarrollo", "Pantalla llena de código. Para las APIs de Google Cloud y las llamadas que les hace tu aplicación."),
+    "unsplash-a-group-of-people-standing-outside-a-building.jpg": ("Analogía de colas", "Grupo de personas esperando afuera de un edificio. Para una cola de tareas que se atienden de a una, como Cloud Tasks."),
+    "unsplash-a-large-warehouse-filled-with-lots-of-shelves.jpg": ("Almacenamiento y datos", "Bodega con estantes llenos. Para repositorios de artefactos, Artifact Registry o almacenamiento a gran escala."),
+    "unsplash-a-long-row-of-books-in-a-library.jpg": ("Almacenamiento y datos", "Fila larga de libros en una biblioteca. Para Cloud Storage, con objetos ordenados dentro de buckets."),
+    "unsplash-a-long-row-of-mail-boxes-sitting-next-to-each-other.jpg": ("Mensajería y Pub/Sub", "Fila de buzones uno junto a otro. Para Pub/Sub, con temas, suscripciones y mensajes que esperan a su lector."),
+    "unsplash-a-map-of-the-world-with-pins-on-it.jpg": ("Mapas globales y regiones", "Mapa del mundo con chinchetas. Para regiones y zonas de Google Cloud o bases de datos globales como Spanner."),
+    "unsplash-a-piece-of-a-puzzle-with-a-missing-piece.jpg": ("Microservicios y modularidad", "Rompecabezas al que le falta una pieza. Para migrar por partes, como el patrón Strangler."),
+    "unsplash-a-smooth-gradient-shifting-between-deep-blue-and-dark-g.jpg": ("Fondos limpios y portadas", "Degradado de azul profundo a gris oscuro. Fondo para portadas oscuras con texto blanco."),
+    "unsplash-an-abstract-image-of-a-sphere-with-dots-and-lines.jpg": ("IA generativa y Gemini", "Esfera abstracta de puntos y líneas. Para redes de datos, embeddings o agentes conectados."),
+    "unsplash-assorted-metal-keys-on-a-table.jpg": ("Seguridad, identidad y secretos", "Llaves de metal sobre una mesa. Para cuentas de servicio, credenciales y llaves de API."),
+    "unsplash-group-of-people-performing-on-stage.jpg": ("Analogía de coreografía", "Bailarines en escena sin director. Para la coreografía de servicios, donde cada uno sabe su parte."),
+    "unsplash-group-of-person-playing-violin.jpg": ("Analogía de orquestación", "Orquesta de violines con partituras. Para la orquestación, donde un director marca cuándo entra cada servicio, como Workflows."),
+    "unsplash-light-blue-to-dark-blue-gradient.jpg": ("Fondos limpios y portadas", "Degradado de turquesa a azul violeta. Fondo para separadores de sección con texto blanco."),
+    "unsplash-man-programming-using-laptop.jpg": ("Código y herramientas de desarrollo", "Persona programando en una laptop. Para bibliotecas cliente, SDK y código que usa Google Cloud."),
+    "unsplash-map-of-the-united-states-covered-in-colorful-pins.jpg": ("Mapas globales y regiones", "Mapa de Estados Unidos lleno de chinchetas de colores. Para ubicar usuarios, medir latencia por cercanía o elegir región."),
+    "unsplash-round-black-and-white-analog-alarm-clock.jpg": ("Analogía de tareas programadas", "Reloj despertador analógico. Para cron y Cloud Scheduler, algo que corre a una hora fija."),
+    "unsplash-server-rack-with-blinking-green-lights.jpg": ("Servidores, hardware y migración", "Rack de servidores con luces verdes. Para VMs, grupos de instancias y bases de datos de baja latencia."),
+    "unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg": ("Equipos y cultura DevOps/SRE", "Dos personas programando frente a monitores en una oficina. Para IDE, Cloud Code y trabajo en equipo."),
+    "unsplash-white-buildings-under-white-sky.jpg": ("Fondos limpios y portadas", "Edificios blancos de muchas ventanas bajo un cielo blanco. Fondo claro para portadas de arquitectura."),
+    "unsplash-white-concrete-building-during-daytime.jpg": ("Fondos limpios y portadas", "Fachada blanca de concreto con formas repetidas. Fondo claro y geométrico para separadores."),
+    "unsplash-wind-turbines-stand-tall-against-a-cloudy-blue-sky.jpg": ("GCP ecológico y sostenibilidad", "Turbinas eólicas bajo un cielo azul. Para energía renovable y la meta de Google de usar energía libre de carbono."),
+    "unsplash-woman-using-gray-laptop-computer.jpg": ("Equipos y cultura DevOps/SRE", "Dos personas trabajan con laptops en una sala clara. Para trabajo remoto, autoservicio o estudio en pareja."),
+    "unsplash-yellow-red-blue-and-green-lego-blocks.jpg": ("Microservicios y modularidad", "Bloques de lego de colores. Para piezas independientes que se combinan, como microservicios o módulos de un repositorio."),
+    "wikimedia-gartner-headquarters.jpg": ("Origen de SOA y arquitectura de eventos", "Sede de Gartner en Stamford. Para la lámina de origen de SOA y de la arquitectura orientada a eventos."),
+    "wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg": ("GCP ecológico y sostenibilidad", "Centro de datos de Google junto a turbinas eólicas en Eemshaven. Para centros de datos con energía renovable."),
+    "wikimedia-google-data-center-council-bluffs-iowa-49062863796.jpg": ("Historia e infraestructura Google", "Centro de datos de Google en Council Bluffs, Iowa. Para la red privada de Google y el acceso privado a sus servicios."),
+    "wikimedia-google-data-center-the-dalles.jpg": ("Historia e infraestructura Google", "Centro de datos de Google en The Dalles, Oregón. Para explicar la nube como centros de datos que se alquilan por uso."),
+    "wikimedia-google-data-center.jpg": ("Historia e infraestructura Google", "Centro de datos de Google, vista general. Para zonas y la infraestructura física detrás de cada región."),
+    "wikimedia-googleplex-hq.jpg": ("Historia e infraestructura Google", "Sede de Google en Mountain View. Para láminas de origen de productos de Google Cloud, como Cloud Functions, Workflows o Cloud Tasks."),
+    "wikimedia-ken-thompson-2019.jpg": ("Origen de cron y Unix", "Ken Thompson con Brian Kernighan en 2019. Retrato para la lámina de origen de cron en Unix."),
+    "wikimedia-kubecon-china-2018.jpg": ("Origen de CloudEvents y CNCF", "KubeCon y CloudNativeCon China 2018. Para el origen de CloudEvents y otros proyectos de la CNCF."),
+    "wikimedia-martin-fowler.jpg": ("Origen de microservicios", "Retrato de Martin Fowler en 2008. Para el origen del término microservicios y del patrón Strangler."),
+    "wikimedia-nbn-co-fibre-optic-cable.jpg": ("Redes y conectividad híbrida", "Cable de fibra óptica de NBN Co. Para Cloud Interconnect y enlaces dedicados entre tu red y Google."),
+    "wikimedia-netflix-headquarters.jpg": ("Casos de microservicios", "Sede de Netflix en Los Gatos. Para el caso de Netflix al pasar a microservicios en la nube."),
+    "wikimedia-nyse-trading-floor.jpg": ("Origen de publicar y suscribirse", "Piso de operaciones de la Bolsa de Nueva York. Para el origen de publicar y suscribirse en sistemas financieros."),
+    "wikimedia-paul-vixie-2014.jpg": ("Origen de cron y Unix", "Retrato de Paul Vixie en 2014, autor de Vixie cron. Para la historia de cron después del Unix original."),
+    "wikimedia-pdp-11-40.jpg": ("Origen de cron y Unix", "Minicomputadora DEC PDP-11/40 de 1973. Para el hardware donde corrían Unix y sus primeras herramientas."),
+    "wikimedia-progress-software-rotterdam.jpg": ("Origen del ESB", "Oficina de Progress Software en Róterdam. Para el origen del ESB, que Sonic Software, de Progress, anunció en 2003."),
+    "wikimedia-racks-amravati-data-center.jpg": ("Servidores, hardware y migración", "Racks de un centro de datos en Amravati. Para nodos de Kubernetes y clústeres de GKE."),
+    "wikimedia-spotify-hq.jpg": ("Casos de Pub/Sub", "Sede de Spotify en Estocolmo. Para el caso de Spotify al llevar su mensajería a Pub/Sub."),
+    "wikimedia-technician-with-laptop-working-on-server-rack-at-nersc.jpg": ("Servidores, hardware y migración", "Técnico con laptop junto a un rack del NERSC. Para VMs de Compute Engine comparadas con un centro de datos propio."),
+    "wikimedia-tensor-processing-unit-3-0.jpg": ("IA, TensorFlow y hardware TPU", "Placa de TPU 3.0. Para el hardware que Google diseñó para entrenar modelos."),
+    "wikimedia-tpu-v4.jpg": ("IA, TensorFlow y hardware TPU", "TPU v4 de Google. Para modelos de Gemini y Vertex AI que corren sobre TPU."),
+    "wikimedia-windorah-solar-farm-2019.jpg": ("GCP ecológico y sostenibilidad", "Planta solar de Windorah en 2019. Para energía solar y compras de energía limpia."),
+}
+
+
 def infer_topic_and_usage(title: str, path_str: str) -> tuple[str, str]:
+    if Path(path_str).name in PHOTO_PURPOSES:
+        return PHOTO_PURPOSES[Path(path_str).name]
     low = f"{title} {path_str}".lower()
     for keys, topic, usage in DEVELOPER_TOPICS:
         if any(k in low for k in keys):
