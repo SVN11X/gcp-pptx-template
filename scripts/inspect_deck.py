@@ -4,6 +4,9 @@
 Usage:
     python scripts/inspect_deck.py templates/plantilla-gcp-2026.pptx
     python scripts/inspect_deck.py ai/ejemplo-estudio-gcp.json --slides 3-8
+    python scripts/inspect_deck.py plantilla.pptx --grep "BigQuery"
+
+With --grep REGEX it prints one line per matching shape, table cell or notes text instead of the summary.
 
 Reading this summary is much cheaper than looking at rendered images, so use it first
 and keep scripts/preview_deck.py for the final visual check.
@@ -61,13 +64,42 @@ def load(path: Path):
     return Presentation(str(path))
 
 
+def grep_slide(slide, idx: int, pattern: str) -> list[str]:
+    lines: list[str] = []
+    for shape in slide.shapes:
+        if shape.has_text_frame:
+            text = shape.text_frame.text
+            if re.search(pattern, text):
+                lines.append(f"{idx:02d} | {shape.name} | {text.replace(chr(10), ' / ')}")
+        if shape.has_table:
+            table = shape.table
+            for row in range(len(table.rows)):
+                for col in range(len(table.columns)):
+                    text = table.cell(row, col).text
+                    if re.search(pattern, text):
+                        lines.append(f"{idx:02d} | {shape.name} r{row} c{col} | {text.replace(chr(10), ' / ')}")
+    if slide.has_notes_slide:
+        text = slide.notes_slide.notes_text_frame.text
+        if re.search(pattern, text):
+            lines.append(f"{idx:02d} | notes | {text.replace(chr(10), ' / ')}")
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Resumen de texto por lámina (.pptx o .json).")
     parser.add_argument("path", type=Path)
     parser.add_argument("--slides", help="Rango, por ejemplo 1-5,9")
+    parser.add_argument("--grep", metavar="REGEX", help="Busca una expresión regular y lista cada coincidencia.")
     args = parser.parse_args()
     prs = load(args.path)
     wanted = parse_range(args.slides, len(prs.slides))
+    if args.grep is not None:
+        for idx, slide in enumerate(prs.slides, 1):
+            if idx not in wanted:
+                continue
+            for line in grep_slide(slide, idx, args.grep):
+                print(line)
+        return 0
     for idx, slide in enumerate(prs.slides, 1):
         if idx not in wanted:
             continue

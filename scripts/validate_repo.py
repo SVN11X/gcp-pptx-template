@@ -239,6 +239,13 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
                     errors.append(f"Falta atribucion en manifest.json[{group_name}]: {entry.get('path')}")
                 if not entry.get("when_to_use") or not entry.get("topic"):
                     errors.append(f"Falta contexto topic/when_to_use en manifest.json[{group_name}]: {entry.get('path')}")
+        uses: dict[str, str] = {}
+        for group_name in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"):
+            for entry in manifest.get(group_name, []):
+                use, path = entry.get("when_to_use", ""), entry.get("path", "")
+                if use and use in uses:
+                    errors.append(f"{path} repite el when_to_use de {uses[use]}: dale su propio uso en PHOTO_PURPOSES de scripts/fetch_gcp_images.py")
+                uses.setdefault(use, path)
 
     core_ids = {item["id"] for item in catalog["core_icons"]}
     cat_ids = {item["id"] for item in catalog["category_icons"]}
