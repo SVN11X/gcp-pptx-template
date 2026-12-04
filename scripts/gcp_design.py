@@ -9,6 +9,7 @@ gcp_layouts.py and only call the primitives defined here.
 from __future__ import annotations
 
 import colorsys
+import io
 import json
 import math
 import re
@@ -17,6 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable
 
+from PIL import Image
 from fontTools.ttLib import TTFont
 from lxml import etree
 from pptx.dml.color import RGBColor
@@ -155,8 +157,40 @@ def _font_metrics(family: str) -> tuple[dict[int, int], float, int]:
 
 MEASURE_SAFETY = 1.05  # PowerPoint wraps slightly earlier than the raw advance widths
 
+UNICODE_REPLACEMENTS = str.maketrans({
+    "\u2010": "-",
+    "\u2011": "-",
+    "\u2012": "-",
+    "\u2212": "-",
+    "\u2000": " ",
+    "\u2001": " ",
+    "\u2002": " ",
+    "\u2003": " ",
+    "\u2004": " ",
+    "\u2005": " ",
+    "\u2006": " ",
+    "\u2007": " ",
+    "\u2008": " ",
+    "\u2009": " ",
+    "\u200a": " ",
+    "\u202f": " ",
+    "\u205f": " ",
+    "\u3000": " ",
+    "\u200b": "",
+    "\u200c": "",
+    "\u200d": "",
+    "\ufeff": "",
+    "\ufffd": "",
+})
+
+
+def sanitize_text(text: str) -> str:
+    """Normalize problematic Unicode hyphens, exotic spaces and zero-width marks before PPTX layout/export."""
+    return str(text).translate(UNICODE_REPLACEMENTS)
+
 
 def text_width_in(text: str, size_pt: float, family: str | None = None) -> float:
+    text = sanitize_text(text)
     widths, avg, upm = _font_metrics(family or FONT["regular"])
     units = sum(widths.get(ord(ch), avg) for ch in text)
     return units / upm * size_pt / 72.0 * MEASURE_SAFETY
@@ -164,7 +198,8 @@ def text_width_in(text: str, size_pt: float, family: str | None = None) -> float
 
 def wrap_lines(text: str, size_pt: float, width_in: float, family: str | None = None) -> list[str]:
     lines: list[str] = []
-    for para in NUMBER_UNIT_RE.sub("\u00a0", strip_markup(text)).split("\n"):
+    cleaned = sanitize_text(strip_markup(text))
+    for para in NUMBER_UNIT_RE.sub("\u00a0", cleaned).split("\n"):
         current = ""
         for word in para.split(" "):
             trial = f"{current} {word}".strip()
@@ -423,7 +458,7 @@ def fill_text(
         p.alignment = align
         _set_line_spacing(p, size, spacing)
         p.space_after = Pt(para_gap_pt if idx < len(paras) - 1 else 0)
-        para = NUMBER_UNIT_RE.sub("\u00a0", str(para))
+        para = NUMBER_UNIT_RE.sub("\u00a0", sanitize_text(para))
         segments = parse_markup(para) if markup else [(para, None)]
         for seg_text, emph in segments:
             run = p.add_run()
@@ -480,8 +515,34 @@ def shape_text(shape: Any, content: str, size: float, color: RGBColor, weight: s
     tf.margin_left = tf.margin_right = Inches(inset)
 
 
-def picture(slide: Any, path: Path, x: float, y: float, size: float, label: str | None = None) -> Any:
-    pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(size), height=Inches(size))
+@lru_cache(maxsize=None)
+def _flattened_png_bytes(path_str: str, rgb_tuple: tuple[int, int, int]) -> bytes | None:
+    """Flatten RGBA or palette-transparent PNGs onto rgb_tuple so PDF exporters never render solid black."""
+    with Image.open(path_str) as im:
+        has_alpha = im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info
+        if not has_alpha:
+            return None
+        rgba = im.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, rgb_tuple)
+        bg.paste(rgba, mask=rgba.split()[3])
+        buf = io.BytesIO()
+        bg.save(buf, format="PNG")
+        return buf.getvalue()
+
+
+def picture(
+    slide: Any,
+    path: Path,
+    x: float,
+    y: float,
+    size: float,
+    label: str | None = None,
+    bg_rgb: RGBColor | None = None,
+) -> Any:
+    bg = bg_rgb if bg_rgb is not None else C["bg_content"]
+    raw = _flattened_png_bytes(str(path), (int(bg[0]), int(bg[1]), int(bg[2])))
+    source: Any = io.BytesIO(raw) if raw is not None else str(path)
+    pic = slide.shapes.add_picture(source, Inches(x), Inches(y), width=Inches(size), height=Inches(size))
     if label:
         name(pic, label)
     return pic

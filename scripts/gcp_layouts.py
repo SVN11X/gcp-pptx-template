@@ -449,8 +449,19 @@ def _classic_to_modular(spec: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _sanitize_spec_strings(value: Any, skip_keys: set[str] | None = None) -> Any:
+    skip = skip_keys or {"imagen", "svg", "archivo", "path"}
+    if isinstance(value, str):
+        return d.sanitize_text(value)
+    if isinstance(value, list):
+        return [_sanitize_spec_strings(v, skip) for v in value]
+    if isinstance(value, dict):
+        return {k: (v if k in skip else _sanitize_spec_strings(v, skip)) for k, v in value.items()}
+    return value
+
+
 def normalize_spec(spec: dict[str, Any]) -> dict[str, Any]:
-    spec = deepcopy(spec)
+    spec = _sanitize_spec_strings(deepcopy(spec))
     if "laminas" not in spec and "diapositivas" in spec:
         spec = _classic_to_modular(spec)
     chapters = spec.get("capitulos")
@@ -575,6 +586,16 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
         vis = lam.get("visual") or {}
         if vis.get("icono") and vis["icono"] not in ms_ids:
             raise ValueError(f"laminas[{i}].visual: Material Symbol desconocido '{vis['icono']}'")
+        for item in [*(vis.get("flujo") or []), *(vis.get("cuadrante") or []), *((vis.get("columnas") or {}).get("grupos") or []), *((vis.get("rutas") or {}).get("rutas") or [])]:
+            if isinstance(item, dict) and item.get("icono") and item["icono"] not in ms_ids:
+                raise ValueError(f"laminas[{i}].visual: Material Symbol desconocido '{item['icono']}'")
+        for k_aa in ("antes", "ahora"):
+            aa_item = (vis.get("antes_ahora") or {}).get(k_aa)
+            if isinstance(aa_item, dict) and aa_item.get("icono") and aa_item["icono"] not in ms_ids:
+                raise ValueError(f"laminas[{i}].visual.antes_ahora.{k_aa}: Material Symbol desconocido '{aa_item['icono']}'")
+        extra_lad = (vis.get("escalera") or {}).get("extra")
+        if isinstance(extra_lad, dict) and extra_lad.get("icono") and extra_lad["icono"] not in ms_ids:
+            raise ValueError(f"laminas[{i}].visual.escalera.extra: Material Symbol desconocido '{extra_lad['icono']}'")
         if vis.get("imagen") and vis["imagen"] not in photos:
             raise ValueError(f"laminas[{i}].visual.imagen debe ser una foto registrada en assets/photos/manifest.json: '{vis['imagen']}'")
         if vis.get("ajuste", "cubrir") not in ("cubrir", "contener"):
@@ -788,18 +809,29 @@ def _validate_footer_progress(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: 'progreso' debe cumplir 1 <= actual <= total <= 8")
 
 
+def _progress_inset(m: int) -> float:
+    """Generous outer inset on 2-4 node steppers so edge labels keep symmetric width and margin."""
+    if m <= 4:
+        return 1.15
+    if m <= 6:
+        return 0.95
+    return 0.75
+
+
 def _progress_title_width(m: int, cx: float, alternate: bool = False) -> float:
     """Title width that still centers under the node without leaving the content margins."""
-    spacing = (d.CONTENT_W - 1.2) / (m - 1)
-    reach = (2 * spacing - 0.15) if alternate else min(2.2, spacing - 0.1)
+    inset = _progress_inset(m)
+    spacing = (d.CONTENT_W - 2 * inset) / (m - 1)
+    reach = (2 * spacing - 0.15) if alternate else min(2.2, spacing - 0.15)
     return min(reach, 2 * (cx - d.X0), 2 * (d.X1 - cx))
 
 
 def _progress_alternates(titles: list[str], m: int) -> bool:
     """True when the titles need two lines at a width too narrow for neighbors, so they alternate above and below."""
-    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    inset = _progress_inset(m)
+    spacing = (d.CONTENT_W - 2 * inset) / (m - 1)
     return any(
-        len(d.wrap_lines(t, 14, _progress_title_width(m, d.X0 + 0.6 + i * spacing), d.FONT["semibold"])) > 2
+        len(d.wrap_lines(t, 14, _progress_title_width(m, d.X0 + inset + i * spacing), d.FONT["semibold"])) > 2
         for i, t in enumerate(titles)
     )
 
@@ -816,10 +848,11 @@ def _validate_progress_map(lam: dict[str, Any], where: str) -> None:
     if not str(lam.get("meta", "")).strip():
         raise ValueError(f"{where}: falta 'meta'")
     m = len(bloques)
-    spacing = (d.CONTENT_W - 1.2) / (m - 1)
+    inset = _progress_inset(m)
+    spacing = (d.CONTENT_W - 2 * inset) / (m - 1)
     alternate = _progress_alternates([b["titulo"] for b in bloques], m)
     for i, b in enumerate(bloques):
-        cx = d.X0 + 0.6 + i * spacing
+        cx = d.X0 + inset + i * spacing
         tw = _progress_title_width(m, cx, alternate)
         if len(d.wrap_lines(b["titulo"], 14, tw, d.FONT["semibold"])) > 2:
             raise ValueError(f"{where}: el título del bloque {i + 1} no cabe en dos líneas: '{b['titulo']}'")
@@ -1524,9 +1557,15 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             hops.append([*segs, _flow_badge(slide, k, el["mx"], top, FLOW_BADGE)])
     log_y = cy + h / 2 + 0.3
     pitch = 0.3
-    if log_y + 0.45 + pitch * len(events) > BOTTOM:
+    nota = str(lam.get("nota", "")).strip()
+    band_h = 0.0
+    if nota:
+        nlines = d.wrap_lines(nota, 12.5, d.CONTENT_W - 0.8)
+        band_h = max(0.48, len(nlines) * d.line_height_in(12.5) + 0.18)
+    log_bottom = BOTTOM - (band_h + 0.14 if nota else 0.0)
+    if log_y + 0.45 + pitch * len(events) > log_bottom:
         raise ValueError(f"{where} no deja espacio para el registro de eventos: quita eventos o los detalles de los nodos")
-    log = _log_card(slide, d.X0, log_y, d.CONTENT_W, BOTTOM - log_y)
+    log = _log_card(slide, d.X0, log_y, d.CONTENT_W, log_bottom - log_y)
     lines = []
     for k, e in enumerate(events, 1):
         used = d.text_width_in(f"{k}  {e['evento']}  ", 12, d.FONT["mono"]) + d.text_width_in(_log_route(e, names), 12, d.FONT["regular"])
@@ -1538,6 +1577,8 @@ def r_event_flow(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         _click(deck, slide, hops[k - 1], "wipe_right")
         _after(deck, slide, [lines[k - 1]], "fade")
         _after(deck, slide, [cards[e["hasta"]]], "pulse")
+    if nota:
+        _after(deck, slide, band(slide, BOTTOM - band_h, band_h, nota, 12.5, "blue", "extension"), "wipe_right")
 
 
 def r_event_star(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
@@ -3155,6 +3196,7 @@ PROMPT_EFFECTS = {
     "creativo": ("yellow", "Creativo", "text_primary"),
     "bloqueado": ("red", "Bloqueado", "text_red"),
     "estructurado": ("green", "Estructurado", "text_green"),
+    "ahorro": ("green", "Ahorro", "text_green"),
 }
 
 
@@ -3179,7 +3221,7 @@ def _validate_prompt_lab(lam: dict[str, Any], where: str) -> None:
             if not str(sc.get(key, "")).strip():
                 raise ValueError(f"{where}: el escenario {k} necesita '{key}'")
         if sc.get("efecto") not in PROMPT_EFFECTS:
-            raise ValueError(f"{where}: el 'efecto' del escenario {k} es 'preciso', 'creativo', 'bloqueado' o 'estructurado'")
+            raise ValueError(f"{where}: el 'efecto' del escenario {k} es 'preciso', 'creativo', 'bloqueado', 'estructurado' o 'ahorro'")
 
 
 def r_prompt_lab(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -3591,60 +3633,237 @@ def _mini_flow(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, n
 
 
 def _mini_tokens(slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
-    """Native vector token-splitting diagram inside a context-window usage bar."""
+    """Native vector token-splitting diagram, workbench breakdown and proportional context-window bar."""
     chips = [str(c) for c in (spec.get("chips") or []) if str(c).strip()]
     if not 2 <= len(chips) <= 10:
         raise ValueError(f"La lámina '{who}': 'visual.tokens.chips' usa entre 2 y 10 tokens")
     oracion = str(spec.get("oracion", "")).strip()
     cap = str(spec.get("capacidad", "")).strip() or "Ventana de contexto"
+    mesa = [str(m) for m in (spec.get("mesa") or ["Prompt", "Adjuntos", "Historial", "Respuesta"]) if str(m).strip()]
+    usados = spec.get("usados")
+    total = spec.get("total")
+    ratio = None
+    if isinstance(usados, (int, float)) and isinstance(total, (int, float)) and total > 0:
+        ratio = max(0.0, min(1.0, float(usados) / float(total)))
+    nota_barra = str(spec.get("nota_barra", "")).strip() or ("< 0.01% usado" if (ratio is not None and ratio < 0.001) else "")
     out = [
         d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual tokens panel"),
-        d.text(slide, x + 0.25, y + 0.18, w - 0.5, 0.26, "FRASE DE ENTRADA", 10.5, d.C["text_secondary"], "semibold", label="Visual tokens head"),
-        d.rect(slide, x + 0.25, y + 0.48, w - 0.5, 0.52, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Visual tokens input"),
-        d.text(slide, x + 0.38, y + 0.48, w - 0.76, 0.52, oracion, 13.0, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label="Visual tokens phrase"),
-        d.text(slide, x + 0.25, y + 1.16, w - 0.5, 0.26, f"SE DIVIDE EN {len(chips)} TOKENS", 10.5, d.C["text_secondary"], "semibold", label="Visual tokens split head"),
+        d.text(slide, x + 0.25, y + 0.14, w - 0.5, 0.22, "FRASE DE ENTRADA", 10.0, d.C["text_secondary"], "semibold", label="Visual tokens head"),
+        d.rect(slide, x + 0.25, y + 0.38, w - 0.5, 0.42, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Visual tokens input"),
+        d.text(slide, x + 0.38, y + 0.38, w - 0.76, 0.42, oracion, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label="Visual tokens phrase"),
+        d.text(slide, x + 0.25, y + 0.88, w - 0.5, 0.22, f"SE DIVIDE EN {len(chips)} TOKENS", 10.0, d.C["text_secondary"], "semibold", label="Visual tokens split head"),
     ]
-    cx, cy = x + 0.25, y + 1.48
+    cx, cy = x + 0.25, y + 1.14
     max_x = x + w - 0.25
-    row_h = 0.38
+    row_h = 0.34
     for idx, ch_txt in enumerate(chips):
         col = CHAPTER_COLORS[idx % 4]
-        pw = min(max_x - x - 0.5, d.pill_width(ch_txt, 11.0, pad=0.14))
+        pw = min(max_x - x - 0.5, d.pill_width(ch_txt, 10.5, pad=0.14))
         if cx + pw > max_x:
             cx = x + 0.25
             cy += row_h
-        out.append(d.pill(slide, cx, cy, ch_txt, d.C["bg_content"], d.C["text_primary"], d.C[col], 1.15, size=11.0, h=0.30, w=pw, label_name=f"Token chip {idx + 1}"))
+        out.append(d.pill(slide, cx, cy, ch_txt, d.C["bg_content"], d.C["text_primary"], d.C[col], 1.15, size=10.5, h=0.28, w=pw, label_name=f"Token chip {idx + 1}"))
         cx += pw + 0.08
-    by = y + h - 0.78
-    out.append(d.text(slide, x + 0.25, by, w - 0.5, 0.24, cap, 10.5, d.C["text_secondary"], "semibold", label="Visual tokens cap"))
-    out.append(d.rect(slide, x + 0.25, by + 0.30, w - 0.5, 0.22, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.11, label="Visual tokens track"))
-    out.append(d.rect(slide, x + 0.25, by + 0.30, min(w - 0.5, 1.35), 0.22, fill=d.C["blue"], radius=0.11, label="Visual tokens fill"))
+    wb_y = cy + 0.40
+    by = y + h - 0.68
+    wb_h = by - wb_y - 0.12
+    if wb_h >= 0.72 and mesa:
+        out.append(d.rect(slide, x + 0.25, wb_y, w - 0.5, wb_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Visual tokens workbench"))
+        out.append(d.text(slide, x + 0.38, wb_y + 0.08, w - 0.76, 0.22, "Mesa de trabajo (todo suma)", 10.0, d.C["text_secondary"], "semibold", label="Visual tokens bench head"))
+        m_gap = 0.08
+        mw = (w - 0.76 - m_gap * (len(mesa) - 1)) / len(mesa)
+        my = wb_y + 0.36
+        mh = min(0.32, wb_h - 0.44)
+        for m_idx, m_lbl in enumerate(mesa[:4]):
+            mcol = CHAPTER_COLORS[m_idx % 4]
+            mx = x + 0.38 + m_idx * (mw + m_gap)
+            out.append(d.pill(slide, mx, my, m_lbl, d.tint(d.C[mcol], 0.88), d.C["text_primary"], d.C[mcol], 1.0, size=9.5, h=mh, w=mw, label_name=f"Token desk {m_idx + 1}"))
+    cap_w = (w - 0.5) * (0.64 if nota_barra else 1.0)
+    out.append(d.text(slide, x + 0.25, by, cap_w, 0.22, cap, 10.0, d.C["text_secondary"], "semibold", wrap=False, label="Visual tokens cap"))
+    if nota_barra:
+        out.append(d.text(slide, x + 0.25 + cap_w, by, (w - 0.5) - cap_w, 0.22, nota_barra, 9.5, d.C["text_blue"], "semibold", PP_ALIGN.RIGHT, wrap=False, label="Visual tokens pct"))
+    track_w = w - 0.5
+    fill_w = max(0.18, track_w * ratio) if ratio is not None else 0.22
+    out.append(d.rect(slide, x + 0.25, by + 0.26, track_w, 0.22, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.11, label="Visual tokens track"))
+    out.append(d.rect(slide, x + 0.25, by + 0.26, min(track_w, fill_w), 0.22, fill=d.C["blue"], radius=0.11, label="Visual tokens fill"))
     return out
 
 
 def _mini_vector_map(slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
-    """Native 2D vector-space card showing two close semantic phrases vs an unrelated distant phrase."""
+    """Two-step embedding diagram: Step A (text -> numeric vectors) and Step B (clean proximity map)."""
     close = [str(c) for c in (spec.get("cercanos") or []) if str(c).strip()]
     far = str(spec.get("lejano", "")).strip()
     if len(close) != 2 or not far:
         raise ValueError(f"La lámina '{who}': 'visual.mapa_vectorial' requiere exactamente 2 'cercanos' y 1 'lejano'")
-    cerca_lbl = str(spec.get("etiqueta_cerca", "Significado cercano")).strip()
-    lejos_lbl = str(spec.get("etiqueta_lejos", "Tema distinto")).strip()
-    pw_max = w - 1.2
-    c1w = min(pw_max, d.pill_width(close[0], 11.5, pad=0.14))
-    c2w = min(pw_max, d.pill_width(close[1], 11.5, pad=0.14))
-    fw = min(pw_max, d.pill_width(far, 11.5, pad=0.14))
-    ax_x, ax_y = x + 0.34, y + h - 0.36
+    vecs = [str(v) for v in (spec.get("vectores") or ["[0.81, 0.24]", "[0.79, 0.26]", "[-0.40, 0.91]"])]
+    if len(vecs) != 3:
+        raise ValueError(f"La lámina '{who}': 'visual.mapa_vectorial.vectores' requiere exactamente 3 vectores")
+    cerca_lbl = str(spec.get("etiqueta_cerca", "Cerca = mismo tema")).strip()
+    lejos_lbl = str(spec.get("etiqueta_lejos", "Lejos = tema distinto")).strip()
+    ax, ay, aw, ah = x + 0.20, y + 0.14, w - 0.40, 1.38
+    bx, by, bw, bh = x + 0.20, y + 1.62, w - 0.40, h - 1.76
+    cx, cy, cw, ch = bx + 0.16, by + 0.36, bw * 0.53, bh - 0.48
+    c1w = min(cw - 0.28, d.pill_width(close[0], 10.5, pad=0.12))
+    c2w = min(cw - 0.38, d.pill_width(close[1], 10.5, pad=0.12))
+    fw = min(bw * 0.40, d.pill_width(far, 10.5, pad=0.12))
     out = [
         d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Vector map panel"),
-        d.line(slide, ax_x, ax_y, x + w - 0.26, ax_y, d.C["border"], 1.25, arrow=True, label="Vector X axis"),
-        d.line(slide, ax_x, ax_y, ax_x, y + 0.24, d.C["border"], 1.25, arrow=True, label="Vector Y axis"),
-        d.rect(slide, x + 0.55, y + 0.36, w * 0.68, h * 0.44, fill=d.tint(d.C["green"], 0.88), line=d.C["green"], line_pt=1.25, radius=0.5, dash=True, label="Vector cluster"),
-        d.text(slide, x + 0.72, y + 0.44, w * 0.60, 0.24, cerca_lbl, 10.5, d.C["text_primary"], "semibold", label="Vector close label"),
-        d.pill(slide, x + 0.72, y + 0.74, close[0], d.C["bg_content"], d.C["text_primary"], d.C["green"], 1.25, size=11.5, h=0.32, w=c1w, label_name="Vector close 1"),
-        d.pill(slide, x + 0.92, y + 1.18, close[1], d.C["bg_content"], d.C["text_primary"], d.C["green"], 1.25, size=11.5, h=0.32, w=c2w, label_name="Vector close 2"),
-        d.text(slide, x + w - 2.35, y + h - 1.22, 2.05, 0.24, lejos_lbl, 10.5, d.C["text_red"], "semibold", PP_ALIGN.RIGHT, label="Vector far label"),
-        d.pill(slide, x + w - fw - 0.35, y + h - 0.92, far, d.C["bg_content"], d.C["text_secondary"], d.C["red"], 1.25, size=11.5, h=0.32, w=fw, label_name="Vector far 1"),
+        d.rect(slide, ax, ay, aw, ah, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Vector step A"),
+        d.text(slide, ax + 0.16, ay + 0.08, aw - 0.32, 0.22, "Paso A: texto a números", 10.0, d.C["text_secondary"], "semibold", label="Vector step A head"),
+    ]
+    rows = [(close[0], vecs[0], "green"), (close[1], vecs[1], "green"), (far, vecs[2], "red")]
+    for idx, (phrase, vec, col) in enumerate(rows):
+        ry = ay + 0.36 + idx * 0.32
+        out.append(d.rect(slide, ax + 0.16, ry + 0.08, 0.10, 0.10, fill=d.C[col], shape_type=MSO_SHAPE.OVAL, label=f"Vector dot {idx + 1}"))
+        out.append(d.text(slide, ax + 0.34, ry, aw - 1.90, 0.26, phrase, 10.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label=f"Vector phrase {idx + 1}"))
+        out.append(d.text(slide, ax + aw - 1.54, ry, 1.38, 0.26, f"-> {vec}", 9.5, d.C["text_secondary"], "mono", PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE, wrap=False, label=f"Vector coords {idx + 1}"))
+    out += [
+        d.rect(slide, bx, by, bw, bh, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Vector step B"),
+        d.text(slide, bx + 0.16, by + 0.08, bw - 0.32, 0.22, "Paso B: mapa de cercanía", 10.0, d.C["text_secondary"], "semibold", label="Vector step B head"),
+        d.rect(slide, cx, cy, cw, ch, fill=d.tint(d.C["green"], 0.88), line=d.C["green"], line_pt=1.25, radius=0.12, dash=True, label="Vector cluster"),
+        d.text(slide, cx + 0.14, cy + 0.08, cw - 0.28, 0.24, cerca_lbl, 10.0, d.C["text_primary"], "semibold", wrap=False, label="Vector close label"),
+        d.pill(slide, cx + 0.14, cy + 0.40, close[0], d.C["bg_content"], d.C["text_primary"], d.C["green"], 1.15, size=10.5, h=0.30, w=c1w, label_name="Vector close 1"),
+        d.pill(slide, cx + 0.24, cy + 0.80, close[1], d.C["bg_content"], d.C["text_primary"], d.C["green"], 1.15, size=10.5, h=0.30, w=c2w, label_name="Vector close 2"),
+        d.text(slide, bx + bw * 0.56, by + 0.80, bw * 0.44 - 0.16, 0.24, lejos_lbl, 9.5, d.C["text_red"], "semibold", PP_ALIGN.RIGHT, wrap=False, label="Vector far label"),
+        d.pill(slide, bx + bw - fw - 0.16, by + 1.12, far, d.C["bg_content"], d.C["text_secondary"], d.C["red"], 1.15, size=10.5, h=0.30, w=fw, label_name="Vector far 1"),
+    ]
+    return out
+
+
+def _mini_grid(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, items: list[dict[str, Any]], who: str) -> list[Any]:
+    """2x2 grid of non-sequential categories inside a light panel (no misleading arrows)."""
+    if not 2 <= len(items) <= 4:
+        raise ValueError(f"La lámina '{who}': 'visual.cuadrante' usa entre 2 y 4 tarjetas")
+    pad, gap = 0.20, 0.16
+    cw = (w - 2 * pad - gap) / 2
+    ch = (h - 2 * pad - gap) / 2
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual grid panel")]
+    for idx, it in enumerate(items):
+        col = color_name(it.get("color"), CHAPTER_COLORS[idx % 4])
+        cx = x + pad + (idx % 2) * (cw + gap)
+        cy = y + pad + (idx // 2) * (ch + gap)
+        out.append(d.rect(slide, cx, cy, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Visual grid card {idx + 1}"))
+        out += deck.symbol(slide, it["icono"], cx + 0.16, cy + 0.16, 0.34, col)
+        out.append(d.text(slide, cx + 0.58, cy + 0.16, cw - 0.72, 0.34, it["titulo"], 12.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label=f"Visual grid title {idx + 1}"))
+        out.append(d.text(slide, cx + 0.16, cy + 0.56, cw - 0.32, ch - 0.66, it["detalle"], 12.0, d.C["text_secondary"], "regular", label=f"Visual grid detail {idx + 1}"))
+    return out
+
+
+def _mini_columns(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
+    """Two or three parallel vertical shelves inside a light panel (no vertical flow arrows)."""
+    groups = spec.get("grupos") or []
+    if not 2 <= len(groups) <= 3:
+        raise ValueError(f"La lámina '{who}': 'visual.columnas.grupos' usa 2 o 3 grupos")
+    head = str(spec.get("titulo", "")).strip()
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual columns panel")]
+    if head:
+        out.append(d.text(slide, x + 0.20, y + 0.14, w - 0.40, 0.24, head, 10.5, d.C["text_secondary"], "semibold", PP_ALIGN.CENTER, wrap=False, label="Visual columns head"))
+    cy = y + (0.44 if head else 0.20)
+    ch = (y + h - 0.20) - cy
+    gap = 0.14
+    cw = (w - 0.40 - gap * (len(groups) - 1)) / len(groups)
+    for idx, grp in enumerate(groups):
+        col = color_name(grp.get("color"), CHAPTER_COLORS[idx % 4])
+        cx = x + 0.20 + idx * (cw + gap)
+        out.append(d.rect(slide, cx, cy, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Visual col card {idx + 1}"))
+        out += deck.symbol(slide, grp["icono"], cx + cw / 2 - 0.19, cy + 0.14, 0.38, col)
+        out.append(d.text(slide, cx + 0.08, cy + 0.58, cw - 0.16, 0.26, grp["titulo"], 12.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label=f"Visual col title {idx + 1}"))
+        out.append(d.line(slide, cx + 0.16, cy + 0.90, cx + cw - 0.16, cy + 0.90, d.C["border"], 1.0, label=f"Visual col sep {idx + 1}"))
+        items = [str(it) for it in (grp.get("items") or []) if str(it).strip()][:4]
+        if items:
+            slot_h = min(0.48, (ch - 1.04) / len(items))
+            for j, it in enumerate(items):
+                iy = cy + 0.98 + j * slot_h
+                box_h = slot_h - 0.08
+                out.append(d.rect(slide, cx + 0.12, iy, cw - 0.24, box_h, fill=d.tint(d.C[col], 0.90), line=d.C[col], line_pt=0.75, radius=0.08, label=f"Visual col item {idx + 1}.{j + 1}"))
+                out.append(d.text(slide, cx + 0.16, iy, cw - 0.32, box_h, it, 9.5, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.05, label=f"Visual col text {idx + 1}.{j + 1}"))
+    return out
+
+
+def _mini_ladder(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
+    """Stepped model-tier chart plus optional dedicated media row."""
+    levels = spec.get("niveles") or []
+    if not 2 <= len(levels) <= 4:
+        raise ValueError(f"La lámina '{who}': 'visual.escalera.niveles' usa entre 2 y 4 niveles")
+    extra = spec.get("extra")
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual ladder panel")]
+    top_h = h - (1.08 if extra else 0.36)
+    gap = 0.12
+    rh = (top_h - 0.18 - gap * (len(levels) - 1)) / len(levels)
+    min_w = (w - 0.40) * 0.68
+    max_w = w - 0.40
+    for idx, lv in enumerate(levels):
+        col = color_name(lv.get("color"), CHAPTER_COLORS[idx % 4])
+        frac = idx / max(1, len(levels) - 1)
+        bw = min_w + (max_w - min_w) * frac
+        ry = y + 0.18 + idx * (rh + gap)
+        out.append(d.rect(slide, x + 0.20, ry, bw, rh, fill=d.C["bg_content"], line=d.C[col], line_pt=1.25, radius=0.10, label=f"Visual ladder step {idx + 1}"))
+        fill, fg = d.chip_colors(col, 10.5)
+        pw = min(1.15, max(0.82, d.pill_width(lv["titulo"], 10.5, pad=0.10)))
+        out.append(d.pill(slide, x + 0.32, ry + (rh - 0.30) / 2, lv["titulo"], fill, fg, w=pw, h=0.30, size=10.5, label_name=f"Visual ladder pill {idx + 1}"))
+        out.append(d.text(slide, x + 0.40 + pw, ry, bw - pw - 0.28, rh, lv["sub"], 10.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label=f"Visual ladder sub {idx + 1}"))
+    if extra:
+        ey = y + h - 0.96
+        out.append(d.line(slide, x + 0.24, ey - 0.10, x + w - 0.24, ey - 0.10, d.C["border"], 1.0, dash=True, label="Visual ladder divider"))
+        out.append(d.rect(slide, x + 0.20, ey, w - 0.40, 0.76, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.10, label="Visual ladder extra"))
+        out += deck.symbol(slide, extra.get("icono", "play_circle"), x + 0.34, ey + 0.20, 0.36, "red")
+        out.append(d.text(slide, x + 0.80, ey + 0.10, w - 1.12, 0.24, extra["titulo"], 11.5, d.C["text_primary"], "semibold", wrap=False, label="Visual ladder extra title"))
+        out.append(d.text(slide, x + 0.80, ey + 0.36, w - 1.12, 0.30, extra["detalle"], 10.5, d.C["text_secondary"], "regular", wrap=False, label="Visual ladder extra detail"))
+    return out
+
+
+def _mini_before_after(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
+    """Two stacked cards showing genuine migration or maturity progression with one transition arrow."""
+    antes = spec.get("antes")
+    ahora = spec.get("ahora")
+    if not isinstance(antes, dict) or not isinstance(ahora, dict):
+        raise ValueError(f"La lámina '{who}': 'visual.antes_ahora' requiere 'antes' y 'ahora'")
+    gap = 0.36
+    ch = (h - 0.36 - gap) / 2
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual transition panel")]
+    for idx, (card, def_col) in enumerate(((antes, "yellow"), (ahora, "green"))):
+        col = color_name(card.get("color"), def_col)
+        cy = y + 0.18 + idx * (ch + gap)
+        out.append(d.rect(slide, x + 0.20, cy, w - 0.40, ch, fill=d.C["bg_content"], line=d.C[col], line_pt=1.25, radius=0.12, label=f"Visual state {idx + 1}"))
+        out += deck.symbol(slide, card.get("icono", "info"), x + 0.36, cy + 0.16, 0.34, col)
+        fill, fg = d.chip_colors(col, 9.5)
+        pw = min(w - 1.10, d.pill_width(card["etiqueta"], 9.5, pad=0.12))
+        out.append(d.pill(slide, x + 0.80, cy + 0.19, card["etiqueta"], fill, fg, w=pw, h=0.26, size=9.5, label_name=f"Visual state pill {idx + 1}"))
+        out.append(d.text(slide, x + 0.36, cy + 0.58, w - 0.72, 0.28, card["titulo"], 12.5, d.C["text_primary"], "semibold", wrap=False, label=f"Visual state title {idx + 1}"))
+        out.append(d.text(slide, x + 0.36, cy + 0.86, w - 0.72, ch - 0.94, card["detalle"], 12.0, d.C["text_secondary"], "regular", label=f"Visual state detail {idx + 1}"))
+    ax = x + w / 2
+    out.append(d.line(slide, ax, y + 0.18 + ch + 0.06, ax, y + 0.18 + ch + gap - 0.06, d.C["blue"], FLOW_LINE_PT, arrow=True, label="Visual transition arrow"))
+    return out
+
+
+def _mini_routes(deck: Deck, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any], who: str) -> list[Any]:
+    """Two side-by-side source routes converging into one unified destination card."""
+    routes = spec.get("rutas") or []
+    dest = spec.get("destino") or {}
+    if len(routes) != 2 or not dest.get("codigo"):
+        raise ValueError(f"La lámina '{who}': 'visual.rutas' requiere 2 'rutas' y 'destino.codigo'")
+    gap = 0.16
+    rw = (w - 0.40 - gap) / 2
+    rh = 1.62
+    ry = y + 0.18
+    dy = ry + rh + 0.36
+    dh = (y + h - 0.18) - dy
+    out = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual routes panel")]
+    for idx, rt in enumerate(routes):
+        col = color_name(rt.get("color"), CHAPTER_COLORS[idx % 4])
+        rx = x + 0.20 + idx * (rw + gap)
+        out.append(d.rect(slide, rx, ry, rw, rh, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Visual route {idx + 1}"))
+        out += deck.symbol(slide, rt["icono"], rx + 0.16, ry + 0.14, 0.34, col)
+        out.append(d.text(slide, rx + 0.16, ry + 0.52, rw - 0.32, 0.28, rt["titulo"], 12.0, d.C["text_primary"], "semibold", wrap=False, label=f"Visual route title {idx + 1}"))
+        out.append(d.text(slide, rx + 0.16, ry + 0.82, rw - 0.32, rh - 0.90, rt["detalle"], 12.0, d.C["text_secondary"], "regular", label=f"Visual route detail {idx + 1}"))
+        ax = rx + rw / 2
+        out.append(d.line(slide, ax, ry + rh + 0.06, ax, dy - 0.06, d.C[col], FLOW_LINE_PT, arrow=True, label=f"Visual route arrow {idx + 1}"))
+    out += [
+        d.rect(slide, x + 0.20, dy, w - 0.40, dh, fill=d.tint(d.C["green"], 0.90), line=d.C["green"], line_pt=1.25, radius=0.12, label="Visual route target"),
+        d.text(slide, x + 0.32, dy + 0.08, w - 0.64, 0.24, str(dest.get("titulo", "Mismo código")).strip(), 10.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label="Visual route target head"),
+        d.rect(slide, x + 0.44, dy + 0.36, w - 0.88, 0.34, fill=d.C["bg_content"], line=d.C["green"], line_pt=0.75, radius=0.08, label="Visual route code box"),
+        d.text(slide, x + 0.50, dy + 0.36, w - 1.00, 0.34, dest["codigo"], 11.0, d.C["text_primary"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Visual route code"),
+        d.text(slide, x + 0.32, dy + 0.74, w - 0.64, dh - 0.80, str(dest.get("nota", "")), 10.5, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Visual route target note"),
     ]
     return out
 
@@ -3666,6 +3885,16 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         first = terminal(slide, vx, vy, left_w, vh, vis["codigo"], vis.get("archivo", "main.py"), prompt=False)
     elif vis.get("flujo"):
         first = _mini_flow(deck, slide, vx, vy, left_w, vh, vis["flujo"], lam.get("titular", ""))
+    elif vis.get("cuadrante"):
+        first = _mini_grid(deck, slide, vx, vy, left_w, vh, vis["cuadrante"], lam.get("titular", ""))
+    elif vis.get("columnas"):
+        first = _mini_columns(deck, slide, vx, vy, left_w, vh, vis["columnas"], lam.get("titular", ""))
+    elif vis.get("escalera"):
+        first = _mini_ladder(deck, slide, vx, vy, left_w, vh, vis["escalera"], lam.get("titular", ""))
+    elif vis.get("antes_ahora"):
+        first = _mini_before_after(deck, slide, vx, vy, left_w, vh, vis["antes_ahora"], lam.get("titular", ""))
+    elif vis.get("rutas"):
+        first = _mini_routes(deck, slide, vx, vy, left_w, vh, vis["rutas"], lam.get("titular", ""))
     elif vis.get("tokens"):
         first = _mini_tokens(slide, vx, vy, left_w, vh, vis["tokens"], lam.get("titular", ""))
     elif vis.get("mapa_vectorial"):
@@ -3693,7 +3922,7 @@ def r_concept(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         deck.anim(slide, chip_shapes, "zoom")
         deck.anim(slide, group[len(chip_shapes):], "wipe_right", follow=True)
     if key:
-        deck.anim(slide, band(slide, vy + vh + 0.15, 0.55, f"Concepto clave: {key}", 14, "green", "lightbulb"), "box")
+        deck.anim(slide, band(slide, vy + vh + 0.14, 0.54, f"Concepto clave: {key}", 14, "green", "lightbulb"), "fade")
 
 
 ORIGIN_CARD_W = 3.3
@@ -4733,8 +4962,9 @@ def r_progress_map(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     actual = lam["actual"]
     color = deck.chapter_color(lam.get("capitulo"))
     ay = 3.55
-    spacing = (d.CONTENT_W - 1.2) / (m - 1)
-    centers = [d.X0 + 0.6 + i * spacing for i in range(m)]
+    inset = _progress_inset(m)
+    spacing = (d.CONTENT_W - 2 * inset) / (m - 1)
+    centers = [d.X0 + inset + i * spacing for i in range(m)]
     alternate = _progress_alternates([b["titulo"] for b in bloques], m)
     # Alternating: odd blocks put the title below the axis, even blocks above it.
     # The "Ahora" pill then sits on the title's side, beyond its last line, so no neighbour title shares its band.

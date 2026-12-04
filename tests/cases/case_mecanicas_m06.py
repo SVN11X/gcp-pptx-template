@@ -188,4 +188,135 @@ expect_error([{**prompt_lab, "escenarios": prompt_lab["escenarios"][:1]}], "esce
 expect_error([{**model_sel, "modelos": [{**m, "recomendado": False} for m in model_sel["modelos"]]}], "recomendado")
 expect_error([{**agent_anat, "piezas": agent_anat["piezas"][:3]}], "piezas")
 expect_error([{**agent_anat, "piezas": [{**agent_anat["piezas"][0], "rol": "Entrada"}, *agent_anat["piezas"][1:]]}], "repite la etiqueta")
+
+# Phase 1 engine checks: PNG flattening, Unicode sanitization, new non-sequential visuals, ahorro effect, flow nota
+import io  # noqa: E402
+from PIL import Image  # noqa: E402
+import gcp_design as d  # noqa: E402
+
+assert d.sanitize_text("up\u2011to\u2011date\u200b test") == "up-to-date test"
+
+extra_slides = [
+    {
+        **prompt_lab,
+        "escenarios": [
+            {**prompt_lab["escenarios"][0], "efecto": "ahorro"},
+            prompt_lab["escenarios"][1],
+        ],
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Cuatro bloques en cuadrante sin flechas secuenciales",
+        "visual": {
+            "cuadrante": [
+                {"titulo": "Construir", "detalle": "Diseño y código", "icono": "code", "color": "blue"},
+                {"titulo": "Acelerar", "detalle": "Agent Garden", "icono": "menu_book", "color": "green"},
+                {"titulo": "Escalar", "detalle": "Agent Runtime", "icono": "deployed_code", "color": "yellow"},
+                {"titulo": "Proteger", "detalle": "Model Armor", "icono": "shield", "color": "red"},
+            ]
+        },
+        "pasos": [
+            {"titulo": "Paso 1", "detalle": "Detalle uno.", "icono": "code"},
+            {"titulo": "Paso 2", "detalle": "Detalle dos.", "icono": "shield"},
+        ],
+        "hallazgo": "sin flechas falsas.",
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Tres estanterías paralelas en Model Garden",
+        "visual": {
+            "columnas": {
+                "titulo": "Model Garden",
+                "grupos": [
+                    {"titulo": "Google", "icono": "auto_awesome", "color": "blue", "items": ["Gemini", "Imagen y Veo"]},
+                    {"titulo": "Socios", "icono": "hub", "color": "green", "items": ["Anthropic Claude", "Mistral"]},
+                    {"titulo": "Abiertos", "icono": "code", "color": "yellow", "items": ["Llama", "DeepSeek"]},
+                ],
+            }
+        },
+        "pasos": [
+            {"titulo": "Fundacionales", "detalle": "Listos en la nube.", "icono": "auto_awesome"},
+            {"titulo": "Abiertos", "detalle": "Pesos propios.", "icono": "code"},
+        ],
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Escalera de variantes Gemini y medios dedicados",
+        "visual": {
+            "escalera": {
+                "niveles": [
+                    {"titulo": "Flash-Lite", "sub": "Volumen alto y costo mínimo", "color": "green"},
+                    {"titulo": "Flash", "sub": "Rápido multimodal equilibrado", "color": "blue"},
+                    {"titulo": "Pro", "sub": "Razonamiento profundo", "color": "yellow"},
+                ],
+                "extra": {"titulo": "Medios: Imagen y Veo", "detalle": "Creación visual y video", "icono": "play_circle"},
+            }
+        },
+        "pasos": [
+            {"titulo": "Flash", "detalle": "Uso general rápido.", "icono": "speed"},
+            {"titulo": "Pro", "detalle": "Análisis complejo.", "icono": "psychology"},
+        ],
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Migración de biblioteca legada a unificada",
+        "visual": {
+            "antes_ahora": {
+                "antes": {"etiqueta": "Legado", "titulo": "vertexai.generative_models", "detalle": "Separada y retirada.", "icono": "warning", "color": "red"},
+                "ahora": {"etiqueta": "Vigente", "titulo": "google-genai (vertexai=True)", "detalle": "Unificada en Python.", "icono": "verified", "color": "green"},
+            }
+        },
+        "pasos": [
+            {"titulo": "Antes", "detalle": "Dos paquetes distintos.", "icono": "warning"},
+            {"titulo": "Ahora", "detalle": "Un solo paquete.", "icono": "verified"},
+        ],
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Dos rutas hacia el mismo código automático",
+        "visual": {
+            "rutas": {
+                "rutas": [
+                    {"titulo": "Equipo local", "detalle": "application-default login", "icono": "terminal", "color": "blue"},
+                    {"titulo": "Cloud Run", "detalle": "Cuenta de servicio", "icono": "deployed_code", "color": "green"},
+                ],
+                "destino": {"titulo": "Mismo código", "codigo": "genai.Client(vertexai=True)", "nota": "Sin llaves fijas"},
+            }
+        },
+        "pasos": [
+            {"titulo": "Local", "detalle": "Credencial de prueba.", "icono": "terminal"},
+            {"titulo": "Nube", "detalle": "Token temporal seguro.", "icono": "deployed_code"},
+        ],
+    },
+    {
+        "tipo": "flujo_eventos",
+        "titular": "Flujo con nota inferior sobre herramientas",
+        "nodos": [
+            {"id": "a", "titulo": "Usuario", "icono": "person"},
+            {"id": "b", "titulo": "Gemini", "icono": "auto_awesome"},
+            {"id": "c", "titulo": "Backend", "icono": "code"},
+        ],
+        "eventos": [
+            {"desde": "a", "hasta": "b", "evento": "Prompt", "detalle": "Envía consulta."},
+            {"desde": "b", "hasta": "c", "evento": "function_calls", "detalle": "Pide ejecutar función."},
+        ],
+        "nota": "Function Calling pide ejecutar la función y el protocolo estándar conecta herramientas externas.",
+    },
+    {
+        "tipo": "arquitectura",
+        "titular": "Arquitectura con icono aplanado sobre fondo blanco",
+        "servicios_2026": [
+            {"servicio": "Cloud Run", "funcion_cotidiana": "App web", "icon_type": "core", "icon_id": "cloud-run", "zona": "1. Entrada"},
+            {"servicio": "Cloud Storage", "funcion_cotidiana": "Videos", "icon_type": "core", "icon_id": "cloud-storage", "zona": "2. Datos"},
+        ],
+    },
+]
+prs2, rep2 = render(extra_slides)
+assert_clean(rep2)
+arch_slide = slide_of(prs2, len(extra_slides))
+pics = [s for s in arch_slide.shapes if s.name.startswith("Icon|")]
+assert len(pics) == 2
+for p in pics:
+    im = Image.open(io.BytesIO(p.image.blob))
+    assert im.mode == "RGB", (p.name, im.mode)
 print("mecanicas m06 OK")
