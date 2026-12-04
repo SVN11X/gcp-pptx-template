@@ -2327,7 +2327,7 @@ def r_fill_command(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     card_w, max_h = 0.58 * d.CONTENT_W, BOTTOM - d.Y_BODY
     mono = d.FONT["mono"]
     exact = lambda t, sz: d.text_width_in(t, sz, mono) / d.MEASURE_SAFETY  # noqa: E731  a monospaced width is exact
-    size = next((s for s in FILL_SIZES if all(exact(ln, s) <= card_w - 0.6 for ln in filled) and len(lines) * s * 1.4 / 72 <= max_h - 0.9), None)
+    size = next((s for s in FILL_SIZES if all(exact(ln, s) + 0.05 <= card_w - 0.6 for ln in filled) and len(lines) * s * 1.4 / 72 <= max_h - 0.9), None)
     if size is None:
         raise ValueError(f"El comando de la lámina '{who}' no cabe en la tarjeta: acorta sus líneas")
     pitch = size * 1.4 / 72
@@ -2354,17 +2354,18 @@ def r_fill_command(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     before, after = lines[row].split(BLANK)
     code = _code_box(slide, tx, top, card_w - 0.6, len(lines) * pitch, [ln if i != row else "" for i, ln in enumerate(lines)], size,
                      [d.C["text_on_dark_muted"] if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
-    raw = lambda t: exact(t, size)  # noqa: E731
+    raw = lambda t: d.text_width_in(t, size, mono)  # noqa: E731
     by = top + row * pitch
     bx, bw = tx + raw(before), raw(answer)
     parts = [code]
     if before:
-        parts.append(_code_box(slide, tx, by, raw(before) + 0.05, pitch, [before], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code before"))
+        parts.append(_code_box(slide, tx, by, raw(before), pitch, [before], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code before"))
+    slot = d.rect(slide, bx - 0.03, by - 0.01, bw + 0.06, pitch + 0.02, line=d.C["yellow"], line_pt=1.5, radius=0.04, dash=True, label="Fill blank")
+    fill = _code_box(slide, bx, by, bw + 0.02, pitch, [answer], size, [d.C["green_light"]], PP_ALIGN.LEFT, "Terminal code answer")
     if after:
-        parts.append(_code_box(slide, bx + bw, by, card_w - 0.6 - raw(before) - bw, pitch, [after], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code after"))
-    slot = d.rect(slide, bx - 0.04, by - 0.01, bw + 0.08, pitch + 0.02, line=d.C["yellow"], line_pt=1.5, radius=0.04, dash=True, label="Fill blank")
+        after_w = max(exact(after, size), card_w - 0.6 - raw(before) - bw - 0.02)
+        parts.append(_code_box(slide, bx + bw + 0.02, by, after_w, pitch, [after], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code after"))
     _after(deck, slide, [*card, *parts, slot], "fade")
-    fill = _code_box(slide, bx, by, bw + 0.05, pitch, [answer], size, [d.C["green_light"]], PP_ALIGN.LEFT, "Terminal code answer")
     y = d.Y_BODY
     if hint:
         _after(deck, slide, [d.rect(slide, px, y, pw, hint_h, fill=d.tint(d.C["yellow"], 0.82), radius=0.12, label="Fill hint card"),
@@ -2472,17 +2473,25 @@ def _validate_order_steps(lam: dict[str, Any], where: str) -> None:
 
 
 def r_order_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
-    """Steps shown shuffled: each click puts the next order number on its card, so the learner orders them first."""
+    """Order challenge split into two slides: shuffled '?' challenge first, then ordered 1..N solution."""
     who = lam.get("titular", "")
     pasos, orden = lam["pasos"], lam["desorden"]
     count = len(pasos)
+    part = (lam.get("_order") or {}).get("part", "challenge")
     gap = 0.3
     cw = (d.CONTENT_W - gap * (count - 1)) / count
     tw = cw - 0.5
     consigna = str(lam.get("consigna", "")).strip()
     y0 = d.Y_BODY
-    if consigna:
-        _after(deck, slide, band(slide, y0, 0.55, consigna, 14, "yellow", "format_list_numbered"), "fade")
+    if part == "solution":
+        right = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
+        d.link_button(slide, right, "◂ Ver reto", deck.slides[n - 2][1], False)
+        head_txt = f"Orden correcto: {consigna}" if consigna else f"Orden correcto de los {count} pasos (izquierda a derecha)"
+        _after(deck, slide, band(slide, y0, 0.55, head_txt, 14, "green", "check_circle"), "fade")
+        y0 += 0.8
+    else:
+        head_txt = f"Reto (pasos desordenados): {consigna}" if consigna else "Reto: los pasos están desordenados. Decide el orden antes de ver la solución."
+        _after(deck, slide, band(slide, y0, 0.55, head_txt, 14, "yellow", "format_list_numbered"), "fade")
         y0 += 0.8
     need = 0.0
     for p in pasos:
@@ -2493,11 +2502,15 @@ def r_order_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         raise ValueError(f"Los pasos de la lámina '{who}' no caben: acorta sus textos o quita un paso")
     ch = max(need, min(2.6, BOTTOM - y0))
     base, chips = [], {}
-    for pos, step_no in enumerate(orden):
+    seq = list(range(1, count + 1)) if part == "solution" else orden
+    for pos, step_no in enumerate(seq):
         p = pasos[step_no - 1]
         x = d.X0 + pos * (cw + gap)
         base.append(d.rect(slide, x, y0, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.14, label=f"Order card {pos + 1}"))
-        base.append(d.rect(slide, x + cw - 0.6, y0 + 0.2, 0.4, 0.4, line=d.C["border"], radius=0.2, dash=True, label="Order slot"))
+        slot = d.rect(slide, x + cw - 0.6, y0 + 0.2, 0.4, 0.4, line=d.C["border"], radius=0.2, dash=True, label="Order slot")
+        if part == "challenge":
+            d.shape_text(slot, "?", 13, d.C["text_secondary"], "semibold", inset=0.0)
+        base.append(slot)
         ty = y0 + 0.25
         if p.get("icono"):
             base += deck.symbol(slide, p["icono"], x + 0.25, ty, 0.44, CHAPTER_COLORS[(step_no - 1) % 4])
@@ -2507,12 +2520,14 @@ def r_order_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         if p.get("detalle"):
             bh = len(d.wrap_lines(p["detalle"], 13, tw)) * d.line_height_in(13)
             base.append(d.text(slide, x + 0.25, ty + th + 0.1, tw, bh, p["detalle"], 13, d.C["text_secondary"], "regular", markup=True))
-        col = CHAPTER_COLORS[(step_no - 1) % 4]
-        chips[step_no] = [d.name(d.number_chip(slide, x + cw - 0.6, y0 + 0.2, 0.4, str(step_no), col, 13), f"Order step {step_no}"),
-                          d.rect(slide, x, y0, cw, ch, line=d.C[col], line_pt=2.0, radius=0.14, label=f"Order ring {step_no}")]
+        if part == "solution":
+            col = CHAPTER_COLORS[(step_no - 1) % 4]
+            chips[step_no] = [d.name(d.number_chip(slide, x + cw - 0.6, y0 + 0.2, 0.4, str(step_no), col, 13), f"Order step {step_no}"),
+                              d.rect(slide, x, y0, cw, ch, line=d.C[col], line_pt=2.0, radius=0.14, label=f"Order ring {step_no}")]
     _after(deck, slide, base, "fade")
-    for k in range(1, count + 1):
-        _click(deck, slide, chips[k], "zoom")
+    if part == "solution":
+        for k in range(1, count + 1):
+            _click(deck, slide, chips[k], "zoom")
 
 
 MYTH_VALUES = {"mito": ("red", "Mito", "text_red"), "realidad": ("green", "Realidad", "text_green")}
@@ -3724,7 +3739,8 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 
 
 def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
-    """A quick question of the author's own: the options enter on their own, click 1 marks the answer, click 2 explains it."""
+    """Quick prediction split into two slides: neutral options first, then marked answer and explanation."""
+    part = (lam.get("_pred") or {}).get("part", "question")
     consigna = lam.get("consigna") or "Responde en voz alta antes del clic"
     head = band(slide, d.Y_BODY, 0.55, consigna, 14, "yellow", "bolt")
     opts = lam["opciones"]
@@ -3735,34 +3751,34 @@ def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     text_w = tw - 1.0
     lines = max(len(d.wrap_lines(o["texto"], 15, text_w, d.FONT["semibold"])) for o in opts)
     th = min(2.0, max(1.2, 0.6 + lines * d.line_height_in(15)))
-    marks: list[Any] = []
-    boxes: list[Any] = []
     rows: list[dict[str, Any]] = []
+    highlight = part == "answer"
     for i, o in enumerate(opts):
         letter = "ABCD"[i]
         x = d.X0 + i * (tw + gap)
         box = d.rect(slide, x, ty, tw, th, fill=d.C["bg_content"], line=d.C["border"], radius=0.14, label=f"!!Quiz option box {letter}")
         chip_y = ty + (th - 0.4) / 2
-        chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, "blue", 13)
+        chip_col = "green" if (highlight and o.get("correcta")) else "blue"
+        chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, chip_col, 13)
         d.name(chip, f"!!Quiz option chip {letter}")
         txt = d.text(slide, x + 0.75, ty, text_w, th, o["texto"], 15, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Prediction option {letter}")
-        row = {"letter": letter, "shapes": [box, chip, txt], "correct": bool(o.get("correcta")), "y": ty, "h": th, "chip_y": chip_y}
+        row = {"letter": letter, "shapes": [box, chip, txt], "correct": bool(o.get("correcta")), "y": ty, "h": th, "chip_y": chip_y, "x": x}
         rows.append(row)
-        m, b = _draw_marks(slide, [row], x, tw)
-        marks += m
-        boxes += b
     ey = ty + th + 0.35
     text = f"Por qué: {lam['explicacion']}"
     eh = max(0.62, len(d.wrap_lines(text, 14, d.CONTENT_W - 1.0, d.FONT["medium"])) * d.line_height_in(14) + 0.25)
     if ey + eh > BOTTOM:
         raise ValueError(f"La explicación de la predicción no cabe en la lámina ('{lam.get('titular', '')}'): acorta 'explicacion'")
-    expl = band(slide, ey, eh, text, 14, "green", "lightbulb")
     _after(deck, slide, head, "fade")
     for r in rows:
         _after(deck, slide, r["shapes"], "fly_up")
-    _click(deck, slide, marks, "fade")
-    _after(deck, slide, boxes, "pulse")
-    _click(deck, slide, expl, "wipe_right")
+    if part == "answer":
+        right = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
+        d.link_button(slide, right, "◂ Ver pregunta", deck.slides[n - 2][1], False)
+        for r in rows:
+            _draw_marks(slide, [r], r["x"], tw)
+        expl = band(slide, ey, eh, text, 14, "green", "lightbulb")
+        _after(deck, slide, expl, "wipe_right")
 
 
 
@@ -3929,23 +3945,15 @@ def _expl_h(lam: dict[str, Any], size: float, w: float) -> float:
 
 
 def quiz_plan(lam: dict[str, Any], allow_narrow: bool | None = None) -> dict[str, Any]:
-    """Choose one slide, or two when the explanation or a long question does not fit at 12 pt or more.
+    """Choose a multi-slide layout so the question never shares a slide or PDF page with the answer.
 
-    uno: question, options and explanation on one slide.
     dos: question and options, then an answer slide with the options marked and the explanation.
-    largo: the question alone at full width, then options and explanation.
+    largo: the question alone at full width, options on a second slide, then the answer slide.
     rejilla: the question at full width, the options in two columns, then the explanation with the right option.
     """
     room = QUIZ_BOTTOM - QUIZ_TOP
     _, rw = _quiz_right()
     wide = _prefers_wide(lam) if allow_narrow is None else not allow_narrow
-    for s in () if wide else QUIZ_SIZES:
-        stem, opts = _stem_h(lam, s, QUIZ_LEFT_W), _opts_h(lam, s, rw)
-        if stem <= room and opts <= room:
-            if stem + QUIZ_GAP + _expl_h(lam, s, QUIZ_LEFT_W) <= room:
-                return {"mode": "uno", "size": s, "expl": "left"}
-            if opts + QUIZ_GAP + _expl_h(lam, s, rw) <= room:
-                return {"mode": "uno", "size": s, "expl": "right"}
     for s in () if wide else QUIZ_SIZES:
         if _stem_h(lam, s, QUIZ_LEFT_W) <= room and _opts_h(lam, s, rw) <= room and _expl_h(lam, s, QUIZ_LEFT_W) <= room:
             return {"mode": "dos", "size": s}
@@ -3961,18 +3969,30 @@ def quiz_plan(lam: dict[str, Any], allow_narrow: bool | None = None) -> dict[str
 
 
 def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Give each quiz its plan and add the answer slide when the plan needs two slides."""
+    """Expand each quiz, prediccion and ordena_pasos into question/challenge and answer/solution slides."""
     out: list[dict[str, Any]] = []
     for lam in laminas:
-        if lam.get("tipo") != "quiz":
+        tipo = lam.get("tipo")
+        if tipo == "prediccion":
+            out.append({**lam, "_pred": {"part": "question"}})
+            ans = {k: v for k, v in lam.items() if k != "id"}
+            ans["subtema"] = f"{lam.get('subtema') or 'Predice'} | Respuesta"
+            ans["_pred"] = {"part": "answer"}
+            out.append(ans)
+            continue
+        if tipo == "ordena_pasos":
+            out.append({**lam, "_order": {"part": "challenge"}})
+            sol = {k: v for k, v in lam.items() if k != "id"}
+            sol["subtema"] = f"{lam.get('subtema') or 'Ordena los pasos'} | Solución"
+            sol["_order"] = {"part": "solution"}
+            out.append(sol)
+            continue
+        if tipo != "quiz":
             out.append(lam)
             continue
         plan = quiz_plan(lam)
-        if plan["mode"] == "uno":
-            out.append({**lam, "_quiz": {**plan, "part": "full"}})
-            continue
         out.append({**lam, "_quiz": {**plan, "part": "question"}})
-        if plan["mode"] == "rejilla":
+        if plan["mode"] in ("largo", "rejilla"):
             options = {k: v for k, v in lam.items() if k != "id"}
             options["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Alternativas"
             options["_quiz"] = {**plan, "part": "options"}
@@ -4043,7 +4063,7 @@ def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, 
     return shapes
 
 
-def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float, size: float) -> list[dict[str, Any]]:
+def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float, size: float, highlight_correct: bool = False) -> list[dict[str, Any]]:
     rows = []
     cy = y
     for o in lam["alternativas"]:
@@ -4051,7 +4071,8 @@ def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float,
         letter = o["letra"]
         box = d.rect(slide, x, cy, w, h, fill=d.C["bg_content"], line=d.C["border"], radius=0.1, label=f"!!Quiz option box {letter}")
         chip_y = cy + 0.1 if h > 0.62 else cy + (h - 0.4) / 2
-        chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, "blue", 13)
+        chip_col = "green" if (highlight_correct and o.get("correcta")) else "blue"
+        chip = d.number_chip(slide, x + 0.18, chip_y, 0.4, letter, chip_col, 13)
         d.name(chip, f"!!Quiz option chip {letter}")
         content_h = _blocks_h(_option_blocks(o), size, w - 0.95, QUIZ_OPT_IMG_MAX_H)
         parts = _draw_blocks(slide, _option_blocks(o), x + 0.75, cy + (h - content_h) / 2, w - 0.95, size, QUIZ_OPT_IMG_MAX_H, f"option {letter}")
@@ -4061,14 +4082,12 @@ def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float,
 
 
 def _draw_marks(slide: Any, rows: list[dict[str, Any]], x: float, w: float) -> tuple[list[Any], list[Any]]:
-    """Green ring and check on the right options, a white veil on the others. Returns (marks, correct boxes)."""
+    """Green ring on the right options (preserving the visible letter chip), white veil on the others."""
     marks: list[Any] = []
     boxes: list[Any] = []
     for r in rows:
         if r["correct"]:
             marks.append(d.rect(slide, x - 0.03, r["y"] - 0.03, w + 0.06, r["h"] + 0.06, line=d.C["green"], line_pt=2.75, radius=0.12, label=f"Quiz mark ring {r['letter']}"))
-            disc = d.rect(slide, x + 0.18, r["chip_y"], 0.4, 0.4, fill=d.C["text_green"], shape_type=MSO_SHAPE.OVAL, label=f"Quiz mark check {r['letter']}")
-            marks += [disc, si.add_icon(slide, "check", x + 0.24, r["chip_y"] + 0.06, 0.28, d.C["text_inverse"], f"Quiz mark check icon {r['letter']}")]
             boxes.append(r["shapes"][0])
         else:
             veil = d.rect(slide, x, r["y"], w, r["h"], fill=d.C["bg_content"], radius=0.1, label=f"Quiz mark veil {r['letter']}")
@@ -4120,73 +4139,51 @@ def _after(deck: Deck, slide: Any, shapes: list[Any], effect: str) -> None:
 
 
 def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
-    """Exam question: the stem and the options enter on their own, click 1 marks the answer, click 2 explains it."""
+    """Exam question split cleanly: question/options have zero marks, answer slide shows green mark and explanation."""
     plan = lam["_quiz"]
     size, part, mode = plan["size"], plan["part"], plan["mode"]
     style_title(slide, lam["titular"], box=(d.X0, d.Y_TITLE, d.CONTENT_W, 0.6), sizes=QUIZ_TITLE_SIZES, max_lines=1, accent=deck.chapter_color(lam.get("capitulo")))
     rx, rw = _quiz_right()
-    if part in ("full", "question"):
+    if part == "question":
         if mode in ("largo", "rejilla"):
             _after(deck, slide, _draw_stem(deck, slide, lam, d.X0, QUIZ_TOP, d.CONTENT_W, size), "fade")
             return
         stem = _draw_stem(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size)
         _after(deck, slide, stem, "fade")
-        rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size)
+        rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size, highlight_correct=False)
         for r in rows:
             _after(deck, slide, r["shapes"], "fly_up")
-        marks, boxes = _draw_marks(slide, rows, rx, rw)
-        _click(deck, slide, marks, "fade")
-        _after(deck, slide, boxes, "pulse")
-        if part == "full":
-            if plan["expl"] == "left":
-                ex, ey, ew = d.X0, QUIZ_TOP + _stem_h(lam, size, QUIZ_LEFT_W) + QUIZ_GAP, QUIZ_LEFT_W
-            else:
-                ex, ey, ew = rx, QUIZ_TOP + _opts_h(lam, size, rw) + QUIZ_GAP, rw
-            _click(deck, slide, _draw_explanation(deck, slide, lam, ex, ey, ew, size), "wipe_right")
         return
-    back = 3 if mode == "rejilla" and part == "answer" else 2
-    d.link_button(slide, d.X1, "◂ Ver pregunta", deck.slides[n - back][1], False)
-    if mode == "rejilla":
-        if part == "options":
+    back = 3 if mode in ("largo", "rejilla") and part == "answer" else 2
+    right_x = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
+    d.link_button(slide, right_x, "◂ Ver pregunta", deck.slides[n - back][1], False)
+    if part == "options":
+        if mode == "rejilla":
             gw = _grid_w()
-            rows = []
             hs = [_opt_h(o, size, gw) for o in lam["alternativas"]]
             y = QUIZ_TOP
             for i in range(0, len(lam["alternativas"]), 2):
                 pair = lam["alternativas"][i:i + 2]
                 for j, o in enumerate(pair):
                     x = d.X0 + j * (gw + 0.3)
-                    r = _draw_options(slide, {"alternativas": [o]}, x, y, gw, size)[0]
-                    r["x"], r["w"] = x, gw
-                    rows.append(r)
+                    r = _draw_options(slide, {"alternativas": [o]}, x, y, gw, size, highlight_correct=False)[0]
+                    _after(deck, slide, r["shapes"], "fly_up")
                 y += max(hs[i:i + 2]) + QUIZ_OPT_GAP
-            for r in rows:
-                _after(deck, slide, r["shapes"], "fly_up")
-            marks: list[Any] = []
-            boxes: list[Any] = []
-            for r in rows:
-                m, b = _draw_marks(slide, [r], r["x"], r["w"])
-                marks += m
-                boxes += b
-            _click(deck, slide, marks, "fade")
-            _after(deck, slide, boxes, "pulse")
             return
+        rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size, highlight_correct=False)
+        for r in rows:
+            _after(deck, slide, r["shapes"], "fly_up")
+        return
+    if mode == "rejilla":
         right = [o for o in lam["alternativas"] if o.get("correcta")]
-        rows = _draw_options(slide, {"alternativas": right}, rx, QUIZ_TOP, rw, size)
+        rows = _draw_options(slide, {"alternativas": right}, rx, QUIZ_TOP, rw, size, highlight_correct=True)
         _draw_marks(slide, rows, rx, rw)
         _after(deck, slide, _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size), "wipe_right")
         return
-    rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size)
-    marks, boxes = _draw_marks(slide, rows, rx, rw)
+    rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size, highlight_correct=True)
+    _draw_marks(slide, rows, rx, rw)
     expl = _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size)
-    if mode == "largo":
-        for r in rows:
-            _after(deck, slide, r["shapes"], "fly_up")
-        _click(deck, slide, marks, "fade")
-        _after(deck, slide, boxes, "pulse")
-        _click(deck, slide, expl, "wipe_right")
-    else:
-        _after(deck, slide, expl, "wipe_right")
+    _after(deck, slide, expl, "wipe_right")
 
 
 def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -4651,6 +4648,10 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
             pm.set_transition_p14(slide, "gallery", {"dir": "l"})  # flip through the backups
         elif tipo == "quiz" and lam["_quiz"]["part"] in ("options", "answer"):
             pm.set_transition_morph(slide, speed="med")  # the options stay and the explanation replaces the question
+        elif tipo == "prediccion" and (lam.get("_pred") or {}).get("part") == "answer":
+            pm.set_transition_morph(slide, speed="med")
+        elif tipo == "ordena_pasos" and (lam.get("_order") or {}).get("part") == "solution":
+            pm.set_transition_morph(slide, speed="med")
         elif tipo == "quiz":
             pm.set_transition_p14(slide, "gallery", {"dir": "r"})  # turn the page to the next question
         else:

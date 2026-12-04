@@ -13,7 +13,12 @@ q = {"tipo": "quiz", "titular": "¿Qué servicio reacciona a cada archivo nuevo?
      "resumen": "Hay que procesar cada archivo nuevo de un bucket con poco trabajo de operación."}
 prs, rep = render([q])
 assert_clean(rep)
+assert len(prs.slides) == 6, "todo quiz se divide en pregunta y respuesta"
 s = slide_of(prs, 1)
+s_ans = slide_of(prs, 2)
+assert not [x for x in s.shapes if x.name.startswith("Quiz mark")], "sin marcas de respuesta en la pregunta"
+ans_chips = {x.name.rsplit(" ", 1)[1]: x.text_frame.text for x in s_ans.shapes if x.name.startswith("!!Quiz option chip")}
+assert ans_chips == {"A": "A", "B": "B"}, f"letras visibles en la respuesta: {ans_chips}"
 by = {x.name: x for x in s.shapes}
 stem = next(x for x in s.shapes if x.name.startswith("!!Quiz source stem"))
 assert stem.text_frame.text == q["pregunta"], "the exam text stays verbatim"
