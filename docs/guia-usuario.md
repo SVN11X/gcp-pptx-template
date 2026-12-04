@@ -368,9 +368,11 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 
 ### `anatomia_agente`
 
-- **Campos:** `titular`, `piezas` (4 o 5 `{rol, componente, detalle, capa, icono opcional}` con `capa` `entrada`, `razonamiento`, `herramienta`, `gobernanza` u `operacion`) y `nota_agente` opcional.
-- **Qué aparece:** las ranuras entran solas. Cada clic ilumina una pieza del ciclo del agente y la flecha que la conecta desde la anterior.
+- **Campos:** `titular`, `piezas` (4 o 5 `{rol, componente, detalle, capa, icono opcional}` con `capa` `entrada`, `razonamiento`, `herramienta`, `gobernanza` u `operacion`; `rol` distinto de la etiqueta de capa), `capa_transversal` opcional (`{etiqueta, componentes, detalle opcional, icono opcional, color opcional}`) y `nota_agente` opcional.
+- **Qué aparece:** las ranuras y línea superior de progreso entran solas. Cada clic ilumina una pieza del ciclo del agente, la flecha que la conecta y al final la capa transversal continua inferior si existe.
 - **Límites:** los textos de cada pieza caben en la altura disponible.
+
+También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacidad`) y `visual.mapa_vectorial` (`cercanos`, `lejano`), y `tabla` admite una banda inferior `nota`.
 
 ### Campo `progreso` (cualquier lámina de contenido)
 
@@ -386,6 +388,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
+- **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` o una pieza de `anatomia_agente` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 

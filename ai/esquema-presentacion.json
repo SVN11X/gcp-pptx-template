@@ -311,6 +311,27 @@
                 "items": {"type": "object", "required": ["texto", "icono"], "properties": {"texto": {"type": "string"}, "icono": {"type": "string"}, "nota": {"type": "string", "description": "Una línea bajo el texto, por ejemplo quién puede llamar."}, "color": {"type": "string"}}},
                 "description": "Flujo corto de arriba abajo con flechas finas entre tarjetas. Cada texto y cada nota caben en una línea."
               },
+              "tokens": {
+                "type": "object",
+                "required": ["oracion", "chips"],
+                "properties": {
+                  "oracion": {"type": "string"},
+                  "chips": {"type": "array", "minItems": 2, "maxItems": 10, "items": {"type": "string"}},
+                  "capacidad": {"type": "string"}
+                },
+                "description": "concepto_visual: diagrama vectorial de frase dividida en tokens dentro de la ventana de contexto."
+              },
+              "mapa_vectorial": {
+                "type": "object",
+                "required": ["cercanos", "lejano"],
+                "properties": {
+                  "cercanos": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+                  "lejano": {"type": "string"},
+                  "etiqueta_cerca": {"type": "string"},
+                  "etiqueta_lejos": {"type": "string"}
+                },
+                "description": "concepto_visual: mapa vectorial 2D con dos frases cercanas y una lejana."
+              },
               "titulo": {"type": "string"},
               "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
               "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
@@ -837,6 +858,18 @@
             "description": "anatomia_agente: de 4 a 5 piezas del ciclo de un agente reveladas una por clic."
           },
           "nota_agente": {"type": "string", "description": "anatomia_agente: nota o conclusión inferior opcional."},
+          "capa_transversal": {
+            "type": "object",
+            "required": ["etiqueta", "componentes"],
+            "properties": {
+              "etiqueta": {"type": "string"},
+              "componentes": {"type": "string"},
+              "detalle": {"type": "string"},
+              "icono": {"type": "string"},
+              "color": {"type": "string"}
+            },
+            "description": "anatomia_agente: banda transversal continua inferior (por ejemplo Gobernanza transversal)."
+          },
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",
