@@ -71,6 +71,9 @@ TYPE_TO_LAYOUT = {
     "ciclo_contenedor": "M07_Layered_Stack_Detail",
     "cascada_iam": "M07_Layered_Stack_Detail",
     "divisor_trafico": "M07_Layered_Stack_Detail",
+    "laboratorio_prompt": "M07_Layered_Stack_Detail",
+    "selector_modelo": "M07_Layered_Stack_Detail",
+    "anatomia_agente": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -641,6 +644,12 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_iam_cascade(lam, f"laminas[{i}] (cascada_iam)")
         if lam.get("tipo") == "divisor_trafico":
             _validate_traffic_splitter(lam, f"laminas[{i}] (divisor_trafico)")
+        if lam.get("tipo") == "laboratorio_prompt":
+            _validate_prompt_lab(lam, f"laminas[{i}] (laboratorio_prompt)")
+        if lam.get("tipo") == "selector_modelo":
+            _validate_model_selector(lam, f"laminas[{i}] (selector_modelo)")
+        if lam.get("tipo") == "anatomia_agente":
+            _validate_agent_anatomy(lam, f"laminas[{i}] (anatomia_agente)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1704,6 +1713,12 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_iam_cascade(deck, slide, lam, n)
     if lam.get("tipo") == "divisor_trafico":
         return r_traffic_splitter(deck, slide, lam, n)
+    if lam.get("tipo") == "laboratorio_prompt":
+        return r_prompt_lab(deck, slide, lam, n)
+    if lam.get("tipo") == "selector_modelo":
+        return r_model_selector(deck, slide, lam, n)
+    if lam.get("tipo") == "anatomia_agente":
+        return r_agent_anatomy(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -3122,6 +3137,351 @@ def r_traffic_splitter(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> N
         _after(deck, slide, band(slide, BOTTOM - regla_h, regla_h, regla, 13.0, "green", "verified"), "wipe_right")
 
 
+PROMPT_EFFECTS = {
+    "preciso": ("blue", "Preciso", "text_blue"),
+    "creativo": ("yellow", "Creativo", "text_primary"),
+    "bloqueado": ("red", "Bloqueado", "text_red"),
+    "estructurado": ("green", "Estructurado", "text_green"),
+}
+
+
+def _validate_prompt_lab(lam: dict[str, Any], where: str) -> None:
+    inp = lam.get("prompt_entrada")
+    if not isinstance(inp, dict) or not str(inp.get("texto", "")).strip():
+        raise ValueError(f"{where}: falta 'prompt_entrada.texto'")
+    adj = inp.get("adjuntos") or []
+    if len(adj) > 3:
+        raise ValueError(f"{where}: 'prompt_entrada.adjuntos' admite hasta 3 elementos")
+    params = lam.get("parametros") or []
+    if len(params) > 4:
+        raise ValueError(f"{where}: 'parametros' admite hasta 4 elementos")
+    for k, pr in enumerate(params, 1):
+        if not str(pr.get("clave", "")).strip() or not str(pr.get("valor", "")).strip():
+            raise ValueError(f"{where}: el parámetro {k} necesita 'clave' y 'valor'")
+    scenarios = lam.get("escenarios") or []
+    if not 2 <= len(scenarios) <= 3:
+        raise ValueError(f"{where}: usa 2 o 3 'escenarios'")
+    for k, sc in enumerate(scenarios, 1):
+        for key in ("etiqueta", "config", "salida"):
+            if not str(sc.get(key, "")).strip():
+                raise ValueError(f"{where}: el escenario {k} necesita '{key}'")
+        if sc.get("efecto") not in PROMPT_EFFECTS:
+            raise ValueError(f"{where}: el 'efecto' del escenario {k} es 'preciso', 'creativo', 'bloqueado' o 'estructurado'")
+
+
+def r_prompt_lab(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Multimodal input prompt + base parameters on the left; 2 or 3 configuration outputs revealed per click on the right."""
+    who = lam.get("titular", "")
+    inp = lam["prompt_entrada"]
+    adjuntos = [str(a).strip() for a in (inp.get("adjuntos") or []) if str(a).strip()]
+    params = lam.get("parametros") or []
+    scenarios = lam["escenarios"]
+    regla = str(lam.get("regla", "")).strip()
+
+    regla_h = 0.0
+    if regla:
+        rlines = d.wrap_lines(regla, 13.0, d.CONTENT_W - 0.9)
+        regla_h = max(0.48, len(rlines) * d.line_height_in(13.0) + 0.18)
+    avail_h = BOTTOM - d.Y_BODY - (regla_h + 0.14 if regla else 0.0)
+    if avail_h < 2.8:
+        raise ValueError(f"La lámina '{who}' deja poca altura útil: acorta la regla inferior")
+
+    lx, lw = d.X0, 4.18
+    ltw = lw - 0.40
+    in_lines = d.wrap_lines(inp["texto"], 12.5, ltw)
+    in_h = len(in_lines) * d.line_height_in(12.5)
+    adj_h = (0.36 * len(adjuntos)) if adjuntos else 0.0
+    param_h = (len(params) * d.line_height_in(10.5) + 0.24) if params else 0.0
+    left_need = 0.62 + in_h + (0.14 + adj_h if adjuntos else 0.0) + (0.14 + param_h if params else 0.0) + 0.18
+    if left_need > avail_h:
+        raise ValueError(f"El panel de entrada en '{who}' no cabe: acorta 'prompt_entrada.texto' o los parámetros")
+
+    base: list[Any] = [
+        d.rect(slide, lx, d.Y_BODY, lw, avail_h, fill=d.C["bg_content"], line=d.C["blue"], line_pt=1.5, radius=0.14, label="Prompt input card"),
+        d.rect(slide, lx, d.Y_BODY, lw, 0.06, fill=d.C["blue"], label="Prompt input bar"),
+        d.pill(slide, lx + 0.20, d.Y_BODY + 0.18, "Prompt de entrada", d.C["bg_content"], d.C["text_blue"], d.C["blue"], 1.0, size=10.5, h=0.28, label_name="Prompt input pill"),
+    ]
+    cy = d.Y_BODY + 0.58
+    base.append(d.text(slide, lx + 0.20, cy, ltw, in_h, inp["texto"], 12.5, d.C["text_primary"], "regular", markup=True, label="Prompt input text"))
+    cy += in_h + 0.14
+    for a_idx, att in enumerate(adjuntos, 1):
+        pw = min(ltw, d.pill_width(att, 10.0, pad=0.14))
+        base.append(d.pill(slide, lx + 0.20, cy, att, d.C["bg_architecture"], d.C["text_primary"], d.C["border"], 1.0, size=10.0, h=0.28, w=pw, label_name=f"Prompt attach {a_idx}"))
+        cy += 0.34
+    if params:
+        py = d.Y_BODY + avail_h - param_h - 0.18
+        base.append(d.rect(slide, lx + 0.18, py, lw - 0.36, param_h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.10, label="Prompt params box"))
+        plines = [f"{pr['clave']}: {pr['valor']}" for pr in params]
+        psz = next((s for s in (10.5, 10.0, 9.5) if all(d.text_width_in(ln, s, d.FONT["mono"]) / d.MEASURE_SAFETY <= lw - 0.56 for ln in plines)), None)
+        if psz is None:
+            raise ValueError(f"Un parámetro en '{who}' no cabe en una línea: acórtalo")
+        base.append(d.text(slide, lx + 0.28, py + 0.10, lw - 0.56, param_h - 0.18, plines, psz, d.C["text_primary"], "mono", wrap=False, label="Terminal code prompt params"))
+    _after(deck, slide, base, "fade")
+
+    rx = d.X0 + lw + 0.28
+    rw = d.X1 - rx
+    rtw = rw - 0.40
+    gap = 0.14 if len(scenarios) == 2 else 0.10
+    rh = (avail_h - gap * (len(scenarios) - 1)) / len(scenarios)
+    if rh < 1.00:
+        raise ValueError(f"Los escenarios de '{who}' no caben: quita un escenario o acorta la regla")
+
+    slots = [
+        d.rect(slide, rx, d.Y_BODY + (k - 1) * (rh + gap), rw, rh, line=d.C["border"], radius=0.14, dash=True, label="Prompt slot")
+        for k in range(1, len(scenarios) + 1)
+    ]
+    _after(deck, slide, slots, "fade")
+
+    mono = d.FONT["mono"]
+    for k, sc in enumerate(scenarios, 1):
+        y = d.Y_BODY + (k - 1) * (rh + gap)
+        acc, eff_lbl, eff_ink = PROMPT_EFFECTS[sc["efecto"]]
+        eff_fill = d.tint(d.C[acc], 0.80) if acc == "yellow" else d.C["bg_content"]
+        pw = d.pill_width(eff_lbl, 10.0, pad=0.12)
+        cfg = sc["config"]
+        lbl_w = d.text_width_in(sc["etiqueta"], 13.0, d.FONT["semibold"])
+        cfg_w = min(rtw - 0.16, d.text_width_in(cfg, 10.0, mono) / d.MEASURE_SAFETY + 0.20)
+        inline_avail = rw - 0.56 - pw - 0.28
+        inline_cfg = lbl_w + 0.14 + cfg_w <= inline_avail
+
+        shapes: list[Any] = [
+            d.rect(slide, rx, y, rw, rh, fill=d.C["bg_content"], line=d.C[acc], line_pt=1.5, radius=0.14, label=f"Prompt step {k}"),
+            d.rect(slide, rx, y, 0.06, rh, fill=d.C[acc], label=f"Prompt bar {k}"),
+            d.name(d.number_chip(slide, rx + 0.16, y + 0.12, 0.30, str(k), acc, 10.5), f"Prompt chip {k}"),
+            d.pill(slide, rx + rw - 0.14 - pw, y + 0.13, eff_lbl, eff_fill, d.C[eff_ink], d.C[acc], 1.25, size=10.0, h=0.26, w=pw, label_name=f"Prompt effect {k}"),
+        ]
+
+        if inline_cfg:
+            shapes.append(d.text(slide, rx + 0.54, y + 0.14, lbl_w + 0.06, 0.28, sc["etiqueta"], 13.0, d.C["text_primary"], "semibold", wrap=False, label=f"Prompt title {k}"))
+            cx_cfg = rx + 0.54 + lbl_w + 0.14
+            shapes.append(d.rect(slide, cx_cfg, y + 0.13, cfg_w, 0.26, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.06, label=f"Prompt cfgbox {k}"))
+            shapes.append(d.text(slide, cx_cfg + 0.08, y + 0.13, cfg_w - 0.16, 0.26, cfg, 10.0, d.C["text_primary"], "mono", PP_ALIGN.LEFT, MSO_ANCHOR.MIDDLE, wrap=False, label=f"Terminal code prompt {k}"))
+            out_y = y + 0.48
+        else:
+            ew = rw - 0.70 - pw - 0.20
+            eh = len(d.wrap_lines(sc["etiqueta"], 13.0, ew, d.FONT["semibold"])) * d.line_height_in(13.0)
+            csz = next((s for s in (10.5, 10.0, 9.5) if d.text_width_in(cfg, s, mono) / d.MEASURE_SAFETY <= rtw - 0.16), None)
+            if csz is None:
+                raise ValueError(f"El 'config' del escenario {k} en '{who}' no cabe en una línea")
+            top_h = max(0.30, eh)
+            shapes.append(d.text(slide, rx + 0.54, y + 0.13, ew, eh, sc["etiqueta"], 13.0, d.C["text_primary"], "semibold", label=f"Prompt title {k}"))
+            shapes.append(d.rect(slide, rx + 0.18, y + 0.13 + top_h + 0.06, rtw, 0.26, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.06, label=f"Prompt cfgbox {k}"))
+            shapes.append(d.text(slide, rx + 0.26, y + 0.13 + top_h + 0.06, rtw - 0.16, 0.26, cfg, csz, d.C["text_primary"], "mono", PP_ALIGN.LEFT, MSO_ANCHOR.MIDDLE, wrap=False, label=f"Terminal code prompt {k}"))
+            out_y = y + 0.13 + top_h + 0.06 + 0.26 + 0.08
+
+        rem_h = y + rh - 0.08 - out_y
+        osz = 12.0
+        if len(d.wrap_lines(sc["salida"], osz, rtw)) * d.line_height_in(osz) > rem_h:
+            raise ValueError(f"La 'salida' del escenario {k} en '{who}' no cabe en la tarjeta: acórtala")
+        oh = len(d.wrap_lines(sc["salida"], osz, rtw)) * d.line_height_in(osz)
+        shapes.append(d.text(slide, rx + 0.18, out_y, rtw, oh, sc["salida"], osz, d.C["text_secondary"], "regular", markup=True, label=f"Prompt out {k}"))
+        _click(deck, slide, shapes, "fade")
+
+    if regla:
+        _after(deck, slide, band(slide, BOTTOM - regla_h, regla_h, regla, 13.0, "green", "verified"), "wipe_right")
+
+
+MODEL_COSTS = {
+    "bajo": ("green", "Costo: bajo", "text_green"),
+    "medio": ("yellow", "Costo: medio", "text_primary"),
+    "alto": ("red", "Costo: alto", "text_red"),
+}
+
+
+def _validate_model_selector(lam: dict[str, Any], where: str) -> None:
+    if not str(lam.get("escenario", "")).strip():
+        raise ValueError(f"{where}: falta 'escenario'")
+    models = lam.get("modelos") or []
+    if not 3 <= len(models) <= 4:
+        raise ValueError(f"{where}: usa 3 o 4 'modelos'")
+    if not any(m.get("recomendado") is True for m in models):
+        raise ValueError(f"{where}: al menos un modelo debe tener 'recomendado': true")
+    for k, m in enumerate(models, 1):
+        for key in ("nombre", "familia", "contexto", "fortaleza", "razon"):
+            if not str(m.get(key, "")).strip():
+                raise ValueError(f"{where}: el modelo {k} necesita '{key}'")
+        if m.get("costo") not in MODEL_COSTS:
+            raise ValueError(f"{where}: el 'costo' del modelo {k} es 'bajo', 'medio' o 'alto'")
+
+
+def r_model_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Compare 3 or 4 AI models against a workload scenario; click reveals each verdict and highlights recommended model(s)."""
+    who = lam.get("titular", "")
+    models = lam["modelos"]
+    scen_lines = d.wrap_lines(lam["escenario"], 13.0, d.CONTENT_W - 0.9)
+    scen_h = max(0.46, len(scen_lines) * d.line_height_in(13.0) + 0.18)
+    regla = str(lam.get("regla", "")).strip()
+    regla_h = 0.0
+    if regla:
+        rlines = d.wrap_lines(regla, 13.0, d.CONTENT_W - 0.9)
+        regla_h = max(0.46, len(rlines) * d.line_height_in(13.0) + 0.18)
+
+    y0 = d.Y_BODY + scen_h + 0.14
+    ry = BOTTOM - regla_h - 0.14 if regla else BOTTOM
+    ch = ry - y0
+    if ch < 2.25:
+        raise ValueError(f"Los modelos en '{who}' no tienen altura suficiente: acorta escenario o regla")
+
+    _after(deck, slide, band(slide, d.Y_BODY, scen_h, lam["escenario"], 13.0, "blue", "tune"), "fade")
+
+    gap = 0.22
+    cw = (d.CONTENT_W - gap * (len(models) - 1)) / len(models)
+    tw = cw - 0.32
+    vtw = cw - 0.44
+    need_vh = max(
+        0.40 + len(d.wrap_lines(m["razon"], 12.0, vtw)) * d.line_height_in(12.0) + 0.10
+        for m in models
+    )
+    verdict_h = min(1.42, max(0.88, need_vh))
+    verdict_y = y0 + ch - verdict_h - 0.12
+
+    base: list[Any] = []
+    verdict_clicks: list[list[Any]] = []
+    for k, m in enumerate(models, 1):
+        x = d.X0 + (k - 1) * (cw + gap)
+        base.append(d.rect(slide, x, y0, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.14, label=f"Model card {k}"))
+        cy = y0 + 0.16
+        nx = x + (0.58 if m.get("icono") else 0.16)
+        nw = cw - (0.74 if m.get("icono") else 0.32)
+        if m.get("icono"):
+            base += deck.symbol(slide, m["icono"], x + 0.16, cy, 0.34, "blue")
+        nh = len(d.wrap_lines(m["nombre"], 13.5, nw, d.FONT["semibold"])) * d.line_height_in(13.5)
+        base.append(d.text(slide, nx, cy, nw, nh, m["nombre"], 13.5, d.C["text_primary"], "semibold", label=f"Model name {k}"))
+        cy = max(cy + 0.38, cy + nh + 0.10)
+
+        fw = min(tw, d.pill_width(m["familia"], 9.5, pad=0.10))
+        ctx_w = min(tw, d.pill_width(m["contexto"], 9.5, pad=0.10))
+        if fw + 0.08 + ctx_w <= tw:
+            base.append(d.pill(slide, x + 0.16, cy, m["familia"], d.C["bg_content"], d.C["text_blue"], d.C["blue"], 0.75, size=9.5, h=0.25, w=fw, label_name=f"Model fam {k}"))
+            base.append(d.pill(slide, x + 0.16 + fw + 0.08, cy, m["contexto"], d.C["bg_content"], d.C["text_secondary"], d.C["border"], 0.75, size=9.5, h=0.25, w=ctx_w, label_name=f"Model ctx {k}"))
+            cy += 0.33
+        else:
+            base.append(d.pill(slide, x + 0.16, cy, m["familia"], d.C["bg_content"], d.C["text_blue"], d.C["blue"], 0.75, size=9.5, h=0.24, w=fw, label_name=f"Model fam {k}"))
+            cy += 0.28
+            base.append(d.pill(slide, x + 0.16, cy, m["contexto"], d.C["bg_content"], d.C["text_secondary"], d.C["border"], 0.75, size=9.5, h=0.24, w=ctx_w, label_name=f"Model ctx {k}"))
+            cy += 0.28
+
+        c_acc, c_lbl, c_ink = MODEL_COSTS[m["costo"]]
+        c_fill = d.tint(d.C[c_acc], 0.80) if c_acc == "yellow" else d.C["bg_content"]
+        cpw = min(tw, d.pill_width(c_lbl, 9.5, pad=0.10))
+        fh = len(d.wrap_lines(m["fortaleza"], 12.0, tw)) * d.line_height_in(12.0)
+        if cy + fh + 0.34 > verdict_y - 0.08:
+            raise ValueError(f"La fortaleza de '{m['nombre']}' en '{who}' no cabe sobre el veredicto: acórtala")
+        base.append(d.text(slide, x + 0.16, cy, tw, fh, m["fortaleza"], 12.0, d.C["text_secondary"], "regular", markup=True, label=f"Model strength {k}"))
+        base.append(d.pill(slide, x + 0.16, verdict_y - 0.34, c_lbl, c_fill, d.C[c_ink], d.C[c_acc], 1.0, size=9.5, h=0.25, w=cpw, label_name=f"Model cost {k}"))
+        base.append(d.rect(slide, x + 0.12, verdict_y, cw - 0.24, verdict_h, line=d.C["border"], radius=0.10, dash=True, label="Model slot"))
+
+        is_rec = bool(m.get("recomendado"))
+        v_acc = "green" if is_rec else "red"
+        v_ink = "text_green" if is_rec else "text_red"
+        v_lbl = "Recomendado" if is_rec else "Descartado"
+        v_fill = d.tint(d.C["green"], 0.88) if is_rec else d.C["bg_content"]
+        vtw = cw - 0.44
+        vpw = min(vtw, d.pill_width(v_lbl, 9.5, pad=0.10))
+        rsz = 12.0
+        if len(d.wrap_lines(m["razon"], rsz, vtw)) * d.line_height_in(rsz) + 0.42 > verdict_h - 0.08:
+            raise ValueError(f"La razón de '{m['nombre']}' en '{who}' no cabe: acórtala")
+        rh = len(d.wrap_lines(m["razon"], rsz, vtw)) * d.line_height_in(rsz)
+
+        click_shapes: list[Any] = [
+            d.rect(slide, x + 0.12, verdict_y, cw - 0.24, verdict_h, fill=v_fill, line=d.C[v_acc], line_pt=1.5, radius=0.10, label=f"Model step {k}"),
+            d.pill(slide, x + 0.22, verdict_y + 0.10, v_lbl, d.C["bg_content"], d.C[v_ink], d.C[v_acc], 1.25, size=9.5, h=0.24, w=vpw, label_name=f"Model pill {k}"),
+            d.text(slide, x + 0.22, verdict_y + 0.40, vtw, rh, m["razon"], rsz, d.C["text_primary"] if is_rec else d.C["text_secondary"], "regular", markup=True, label=f"Model reason {k}"),
+        ]
+        if is_rec:
+            click_shapes.insert(0, d.rect(slide, x, y0, cw, ch, fill=None, line=d.C["green"], line_pt=2.25, radius=0.14, label=f"Model ring {k}"))
+        verdict_clicks.append(click_shapes)
+
+    _after(deck, slide, base, "fade")
+    for shapes in verdict_clicks:
+        _click(deck, slide, shapes, "fade")
+    if regla:
+        _after(deck, slide, band(slide, BOTTOM - regla_h, regla_h, regla, 13.0, "green", "verified"), "wipe_right")
+
+
+AGENT_LAYERS = {
+    "entrada": ("blue", "Entrada", "text_blue"),
+    "razonamiento": ("yellow", "Razonamiento", "text_primary"),
+    "herramienta": ("green", "Herramienta", "text_green"),
+    "gobernanza": ("red", "Gobernanza", "text_red"),
+    "operacion": ("blue", "Operación", "text_blue"),
+}
+
+
+def _validate_agent_anatomy(lam: dict[str, Any], where: str) -> None:
+    pieces = lam.get("piezas") or []
+    if not 4 <= len(pieces) <= 5:
+        raise ValueError(f"{where}: usa 4 o 5 'piezas'")
+    for k, p in enumerate(pieces, 1):
+        for key in ("rol", "componente", "detalle"):
+            if not str(p.get(key, "")).strip():
+                raise ValueError(f"{where}: la pieza {k} necesita '{key}'")
+        if p.get("capa") not in AGENT_LAYERS:
+            raise ValueError(f"{where}: la 'capa' de la pieza {k} es 'entrada', 'razonamiento', 'herramienta', 'gobernanza' u 'operacion'")
+
+
+def r_agent_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Horizontal 4 or 5 piece agent anatomy revealed step by step with role, component, layer badge and connectors."""
+    who = lam.get("titular", "")
+    pieces = lam["piezas"]
+    nota = str(lam.get("nota_agente", "")).strip()
+    band_h = 0.0
+    if nota:
+        nlines = d.wrap_lines(nota, 13.5, d.CONTENT_W - 0.8)
+        band_h = max(0.54, len(nlines) * d.line_height_in(13.5) + 0.24)
+    avail_h = BOTTOM - d.Y_BODY - (band_h + 0.25 if nota else 0.0)
+    gap = 0.36
+    cw = (d.CONTENT_W - gap * (len(pieces) - 1)) / len(pieces)
+    tw = cw - 0.28
+
+    need = 0.0
+    for p in pieces:
+        rh = len(d.wrap_lines(p["rol"], 10.5, tw, d.FONT["semibold"])) * d.line_height_in(10.5)
+        ch_t = len(d.wrap_lines(p["componente"], 13.0, tw, d.FONT["semibold"])) * d.line_height_in(13.0)
+        dh = len(d.wrap_lines(p["detalle"], 12.0, tw)) * d.line_height_in(12.0)
+        need = max(need, 0.96 + rh + 0.06 + ch_t + 0.08 + dh + 0.20)
+    if need > avail_h:
+        raise ValueError(f"Las piezas de la lámina '{who}' no caben: acorta los textos o reduce a 4 piezas")
+    ch = min(avail_h, max(need, 2.70))
+
+    slots = [
+        d.rect(slide, d.X0 + k * (cw + gap), d.Y_BODY, cw, ch, line=d.C["border"], radius=0.14, dash=True, label="Agent slot")
+        for k in range(len(pieces))
+    ]
+    _after(deck, slide, slots, "fade")
+
+    for k, p in enumerate(pieces, 1):
+        x = d.X0 + (k - 1) * (cw + gap)
+        y = d.Y_BODY
+        acc, layer_lbl, layer_ink = AGENT_LAYERS[p["capa"]]
+        pill_fill = d.tint(d.C[acc], 0.80) if acc == "yellow" else d.C["bg_content"]
+        pw = min(cw - 0.68, d.pill_width(layer_lbl, 9.5, pad=0.09))
+        shapes: list[Any] = [
+            d.rect(slide, x, y, cw, ch, fill=d.C["bg_content"], line=d.C[acc], line_pt=1.5, radius=0.14, label=f"Agent step {k}"),
+            d.rect(slide, x, y, cw, 0.06, fill=d.C[acc], label=f"Agent bar {k}"),
+            d.name(d.number_chip(slide, x + 0.14, y + 0.16, 0.30, str(k), acc, 10.5), f"Agent chip {k}"),
+            d.pill(slide, x + cw - 0.14 - pw, y + 0.17, layer_lbl, pill_fill, d.C[layer_ink], d.C[acc], 1.15, size=9.5, h=0.25, w=pw, label_name=f"Agent pill {k}"),
+        ]
+        cy = y + 0.56
+        if p.get("icono"):
+            shapes += deck.symbol(slide, p["icono"], x + 0.14, cy, 0.32, acc)
+            cy += 0.38
+        rh = len(d.wrap_lines(p["rol"], 10.5, tw, d.FONT["semibold"])) * d.line_height_in(10.5)
+        shapes.append(d.text(slide, x + 0.14, cy, tw, rh, p["rol"], 10.5, d.C[layer_ink], "semibold", label=f"Agent role {k}"))
+        cy += rh + 0.06
+        comp_h = len(d.wrap_lines(p["componente"], 13.0, tw, d.FONT["semibold"])) * d.line_height_in(13.0)
+        shapes.append(d.text(slide, x + 0.14, cy, tw, comp_h, p["componente"], 13.0, d.C["text_primary"], "semibold", label=f"Agent comp {k}"))
+        cy += comp_h + 0.08
+        dh = len(d.wrap_lines(p["detalle"], 12.0, tw)) * d.line_height_in(12.0)
+        shapes.append(d.text(slide, x + 0.14, cy, tw, dh, p["detalle"], 12.0, d.C["text_secondary"], "regular", markup=True, label=f"Agent detail {k}"))
+        if k > 1:
+            shapes.append(d.line(slide, x - gap + 0.07, y + ch / 2, x - 0.07, y + ch / 2, d.C[acc], 2.25, arrow=True, label=f"Agent arrow {k}"))
+        _click(deck, slide, shapes, "fade")
+
+    if nota:
+        _after(deck, slide, band(slide, d.Y_BODY + ch + 0.25, band_h, nota, 13.5, "blue", "smart_toy"), "wipe_right")
+
+
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
 MINI_FLOW_BREATH = 0.07
 
@@ -4402,6 +4762,9 @@ DEFAULT_SUBTOPIC = {
     "arbol_decision": "Decisión",
     "origen": "Origen",
     "maqueta": "Maqueta",
+    "laboratorio_prompt": "Laboratorio de prompt",
+    "selector_modelo": "Selector de modelo",
+    "anatomia_agente": "Anatomía de agente",
 }
 
 

@@ -236,6 +236,12 @@ PHOTO_PURPOSES: dict[str, tuple[str, str]] = {
     "wikimedia-tensor-processing-unit-3-0.jpg": ("IA, TensorFlow y hardware TPU", "Placa de TPU 3.0. Para el hardware que Google diseñó para entrenar modelos."),
     "wikimedia-tpu-v4.jpg": ("IA, TensorFlow y hardware TPU", "TPU v4 de Google. Para modelos de Gemini y Vertex AI que corren sobre TPU."),
     "wikimedia-windorah-solar-farm-2019.jpg": ("GCP ecológico y sostenibilidad", "Planta solar de Windorah en 2019. Para energía solar y compras de energía limpia."),
+    "wikimedia-john-canny-lecturing-on-whiteboard.jpg": ("Caso MenteClara y multimodalidad", "Profesor explicando diagramas en una pizarra blanca. Para el caso MenteClara y lectura visual de apuntes con Gemini."),
+    "wikimedia-kexp-studio-03-video-editing-room.jpg": ("Video multimodal con Gemini", "Cabina de edición de video con monitores de estudio. Para análisis de video, marcas de tiempo y resumen multimedia."),
+    "wikimedia-triangular-glass-prism.jpg": ("Tokens, embeddings y contexto", "Prisma de vidrio refractando luz en colores. Para explicar cómo un prompt se divide en tokens o vectores de significado."),
+    "wikimedia-abdul-karim-sahityavisharad-reference-library-01.jpg": ("Grounding y Model Garden", "Biblioteca de referencia con archivos ordenados. Para anclar respuestas con fuentes reales (Grounding) o elegir modelos en Model Garden."),
+    "wikimedia-software-developer-at-work-01.jpg": ("SDK unificado multilenguaje", "Desarrollador trabajando en laptop y monitor. Para integrar el Google Gen AI SDK desde Python, Node.js, Go, Java, C# o Kotlin."),
+    "wikimedia-testing-precision-of-movement-of-curiosity-s-robotic-a.jpg": ("Agentes ADK y Function Calling", "Ingeniero probando brazo robótico de precisión en laboratorio. Para herramientas, Function Calling y ejecución controlada de agentes."),
 }
 
 

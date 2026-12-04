@@ -1,0 +1,157 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from harness import assert_clean, assert_inside, clicks, expect_error, render, slide_of  # noqa: E402
+
+prompt_lab = {
+    "tipo": "laboratorio_prompt",
+    "titular": "Ajustar temperatura y esquema cambia la salida de Gemini",
+    "prompt_entrada": {
+        "texto": "Resume la pizarra en tres puntos clave.",
+        "adjuntos": ["pizarra.jpg"],
+    },
+    "parametros": [
+        {"clave": "model", "valor": "gemini-2.5-flash"},
+        {"clave": "max_output_tokens", "valor": "400"},
+    ],
+    "escenarios": [
+        {
+            "etiqueta": "Temperatura baja",
+            "config": "temperature=0.1",
+            "salida": "Lista directa y fiel a la pizarra.",
+            "efecto": "preciso",
+        },
+        {
+            "etiqueta": "Temperatura alta",
+            "config": "temperature=0.95",
+            "salida": "Analogías nuevas con tono creativo.",
+            "efecto": "creativo",
+        },
+        {
+            "etiqueta": "Salida JSON",
+            "config": "response_mime_type=\"application/json\"",
+            "salida": "Objeto JSON válido con título y resumen.",
+            "efecto": "estructurado",
+        },
+    ],
+    "regla": "Usa temperatura baja y esquema JSON para salidas automáticas.",
+}
+
+model_sel = {
+    "tipo": "selector_modelo",
+    "titular": "Elige la variante Gemini según latencia, costo y complejidad",
+    "escenario": "MenteClara lee miles de pizarras en menos de dos segundos.",
+    "modelos": [
+        {
+            "nombre": "Gemini 2.5 Pro",
+            "familia": "Pro",
+            "contexto": "1M",
+            "fortaleza": "Razonamiento y código complejo.",
+            "costo": "alto",
+            "recomendado": False,
+            "icono": "psychology",
+            "razon": "Sobra potencia aquí.",
+        },
+        {
+            "nombre": "Gemini 2.5 Flash",
+            "familia": "Flash",
+            "contexto": "1M",
+            "fortaleza": "Velocidad multimodal equilibrada.",
+            "costo": "medio",
+            "recomendado": True,
+            "icono": "speed",
+            "razon": "Preciso y veloz.",
+        },
+        {
+            "nombre": "Gemini 2.5 Flash-Lite",
+            "familia": "Lite",
+            "contexto": "1M",
+            "fortaleza": "Clasificación masiva económica.",
+            "costo": "bajo",
+            "recomendado": False,
+            "icono": "savings",
+            "razon": "Menos detalle visual.",
+        },
+    ],
+    "regla": "Usa Flash primero y escala a Pro solo si hace falta.",
+}
+
+agent_anat = {
+    "tipo": "anatomia_agente",
+    "titular": "Un agente en Agent Platform separa modelo, herramientas y gobernanza",
+    "piezas": [
+        {
+            "rol": "Entrada",
+            "componente": "Usuario y App",
+            "detalle": "Envía texto y archivo.",
+            "capa": "entrada",
+            "icono": "person",
+        },
+        {
+            "rol": "Cerebro",
+            "componente": "Modelo Gemini",
+            "detalle": "Decide respuesta o acción.",
+            "capa": "razonamiento",
+            "icono": "auto_awesome",
+        },
+        {
+            "rol": "Acción",
+            "componente": "Tools y ADK",
+            "detalle": "Consulta datos o APIs.",
+            "capa": "herramienta",
+            "icono": "extension",
+        },
+        {
+            "rol": "Control",
+            "componente": "Agent Identity",
+            "detalle": "Valida IAM y OAuth.",
+            "capa": "gobernanza",
+            "icono": "verified_user",
+        },
+        {
+            "rol": "Operación",
+            "componente": "Agent Runtime",
+            "detalle": "Escala con métricas.",
+            "capa": "operacion",
+            "icono": "monitoring",
+        },
+    ],
+    "nota_agente": "Separar identidad y ejecución limita permisos del modelo.",
+}
+
+prs, rep = render(
+    [prompt_lab, model_sel, agent_anat],
+    terms=[
+        {"termino": "IAM", "definicion": "Control de quién accede a cada recurso."},
+        {"termino": "ADK", "definicion": "Kit de código abierto para crear agentes de IA."},
+    ],
+)
+assert_clean(rep)
+
+s1 = slide_of(prs, 1)
+ap1 = clicks(s1)
+p_cards = sorted((x for x in s1.shapes if x.name.startswith("Prompt step ")), key=lambda x: int(x.name.split()[-1]))
+assert [ap1[x.shape_id] for x in p_cards] == [1, 2, 3], ap1
+assert sum(1 for x in s1.shapes if x.name == "Prompt slot") == 3
+assert_inside(s1, ("Prompt ", "Terminal code prompt "))
+
+s2 = slide_of(prs, 2)
+ap2 = clicks(s2)
+m_cards = sorted((x for x in s2.shapes if x.name.startswith("Model step ")), key=lambda x: int(x.name.split()[-1]))
+assert [ap2[x.shape_id] for x in m_cards] == [1, 2, 3], ap2
+assert sum(1 for x in s2.shapes if x.name == "Model slot") == 3
+assert_inside(s2, ("Model ",))
+
+s3 = slide_of(prs, 3)
+ap3 = clicks(s3)
+a_cards = sorted((x for x in s3.shapes if x.name.startswith("Agent step ")), key=lambda x: int(x.name.split()[-1]))
+assert [ap3[x.shape_id] for x in a_cards] == [1, 2, 3, 4, 5], ap3
+assert sum(1 for x in s3.shapes if x.name == "Agent slot") == 5
+assert sum(1 for x in s3.shapes if x.name.startswith("Agent arrow ")) == 4
+assert_inside(s3, ("Agent ",))
+
+expect_error([{**prompt_lab, "escenarios": prompt_lab["escenarios"][:1]}], "escenarios")
+expect_error([{**model_sel, "modelos": [{**m, "recomendado": False} for m in model_sel["modelos"]]}], "recomendado")
+expect_error([{**agent_anat, "piezas": agent_anat["piezas"][:3]}], "piezas")
+print("mecanicas m06 OK")

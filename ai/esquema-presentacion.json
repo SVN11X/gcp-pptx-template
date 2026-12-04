@@ -137,7 +137,10 @@
               "duelo_plataformas",
               "ciclo_contenedor",
               "cascada_iam",
-              "divisor_trafico"
+              "divisor_trafico",
+              "laboratorio_prompt",
+              "selector_modelo",
+              "anatomia_agente"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -672,7 +675,7 @@
             "description": "pipeline_cicd: de 3 a 5 etapas horizontales de CI/CD reveladas una por clic."
           },
           "nota_pipeline": {"type": "string", "description": "pipeline_cicd: nota o conclusión inferior opcional."},
-          "escenario": {"type": "string", "description": "duelo_plataformas: requisito concreto de examen mostrado arriba desde el inicio."},
+          "escenario": {"type": "string", "description": "duelo_plataformas, divisor_trafico y selector_modelo: requisito concreto mostrado arriba desde el inicio."},
           "candidatos": {
             "type": "array",
             "minItems": 2,
@@ -689,7 +692,7 @@
             },
             "description": "duelo_plataformas: 2 o 3 opciones comparadas, con exactamente una ganadora."
           },
-          "regla": {"type": "string", "description": "duelo_plataformas y divisor_trafico: regla de examen mostrada abajo al final."},
+          "regla": {"type": "string", "description": "duelo_plataformas, divisor_trafico, laboratorio_prompt y selector_modelo: regla de examen mostrada abajo al final."},
           "estados": {
             "type": "array",
             "minItems": 3,
@@ -754,6 +757,86 @@
             },
             "description": "divisor_trafico: de 2 a 4 etapas de división porcentual de tráfico entre revisiones inmutables."
           },
+          "prompt_entrada": {
+            "type": "object",
+            "required": ["texto"],
+            "properties": {
+              "texto": {"type": "string"},
+              "adjuntos": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {"type": "string"}
+              }
+            },
+            "description": "laboratorio_prompt: entrada multimodal mostrada a la izquierda desde el inicio."
+          },
+          "parametros": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["clave", "valor"],
+              "properties": {
+                "clave": {"type": "string"},
+                "valor": {"type": "string"}
+              }
+            },
+            "description": "laboratorio_prompt: parámetros base mostrados en el panel izquierdo."
+          },
+          "escenarios": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["etiqueta", "config", "salida", "efecto"],
+              "properties": {
+                "etiqueta": {"type": "string"},
+                "config": {"type": "string"},
+                "salida": {"type": "string"},
+                "efecto": {"type": "string", "enum": ["preciso", "creativo", "bloqueado", "estructurado"]}
+              }
+            },
+            "description": "laboratorio_prompt: de 2 a 3 respuestas según configuración reveladas una por clic."
+          },
+          "modelos": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["nombre", "familia", "contexto", "fortaleza", "costo", "recomendado", "razon"],
+              "properties": {
+                "nombre": {"type": "string"},
+                "familia": {"type": "string"},
+                "contexto": {"type": "string"},
+                "fortaleza": {"type": "string"},
+                "costo": {"type": "string", "enum": ["bajo", "medio", "alto"]},
+                "recomendado": {"type": "boolean"},
+                "icono": {"type": "string"},
+                "razon": {"type": "string"}
+              }
+            },
+            "description": "selector_modelo: de 3 a 4 modelos comparados contra un escenario, con su veredicto al clic."
+          },
+          "piezas": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["rol", "componente", "detalle", "capa"],
+              "properties": {
+                "rol": {"type": "string"},
+                "componente": {"type": "string"},
+                "detalle": {"type": "string"},
+                "capa": {"type": "string", "enum": ["entrada", "razonamiento", "herramienta", "gobernanza", "operacion"]},
+                "icono": {"type": "string"}
+              }
+            },
+            "description": "anatomia_agente: de 4 a 5 piezas del ciclo de un agente reveladas una por clic."
+          },
+          "nota_agente": {"type": "string", "description": "anatomia_agente: nota o conclusión inferior opcional."},
           "disposicion": {"type": "string", "enum": ["fila", "estrella"], "default": "fila", "description": "flujo_eventos: fila (nodos en línea) o estrella (el primer nodo al centro y todos los eventos lo tocan)."},
           "nodos": {
             "type": "array",

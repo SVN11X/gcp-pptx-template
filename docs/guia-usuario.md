@@ -82,6 +82,9 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `ciclo_contenedor` | Estados del ciclo de vida de un contenedor con su cobro y transición | M07 |
 | `cascada_iam` | Jerarquía de recursos y herencia de políticas IAM de arriba hacia abajo | M07 |
 | `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
+| `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
+| `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
+| `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
 
 ### `prediccion`
 
@@ -351,6 +354,24 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **Qué aparece:** el escenario y las ranuras entran solos. Cada clic revela una etapa de tráfico con la barra proporcional, etiquetas de revisión en `0%` y nota explicativa.
 - **Límites:** las sumas por paso deben ser `100` y las notas caben en su fila.
 
+### `laboratorio_prompt`
+
+- **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
+- **Qué aparece:** el panel de entrada entra solo. Cada clic revela un escenario en la columna derecha con su configuración y resultado.
+- **Límites:** cada parámetro y línea `config` cabe en una línea.
+
+### `selector_modelo`
+
+- **Campos:** `titular`, `escenario`, `modelos` (3 o 4 `{nombre, familia, contexto, fortaleza, costo, recomendado, razon, icono opcional}` con `costo` `bajo`, `medio` o `alto` y al menos uno recomendado) y `regla` opcional.
+- **Qué aparece:** las tarjetas base entran solas con su ficha técnica y costo. Cada clic destapa el veredicto de un modelo y resalta el recomendado.
+- **Límites:** `fortaleza` y `razon` caben dentro de su tarjeta.
+
+### `anatomia_agente`
+
+- **Campos:** `titular`, `piezas` (4 o 5 `{rol, componente, detalle, capa, icono opcional}` con `capa` `entrada`, `razonamiento`, `herramienta`, `gobernanza` u `operacion`) y `nota_agente` opcional.
+- **Qué aparece:** las ranuras entran solas. Cada clic ilumina una pieza del ciclo del agente y la flecha que la conecta desde la anterior.
+- **Límites:** los textos de cada pieza caben en la altura disponible.
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -365,7 +386,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam` o un paso de `divisor_trafico` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` o una pieza de `anatomia_agente` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
