@@ -12,14 +12,18 @@ pausa = {"tipo": "pausa", "titular": "Pausa corta para que la memoria guarde lo 
          "al_volver": "veremos cómo Eventarc entrega los eventos"}
 prs, rep = render([pred])
 assert_clean(rep)
-s1 = slide_of(prs, 1)
+assert len(prs.slides) == 6, "prediccion se divide en pregunta y respuesta"
+s1, s2 = slide_of(prs, 1), slide_of(prs, 2)
 assert s1.slide_layout.name == "M10_Risk_Cards_Grid"
-assert_inside(s1, ("!!Quiz option", "Prediction", "Quiz mark"))
-ap = clicks(s1)
-boxes = shapes(s1, "!!Quiz option box")
-assert len(boxes) == 3 and all(ap.get(b.shape_id, 0) == 0 for b in boxes), "las opciones entran solas"
-marks = shapes(s1, "Quiz mark")
-assert marks and all(ap[m.shape_id] == 1 for m in marks), "las marcas aparecen con el clic 1"
-assert max(ap.values()) == 2, "la explicación aparece con el clic 2"
+assert_inside(s1, ("!!Quiz option", "Prediction"))
+assert not shapes(s1, "Quiz mark"), "sin marcas en la lámina de pregunta"
+ap1 = clicks(s1)
+boxes1 = shapes(s1, "!!Quiz option box")
+assert len(boxes1) == 3 and all(ap1.get(b.shape_id, 0) == 0 for b in boxes1), "las opciones entran solas"
+assert_inside(s2, ("!!Quiz option", "Prediction", "Quiz mark"))
+marks2 = shapes(s2, "Quiz mark")
+assert marks2, "la lámina de respuesta marca la correcta"
+chips2 = {c.name.rsplit(" ", 1)[1]: c.text_frame.text for c in shapes(s2, "!!Quiz option chip")}
+assert chips2 == {"A": "A", "B": "B", "C": "C"}, f"las letras siguen visibles: {chips2}"
 expect_error([{**pred, "opciones": [{"texto": "Solo una", "correcta": True}]}], "opciones")
 print("T1a OK")

@@ -37,8 +37,11 @@ ap = clicks(s)
 assert by["Terminal code answer"].text_frame.text == "google.cloud.storage.object.v1.finalized"
 assert ap[by["Terminal code answer"].shape_id] == 1 and ap[by["Fill answer row"].shape_id] == 1
 assert ap.get(by["Terminal code option B"].shape_id, 0) == 0, "the options wait from the start"
-before, slot = by["Terminal code before"], by["Fill blank"]
+before, slot, after, below = by["Terminal code before"], by["Fill blank"], by["Terminal code after"], by["Terminal code below"]
 assert abs(before.top - slot.top) < 914400 * 0.05, "the blank sits on its line"
+order_names = [x.name for x in s.shapes]
+assert order_names.index("Terminal code") < order_names.index("Terminal code before") < order_names.index("Terminal code after") < order_names.index("Terminal code below"), order_names
+assert slot.left + slot.width <= after.left + 1e-6 * 914400, "blank slot never overlaps after text"
 
 s = slide_of(prs, 2)
 ap = clicks(s)
@@ -46,13 +49,18 @@ steps = sorted((x for x in s.shapes if x.name.startswith("Matrix step ")), key=l
 assert [ap[x.shape_id] for x in steps] == [1, 2, 3, 4]
 assert sum(1 for x in s.shapes if x.name == "Matrix slot") == 4
 
-s = slide_of(prs, 3)
-ap = clicks(s)
-chips = {int(x.name.split()[-1]): x for x in s.shapes if x.name.startswith("Order step ")}
-assert [ap[chips[k].shape_id] for k in (1, 2, 3)] == [1, 2, 3]
-assert chips[2].left < chips[3].left < chips[1].left, "the cards stay in the shuffled order"
+s_chal = slide_of(prs, 3)
+assert not any(x.name.startswith("Order step ") for x in s_chal.shapes), "el reto no revela números"
+slots = [x for x in s_chal.shapes if x.name == "Order slot"]
+assert len(slots) == 3 and all(sl.text_frame.text == "?" for sl in slots)
 
-s = slide_of(prs, 4)
+s_sol = slide_of(prs, 4)
+ap = clicks(s_sol)
+chips = {int(x.name.split()[-1]): x for x in s_sol.shapes if x.name.startswith("Order step ")}
+assert [ap[chips[k].shape_id] for k in (1, 2, 3)] == [1, 2, 3]
+assert chips[1].left < chips[2].left < chips[3].left, "la solución ordena de izquierda a derecha"
+
+s = slide_of(prs, 5)
 ap = clicks(s)
 pills = sorted((x for x in s.shapes if x.name.startswith("Myth step ")), key=lambda x: int(x.name.split()[-1]))
 assert [p.text_frame.text for p in pills] == ["Mito", "Realidad", "Mito"]

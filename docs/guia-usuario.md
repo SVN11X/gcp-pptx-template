@@ -79,6 +79,9 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `capas_imagen` | Capas de un `Dockerfile`: cada clic revela una capa con caché y peso | M07 |
 | `pipeline_cicd` | Etapas de CI/CD en línea: cada clic avanza el artefacto o frena un fallo | M07 |
 | `duelo_plataformas` | Escenario de examen contra 2 o 3 plataformas: descarta y corona la ganadora | M07 |
+| `ciclo_contenedor` | Estados del ciclo de vida de un contenedor con su cobro y transición | M07 |
+| `cascada_iam` | Jerarquía de recursos y herencia de políticas IAM de arriba hacia abajo | M07 |
+| `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
 
 ### `prediccion`
 
@@ -330,6 +333,24 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "regla": "Sin requisitos de Kubernetes, elige Cloud Run.", "notas": "..."}
 ```
 
+### `ciclo_contenedor`
+
+- **Campos:** `titular`, `estados` (3 a 5 `{nombre, detalle, cobro, senal opcional}` con `cobro` `cobra`, `sin_cobro` o `opcional`) y `nota_ciclo` opcional.
+- **Qué aparece:** las ranuras entran solas. Cada clic revela un estado del ciclo de vida con su etiqueta de cobro, señal técnica y flecha de transición. Al final aparece `nota_ciclo`.
+- **Límites:** cada `senal` cabe en una línea y los textos de cada estado caben en la altura disponible.
+
+### `cascada_iam`
+
+- **Campos:** `titular`, `niveles` (3 o 4 `{nivel, recurso, politica, efecto, icono opcional}` con `efecto` `permite`, `hereda` o `bloquea`) y `nota_iam` opcional.
+- **Qué aparece:** las ranuras escalonadas entran solas. Cada clic revela un nivel de la jerarquía con su conector desde el padre y su efecto efectivo.
+- **Límites:** el encabezado `nivel: recurso` cabe en una línea.
+
+### `divisor_trafico`
+
+- **Campos:** `titular`, `escenario`, `pasos_trafico` (2 a 4 `{etiqueta, nota, revisiones}` donde cada revisión lleva `{nombre, porcentaje, estado, tag opcional}` con suma 100 por paso) y `regla` opcional.
+- **Qué aparece:** el escenario y las ranuras entran solos. Cada clic revela una etapa de tráfico con la barra proporcional, etiquetas de revisión en `0%` y nota explicativa.
+- **Límites:** las sumas por paso deben ser `100` y las notas caben en su fila.
+
 ### Campo `progreso` (cualquier lámina de contenido)
 
 `"progreso": {"actual": 2, "total": 4}` dibuja en el pie la barra de bloques con el texto "Bloque 2 de 4". Los bloques hechos van en verde, el actual en el color del capítulo y los pendientes en gris. Se cumple `1 <= actual <= total <= 8`. No se dibuja en portada, agenda ni portadilla de capítulo.
@@ -344,7 +365,7 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **R14 conexiones:** dos flechas de eventos o aristas de árbol de pasos distintos no se tocan ni se cruzan.
 - **R15 etiquetas del árbol:** una etiqueta de `arbol_decision` queda a 0.08 in o más de cualquier caja.
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd` o un paso de `duelo_plataformas` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam` o un paso de `divisor_trafico` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
