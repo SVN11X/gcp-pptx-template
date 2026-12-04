@@ -3681,7 +3681,7 @@ def _mini_tokens(slide: Any, x: float, y: float, w: float, h: float, spec: dict[
     cap_w = (w - 0.5) * (0.64 if nota_barra else 1.0)
     out.append(d.text(slide, x + 0.25, by, cap_w, 0.22, cap, 10.0, d.C["text_secondary"], "semibold", wrap=False, label="Visual tokens cap"))
     if nota_barra:
-        out.append(d.text(slide, x + 0.25 + cap_w, by, (w - 0.5) - cap_w, 0.22, nota_barra, 9.5, d.C["text_blue"], "semibold", PP_ALIGN.RIGHT, wrap=False, label="Visual tokens pct"))
+        out.append(d.text(slide, x + 0.25 + cap_w, by, (w - 0.5) - cap_w, 0.22, nota_barra, 9.5, d.C["text_primary"], "semibold", PP_ALIGN.RIGHT, wrap=False, label="Visual tokens pct"))
     track_w = w - 0.5
     fill_w = max(0.18, track_w * ratio) if ratio is not None else 0.22
     out.append(d.rect(slide, x + 0.25, by + 0.26, track_w, 0.22, fill=d.C["bg_content"], line=d.C["border"], line_pt=0.75, radius=0.11, label="Visual tokens track"))
@@ -3807,8 +3807,8 @@ def _mini_ladder(deck: Deck, slide: Any, x: float, y: float, w: float, h: float,
         out.append(d.line(slide, x + 0.24, ey - 0.10, x + w - 0.24, ey - 0.10, d.C["border"], 1.0, dash=True, label="Visual ladder divider"))
         out.append(d.rect(slide, x + 0.20, ey, w - 0.40, 0.76, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.10, label="Visual ladder extra"))
         out += deck.symbol(slide, extra.get("icono", "play_circle"), x + 0.34, ey + 0.20, 0.36, "red")
-        out.append(d.text(slide, x + 0.80, ey + 0.10, w - 1.12, 0.24, extra["titulo"], 11.5, d.C["text_primary"], "semibold", wrap=False, label="Visual ladder extra title"))
-        out.append(d.text(slide, x + 0.80, ey + 0.36, w - 1.12, 0.30, extra["detalle"], 10.5, d.C["text_secondary"], "regular", wrap=False, label="Visual ladder extra detail"))
+        out.append(d.text(slide, x + 0.80, ey + 0.10, w - 1.12, 0.24, extra["titulo"], 12.0, d.C["text_primary"], "semibold", wrap=False, label="Visual ladder extra title"))
+        out.append(d.text(slide, x + 0.80, ey + 0.36, w - 1.12, 0.30, extra["detalle"], 12.0, d.C["text_secondary"], "regular", wrap=False, label="Visual ladder extra detail"))
     return out
 
 
@@ -3863,7 +3863,7 @@ def _mini_routes(deck: Deck, slide: Any, x: float, y: float, w: float, h: float,
         d.text(slide, x + 0.32, dy + 0.08, w - 0.64, 0.24, str(dest.get("titulo", "Mismo código")).strip(), 10.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, wrap=False, label="Visual route target head"),
         d.rect(slide, x + 0.44, dy + 0.36, w - 0.88, 0.34, fill=d.C["bg_content"], line=d.C["green"], line_pt=0.75, radius=0.08, label="Visual route code box"),
         d.text(slide, x + 0.50, dy + 0.36, w - 1.00, 0.34, dest["codigo"], 11.0, d.C["text_primary"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Visual route code"),
-        d.text(slide, x + 0.32, dy + 0.74, w - 0.64, dh - 0.80, str(dest.get("nota", "")), 10.5, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Visual route target note"),
+        d.text(slide, x + 0.32, dy + 0.72, w - 0.64, dh - 0.78, str(dest.get("nota", "")), 12.0, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Visual route target note"),
     ]
     return out
 
