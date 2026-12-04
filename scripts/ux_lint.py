@@ -32,6 +32,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
                    and arrows of different colors may cross at one point.
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
   R16 static view  no two texts overlap when every shape shows at once, as in a PDF export or a printout.
+  R17 card geometry no thin straight bar protruding over a rounded card corner and no identical repeated labels inside a card.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -722,6 +723,53 @@ def check_static_overlap(info: SlideInfo, rep: Report) -> None:
         rep.err("R16", info.where, f"en vista estática se tapan {len(pairs)} pares de textos, por ejemplo '{ta[:30]}' y '{tb[:30]}': dales lugares propios")
 
 
+CARD_CONTAINERS = ("Prompt step ", "Prompt input card", "Model card ", "Agent step ", "Card ", "Pillar ", "Pipeline step ", "Cycle step ", "Cascade step ", "Layer step ")
+
+
+def check_card_geometry(info: SlideInfo, rep: Report) -> None:
+    """Ban thin flat bars flush on rounded card corners and identical short labels inside the same card."""
+    shapes = list(info.slide.shapes)
+    rounded_cards = []
+    thin_bars = []
+    containers = []
+    for s in shapes:
+        if s.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE:
+            b = _bbox(s)
+            bw, bh = b[2] - b[0], b[3] - b[1]
+            if s.auto_shape_type == MSO_SHAPE.ROUNDED_RECTANGLE and bw > 1.0 and bh > 0.45:
+                rounded_cards.append((s, b))
+            if s.auto_shape_type == MSO_SHAPE.RECTANGLE and min(bw, bh) <= 0.11 and max(bw, bh) >= 0.40 and s.name != "Mockup title bar base":
+                thin_bars.append((s, b))
+        if s.name.startswith(CARD_CONTAINERS):
+            containers.append((s, _bbox(s)))
+    for bar, (bx0, by0, bx1, by1) in thin_bars:
+        for card, (cx0, cy0, cx1, cy1) in rounded_cards:
+            overlaps_x = bx0 < cx1 and bx1 > cx0
+            overlaps_y = by0 < cy1 and by1 > cy0
+            if not (overlaps_x and overlaps_y):
+                continue
+            flush_lr = abs(bx0 - cx0) < 0.03 or abs(bx1 - cx1) < 0.03
+            flush_tb = abs(by0 - cy0) < 0.03 or abs(by1 - cy1) < 0.03
+            if flush_lr and flush_tb:
+                rep.err("R17", info.where, f"barra recta '{bar.name}' sobresale sobre esquina redondeada de '{card.name}'")
+                break
+    for cont, (cx0, cy0, cx1, cy1) in containers:
+        seen: dict[str, str] = {}
+        for shp, txt in info.texts():
+            if shp.shape_id == cont.shape_id:
+                continue
+            sb = _bbox(shp)
+            scx, scy = (sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2
+            if not (cx0 <= scx <= cx1 and cy0 <= scy <= cy1):
+                continue
+            clean = " ".join(txt.strip().lower().split())
+            if clean and words(clean) <= 3:
+                if clean in seen:
+                    rep.err("R17", info.where, f"etiqueta repetida '{txt.strip()}' dentro de '{cont.name}'")
+                    break
+                seen[clean] = shp.name
+
+
 def check_whitespace(info: SlideInfo, rep: Report) -> None:
     step = 0.1
     cols, rows = int(d.SLIDE_W / step), int(d.SLIDE_H / step)
@@ -798,6 +846,8 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     if any(i.title.lower().startswith("glosario") for i in infos):
         rep.err("R2", name, "no uses lámina de glosario: explica cada término al pie donde aparece por primera vez")
 
+    # R17 card geometry will run in per-slide loop below
+
     # R3 acronyms: explained where they first appear (footnote or a tile that describes the service)
     keywords = prs.core_properties.keywords or ""
     allow = COMMON_ACRONYMS | {k.strip() for k in keywords.replace("siglas_comunes:", "").split(",") if k.strip()}
@@ -817,7 +867,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
     # R6 links
     for i in infos:
         for shp, ca in i.links():
-            label = shp.text_frame.text.strip() if shp.has_text_frame else shp.name
+            label = (shp.text_frame.text.strip() if shp.has_text_frame else "") or shp.name
             if ca.action == PP_ACTION.LAST_SLIDE_VIEWED:
                 rep.err("R6", i.where, f"'{label}' usa 'última diapositiva vista', ambiguo al exportar a PDF")
             elif ca.action == PP_ACTION.NAMED_SLIDE:
@@ -855,6 +905,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_connectors(i, rep)
         check_single_lines(i, rep)
         check_static_overlap(i, rep)
+        check_card_geometry(i, rep)
         check_whitespace(i, rep)
 
     # R9 credits: in the notes, never on the slide

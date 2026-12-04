@@ -243,6 +243,28 @@ def _no_line(shape: Any) -> None:
     shape.line.fill.background()
 
 
+def clean_shape_style(shape: Any) -> None:
+    """Remove theme <p:style> and set an empty <a:effectLst/> so PDF exporters never invent shadows or black fills."""
+    el = shape._element
+    style = el.find(qn("p:style"))
+    if style is not None:
+        el.remove(style)
+    sp_pr = el.spPr
+    for tag in ("a:effectLst", "a:effectDag"):
+        for old in sp_pr.findall(qn(tag)):
+            sp_pr.remove(old)
+    eff = etree.Element(qn("a:effectLst"))
+    placed = False
+    for tag in ("a:scene3d", "a:sp3d", "a:extLst"):
+        sib = sp_pr.find(qn(tag))
+        if sib is not None:
+            sib.addprevious(eff)
+            placed = True
+            break
+    if not placed:
+        sp_pr.append(eff)
+
+
 def rect(
     slide: Any,
     x: float,
@@ -277,6 +299,7 @@ def rect(
         if dash:
             shp.line.dash_style = MSO_LINE_DASH_STYLE.DASH
     shp.shadow.inherit = False
+    clean_shape_style(shp)
     tf = shp.text_frame
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
     if label:
@@ -348,6 +371,15 @@ def line(
     if arrow:
         ln = conn.line._get_or_add_ln()
         etree.SubElement(ln, qn("a:tailEnd"), type="triangle", w="med", len="med")
+    sp_pr = conn._element.spPr
+    if not any(sp_pr.find(qn(t)) is not None for t in ("a:noFill", "a:solidFill", "a:gradFill", "a:pattFill", "a:blipFill")):
+        ln_el = sp_pr.find(qn("a:ln"))
+        nf = etree.Element(qn("a:noFill"))
+        if ln_el is not None:
+            ln_el.addprevious(nf)
+        else:
+            sp_pr.append(nf)
+    clean_shape_style(conn)
     if label:
         name(conn, label)
     return conn
@@ -507,18 +539,27 @@ def context_pill(slide: Any, section: str, subtopic: str, accent: str = "blue") 
     return shapes
 
 
-def link_button(slide: Any, right_x: float, label: str, target: Any, primary: bool = False, y: float = M_TOP) -> tuple[Any, float]:
-    """Right-aligned pill button that jumps to `target`. Returns (shape, left x)."""
+def link_button(
+    slide: Any,
+    right_x: float,
+    label: str,
+    target: Any,
+    primary: bool = False,
+    y: float = M_TOP,
+    return_pair: bool = False,
+) -> tuple[Any, float]:
+    """Right-aligned pill button that jumps to `target`. Separates visual label from hit-target so PDF export never duplicates text."""
     size = float(TYPE_SCALE["label.pill"]["size_pt"])
     w = pill_width(label, size, pad=0.16)
     x = right_x - w
     if primary:
-        btn = pill(slide, x, y, label, C["text_blue"], C["text_inverse"], C["text_blue"], 1.0, size, w=w)
+        vis = pill(slide, x, y, label, C["text_blue"], C["text_inverse"], C["text_blue"], 1.0, size, w=w)
     else:
-        btn = pill(slide, x, y, label, C["bg_content"], C["text_blue"], C["border"], 1.0, size, w=w)
-    btn.click_action.target_slide = target
-    name(btn, f"Link {label}")
-    return btn, x
+        vis = pill(slide, x, y, label, C["bg_content"], C["text_blue"], C["border"], 1.0, size, w=w)
+    name(vis, f"Link visual {label}")
+    hit = rect(slide, x, y, w, PILL_H, fill=None, line=None, radius=PILL_H / 2, label=f"Link {label}")
+    hit.click_action.target_slide = target
+    return ((vis, hit), x) if return_pair else (hit, x)
 
 
 def footer(slide: Any, brand: str, number: str, dark: bool = False) -> list[Any]:

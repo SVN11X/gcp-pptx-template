@@ -16,7 +16,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from lxml import etree
 from pptx.dml.color import RGBColor
+from pptx.oxml.ns import qn
 from pptx.util import Inches
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -228,5 +230,14 @@ def add_icon(slide: Any, icon_id: str, x: float, y: float, size: float, color: R
     shp.fill.fore_color.rgb = color
     shp.line.fill.background()
     shp.shadow.inherit = False
+    el = shp._element
+    style = el.find(qn("p:style"))
+    if style is not None:
+        el.remove(style)
+    sp_pr = el.spPr
+    for tag in ("a:effectLst", "a:effectDag"):
+        for old in sp_pr.findall(qn(tag)):
+            sp_pr.remove(old)
+    sp_pr.append(etree.Element(qn("a:effectLst")))
     shp.name = label or f"Symbol|{icon_id}"
     return shp
