@@ -1823,12 +1823,16 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     lines, focos = lam["lineas"], lam["focos"]
     card_w, max_h = 0.57 * d.CONTENT_W, BOTTOM - d.Y_BODY
     cw = card_w - 1.0
-    size = next((s for s in CODE_SIZES if len(lines) * s * 1.4 / 72 <= max_h - 0.8 and all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
+    nota = str(lam.get("nota") or "").strip()
+    nota_lines = len(d.wrap_lines(nota, 12, card_w - 0.5)) if nota else 0
+    nota_h = nota_lines * d.line_height_in(12) + 0.24 if nota else 0.0
+    max_code_h = max_h - (nota_h + 0.16 if nota else 0.0)
+    size = next((s for s in CODE_SIZES if len(lines) * s * 1.4 / 72 <= max_code_h - 0.8 and all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
     if size is None:
         raise ValueError(f"El código de la lámina '{lam.get('titular', '')}' no cabe en la tarjeta: acorta las líneas o reduce su número")
     pw = d.X1 - (d.X0 + card_w + 0.4)
     panel_h = sum(0.4 + len(d.wrap_lines(f["detalle"], 13, pw - 0.6)) * d.line_height_in(13) + 0.05 + 0.18 for f in focos) - 0.18
-    card_h = min(max_h, max(0.6 + len(lines) * size * 1.4 / 72 + 0.3, panel_h))
+    card_h = min(max_code_h, max(0.6 + len(lines) * size * 1.4 / 72 + 0.3, min(panel_h, max_code_h)))
     card = d.rect(slide, d.X0, d.Y_BODY, card_w, card_h, fill=d.C["bg_cover"], radius=0.14, label="Code card")
     dots = [d.rect(slide, d.X0 + 0.25 + i * 0.2, d.Y_BODY + 0.2, 0.12, 0.12, fill=d.C[c], shape_type=MSO_SHAPE.OVAL, label="Code dot") for i, c in enumerate(("red", "yellow", "green"))]
     head = d.text(slide, d.X0 + 0.95, d.Y_BODY + 0.1, card_w - 1.2, 0.32, lam["archivo"], 11, d.C["text_on_dark_muted"], "medium", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Code file")
@@ -1852,6 +1856,13 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     muted = d.C["text_on_dark_muted"]
     gutter = _code_box(slide, d.X0 + 0.2, top, 0.45, len(lines) * pitch, [str(i + 1) for i in range(len(lines))], size, [muted] * len(lines), PP_ALIGN.RIGHT, "Terminal code gutter")
     code = _code_box(slide, d.X0 + 0.8, top, cw, len(lines) * pitch, lines, size, [muted if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
+    note_shapes: list[Any] = []
+    if nota:
+        ny = d.Y_BODY + card_h + 0.16
+        note_shapes = [
+            d.rect(slide, d.X0, ny, card_w, nota_h, fill=d.tint(d.C["blue"], 0.88), radius=0.1, label="Code note card"),
+            d.text(slide, d.X0 + 0.25, ny + 0.12, card_w - 0.5, nota_h - 0.24, nota, 12, d.C["text_primary"], "regular", markup=True, label="Code note"),
+        ]
     px = d.X0 + card_w + 0.4
     y = d.Y_BODY
     panel = []
@@ -1864,7 +1875,7 @@ def r_code_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         y += 0.4 + bh + 0.18
     if y - 0.18 > BOTTOM:
         raise ValueError(f"Las explicaciones de la lámina '{lam.get('titular', '')}' no caben junto al código: acorta los 'detalle' de los focos")
-    _after(deck, slide, [card, *dots, head, gutter, code], "fade")
+    _after(deck, slide, [card, *dots, head, gutter, code, *note_shapes], "fade")
     for k, group in enumerate(hl_groups):
         _click(deck, slide, group, "fade")
         if k:
@@ -2324,10 +2335,16 @@ def r_fill_command(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     answer = next(o["texto"] for o in opciones if o["letra"] == lam["respuesta"])
     lines = [ln if ln[:1].isspace() or ln.startswith("#") else f"$ {ln}" for ln in lam["lineas"]]
     filled = [ln.replace(BLANK, answer) for ln in lines]
+    row = next(i for i, ln in enumerate(lines) if BLANK in ln)
+    before, after = lines[row].split(BLANK)
+    pad_l = 0.03 if (before and not before.endswith(" ")) else 0.0
+    pad_r = 0.03 if after else 0.0
     card_w, max_h = 0.58 * d.CONTENT_W, BOTTOM - d.Y_BODY
     mono = d.FONT["mono"]
     exact = lambda t, sz: d.text_width_in(t, sz, mono) / d.MEASURE_SAFETY  # noqa: E731  a monospaced width is exact
-    size = next((s for s in FILL_SIZES if all(exact(ln, s) + 0.05 <= card_w - 0.6 for ln in filled) and len(lines) * s * 1.4 / 72 <= max_h - 0.9), None)
+    fits_line = lambda s: all(exact(ln, s) + 0.05 <= card_w - 0.6 for ln in filled)
+    fits_blank = lambda s: exact(before, s) + pad_l + exact(answer, s) + pad_r + exact(after, s) + 0.04 <= card_w - 0.6
+    size = next((s for s in FILL_SIZES if fits_line(s) and fits_blank(s) and len(lines) * s * 1.4 / 72 <= max_h - 0.9), None)
     if size is None:
         raise ValueError(f"El comando de la lámina '{who}' no cabe en la tarjeta: acorta sus líneas")
     pitch = size * 1.4 / 72
@@ -2350,21 +2367,24 @@ def r_fill_command(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     card = _dark_card(slide, d.X0, d.Y_BODY, card_w, card_h, lam.get("titulo", "Cloud Shell"), "Fill")
     top = d.Y_BODY + 0.6
     tx = d.X0 + 0.3
-    row = next(i for i, ln in enumerate(lines) if BLANK in ln)
-    before, after = lines[row].split(BLANK)
-    code = _code_box(slide, tx, top, card_w - 0.6, len(lines) * pitch, [ln if i != row else "" for i, ln in enumerate(lines)], size,
-                     [d.C["text_on_dark_muted"] if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines], PP_ALIGN.LEFT, "Terminal code")
-    raw = lambda t: d.text_width_in(t, size, mono)  # noqa: E731
+    line_colors = [d.C["text_on_dark_muted"] if ln.strip().startswith("#") else d.C["text_inverse"] for ln in lines]
+    parts: list[Any] = []
+    if row > 0:
+        parts.append(_code_box(slide, tx, top, card_w - 0.6, row * pitch, lines[:row], size, line_colors[:row], PP_ALIGN.LEFT, "Terminal code"))
     by = top + row * pitch
-    bx, bw = tx + raw(before), raw(answer)
-    parts = [code]
+    before_w = exact(before, size)
+    ans_w = exact(answer, size)
+    bx = tx + before_w + pad_l
     if before:
-        parts.append(_code_box(slide, tx, by, raw(before), pitch, [before], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code before"))
-    slot = d.rect(slide, bx - 0.03, by - 0.01, bw + 0.06, pitch + 0.02, line=d.C["yellow"], line_pt=1.5, radius=0.04, dash=True, label="Fill blank")
-    fill = _code_box(slide, bx, by, bw + 0.02, pitch, [answer], size, [d.C["green_light"]], PP_ALIGN.LEFT, "Terminal code answer")
+        parts.append(_code_box(slide, tx, by, max(d.text_width_in(before, size, mono), before_w + 0.04), pitch, [before], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code before"))
+    slot = d.rect(slide, bx - 0.025, by - 0.01, ans_w + 0.05, pitch + 0.02, line=d.C["yellow"], line_pt=1.25, radius=0.04, dash=True, label="Fill blank")
+    fill = _code_box(slide, bx, by, max(d.text_width_in(answer, size, mono), ans_w + 0.04), pitch, [answer], size, [d.C["green_light"]], PP_ALIGN.LEFT, "Terminal code answer")
     if after:
-        after_w = max(exact(after, size), card_w - 0.6 - raw(before) - bw - 0.02)
-        parts.append(_code_box(slide, bx + bw + 0.02, by, after_w, pitch, [after], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code after"))
+        ax = bx + ans_w + pad_r
+        after_w = max(exact(after, size) + 0.04, card_w - 0.6 - (ax - tx))
+        parts.append(_code_box(slide, ax, by, after_w, pitch, [after], size, [d.C["text_inverse"]], PP_ALIGN.LEFT, "Terminal code after"))
+    if row + 1 < len(lines):
+        parts.append(_code_box(slide, tx, top + (row + 1) * pitch, card_w - 0.6, (len(lines) - row - 1) * pitch, lines[row + 1:], size, line_colors[row + 1:], PP_ALIGN.LEFT, "Terminal code below"))
     _after(deck, slide, [*card, *parts, slot], "fade")
     y = d.Y_BODY
     if hint:
@@ -3281,7 +3301,7 @@ def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
 def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """A geometric mockup of a console or an app window, for when there is no real screenshot to show."""
     x, y, w, h = d.X0, d.Y_BODY, d.CONTENT_W, BOTTOM - d.Y_BODY - 0.1
-    bar_h, side_w = 0.45, 2.4
+    bar_h, side_w = 0.45, 2.55
     frame = d.rect(slide, x, y, w, h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.25, radius=0.14, label="Mockup window")
     bar = d.rect(slide, x, y, w, bar_h, fill=d.C["bg_current_state"], radius=0.14, label="Mockup title bar")
     bar_fix = d.rect(slide, x, y + bar_h - 0.14, w, 0.14, fill=d.C["bg_current_state"], label="Mockup title bar base")
@@ -3290,11 +3310,13 @@ def r_mockup(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     side = d.rect(slide, x + 0.01, y + bar_h, side_w - 0.01, h - bar_h - 0.02, fill=d.C["bg_architecture"], label="Mockup sidebar")
     divider = d.line(slide, x + side_w, y + bar_h, x + side_w, y + h, d.C["border"], 1.0)
     items = []
+    menu_w = side_w - 0.48
     for i, item in enumerate(lam["menu"]):
         iy = y + bar_h + 0.25 + i * 0.5
         if i == 0:
-            items.append(d.rect(slide, x + 0.15, iy - 0.06, side_w - 0.3, 0.42, fill=d.tint(d.C["blue"], 0.86), radius=0.08, label="Mockup menu active"))
-        items.append(d.text(slide, x + 0.3, iy, side_w - 0.6, 0.3, _clip(str(item), 13, side_w - 0.6, d.FONT["medium"], 1), 13, d.C["text_primary"], "semibold" if i == 0 else "medium", wrap=False, label=f"Mockup menu {i + 1}"))
+            items.append(d.rect(slide, x + 0.14, iy - 0.06, side_w - 0.28, 0.42, fill=d.tint(d.C["blue"], 0.86), radius=0.08, label="Mockup menu active"))
+        msz = next((s for s in (13, 12.5, 12) if d.text_width_in(str(item), s, d.FONT["medium"]) <= menu_w), 12)
+        items.append(d.text(slide, x + 0.24, iy, menu_w, 0.3, _clip(str(item), msz, menu_w, d.FONT["medium"], 1), msz, d.C["text_primary"], "semibold" if i == 0 else "medium", wrap=False, label=f"Mockup menu {i + 1}"))
     _after(deck, slide, [frame, bar, bar_fix, *dots, title, side, divider, *items], "fade")
     panels = lam["paneles"]
     gap = 0.25

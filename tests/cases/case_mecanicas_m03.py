@@ -37,8 +37,11 @@ ap = clicks(s)
 assert by["Terminal code answer"].text_frame.text == "google.cloud.storage.object.v1.finalized"
 assert ap[by["Terminal code answer"].shape_id] == 1 and ap[by["Fill answer row"].shape_id] == 1
 assert ap.get(by["Terminal code option B"].shape_id, 0) == 0, "the options wait from the start"
-before, slot = by["Terminal code before"], by["Fill blank"]
+before, slot, after, below = by["Terminal code before"], by["Fill blank"], by["Terminal code after"], by["Terminal code below"]
 assert abs(before.top - slot.top) < 914400 * 0.05, "the blank sits on its line"
+order_names = [x.name for x in s.shapes]
+assert order_names.index("Terminal code") < order_names.index("Terminal code before") < order_names.index("Terminal code after") < order_names.index("Terminal code below"), order_names
+assert slot.left + slot.width <= after.left + 1e-6 * 914400, "blank slot never overlaps after text"
 
 s = slide_of(prs, 2)
 ap = clicks(s)

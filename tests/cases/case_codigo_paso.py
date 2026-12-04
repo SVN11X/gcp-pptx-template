@@ -43,4 +43,9 @@ chips = sorted((x for x in s.shapes if x.name.startswith("Code step chip")), key
 assert all(b.top - a.top >= int(0.3 * 914400) for a, b in zip(chips, chips[1:])), "chips of neighbor lines never overlap"
 code_box = next(x for x in s.shapes if x.name == "Terminal code")
 assert code_box.left + code_box.width <= chips[0].left, "the code never runs under a chip"
+noted = {**code, "nota": "Contexto: Pub/Sub es el buzón de eventos asíncronos que veremos en el capítulo 3."}
+prs_note, rep_note = render([noted])
+assert_clean(rep_note)
+assert_inside(slide_of(prs_note, 1), ("Code", "Terminal code"))
+assert shapes(slide_of(prs_note, 1), "Code note"), "optional beginner note renders under the code card"
 print("T3 OK")
