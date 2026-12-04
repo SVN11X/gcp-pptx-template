@@ -990,6 +990,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/wikimedia-abdul-karim-sahityavisharad-reference-library-01.jpg",
+      "provider": "wikimedia",
+      "title": "Abdul Karim Sahityavisharad Reference Library (01)",
+      "topic": "Grounding y Model Garden",
+      "when_to_use": "Biblioteca de referencia con archivos ordenados. Para anclar respuestas con fuentes reales (Grounding) o elegir modelos en Model Garden.",
+      "author": "Moheen Reeyad",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Abdul_Karim_Sahityavisharad_Reference_Library_(01).jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "dbd55928f262d3282510a2cb426768bb7282995d1fda6c52566aac37227d8699",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-annapolisgraduation.jpg",
       "provider": "wikimedia",
       "title": "AnnapolisGraduation",
@@ -1140,6 +1155,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/wikimedia-john-canny-lecturing-on-whiteboard.jpg",
+      "provider": "wikimedia",
+      "title": "John Canny lecturing on whiteboard",
+      "topic": "Caso MenteClara y multimodalidad",
+      "when_to_use": "Profesor explicando diagramas en una pizarra blanca. Para el caso MenteClara y lectura visual de apuntes con Gemini.",
+      "author": "Derrick Coetzee ( User:Dcoetzee )",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:John_Canny_lecturing_on_whiteboard.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "3e5e66cc64f2eedd49fc4f6fc1f355bf92e75770a9c7e300dcfc3ca89ef26c8a",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-ken-thompson-2019.jpg",
       "provider": "wikimedia",
       "title": "Ken Thompson and Brian Kernighan, 2019",
@@ -1152,6 +1182,21 @@
       "width": 1280,
       "height": 960,
       "sha256": "b3d6b7e79e08f04ab40ddce1e424deb46b2a5073c79e637f3428065e2d398278",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-kexp-studio-03-video-editing-room.jpg",
+      "provider": "wikimedia",
+      "title": "KEXP studio 03 - video editing room",
+      "topic": "Video multimodal con Gemini",
+      "when_to_use": "Cabina de edición de video con monitores de estudio. Para análisis de video, marcas de tiempo y resumen multimedia.",
+      "author": "Joe Mabel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:KEXP_studio_03_-_video_editing_room.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "285a3aea5fa529f893b22dc9f5ee74b5e748ba981c533c744e202f255a643689",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
@@ -1290,6 +1335,21 @@
       "when_to_use": "Racks de un centro de datos en Amravati. Para nodos de Kubernetes y clústeres de GKE."
     },
     {
+      "path": "assets/photos/collected/wikimedia-software-developer-at-work-01.jpg",
+      "provider": "wikimedia",
+      "title": "Software developer at work 01",
+      "topic": "SDK unificado multilenguaje",
+      "when_to_use": "Desarrollador trabajando en laptop y monitor. Para integrar el Google Gen AI SDK desde Python, Node.js, Go, Java, C# o Kotlin.",
+      "author": "daudi_mukiibi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Software_developer_at_work_01.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "edb5f41bec31e0e37600f40793d0cd6528e38c01f303753b4d1d35e29861f75f",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-spotify-hq.jpg",
       "provider": "wikimedia",
       "title": "Spotify headquarters, Stockholm",
@@ -1335,6 +1395,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/wikimedia-testing-precision-of-movement-of-curiosity-s-robotic-a.jpg",
+      "provider": "wikimedia",
+      "title": "Testing Precision of Movement of Curiosity's Robotic Arm (PIA15025)",
+      "topic": "Agentes ADK y Function Calling",
+      "when_to_use": "Ingeniero probando brazo robótico de precisión en laboratorio. Para herramientas, Function Calling y ejecución controlada de agentes.",
+      "author": "NASA/JPL-Caltech",
+      "license": "Public domain",
+      "license_url": "https://commons.wikimedia.org/",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Testing_Precision_of_Movement_of_Curiosity%27s_Robotic_Arm_(PIA15025).jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "86ff7a03ae813ad4aef586a0589136e9665a15428758aef68e9c3cf21804aee1",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-tpu-v4.jpg",
       "provider": "wikimedia",
       "title": "TPU v4",
@@ -1347,6 +1422,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "f7a0a51c5dad147bebe6eed1b50948df8051bf7059d8fe41e72cfeaa91b62436",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-triangular-glass-prism.jpg",
+      "provider": "wikimedia",
+      "title": "Triangular Glass Prism",
+      "topic": "Tokens, embeddings y contexto",
+      "when_to_use": "Prisma de vidrio refractando luz en colores. Para explicar cómo un prompt se divide en tokens o vectores de significado.",
+      "author": "Jeremyida002",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Triangular_Glass_Prism.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "8c938d6e9ea17e34e635c688f7847c34740fbd61df2c0fe5934fc39cfe3aaa37",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
