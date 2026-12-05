@@ -194,7 +194,8 @@ import io  # noqa: E402
 from PIL import Image  # noqa: E402
 import gcp_design as d  # noqa: E402
 
-assert d.sanitize_text("up\u2011to\u2011date\u200b test") == "up-to-date test"
+assert d.sanitize_text("up\u2011to\u2011date\u00ad\u200b test") == "up-to-date- test"
+assert d.normalize_ui_arrows("Texto -> [0.81, 0.24]") == "Texto → [0.81, 0.24]"
 
 extra_slides = [
     {
@@ -206,19 +207,82 @@ extra_slides = [
     },
     {
         "tipo": "concepto_visual",
-        "titular": "Cuatro bloques en cuadrante sin flechas secuenciales",
+        "titular": "Un modelo predice probabilidades antes de redactar",
         "visual": {
-            "cuadrante": [
-                {"titulo": "Construir", "detalle": "Diseño y código", "icono": "code", "color": "blue"},
-                {"titulo": "Acelerar", "detalle": "Agent Garden", "icono": "menu_book", "color": "green"},
-                {"titulo": "Escalar", "detalle": "Agent Runtime", "icono": "deployed_code", "color": "yellow"},
-                {"titulo": "Proteger", "detalle": "Model Armor", "icono": "shield", "color": "red"},
-            ]
+            "probabilidad": {
+                "entrada": {"texto": "La capital de Chile es ___", "icono": "person", "detalle": "Tu consulta entra como texto al modelo."},
+                "motor": {
+                    "icono": "psychology",
+                    "opciones": [
+                        {"texto": "Santiago", "pct": 96, "color": "green"},
+                        {"texto": "Valparaíso", "pct": 2, "color": "blue"},
+                        {"texto": "una", "pct": 1, "color": "yellow"},
+                    ],
+                    "detalle": "Calcula probabilidades y elige la continuación más coherente.",
+                },
+                "salida": {"texto": "La capital de Chile es Santiago.", "icono": "auto_awesome", "detalle": "Redacta una palabra tras otra sin leer una base fija."},
+            }
         },
-        "pasos": [
-            {"titulo": "Paso 1", "detalle": "Detalle uno.", "icono": "code"},
-            {"titulo": "Paso 2", "detalle": "Detalle dos.", "icono": "shield"},
-        ],
+        "hallazgo": "predice palabra a palabra.",
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Sin estado significa que tu aplicación reenvía el historial",
+        "visual": {
+            "turnos": {
+                "turno1": {
+                    "titulo": "Turno 1: Primera pregunta",
+                    "etiqueta": "Olvida al salir",
+                    "icono": "chat",
+                    "envia": ["Reglas fijas", "¿Qué es un token?"],
+                    "resultado": "Gemini responde y olvida la conversación al terminar.",
+                },
+                "turno2": {
+                    "titulo": "Turno 2: Seguimiento",
+                    "etiqueta": "Más tokens",
+                    "icono": "history",
+                    "envia": ["Reglas fijas", "Turno 1 completo", "Dame un ejemplo"],
+                    "resultado": "Tu app reenvía todo el historial en cada nuevo turno.",
+                },
+            }
+        },
+        "hallazgo": "el historial acumulado explica el costo.",
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Video Playground recorre la línea de tiempo desde almacenamiento",
+        "visual": {
+            "video_linea": {
+                "fuente": "gs://menteclara/clase.mp4 -> Part.from_uri + temperature=0.1",
+                "marcas": [
+                    {"tiempo": "02:15", "tema": "Fórmula clave", "color": "blue"},
+                    {"tiempo": "14:30", "tema": "Ejemplo resuelto", "color": "green"},
+                    {"tiempo": "28:00", "tema": "Resumen final", "color": "yellow"},
+                ],
+                "salidas": [
+                    {"titulo": "Describe escenas", "detalle": "Resume lo que ocurre y contesta preguntas.", "icono": "description", "color": "blue"},
+                    {"titulo": "Extrae momentos", "detalle": "Marca minutos exactos para ir directo al tema.", "icono": "schedule", "color": "green"},
+                    {"titulo": "Pistas visuales", "detalle": "Identifica objetos, pizarras y ubicación.", "icono": "public", "color": "yellow"},
+                ],
+            }
+        },
+        "hallazgo": "todo llega en un solo pedido.",
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Cuatro bloques en cuadrante ancho completo",
+        "visual": {
+            "cuadrante": {
+                "barra": "Foto en bucket -> Part.from_uri + temperature=0.1",
+                "icono_barra": "image",
+                "items": [
+                    {"titulo": "Construir", "etiqueta": "Código", "detalle": "Diseña agentes con reglas y pasos claros.", "icono": "code", "color": "blue"},
+                    {"titulo": "Acelerar", "etiqueta": "Plantillas", "detalle": "Arranca más rápido con ejemplos probados.", "icono": "menu_book", "color": "green"},
+                    {"titulo": "Escalar", "etiqueta": "Ejecución", "detalle": "Atiende miles de pedidos con memoria.", "icono": "deployed_code", "color": "yellow"},
+                    {"titulo": "Proteger", "etiqueta": "Seguridad", "detalle": "Filtra entradas y valida identidad siempre.", "icono": "shield", "color": "red"},
+                ],
+            }
+        },
         "hallazgo": "sin flechas falsas.",
     },
     {
@@ -228,16 +292,13 @@ extra_slides = [
             "columnas": {
                 "titulo": "Model Garden",
                 "grupos": [
-                    {"titulo": "Google", "icono": "auto_awesome", "color": "blue", "items": ["Gemini", "Imagen y Veo"]},
-                    {"titulo": "Socios", "icono": "hub", "color": "green", "items": ["Anthropic Claude", "Mistral"]},
-                    {"titulo": "Abiertos", "icono": "code", "color": "yellow", "items": ["Llama", "DeepSeek"]},
+                    {"titulo": "Google", "icono": "auto_awesome", "color": "blue", "items": ["Gemini", "Imagen", "Veo"], "detalle": "Modelos listos administrados bajo tu proyecto."},
+                    {"titulo": "Socios", "icono": "hub", "color": "green", "items": ["Claude", "Mistral", "Grok"], "detalle": "Opciones externas con facturación unificada."},
+                    {"titulo": "Abiertos", "icono": "code", "color": "yellow", "items": ["Llama", "DeepSeek", "Qwen"], "detalle": "Pesos abiertos para ajustar y controlar mejor."},
                 ],
             }
         },
-        "pasos": [
-            {"titulo": "Fundacionales", "detalle": "Listos en la nube.", "icono": "auto_awesome"},
-            {"titulo": "Abiertos", "detalle": "Pesos propios.", "icono": "code"},
-        ],
+        "hallazgo": "elige según control necesario.",
     },
     {
         "tipo": "concepto_visual",
@@ -245,31 +306,26 @@ extra_slides = [
         "visual": {
             "escalera": {
                 "niveles": [
-                    {"titulo": "Flash-Lite", "sub": "Volumen alto y costo mínimo", "color": "green"},
-                    {"titulo": "Flash", "sub": "Rápido multimodal equilibrado", "color": "blue"},
-                    {"titulo": "Pro", "sub": "Razonamiento profundo", "color": "yellow"},
+                    {"titulo": "Flash-Lite", "sub": "Tareas simples masivas al menor costo posible.", "color": "green"},
+                    {"titulo": "Flash", "sub": "Multimodal veloz ideal para aplicaciones en vivo.", "color": "blue"},
+                    {"titulo": "Pro", "sub": "Razonamiento profundo sobre código y análisis.", "color": "yellow"},
                 ],
-                "extra": {"titulo": "Medios: Imagen y Veo", "detalle": "Creación visual y video", "icono": "play_circle"},
+                "extra": {"titulo": "Imagen y Veo", "detalle": "Modelos dedicados para crear imágenes y video.", "icono": "play_circle"},
             }
         },
-        "pasos": [
-            {"titulo": "Flash", "detalle": "Uso general rápido.", "icono": "speed"},
-            {"titulo": "Pro", "detalle": "Análisis complejo.", "icono": "psychology"},
-        ],
+        "hallazgo": "cada familia resuelve una necesidad.",
     },
     {
         "tipo": "concepto_visual",
-        "titular": "Migración de biblioteca legada a unificada",
+        "titular": "Comparativa vs en ancho completo",
         "visual": {
+            "conector": "vs.",
             "antes_ahora": {
-                "antes": {"etiqueta": "Legado", "titulo": "vertexai.generative_models", "detalle": "Separada y retirada.", "icono": "warning", "color": "red"},
-                "ahora": {"etiqueta": "Vigente", "titulo": "google-genai (vertexai=True)", "detalle": "Unificada en Python.", "icono": "verified", "color": "green"},
-            }
+                "antes": {"etiqueta": "Variable", "titulo": "Pago por uso", "detalle": "Pagas lo que consumes; ante error 429 esperas y reintentas.", "nota": "Ideal para arrancar rápido.", "icono": "savings", "color": "blue"},
+                "ahora": {"etiqueta": "Fija", "titulo": "Capacidad reservada", "detalle": "Reservas capacidad continua sin cortes en tráfico predecible.", "nota": "Evita errores 429 en picos.", "icono": "speed", "color": "green"},
+            },
         },
-        "pasos": [
-            {"titulo": "Antes", "detalle": "Dos paquetes distintos.", "icono": "warning"},
-            {"titulo": "Ahora", "detalle": "Un solo paquete.", "icono": "verified"},
-        ],
+        "hallazgo": "elige según predictibilidad de carga.",
     },
     {
         "tipo": "concepto_visual",
@@ -277,30 +333,45 @@ extra_slides = [
         "visual": {
             "rutas": {
                 "rutas": [
-                    {"titulo": "Equipo local", "detalle": "application-default login", "icono": "terminal", "color": "blue"},
-                    {"titulo": "Cloud Run", "detalle": "Cuenta de servicio", "icono": "deployed_code", "color": "green"},
+                    {"titulo": "Equipo local", "detalle": "Guarda credenciales de prueba en tu computadora.", "icono": "terminal", "color": "blue"},
+                    {"titulo": "En la nube", "detalle": "Usa una cuenta de servicio sin claves escritas.", "icono": "deployed_code", "color": "green"},
                 ],
-                "destino": {"titulo": "Mismo código", "codigo": "genai.Client(vertexai=True)", "nota": "Sin llaves fijas"},
+                "destino": {"titulo": "Mismo código", "codigo": "genai.Client(vertexai=True)", "nota": "Cambias de entorno sin tocar tu código."},
             }
         },
-        "pasos": [
-            {"titulo": "Local", "detalle": "Credencial de prueba.", "icono": "terminal"},
-            {"titulo": "Nube", "detalle": "Token temporal seguro.", "icono": "deployed_code"},
-        ],
+        "hallazgo": "portable de equipo local a nube.",
+    },
+    {
+        "tipo": "concepto_visual",
+        "titular": "Flujo horizontal con ejemplo y ramas",
+        "visual": {
+            "flujo": {
+                "ejemplo": "Consulta: ¿Qué dicen los apuntes y noticias?",
+                "nodos": [
+                    {"texto": "Pregunta", "icono": "person", "nota": "Llega la duda real.", "color": "blue"},
+                    {"texto": "Búsqueda", "icono": "search", "color": "green", "ramas": [{"etiqueta": "Web", "texto": "Noticias en vivo", "color": "blue"}, {"etiqueta": "Privado", "texto": "Tus apuntes", "color": "green"}]},
+                    {"texto": "Respuesta", "icono": "fact_check", "nota": "Devuelve citas verificables.", "color": "yellow"},
+                ],
+            }
+        },
+        "hallazgo": "cada fuente aporta evidencia.",
     },
     {
         "tipo": "flujo_eventos",
-        "titular": "Flujo con nota inferior sobre herramientas",
+        "titular": "Flujo con subtítulos visibles y nota inferior",
         "nodos": [
-            {"id": "a", "titulo": "Usuario", "icono": "person"},
-            {"id": "b", "titulo": "Gemini", "icono": "auto_awesome"},
-            {"id": "c", "titulo": "Backend", "icono": "code"},
+            {"id": "a", "titulo": "Usuario", "detalle": "¿Qué nota?", "icono": "person"},
+            {"id": "b", "titulo": "Gemini", "detalle": "Pide acción", "icono": "auto_awesome"},
+            {"id": "c", "titulo": "Backend", "detalle": "Ejecuta", "icono": "code"},
+            {"id": "d", "titulo": "Datos", "detalle": "Lee saldo", "icono": "database"},
         ],
         "eventos": [
             {"desde": "a", "hasta": "b", "evento": "Prompt", "detalle": "Envía consulta."},
             {"desde": "b", "hasta": "c", "evento": "function_calls", "detalle": "Pide ejecutar función."},
+            {"desde": "c", "hasta": "d", "evento": "Consulta", "detalle": "Valida permisos y responde."},
         ],
-        "nota": "Function Calling pide ejecutar la función y el protocolo estándar conecta herramientas externas.",
+        "nota": "Las llamadas a funciones piden acciones y el protocolo estándar conecta herramientas.",
+        "insignias": [{"texto": "Pasada 1", "icono": "school", "color": "verde"}],
     },
     {
         "tipo": "arquitectura",
@@ -319,4 +390,7 @@ assert len(pics) == 2
 for p in pics:
     im = Image.open(io.BytesIO(p.image.blob))
     assert im.mode == "RGB", (p.name, im.mode)
+flow_slide = slide_of(prs2, len(extra_slides) - 1)
+flow_texts = "\n".join(s.text_frame.text for s in flow_slide.shapes if s.has_text_frame)
+assert "¿Qué nota?" in flow_texts and "Lee saldo" in flow_texts, flow_texts
 print("mecanicas m06 OK")

@@ -158,9 +158,11 @@ def _font_metrics(family: str) -> tuple[dict[int, int], float, int]:
 MEASURE_SAFETY = 1.05  # PowerPoint wraps slightly earlier than the raw advance widths
 
 UNICODE_REPLACEMENTS = str.maketrans({
+    "\u00ad": "-",
     "\u2010": "-",
     "\u2011": "-",
     "\u2012": "-",
+    "\u2015": "-",
     "\u2212": "-",
     "\u2000": " ",
     "\u2001": " ",
@@ -179,14 +181,22 @@ UNICODE_REPLACEMENTS = str.maketrans({
     "\u200b": "",
     "\u200c": "",
     "\u200d": "",
+    "\u25a1": "",
     "\ufeff": "",
     "\ufffd": "",
 })
+
+UI_ARROW_RE = re.compile(r"(?<=\s)->(?=\s)|^->(?=\s)|(?<=\s)->$")
 
 
 def sanitize_text(text: str) -> str:
     """Normalize problematic Unicode hyphens, exotic spaces and zero-width marks before PPTX layout/export."""
     return str(text).translate(UNICODE_REPLACEMENTS)
+
+
+def normalize_ui_arrows(text: str) -> str:
+    """Replace ASCII arrows with typographic arrows in prose and UI diagram strings."""
+    return UI_ARROW_RE.sub("→", str(text))
 
 
 def text_width_in(text: str, size_pt: float, family: str | None = None) -> float:
