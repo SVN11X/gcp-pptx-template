@@ -8,14 +8,15 @@ Repositorio dual —diseñado tanto para **personas en PowerPoint** como para **
 
 ## Descarga directa por perfil (GitHub Releases)
 
-Descarga únicamente el paquete ZIP que necesitas en [**GitHub Releases**](https://github.com/SVN11X/gcp-pptx-template/releases):
+Descarga únicamente el archivo que necesitas en [**GitHub Releases**](https://github.com/SVN11X/gcp-pptx-template/releases):
 
-| Paquete en Releases | Para quién es | Qué incluye exactamente |
+| Archivo en Releases | Para quién es | Qué incluye exactamente |
 | :--- | :--- | :--- |
-| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 12 masters M01 a M12 y 24 láminas de ejemplo sin tope de láminas), **34 imágenes 16:9**, **45 iconos PNG 2026**, **155 Material Symbols SVG**, **12 fuentes `.ttf` estáticas** (`Plus Jakarta Sans` + `Roboto` + `Roboto Mono`), **6 Skills `.zip`** (incl. aprendizaje GCP), manual PDF y `README.md`. |
-| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters reales M01 a M12, plantilla de 24 láminas ampliable de 6 a 40+, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **155 Material Symbols**, **34 fotos con guía *Cuándo usar*** y manuales. |
+| **`gcp-kit-completo-<ver>.pptx`** | **Claude para PowerPoint**, plugins y chats que **no admiten `.zip`** | **Todo el kit en un solo `.pptx`**: 12 Slide Masters reales (`M01_Cover_Dark` a `M12_Decision_Closure`), tema de 12 colores, tipografía y escala, zonas y conectores, degradados, gráfica de columnas y tabla FinOps editables, **19 iconos Core + 26 Categoría + 8 Legacy aprobados**, **242 Material Symbols vectoriales recoloreables**, **98 imágenes con contexto** y las **24 láminas vivas** de la plantilla. |
+| **`gcp-copilot-brand-kit-<ver>.zip`** | Microsoft Copilot Brand Kit y PowerPoint Copilot | **1 plantilla unificada** (`plantilla-gcp-2026.pptx`, 12 masters M01 a M12 y 24 láminas de ejemplo sin tope de láminas), **98 imágenes**, **45 iconos PNG 2026**, **242 Material Symbols SVG**, **12 fuentes `.ttf` estáticas** (`Plus Jakarta Sans` + `Roboto` + `Roboto Mono`), **6 Skills `.zip`** (incl. aprendizaje GCP), manual PDF y `README.md`. |
+| **`gcp-pptx-humano-<ver>.zip`** | Editores directos en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters reales M01 a M12, plantilla de 24 láminas ampliable de 6 a 40+, secciones nativas, *Morph* y animaciones), fuentes `.ttf` listas para instalar, **45 iconos 2026**, **242 Material Symbols**, **98 fotos con guía *Cuándo usar*** y manuales. |
 | **`gcp-material-symbols-completo-<ver>.zip`** | Diseñadores / bancos completos de UI | Todos los **4,300+ iconos Material Symbols Outlined (48px SVG)** con licencia Apache 2.0 y guía de uso por dominio. |
-| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON modular sin límite de láminas (`ai/ejemplo-plantilla-ejecutiva.json` de 24 láminas + `ai/ejemplo-estudio-gcp.json` de 28 diapositivas), purga de meta-texto, prompts ampliados y compilador `.json -> .pptx` y linter `scripts/ux_lint.py`. |
+| **`gcp-ia-pack-gemini-claude-<ver>.zip`** | Gemini, Claude y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON modular sin límite de láminas (`ai/ejemplo-plantilla-ejecutiva.json` de 24 láminas + `ai/ejemplo-estudio-gcp.json`), purga de meta-texto, prompts ampliados, compilador `.json -> .pptx` y linter `scripts/ux_lint.py`. |
 | **`gcp-mcp-server-<ver>.zip`** | Claude Desktop/Code, Copilot, Cursor, Gemini CLI | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incl. directorio oficial GCP), ejemplo `.mcp.json`, catálogos e índice completo de 4,304 símbolos. |
 | **`gcp-icons-legacy-opcional-<ver>.zip`** | Solo diagramas heredados | 216 iconos antiguos de 2 tonos azul (**deprecados desde 2026**, incl. `tensorflow_enterprise` / `transfer_appliance`). |
 
@@ -210,7 +211,8 @@ python scripts/inspect_deck.py templates/plantilla-gcp-2026.pptx
 python scripts/preview_deck.py templates/plantilla-gcp-2026.pptx
 python scripts/fetch_material_symbols.py --help
 python scripts/validate_repo.py
-python scripts/build_release_bundles.py --version v2.3.0
+python scripts/build_all_in_one_pptx.py --version v3.1.0 --output dist/gcp-kit-completo-v3.1.0.pptx
+python scripts/build_release_bundles.py --version v3.1.0
 ```
 
 **Lectura complementaria opcional:** [`docs/fuentes-oficiales-gcp.md`](docs/fuentes-oficiales-gcp.md) | [`docs/metodologia-presentaciones-ejecutivas.md`](docs/metodologia-presentaciones-ejecutivas.md) | [`docs/guia-diagramas-arquitectura.md`](docs/guia-diagramas-arquitectura.md) | [`docs/catalogo-iconos-2026.md`](docs/catalogo-iconos-2026.md) | [`docs/catalogo-material-symbols.md`](docs/catalogo-material-symbols.md) | [`docs/catalogo-imagenes.md`](docs/catalogo-imagenes.md) | [`brand-kit/manual-de-marca-gcp.pdf`](brand-kit/manual-de-marca-gcp.pdf).

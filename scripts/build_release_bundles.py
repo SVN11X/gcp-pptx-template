@@ -1,17 +1,54 @@
 #!/usr/bin/env python3
-"""Empaqueta los bundles ZIP de Release con un unico README.md raiz autosuficiente en cada paquete."""
+"""Empaqueta los bundles ZIP de Release, el PowerPoint todo-en-uno y RELEASE_NOTES.md en español."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from build_all_in_one_pptx import build_all_in_one_pptx  # noqa: E402
+
+ROOT = SCRIPT_DIR.parent
 OUT_DIR = ROOT / "dist" / "releases"
 
+
+def repo_asset_counts() -> dict[str, int]:
+    """Lee las cantidades vigentes de activos directamente desde los catálogos del repositorio."""
+    catalog = json.loads((ROOT / "assets" / "icons" / "catalog.json").read_text(encoding="utf-8"))
+    ms_catalog = json.loads((ROOT / "assets" / "icons" / "material-symbols" / "catalog.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "assets" / "photos" / "manifest.json").read_text(encoding="utf-8"))
+    tpl_spec = json.loads((ROOT / "ai" / "ejemplo-plantilla-ejecutiva.json").read_text(encoding="utf-8"))
+    fonts_n = sum(
+        len(list((ROOT / "assets" / "fonts" / sub).glob("*.ttf")))
+        for sub in ("plus-jakarta-sans", "roboto", "roboto-mono")
+    )
+    skills_n = len([p for p in (ROOT / "brand-kit" / "copilot-skill").iterdir() if p.is_dir()])
+    photos_n = sum(
+        len(manifest.get(group, []))
+        for group in ("editorial_backgrounds", "unsplash_reference", "collected_open_web")
+    )
+    legacy_all = len([p for p in (ROOT / "assets" / "icons" / "legacy").rglob("*.png")])
+    return {
+        "core": len(catalog["core_icons"]),
+        "category": len(catalog["category_icons"]),
+        "gcp_2026": len(catalog["core_icons"]) + len(catalog["category_icons"]),
+        "legacy_semantic": len(catalog["legacy_semantic"]["icons"]),
+        "legacy_all": legacy_all,
+        "material_symbols": len(ms_catalog["bundled_icons"]),
+        "material_symbols_total": int(ms_catalog.get("total_available_symbols", 4304)),
+        "photos": photos_n,
+        "fonts": fonts_n,
+        "skills": skills_n,
+        "template_slides": len(tpl_spec.get("laminas", [])),
+    }
 
 
 def palette_table() -> str:
@@ -24,6 +61,7 @@ def palette_table() -> str:
 
 
 PALETTE_TABLE = palette_table()
+
 
 def add_path(zf: zipfile.ZipFile, rel_path: str) -> int:
     src = ROOT / rel_path
@@ -58,7 +96,7 @@ def build_bundle(out_dir: Path, zip_name: str, paths: list[str], root_readme: st
     return out_path, count
 
 
-def build_root_readmes(ver: str) -> dict[str, str]:
+def build_root_readmes(ver: str, counts: dict[str, int]) -> dict[str, str]:
     return {
         f"gcp-pptx-humano-{ver}.zip": f"""# Pack PowerPoint Google Cloud (Edición 2026 — {ver})
 
@@ -67,12 +105,12 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 ## Inicio rápido en 4 pasos
 
 1. **Instala las fuentes ya incluidas:** abre `assets/fonts/plus-jakarta-sans/` (principal), `assets/fonts/roboto/` (respaldo) y `assets/fonts/roboto-mono/` (cifras y código), selecciona todos los `.ttf`, clic derecho -> **Instalar**.
-2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y 24 láminas de ejemplo en 4 capítulos con color e icono propio. El total de 24 láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A y `R1..Rn`. Las siglas se explican al pie la primera vez que aparecen.
+2. **Abre la plantilla maestra:** `templates/plantilla-gcp-2026.pptx` trae **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) en *Inicio -> Nueva diapositiva* y {counts['template_slides']} láminas de ejemplo en 4 capítulos con color e icono propio. El total de {counts['template_slides']} láminas **NO es una regla estricta**: duplica o borra según tu caso (propuestas, aprendizaje GCP o temas abiertos), con secciones nativas, *Morph*, animaciones, Índice Q&A y `R1..Rn`. Las siglas se explican al pie la primera vez que aparecen.
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
-   - `assets/icons/core/` (**19** iconos Core a 4 colores).
-   - `assets/icons/category/` (**26** iconos de Categoría a 2 colores).
-   - `assets/icons/material-symbols/svg/` (**155** símbolos UI Outlined curados, ampliables con `python scripts/fetch_material_symbols.py <nombre>`; para la colección completa de 4,304 descarga `gcp-material-symbols-completo-{ver}.zip`).
-   - `assets/photos/` (**34** imágenes 16:9 con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
+   - `assets/icons/core/` (**{counts['core']}** iconos Core a 4 colores).
+   - `assets/icons/category/` (**{counts['category']}** iconos de Categoría a 2 colores).
+   - `assets/icons/material-symbols/svg/` (**{counts['material_symbols']}** símbolos UI Outlined curados, ampliables con `python scripts/fetch_material_symbols.py <nombre>`; para la colección completa de {counts['material_symbols_total']:,} descarga `gcp-material-symbols-completo-{ver}.zip`).
+   - `assets/photos/` (**{counts['photos']}** imágenes con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
 4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `brand-kit/01-colores.md`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
 
 ## Paleta oficial de colores (`Color name` y `Código HEX`)
@@ -102,19 +140,19 @@ Este paquete contiene **un único `README.md`** (este archivo) y carpetas limpia
 
 1. **Templates:** borra duplicados previos y sube **solo 1 archivo**:
    `brand-kit/copilot-upload/01_Templates/plantilla-gcp-2026.pptx`
-   *(Plantilla con **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) y 24 láminas de ejemplo. El total de 24 láminas **NO es una regla estricta ni un tope máximo**: Copilot puede generar decks de 6 a 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos).*
+   *(Plantilla con **12 masters Google Cloud Executive** (`M01_Cover_Dark` a `M12_Decision_Closure`) y {counts['template_slides']} láminas de ejemplo. El total de {counts['template_slides']} láminas **NO es una regla estricta ni un tope máximo**: Copilot puede generar decks de 6 a 40+ láminas para estudio GCP, arquitectura, propuestas o temas abiertos).*
 2. **Images:** selecciona todo con **`Ctrl+A`** dentro de:
-   `brand-kit/copilot-upload/02_Images/` *(**34 imágenes 16:9**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y 27 fotos abiertas de centros de datos verdes/solar/eólico, TPUs, mapas globales, modelos cloud IaaS/PaaS/SaaS, fibra óptica, racks e ingeniería)*.
+   `brand-kit/copilot-upload/02_Images/` *(**{counts['photos']} imágenes**: 4 fondos editoriales, las 3 fotos GCP `ref-*.jpg` y fotos abiertas de infraestructura, consolas GCP, seguridad, contenedores, redes, hardware, IA y equipos DevOps)*.
 3. **Icons:** selecciona todo con **`Ctrl+A`** dentro de:
-   `brand-kit/copilot-upload/03_Icons_PNG/` *(**45 iconos PNG oficiales GCP 2026**: 19 `core-*` + 26 `category-*`)*.
-   *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **155 Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los 4,300+ SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
+   `brand-kit/copilot-upload/03_Icons_PNG/` *(**{counts['gcp_2026']} iconos PNG oficiales GCP 2026**: {counts['core']} `core-*` + {counts['category']} `category-*`)*.
+   *(Opcional UI: `brand-kit/copilot-upload/03_Icons_UI_SVG/` trae **{counts['material_symbols']} Material Symbols UI SVG** curados con `fill="#5F6368"` inline; para los {counts['material_symbols_total']:,} SVG completos sin rebasar el tope de 4,000 activos de Copilot, descarga `gcp-material-symbols-completo-{ver}.zip` del Release).*
 4. **Logos (opcional):** súbelo únicamente si tu presentación requiere logotipo corporativo/cliente; de lo contrario déjalo vacío. No subas el logotipo aislado de Google Cloud aquí.
 5. **Colors:** ingresa manualmente cada **`Color name`** y **`Hex code`** en el formulario de **Colors** (referencia completa en `brand-kit/01-colores.md`). Son los 12 espacios XML del tema de PowerPoint:
 
 {PALETTE_TABLE}
 
 6. **Fonts:** selecciona todo con **`Ctrl+A`** dentro de:
-   `brand-kit/copilot-upload/05_Fonts/` *(**12 archivos `.ttf` estáticos**: `Plus Jakarta Sans` principal (SIL OFL 1.1), `Roboto` de respaldo y `Roboto Mono` para cifras, todos validados sin tabla `fvar`)*.
+   `brand-kit/copilot-upload/05_Fonts/` *(**{counts['fonts']} archivos `.ttf` estáticos**: `Plus Jakarta Sans` principal (SIL OFL 1.1), `Roboto` de respaldo y `Roboto Mono` para cifras, todos validados sin tabla `fvar`)*.
 7. **Brand voice:** copia y pega este bloque en texto plano (sin sintaxis Markdown):
 
 ```text
@@ -135,7 +173,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 - Evita siempre: adjetivos vacíos ("sin fricciones", "revolucionario", "disruptivo") y signos de exclamación.
 ```
 
-8. **Plugins -> Skills:** sube una a una las **6 Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
+8. **Plugins -> Skills:** sube una a una las **{counts['skills']} Skills nativas** dentro de `brand-kit/copilot-upload/07_Skills/`:
    - `gcp-executive-decks.zip` *(decks ejecutivos o técnicos escalables sin límite de 20 láminas + `R1..Rn` + notas al pie de siglas en su primera aparición, preguntando primero si lleva organización)*
    - `gcp-learning-study-decks.zip` *(estudio, aprendizaje paso a paso, certificaciones GCP CDL/ACE/PCA y laboratorios con Free Tier)*
    - `gcp-architecture-review.zip` *(diagramas con zonas HEX oficiales, funciones cotidianas bajo iconos y 4 pilares de seguridad)*
@@ -150,7 +188,7 @@ Tono y voz de marca (Google Cloud - Estilo ejecutivo y técnico):
 1. Pulsa **Publish** arriba a la derecha en tu Brand Kit.
 2. En **PowerPoint**, abre **Copilot**, pulsa **`+` -> Select brand** (elige **GCP**) y **`+` -> Choose skills** (activa las Skills que necesites, incluyendo **`gcp-visual-assets-guide`** para elegir mejores iconos y fotos).
 3. Si importas `brand-kit/manual-de-marca-gcp.pdf`, hazlo **antes** de ajustar **Colors** y **Brand voice**.
-4. En **Icons**, usa `03_Icons_PNG/` (`45` PNG); en **Fonts**, nunca subas `VariableFont`. Consulta licencias en `CREDITS.md` y `assets/fonts/*/LICENSE.txt`.
+4. En **Icons**, usa `03_Icons_PNG/` (`{counts['gcp_2026']}` PNG); en **Fonts**, nunca subas `VariableFont`. Consulta licencias en `CREDITS.md` y `assets/fonts/*/LICENSE.txt`.
 
 ## Fuentes oficiales de Google Cloud (datos reales sin inventar)
 
@@ -178,7 +216,7 @@ Consulta la guía metodológica en `docs/metodologia-presentaciones-ejecutivas.m
 """,
         f"gcp-mcp-server-{ver}.zip": f"""# Servidor MCP stdio para Presentaciones Google Cloud ({ver})
 
-Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias externas) con **9 herramientas** para consultar tokens de marca, catálogo de iconos 2026, 4,304 Material Symbols, fotos con campo *Cuándo usar*, fuentes oficiales de Google Cloud (`get_official_gcp_resources`), esquema JSON y presentación ejemplo.
+Servidor **Model Context Protocol (MCP)** en Python puro (sin dependencias externas) con **9 herramientas** para consultar tokens de marca, catálogo de iconos 2026, {counts['material_symbols_total']:,} Material Symbols, fotos con campo *Cuándo usar*, fuentes oficiales de Google Cloud (`get_official_gcp_resources`), esquema JSON y presentación ejemplo.
 
 ## Arranque rápido
 
@@ -193,20 +231,76 @@ python mcp/server.py
 """,
         f"gcp-icons-legacy-opcional-{ver}.zip": f"""# Iconos Legacy de Google Cloud — Respaldo Opcional ({ver})
 
-> **Aviso importante (Política 2026):** los **216 iconos azules de 2 tonos** incluidos en `assets/icons/legacy/` están **deprecados desde 2026**. Úsalos únicamente para mantener diagramas antiguos existentes (incluye iconos históricos individuales como `tensorflow_enterprise` o `transfer_appliance`).
+> **Aviso importante (Política 2026):** los **{counts['legacy_all']} iconos azules de 2 tonos** incluidos en `assets/icons/legacy/` están **deprecados desde 2026**. Úsalos únicamente para mantener diagramas antiguos existentes (incluye iconos históricos individuales como `tensorflow_enterprise` o `transfer_appliance`).
 
 ## Qué usar para presentaciones nuevas
 
 Descarga los paquetes principales del Release **{ver}**:
-- `gcp-pptx-humano-{ver}.zip` o `gcp-copilot-brand-kit-{ver}.zip`, con los **19 iconos Core a 4 colores**, **26 iconos de Categoría a 2 colores** y las equivalencias 2026 documentadas en `gcp-visual-assets-guide`.
+- `gcp-kit-completo-{ver}.pptx` (todo en un único `.pptx` para Claude para PowerPoint o herramientas sin `.zip`).
+- `gcp-pptx-humano-{ver}.zip` o `gcp-copilot-brand-kit-{ver}.zip`, con los **{counts['core']} iconos Core a 4 colores**, **{counts['category']} iconos de Categoría a 2 colores** y las equivalencias 2026 documentadas en `gcp-visual-assets-guide`.
 """,
     }
 
 
+def build_release_notes(
+    ver: str,
+    counts: dict[str, int],
+    all_in_one_meta: dict[str, Any],
+    bundle_sizes: dict[str, str],
+) -> str:
+    """Genera las notas de GitHub Release en español explicando cada archivo descargable."""
+    aio_name = f"gcp-kit-completo-{ver}.pptx"
+    humano_name = f"gcp-pptx-humano-{ver}.zip"
+    copilot_name = f"gcp-copilot-brand-kit-{ver}.zip"
+    ia_name = f"gcp-ia-pack-gemini-claude-{ver}.zip"
+    mcp_name = f"gcp-mcp-server-{ver}.zip"
+    ms_name = f"gcp-material-symbols-completo-{ver}.zip"
+    legacy_name = f"gcp-icons-legacy-opcional-{ver}.zip"
+
+    return f"""# Guía de descargas — Google Cloud PowerPoint & Brand Kit ({ver})
+
+No necesitas descargar todos los archivos. Elige **únicamente** el paquete que corresponde a tu herramienta:
+
+## ¿Qué archivo descargar según tu herramienta?
+
+1. **Plugin de Claude para PowerPoint o chats que no admiten `.zip`** -> descarga **`{aio_name}`** (`{all_in_one_meta['size_mb']} MB`, `{all_in_one_meta['slides']}` láminas).
+2. **Editores directos en Microsoft PowerPoint (personas)** -> descarga **`{humano_name}`** ({bundle_sizes.get(humano_name, '')}).
+3. **Microsoft 365 Copilot Brand Kit (`m365.cloud.microsoft/create/brandkit`)** -> descarga **`{copilot_name}`** ({bundle_sizes.get(copilot_name, '')}).
+4. **Gemini, Claude o ChatGPT con compilador Python `.json -> .pptx`** -> descarga **`{ia_name}`** ({bundle_sizes.get(ia_name, '')}).
+5. **Claude Desktop / Claude Code / Cursor / Gemini CLI con MCP** -> descarga **`{mcp_name}`** ({bundle_sizes.get(mcp_name, '')}).
+6. **Diseñadores que necesitan el banco completo de {counts['material_symbols_total']:,} Material Symbols** -> descarga **`{ms_name}`**.
+7. **Mantenimiento de diagramas heredados (deprecados desde 2026)** -> descarga **`{legacy_name}`** ({bundle_sizes.get(legacy_name, '')}).
+
+---
+
+## Qué incluye exactamente cada archivo descargable
+
+| Archivo en el Release | Formato | Para quién es | Qué incluye exactamente |
+| :--- | :---: | :--- | :--- |
+| **`{aio_name}`** | `.pptx` | **Claude para PowerPoint**, plugins y chats que no aceptan `.zip` | **Archivo único todo-en-uno** con los **12 Slide Masters reales** (`M01_Cover_Dark` a `M12_Decision_Closure`), tema XML de 12 colores, tipografía y escala, zonas y conectores de arquitectura, degradados originales, gráfica de columnas y tabla FinOps editables, **{counts['core']} iconos Core**, **{counts['category']} Categoría**, **{counts['legacy_semantic']} Legacy aprobados**, **{counts['material_symbols']} Material Symbols vectoriales recoloreables**, **{counts['photos']} imágenes con relación de aspecto y contexto** y las **{counts['template_slides']} láminas vivas** de la plantilla ejecutiva. |
+| **`{humano_name}`** | `.zip` | Personas que editan directamente en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters M01 a M12, {counts['template_slides']} láminas de ejemplo), {counts['fonts']} fuentes `.ttf` listas para instalar (`Plus Jakarta Sans`, `Roboto`, `Roboto Mono`), {counts['core']} Core + {counts['category']} Categoría (PNG y SVG), {counts['material_symbols']} Material Symbols, {counts['photos']} imágenes y manuales PDF/Markdown. |
+| **`{copilot_name}`** | `.zip` | Microsoft Copilot Brand Kit | Carpetas limpias sin `.md`/`.json` mezclados (`01_Templates`, `02_Images`, `03_Icons_PNG`, `03_Icons_UI_SVG`, `05_Fonts`, `07_Skills` con {counts['skills']} Skills `.zip`) listas para subir con `Ctrl+A`. |
+| **`{ia_name}`** | `.zip` | Gemini, Claude Projects y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON v3 sin límite de láminas, 3 ejemplos JSON (ejecutivo, estudio GCP y clásico), prompts por herramienta, compilador `render_from_json.py` y linter UX `ux_lint.py`. |
+| **`{mcp_name}`** | `.zip` | Clientes MCP (Claude Desktop/Code, Cursor, Gemini CLI, Copilot) | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incluyendo fuentes oficiales GCP y buscador de imágenes), ejemplo de configuración `.mcp.json` y catálogos JSON. |
+| **`{ms_name}`** | `.zip` | Diseñadores / bancos completos de UI | Colección completa de **{counts['material_symbols_total']:,}+ iconos Material Symbols Outlined (48px SVG)** bajo licencia Apache 2.0 e índice `codepoints`. |
+| **`{legacy_name}`** | `.zip` | Solo diagramas heredados | Los {counts['legacy_all']} iconos antiguos de 2 tonos azul (**deprecados desde 2026**). |
+
+---
+
+## Cómo usar `{aio_name}` en Claude para PowerPoint (sin `.zip`)
+
+1. Descarga **`{aio_name}`** y ábrelo en PowerPoint (o adjúntalo directamente en la conversación de tu plugin de Claude para PowerPoint).
+2. Pídele a Claude que genere tu presentación usando los **12 Slide Masters del archivo**, la **paleta del tema**, los **componentes nativos** y los **iconos, Material Symbols vectoriales y fotografías** de las secciones **`Kit: ...`**.
+3. Al finalizar, elimina las secciones **`Kit: ...`** del archivo resultante y conserva únicamente tus láminas junto con los créditos en las Notas del orador.
+
+> **Aviso de marca y créditos:** Este repositorio es una plantilla comunitaria independiente y **no es un producto oficial ni cuenta con respaldo de Google LLC**. Conserva las atribuciones descritas en `CREDITS.md` y en las Notas del orador.
+"""
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Genera los ZIPs de distribucion para GitHub Releases.")
-    parser.add_argument("--version", default="v2.3.0", help="Etiqueta de version (ej. v2.3.0).")
-    parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los ZIPs generados.")
+    parser = argparse.ArgumentParser(description="Genera los ZIPs, el PPTX todo-en-uno y RELEASE_NOTES.md para GitHub Releases.")
+    parser.add_argument("--version", default="v3.1.0", help="Etiqueta de version (ej. v3.1.0).")
+    parser.add_argument("--out-dir", default=str(OUT_DIR), help="Directorio destino para los artefactos generados.")
     args = parser.parse_args()
     ver = args.version
     out_dir = Path(args.out_dir)
@@ -215,7 +309,15 @@ def main() -> int:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    root_readmes = build_root_readmes(ver)
+    counts = repo_asset_counts()
+    root_readmes = build_root_readmes(ver, counts)
+
+    all_in_one_path = out_dir / f"gcp-kit-completo-{ver}.pptx"
+    all_in_one_meta = build_all_in_one_pptx(all_in_one_path, version=ver)
+    print(
+        f"Kit PPTX generado: {all_in_one_path.name} "
+        f"({all_in_one_meta['slides']} laminas, {all_in_one_meta['size_mb']} MB)"
+    )
 
     bundles: dict[str, list[str]] = {
         f"gcp-pptx-humano-{ver}.zip": [
@@ -325,10 +427,18 @@ def main() -> int:
         ],
     }
 
+    bundle_sizes: dict[str, str] = {}
     for name, paths in bundles.items():
         out, total = build_bundle(out_dir, name, paths, root_readmes[name])
-        size_kb = round(out.stat().st_size / 1024, 1)
-        print(f"Bundle generado: {out.name} ({total} archivos, {size_kb} KB)")
+        size_mb = out.stat().st_size / (1024 * 1024)
+        size_label = f"{size_mb:.2f} MB" if size_mb >= 1.0 else f"{round(out.stat().st_size / 1024, 1)} KB"
+        bundle_sizes[name] = size_label
+        print(f"Bundle generado: {out.name} ({total} archivos, {size_label})")
+
+    notes_path = out_dir / "RELEASE_NOTES.md"
+    notes_text = build_release_notes(ver, counts, all_in_one_meta, bundle_sizes)
+    notes_path.write_bytes(notes_text.replace("\r\n", "\n").encode("utf-8"))
+    print(f"Notas de Release generadas: {notes_path.name}")
 
     return 0
 

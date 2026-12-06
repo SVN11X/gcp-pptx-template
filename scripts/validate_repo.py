@@ -481,19 +481,11 @@ def check_forbidden_slide_chars(prs: Presentation, path: Path, errors: list[str]
                 )
 
 
-def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]) -> None:
-    if not path.exists():
-        errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
-        return
-
-    prs = Presentation(str(path))
+def _check_pptx_common(prs: Presentation, path: Path, tokens: dict, errors: list[str]) -> None:
     w_in = prs.slide_width.inches
     h_in = prs.slide_height.inches
     if abs(w_in - 13.333) > 0.02 or abs(h_in - 7.5) > 0.02:
         errors.append(f"{path.name}: dimensiones esperadas 13.333x7.5 in, encontradas {w_in:.3f}x{h_in:.3f}")
-
-    if len(prs.slides) != expected_slides:
-        errors.append(f"{path.name}: esperadas {expected_slides} diapositivas, encontradas {len(prs.slides)}")
 
     eds = tokens["executive_design_system"]
     layout_names = [layout.name for layout in prs.slide_layouts]
@@ -539,9 +531,96 @@ def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]
 
     check_forbidden_slide_chars(prs, path, errors)
     check_metatext(prs, path, errors)
+
+
+def check_pptx(path: Path, expected_slides: int, tokens: dict, errors: list[str]) -> None:
+    if not path.exists():
+        errors.append(f"Falta archivo PPTX: {path.relative_to(ROOT)}")
+        return
+
+    prs = Presentation(str(path))
+    if len(prs.slides) != expected_slides:
+        errors.append(f"{path.name}: esperadas {expected_slides} diapositivas, encontradas {len(prs.slides)}")
+
+    _check_pptx_common(prs, path, tokens, errors)
     check_motion_and_sections(prs, path, errors)
     report = ux_lint.lint_presentation(prs, path.name)
     errors.extend(f"{path.name} linter UX {e}" for e in report.errors)
+
+
+def check_all_in_one_pptx(pptx_path: Path, tokens: dict, catalog: dict, errors: list[str]) -> None:
+    if not pptx_path.exists():
+        errors.append(f"Falta archivo PPTX todo-en-uno de Release: {pptx_path.name}")
+        return
+    if pptx_path.stat().st_size >= 20 * 1024 * 1024:
+        errors.append(f"{pptx_path.name}: supera el limite de 20 MB ({pptx_path.stat().st_size / 1024 / 1024:.2f} MB)")
+
+    prs = Presentation(str(pptx_path))
+    _check_pptx_common(prs, pptx_path, tokens, errors)
+
+    p_ns = "http://schemas.openxmlformats.org/presentationml/2006/main"
+    mc_ns = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+    p14_ns = "http://schemas.microsoft.com/office/powerpoint/2010/main"
+    sec_lst = prs.element.find(f".//{{{p14_ns}}}sectionLst")
+    if sec_lst is None:
+        errors.append(f"{pptx_path.name}: faltan secciones nativas (<p14:sectionLst>)")
+    else:
+        sections = sec_lst.findall(f"{{{p14_ns}}}section")
+        if len(sections) < 8:
+            errors.append(f"{pptx_path.name}: se esperaban >= 8 secciones nativas, encontradas {len(sections)}")
+        covered = [int(el.get("id")) for el in sec_lst.findall(f".//{{{p14_ns}}}sldId") if el.get("id")]
+        expected_ids = [s.slide_id for s in prs.slides]
+        if sorted(covered) != sorted(expected_ids):
+            errors.append(f"{pptx_path.name}: las secciones nativas no cubren todas las laminas ({len(covered)} vs {len(expected_ids)})")
+
+    has_chart = False
+    has_table = False
+    shape_names: set[str] = set()
+    for idx, slide in enumerate(prs.slides, 1):
+        sld_el = slide._element
+        has_tr = any(
+            ch.tag == f"{{{p_ns}}}transition"
+            or (ch.tag == f"{{{mc_ns}}}AlternateContent" and ch.find(f".//{{{p_ns}}}transition") is not None)
+            for ch in sld_el
+        )
+        if not has_tr:
+            errors.append(f"{pptx_path.name} slide {idx}: falta <p:transition>")
+
+        slide_photo_shapes = False
+        for sh in slide.shapes:
+            shape_names.add(sh.name)
+            if sh.has_chart:
+                has_chart = True
+            if sh.has_table:
+                has_table = True
+            if sh.name.startswith("Kit Photo|"):
+                slide_photo_shapes = True
+        if slide_photo_shapes:
+            notes = (slide.notes_slide.notes_text_frame.text or "") if slide.has_notes_slide else ""
+            if "Licencia:" not in notes:
+                errors.append(f"{pptx_path.name} slide {idx}: lamina con Kit Photo debe incluir 'Licencia:' en Notas del orador")
+
+    if not has_chart:
+        errors.append(f"{pptx_path.name}: debe incluir al menos una grafica nativa editable")
+    if not has_table:
+        errors.append(f"{pptx_path.name}: debe incluir al menos una tabla nativa editable")
+
+    ms_catalog = json.loads((ROOT / "assets" / "icons" / "material-symbols" / "catalog.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "assets" / "photos" / "manifest.json").read_text(encoding="utf-8"))
+    expected_shapes = (
+        {f"GCP Core|{it['id']}" for it in catalog["core_icons"]}
+        | {f"GCP Category|{it['id']}" for it in catalog["category_icons"]}
+        | {f"GCP Legacy|{it['id']}" for it in catalog["legacy_semantic"]["icons"]}
+        | {f"Symbol|{it['id']}" for it in ms_catalog["bundled_icons"]}
+        | {
+            f"Kit Photo|{entry['path']}"
+            for group in ("editorial_backgrounds", "unsplash_reference", "collected_open_web")
+            for entry in manifest.get(group, [])
+        }
+    )
+    missing_shapes = sorted(expected_shapes - shape_names)
+    if missing_shapes:
+        errors.append(f"{pptx_path.name}: faltan {len(missing_shapes)} activos embebidos (ej. {missing_shapes[:5]})")
 
 
 def check_json_renderer(tokens: dict, errors: list[str]) -> None:
@@ -687,7 +766,7 @@ def check_copilot_upload_ready(errors: list[str]) -> None:
                     errors.append(f"{szip.name} debe contener unicamente '{expected_entry}'; contiene {zf.namelist()}")
 
 
-def check_release_bundles(tokens: dict, errors: list[str]) -> None:
+def check_release_bundles(tokens: dict, catalog: dict, errors: list[str]) -> None:
     bundler = ROOT / "scripts" / "build_release_bundles.py"
     ver = "v0.0.0-test"
     expected_zips = [
@@ -789,6 +868,25 @@ def check_release_bundles(tokens: dict, errors: list[str]) -> None:
         else:
             errors.append("No se genero el paquete IA en la prueba de Release")
 
+        check_all_in_one_pptx(Path(tmp_dir) / f"gcp-kit-completo-{ver}.pptx", tokens, catalog, errors)
+
+        notes_path = Path(tmp_dir) / "RELEASE_NOTES.md"
+        if not notes_path.exists():
+            errors.append("Falta RELEASE_NOTES.md en la salida de Release")
+        else:
+            notes_text = notes_path.read_text(encoding="utf-8")
+            if len(notes_text.strip()) < 600:
+                errors.append("RELEASE_NOTES.md demasiado corto")
+            for required_item in (
+                *expected_zips,
+                f"gcp-kit-completo-{ver}.pptx",
+                f"gcp-material-symbols-completo-{ver}.zip",
+                "Claude",
+                ".zip",
+            ):
+                if required_item not in notes_text:
+                    errors.append(f"RELEASE_NOTES.md no documenta '{required_item}'")
+
     # Verificar sintaxis y presencia del empaquetador completo de Material Symbols
     ms_bundler = ROOT / "scripts" / "build_material_symbols_release.py"
     if not ms_bundler.exists():
@@ -814,7 +912,7 @@ def main() -> int:
     check_mcp_server(errors)
     check_pptx(ROOT / "templates" / "plantilla-gcp-2026.pptx", TEMPLATE_SLIDES, tokens, errors)
     check_json_renderer(tokens, errors)
-    check_release_bundles(tokens, errors)
+    check_release_bundles(tokens, catalog, errors)
     check_markdown_links(errors)
     check_junk_files(errors)
 
@@ -824,11 +922,13 @@ def main() -> int:
             print(f" - {err}")
         return 1
 
+    manifest = json.loads((ROOT / "assets" / "photos" / "manifest.json").read_text(encoding="utf-8"))
+    photo_total = sum(len(manifest.get(g, [])) for g in ("editorial_backgrounds", "unsplash_reference", "collected_open_web"))
     print(
         f"VALIDACION EXITOSA: README unico, plantilla con 12 masters Google Cloud Executive ({TEMPLATE_SLIDES} laminas), "
-        f"Plus Jakarta Sans + Roboto + Roboto Mono estaticas, 34 imagenes con contexto, Material Symbols del catalogo + 45 PNG 2026, "
+        f"Plus Jakarta Sans + Roboto + Roboto Mono estaticas, {photo_total} imagenes con contexto, Material Symbols del catalogo + 45 PNG 2026, "
         f"6 Skills Copilot, JSON->PPTX (clasico {CLASSIC_SLIDES} + estudio GCP {STUDY_SLIDES}), linter UX sin errores, "
-        "MCP stdio, Release ZIPs y enlaces verificados."
+        "MCP stdio, PPTX todo-en-uno, RELEASE_NOTES.md, Release ZIPs y enlaces verificados."
     )
     return 0
 

@@ -1,6 +1,23 @@
-# Flujo y prompts completos para Claude (Projects y Claude Code)
+# Flujo y prompts completos para Claude (PowerPoint plugin, Projects y Claude Code)
 
 Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar presentaciones reales `.pptx` válidas contra las reglas de Google Cloud 2026.
+
+---
+
+## Opción 0: Plugin de Claude para PowerPoint o adjunto único `.pptx` (sin `.zip`)
+
+Si usas **Claude para PowerPoint** o cualquier chat donde **no se admiten archivos `.zip`**, descarga o abre directamente el activo único **`gcp-kit-completo-<ver>.pptx`** desde [**GitHub Releases**](https://github.com/SVN11X/gcp-pptx-template/releases) (o genera el local con `python scripts/build_all_in_one_pptx.py`).
+
+Ese único PowerPoint contiene los **12 Slide Masters reales**, el tema XML de 12 colores, la escala tipográfica, zonas y conectores de arquitectura, degradados originales, gráfica y tabla FinOps editables, **todos los iconos GCP 2026**, los **242 Material Symbols vectoriales**, las **98 imágenes abiertas con su contexto** y las **24 láminas vivas** de la plantilla ejecutiva.
+
+### Prompt listo para Claude para PowerPoint (usando `gcp-kit-completo-<ver>.pptx`)
+
+> Trabaja directamente sobre este archivo `gcp-kit-completo.pptx` respetando todas sus reglas embebidas en la sección `Kit: Guía y Reglas`:
+> 1. Usa únicamente sus **12 Slide Masters reales** (`M01_Cover_Dark` a `M12_Decision_Closure`), la paleta del tema (`theme1.xml`), la tipografía `Plus Jakarta Sans` (con `Roboto` de respaldo) y la píldora de contexto por capítulo.
+> 2. Reutiliza los componentes nativos, la gráfica de columnas y tabla FinOps editables, los iconos PNG de `Kit: Iconos GCP 2026`, los símbolos vectoriales de `Kit: Material Symbols` y las imágenes de `Kit: Banco de Imágenes` (conservando sus créditos en Notas del orador).
+> 3. Cumple titulares *Assertion-Evidence* (máx. 14 palabras), máx. 3 cifras ancla por lámina, cuerpo >= 12 pt, cero `;`, `—`, `•`, `·`, `~`, comillas simples `'` ni la palabra "cómputo", y pregunta primero si el deck lleva organización.
+> 4. Diseña la presentación para: **[describe tu tema, audiencia y si es propuesta ejecutiva, arquitectura, FinOps o aprendizaje GCP]**.
+> 5. Antes de guardar la versión final, **elimina todas las secciones `Kit: ...`** para entregar únicamente las láminas finales y la sección de créditos.
 
 ---
 
@@ -11,7 +28,7 @@ Guía operativa para usar Claude como arquitecto narrativo en 4 fases y generar 
 3. En **Project Knowledge**, adjunta estos 5 archivos clave del repositorio:
    - [`brand-kit/brand-tokens.json`](../../brand-kit/brand-tokens.json) (paleta HEX, zonas de arquitectura y tipografías)
    - [`assets/icons/catalog.json`](../../assets/icons/catalog.json) (los 45 iconos oficiales GCP 2026: 19 Core + 26 Category, más el subconjunto aprobado `legacy_semantic`)
-   - [`assets/icons/material-symbols/catalog.json`](../../assets/icons/material-symbols/catalog.json) (132 Material Symbols Outlined curados + guía de uso)
+   - [`assets/icons/material-symbols/catalog.json`](../../assets/icons/material-symbols/catalog.json) (242 Material Symbols Outlined curados + guía de uso)
    - [`ai/esquema-presentacion.json`](../esquema-presentacion.json) (contrato JSON estricto)
    - [`CREDITS.md`](../../CREDITS.md) (reglas de co-branding y atribución)
 
