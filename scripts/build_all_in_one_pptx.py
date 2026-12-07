@@ -1159,8 +1159,8 @@ def build_credits_slide(prs: Any, layout_map: dict[str, Any], counts: dict[str, 
         (
             "Banco de imágenes abiertas",
             "yellow",
-            f"Las {counts['photos']} imágenes incluyen 4 fondos MIT, 3 referencias Unsplash y 91 recursos abiertos "
-            "(CC BY 4.0, CC0, Unsplash, Pixabay y NASA Public Domain). Cada lámina con foto conserva su crédito en Notas.",
+            f"Las {counts['photos']} imágenes incluyen 4 fondos MIT, 3 referencias Unsplash y {counts['photos'] - 7} recursos capturados y referencias "
+            "(CC BY 4.0, CC0, Unsplash, Pixabay, NASA y referencias editoriales). Cada lámina con foto conserva su crédito en Notas.",
         ),
     ]
     cw, ch, gx, gy = 5.86, 2.08, 0.31, 0.24

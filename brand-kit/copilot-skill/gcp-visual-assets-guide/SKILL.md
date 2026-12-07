@@ -93,6 +93,7 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
   - *GCP ecológico:* `wikimedia-google-data-center-and-wind-turbines-in-eemshaven.jpg`, `wikimedia-windorah-solar-farm-2019.jpg`, `unsplash-wind-turbines-stand-tall-against-a-cloudy-blue-sky.jpg`.
   - *IA, TPU y TensorFlow:* `wikimedia-tensor-processing-unit-3-0.jpg`, `wikimedia-tpu-v4.jpg`, `unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg`, `unsplash-an-abstract-image-of-a-sphere-with-dots-and-lines.jpg`.
   - *Hardware, racks y conectividad:* `unsplash-server-rack-with-blinking-green-lights.jpg`, `unsplash-a-close-up-of-a-network-switch-box.jpg`, `wikimedia-nbn-co-fibre-optic-cable.jpg`, `nasa-discover-supercomputer-4.jpg`.
+  - *Bases en memoria y caché (Memorystore):* `medium-redis-on-gcp-memorystore.png` (diagrama Redis + Google Cloud = Cloud Memorystore; usar con ajuste `contener` y atribución a Hardik Rathod / Medium).
   - *Mapas globales, modelos cloud y equipos:* `unsplash-a-map-of-the-world-with-pins-on-it.jpg`, `wikimedia-cloud-service-and-deployment-models.jpg`, `unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg`.
 
 ## 5. Consistencia iconográfica y etiquetas visibles sobre iconos e imágenes

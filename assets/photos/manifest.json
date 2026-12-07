@@ -225,6 +225,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/medium-redis-on-gcp-memorystore.png",
+      "provider": "medium",
+      "title": "Guide to Redis on GCP: Memorystore (Redis on Google Cloud = Cloud Memorystore)",
+      "topic": "Bases de datos en memoria y caché",
+      "when_to_use": "Diagrama conceptual Redis + Google Cloud = Cloud Memorystore. Para explicar Memorystore for Redis como servicio administrado en memoria con ajuste contener.",
+      "author": "Hardik Rathod (Medium)",
+      "license": "Referencia editorial (Medium, derechos del autor y marcas de Redis y Google LLC)",
+      "license_url": "https://hardikr68.medium.com/guide-to-redis-on-gcp-memorystore-1a851490a15e",
+      "source_url": "https://hardikr68.medium.com/guide-to-redis-on-gcp-memorystore-1a851490a15e",
+      "width": 962,
+      "height": 256,
+      "sha256": "2025e97e565e9ef91de2be3eced1e9f026e7fdf5ce2aefdd24b2e87373f53c7b",
+      "trademark_note": "Muestra logotipos de Redis, Google Cloud y el icono legacy de Cloud Memorystore. Usar como referencia educativa con atribución al autor y verificar permisos para distribución comercial."
+    },
+    {
       "path": "assets/photos/collected/nasa-discover-supercomputer-4.jpg",
       "provider": "nasa",
       "title": "Discover Supercomputer 4",

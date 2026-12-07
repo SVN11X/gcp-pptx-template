@@ -175,6 +175,7 @@ PHOTO_PURPOSES: dict[str, tuple[str, str]] = {
     "gcp-docs-tasks-queue-page.png": ("Consola de Google Cloud", "Franja de pestañas de una cola de Cloud Tasks (métricas, registros, tareas y configuración) con el aviso de registros apagados."),
     "gcp-docs-workflows-execution-graph.png": ("Consola de Google Cloud", "Detalle de una ejecución de Workflows con el grafo de un paso fallido y el except que lo atrapa. Para manejo de errores en Workflows."),
     "gcp-docs-workflows-executions.png": ("Consola de Google Cloud", "Pestaña de ejecuciones de un workflow con el estado, la revisión y la duración de cada una."),
+    "medium-redis-on-gcp-memorystore.png": ("Bases de datos en memoria y caché", "Diagrama conceptual Redis + Google Cloud = Cloud Memorystore. Para explicar Memorystore for Redis como servicio administrado en memoria con ajuste contener."),
     "nasa-discover-supercomputer-4.jpg": ("Servidores, hardware y migración", "Pasillo de gabinetes de una supercomputadora de la NASA. Para cómputo de alto rendimiento o la escala física del hardware."),
     "pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg": ("Fondos limpios y portadas", "Laptop en un escritorio blanco minimalista, con mucho aire. Fondo para portadas de módulos de desarrollo o de práctica personal."),
     "pixabay-laptop-paper-wallpaper-hd-to-write-business-mac-wallpape.jpg": ("Estudio y lectura", "Cuaderno abierto con lápiz y plantas sobre fondo blanco. Para tomar notas, planes de estudio o resúmenes de cierre."),

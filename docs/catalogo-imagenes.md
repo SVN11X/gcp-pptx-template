@@ -15,7 +15,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 
 ---
 
-## 2. Fotografías capturadas de fuentes abiertas (91)
+## 2. Fotografías capturadas de fuentes abiertas (92)
 
 | Archivo | Tema | Cuándo usar | Proveedor / Autor | Licencia | Dimensiones |
 | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -27,6 +27,7 @@ Este documento se genera automáticamente desde [`assets/photos/manifest.json`](
 | `assets/photos/collected/gcp-docs-tasks-queue-page.png` | Consola de Google Cloud | Franja de pestañas de una cola de Cloud Tasks (métricas, registros, tareas y configuración) con el aviso de registros apagados. | google-docs · Google Cloud documentation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1023×165 |
 | `assets/photos/collected/gcp-docs-workflows-execution-graph.png` | Consola de Google Cloud | Detalle de una ejecución de Workflows con el grafo de un paso fallido y el except que lo atrapa. Para manejo de errores en Workflows. | google-docs · Google Cloud documentation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1518×613 |
 | `assets/photos/collected/gcp-docs-workflows-executions.png` | Consola de Google Cloud | Pestaña de ejecuciones de un workflow con el estado, la revisión y la duración de cada una. | google-docs · Google Cloud documentation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 1201×535 |
+| `assets/photos/collected/medium-redis-on-gcp-memorystore.png` | Bases de datos en memoria y caché | Diagrama conceptual Redis + Google Cloud = Cloud Memorystore. Para explicar Memorystore for Redis como servicio administrado en memoria con ajuste contener. | medium · Hardik Rathod (Medium) | [Referencia editorial (Medium, derechos del autor y marcas de Redis y Google LLC)](https://hardikr68.medium.com/guide-to-redis-on-gcp-memorystore-1a851490a15e) | 962×256 |
 | `assets/photos/collected/nasa-discover-supercomputer-4.jpg` | Servidores, hardware y migración | Pasillo de gabinetes de una supercomputadora de la NASA. Para cómputo de alto rendimiento o la escala física del hardware. | nasa · NASA (GSFC) | [Public domain (NASA)](https://www.nasa.gov/nasa-brand-center/images-and-media/) | 1920×1080 |
 | `assets/photos/collected/pixabay-book-read-woman-reading-glasses-eyeglasses-bookwork-read.jpg` | Estudio y lectura | Planes de estudio, documentación oficial y preparación de examen. | pixabay · PourquoiPas | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×853 |
 | `assets/photos/collected/pixabay-desk-work-working-work-space-white-minimal-minimalist-cl.jpg` | Fondos limpios y portadas | Laptop en un escritorio blanco minimalista, con mucho aire. Fondo para portadas de módulos de desarrollo o de práctica personal. | pixabay · kaboompics | [Pixabay Content License](https://pixabay.com/service/license-summary/) | 1280×720 |
