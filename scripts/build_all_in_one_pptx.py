@@ -232,7 +232,7 @@ def build_guide_slides(
         ("1", "Kit: Guía y Reglas", "Cómo usar este archivo sin .zip, voz de marca y reglas de calidad", "blue"),
         ("2", "Kit: Colores y Tipografía", "12 colores del tema, zonas, conectores, degradados y escala tipográfica", "green"),
         ("3", "Kit: Componentes y Masters", "Píldoras, tarjetas, terminal, gráfica nativa, tabla y 12 masters", "yellow"),
-        ("4", "Kit: Iconos GCP 2026", f"{counts['core']} Core a 4 colores, {counts['category']} Categoría a 2 colores y {counts['legacy']} Legacy aprobados", "red"),
+        ("4", "Kit: Iconos GCP 2026", f"{counts['core']} Core, {counts['category']} Categoría, {counts['legacy']} Legacy aprobados y {counts['community']} SVG Repo", "red"),
         ("5", "Kit: Material Symbols", f"{counts['material_symbols']} iconos vectoriales nativos editables y recoloreables", "blue"),
         ("6", "Kit: Banco de Imágenes", f"{counts['photos']} imágenes abiertas con relación de aspecto y cuándo usar", "green"),
         ("7", "Plantilla Maestra Ejecutiva", f"{counts['template_slides']} láminas vivas con Morph, animaciones e Índice Q&A", "yellow"),
@@ -858,9 +858,12 @@ def build_gcp_icon_slides(prs: Any, layout_map: dict[str, Any], catalog: dict[st
         d.text(s_core, x + 0.68, y + 0.66, cw - 0.78, 0.24, item["id"], 9.0, d.C["text_secondary"], "mono", wrap=False)
     _set_slide_notes(
         s_core,
-        "ICONOS CORE 2026 (4 COLORES): "
-        + ", ".join(f"{it['name']} ({it['id']})" for it in core_items)
-        + ". Copia directamente las imágenes PNG desde esta lámina.",
+        "ICONOS CORE 2026 (4 COLORES) - QUÉ SON Y CUÁNDO USARLOS:\n"
+        + "\n".join(
+            f"- {it['name']} ({it['id']}): {it.get('description_es', '')} Uso: {it.get('when_to_use', '')}"
+            for it in core_items
+        )
+        + "\nCopia directamente las imágenes PNG desde esta lámina.",
     )
     slides.append(s_core)
 
@@ -888,9 +891,12 @@ def build_gcp_icon_slides(prs: Any, layout_map: dict[str, Any], catalog: dict[st
             d.text(s_cat, x + 0.14, y + 0.86, cw - 0.28, 0.40, f"{item['id']} | poner servicio debajo", 9.0, d.C["text_secondary"], "regular")
         _set_slide_notes(
             s_cat,
-            f"ICONOS DE CATEGORÍA 2026 ({p_idx}/{len(cat_pages)}): "
-            + ", ".join(f"{it['name']} ({it['id']})" for it in page)
-            + ". Regla 2026: acompaña siempre cada icono de categoría con el nombre oficial del servicio debajo.",
+            f"ICONOS DE CATEGORÍA 2026 ({p_idx}/{len(cat_pages)}) - QUÉ SON Y CUÁNDO USARLOS:\n"
+            + "\n".join(
+                f"- {it['name']} ({it['id']}): {it.get('description_es', '')} Uso: {it.get('when_to_use', '')}"
+                for it in page
+            )
+            + "\nRegla 2026: acompaña siempre cada icono de categoría con el nombre oficial del servicio debajo.",
         )
         slides.append(s_cat)
 
@@ -930,10 +936,64 @@ def build_gcp_icon_slides(prs: Any, layout_map: dict[str, Any], catalog: dict[st
         d.text(s_leg, x + 0.14, y + 1.40, lw - 0.28, 0.24, item["id"], 9.0, d.C["text_blue"], "mono", wrap=False)
     _set_slide_notes(
         s_leg,
-        "SUBCONJUNTO LEGACY_SEMANTIC (DEPRECADOS DESDE 2026): "
-        + ", ".join(f"{it['name']} ({it['id']}): {it.get('function', '')}" for it in leg_items),
+        "SUBCONJUNTO LEGACY_SEMANTIC (DEPRECADOS DESDE 2026):\n"
+        + "\n".join(
+            f"- {it['name']} ({it['id']}): {it.get('description_es', it.get('function', ''))} Uso: {it.get('when_to_use', '')}"
+            for it in leg_items
+        )
+        + "\nLos 216 iconos heredados completos con su descripción y reemplazo 2026 viven en docs/catalogo-iconos-legacy.md.",
     )
     slides.append(s_leg)
+
+    # 14. Iconos complementarios de comunidad e identidad histórica (SVG Repo)
+    comm_items = catalog.get("community_icons", {}).get("icons", [])
+    if comm_items:
+        s_comm = add_kit_slide(
+            prs,
+            layout_map,
+            "M09_Phased_Pillars",
+            "Kit",
+            "Comunidad SVG Repo",
+            f"{len(comm_items)} iconos complementarios de comunidad e [[identidad histórica]] (SVG Repo)",
+            accent="red",
+        )
+        _card(s_comm, d.X0, 2.06, d.CONTENT_W, 0.52, fill=d.hex_to_rgb("#FFF8E1"), border=d.C["yellow"], border_pt=1.5, radius=0.08)
+        d.text(
+            s_comm,
+            d.X0 + 0.18,
+            2.06,
+            d.CONTENT_W - 0.36,
+            0.52,
+            clean_visible_text(
+                "Origen svgrepo.com: no sustituyen los 45 iconos oficiales 2026 en diagramas de producto. "
+                "El logotipo hexagonal pre-2020 es solo para referencia histórica."
+            ),
+            11,
+            d.C["text_amber"],
+            "semibold",
+            anchor=MSO_ANCHOR.MIDDLE,
+        )
+        cw, ch, gap = 3.80, 3.74, 0.316
+        for idx, item in enumerate(comm_items[:3]):
+            x = d.X0 + idx * (cw + gap)
+            y = 2.74
+            _card(s_comm, x, y, cw, ch, fill=d.C["bg_content"], border=d.C["border"], radius=0.10)
+            d.picture(s_comm, ROOT / item["png"], x + 0.18, y + 0.20, 0.64, label=f"GCP Community|{item['id']}", bg_rgb=d.C["bg_content"])
+            d.text(s_comm, x + 0.94, y + 0.18, cw - 1.10, 0.44, clean_visible_text(item["name"]), 11.5, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE)
+            d.text(s_comm, x + 0.94, y + 0.64, cw - 1.10, 0.24, clean_visible_text(item.get("category", "")), 9.5, d.C["text_blue"], "medium", wrap=False)
+            d.text(s_comm, x + 0.18, y + 1.06, cw - 0.36, 0.88, clean_visible_text(f"Qué es: {item.get('description_es', '')}"), 10, d.C["text_primary"], "regular")
+            d.text(s_comm, x + 0.18, y + 1.98, cw - 0.36, 1.32, clean_visible_text(f"Uso: {item.get('when_to_use', '')}"), 9.5, d.C["text_secondary"], "regular")
+            d.text(s_comm, x + 0.18, y + 3.38, cw - 0.36, 0.24, item["id"], 9.0, d.C["text_blue"], "mono", wrap=False)
+        _set_slide_notes(
+            s_comm,
+            "ICONOS COMPLEMENTARIOS DE COMUNIDAD (https://www.svgrepo.com/):\n"
+            + "\n".join(
+                f"- {it['name']} ({it['id']}, archivo origen {it.get('original_filename', '')}): "
+                f"{it.get('description_es', '')} Uso: {it.get('when_to_use', '')} Aviso: {it.get('brand_warning', '')}"
+                for it in comm_items
+            ),
+        )
+        slides.append(s_comm)
     return slides
 
 
@@ -1116,8 +1176,9 @@ def build_credits_slide(prs: Any, layout_map: dict[str, Any], counts: dict[str, 
         slide,
         "CRÉDITOS COMPLETOS EN CREDITS.md:\n"
         "- Plantilla, scripts y degradados originales: Licencia MIT.\n"
-        "- Google Cloud Product Icons (19 Core, 26 Categoría, 8 Legacy semánticos): Google LLC (cloud.google.com/icons).\n"
-        "- Material Symbols Outlined (242 incluidos): Google LLC, Apache License 2.0.\n"
+        "- Google Cloud Product Icons (19 Core, 26 Categoría, 8 Legacy semánticos y 216 catalogados en docs/catalogo-iconos-legacy.md): Google LLC (cloud.google.com/icons).\n"
+        "- Iconos complementarios de comunidad e identidad histórica (3 en assets/icons/community/): SVG Repo (https://www.svgrepo.com/).\n"
+        "- Material Symbols Outlined: Google LLC, Apache License 2.0.\n"
         "- Tipografías Plus Jakarta Sans, Roboto y Roboto Mono: SIL Open Font License 1.1.\n"
         "- Imágenes abiertas: detalle completo de autor, licencia y URL en las notas de cada lámina del Banco de Imágenes y en CREDITS.md.",
     )
@@ -1160,7 +1221,13 @@ def build_all_in_one_pptx(out_path: Path, version: str = "dev") -> dict[str, Any
         "core": len(catalog["core_icons"]),
         "category": len(catalog["category_icons"]),
         "legacy": len(catalog["legacy_semantic"]["icons"]),
-        "gcp_total": len(catalog["core_icons"]) + len(catalog["category_icons"]) + len(catalog["legacy_semantic"]["icons"]),
+        "community": len(catalog.get("community_icons", {}).get("icons", [])),
+        "gcp_total": (
+            len(catalog["core_icons"])
+            + len(catalog["category_icons"])
+            + len(catalog["legacy_semantic"]["icons"])
+            + len(catalog.get("community_icons", {}).get("icons", []))
+        ),
         "material_symbols": len(ms_catalog["bundled_icons"]),
         "photos": photo_total,
         "template_slides": len(template_sld_ids),

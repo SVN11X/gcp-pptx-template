@@ -42,6 +42,7 @@ def repo_asset_counts() -> dict[str, int]:
         "gcp_2026": len(catalog["core_icons"]) + len(catalog["category_icons"]),
         "legacy_semantic": len(catalog["legacy_semantic"]["icons"]),
         "legacy_all": legacy_all,
+        "community": len(catalog.get("community_icons", {}).get("icons", [])),
         "material_symbols": len(ms_catalog["bundled_icons"]),
         "material_symbols_total": int(ms_catalog.get("total_available_symbols", 4304)),
         "photos": photos_n,
@@ -109,9 +110,10 @@ Paquete completo y autosuficiente para crear presentaciones ejecutivas y técnic
 3. **Usa los iconos, símbolos y fotos con guía de uso ("Cuándo usar"):**
    - `assets/icons/core/` (**{counts['core']}** iconos Core a 4 colores).
    - `assets/icons/category/` (**{counts['category']}** iconos de Categoría a 2 colores).
+   - `assets/icons/community/` (**{counts['community']}** iconos complementarios de SVG Repo: carpetas de proyecto GCP y logo histórico).
    - `assets/icons/material-symbols/svg/` (**{counts['material_symbols']}** símbolos UI Outlined curados, ampliables con `python scripts/fetch_material_symbols.py <nombre>`; para la colección completa de {counts['material_symbols_total']:,} descarga `gcp-material-symbols-completo-{ver}.zip`).
    - `assets/photos/` (**{counts['photos']}** imágenes con columna *Cuándo usar* en `docs/catalogo-imagenes.md`).
-4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `brand-kit/01-colores.md`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md`, `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
+4. **Guías incluidas:** `brand-kit/manual-de-marca-gcp.pdf`, `brand-kit/01-colores.md`, `docs/fuentes-oficiales-gcp.md` (documentación, precios/calculadora, aprendizaje/certificaciones, arquitectura y SLAs), `docs/guia-usuario.md`, `docs/metodologia-presentaciones-ejecutivas.md`, `docs/guia-diagramas-arquitectura.md`, `docs/catalogo-iconos-2026.md` (qué es y cuándo usar cada icono vigente y comunitario), `docs/catalogo-iconos-legacy.md` (los {counts['legacy_all']} iconos heredados con su descripción y reemplazo 2026), `docs/catalogo-material-symbols.md` y `docs/catalogo-imagenes.md`.
 
 ## Paleta oficial de colores (`Color name` y `Código HEX`)
 
@@ -231,7 +233,7 @@ python mcp/server.py
 """,
         f"gcp-icons-legacy-opcional-{ver}.zip": f"""# Iconos Legacy de Google Cloud — Respaldo Opcional ({ver})
 
-> **Aviso importante (Política 2026):** los **{counts['legacy_all']} iconos azules de 2 tonos** incluidos en `assets/icons/legacy/` están **deprecados desde 2026**. Úsalos únicamente para mantener diagramas antiguos existentes (incluye iconos históricos individuales como `tensorflow_enterprise` o `transfer_appliance`).
+> **Aviso importante (Política 2026):** los **{counts['legacy_all']} iconos azules de 2 tonos** incluidos en `assets/icons/legacy/` están **deprecados desde 2026**. Úsalos únicamente para mantener diagramas antiguos existentes (incluye `docs/catalogo-iconos-legacy.md` y `assets/icons/catalog.json` con la descripción de qué es cada uno, para qué sirve y su reemplazo 2026 recomendado).
 
 ## Qué usar para presentaciones nuevas
 
@@ -277,13 +279,13 @@ No necesitas descargar todos los archivos. Elige **únicamente** el paquete que 
 
 | Archivo en el Release | Formato | Para quién es | Qué incluye exactamente |
 | :--- | :---: | :--- | :--- |
-| **`{aio_name}`** | `.pptx` | **Claude para PowerPoint**, plugins y chats que no aceptan `.zip` | **Archivo único todo-en-uno** con los **12 Slide Masters reales** (`M01_Cover_Dark` a `M12_Decision_Closure`), tema XML de 12 colores, tipografía y escala, zonas y conectores de arquitectura, degradados originales, gráfica de columnas y tabla FinOps editables, **{counts['core']} iconos Core**, **{counts['category']} Categoría**, **{counts['legacy_semantic']} Legacy aprobados**, **{counts['material_symbols']} Material Symbols vectoriales recoloreables**, **{counts['photos']} imágenes con relación de aspecto y contexto** y las **{counts['template_slides']} láminas vivas** de la plantilla ejecutiva. |
-| **`{humano_name}`** | `.zip` | Personas que editan directamente en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters M01 a M12, {counts['template_slides']} láminas de ejemplo), {counts['fonts']} fuentes `.ttf` listas para instalar (`Plus Jakarta Sans`, `Roboto`, `Roboto Mono`), {counts['core']} Core + {counts['category']} Categoría (PNG y SVG), {counts['material_symbols']} Material Symbols, {counts['photos']} imágenes y manuales PDF/Markdown. |
+| **`{aio_name}`** | `.pptx` | **Claude para PowerPoint**, plugins y chats que no aceptan `.zip` | **Archivo único todo-en-uno** con los **12 Slide Masters reales** (`M01_Cover_Dark` a `M12_Decision_Closure`), tema XML de 12 colores, tipografía y escala, zonas y conectores de arquitectura, degradados originales, gráfica de columnas y tabla FinOps editables, **{counts['core']} iconos Core**, **{counts['category']} Categoría**, **{counts['legacy_semantic']} Legacy aprobados**, **{counts['community']} complementarios SVG Repo**, **{counts['material_symbols']} Material Symbols vectoriales recoloreables**, **{counts['photos']} imágenes con relación de aspecto y contexto** y las **{counts['template_slides']} láminas vivas** de la plantilla ejecutiva. |
+| **`{humano_name}`** | `.zip` | Personas que editan directamente en PowerPoint | `plantilla-gcp-2026.pptx` + `.potx` (12 masters M01 a M12, {counts['template_slides']} láminas de ejemplo), {counts['fonts']} fuentes `.ttf` listas para instalar (`Plus Jakarta Sans`, `Roboto`, `Roboto Mono`), {counts['core']} Core + {counts['category']} Categoría + {counts['community']} comunidad SVG Repo (PNG y SVG), {counts['material_symbols']} Material Symbols, {counts['photos']} imágenes y catálogos con descripción y uso (`catalogo-iconos-2026.md` + `catalogo-iconos-legacy.md`). |
 | **`{copilot_name}`** | `.zip` | Microsoft Copilot Brand Kit | Carpetas limpias sin `.md`/`.json` mezclados (`01_Templates`, `02_Images`, `03_Icons_PNG`, `03_Icons_UI_SVG`, `05_Fonts`, `07_Skills` con {counts['skills']} Skills `.zip`) listas para subir con `Ctrl+A`. |
-| **`{ia_name}`** | `.zip` | Gemini, Claude Projects y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON v3 sin límite de láminas, 3 ejemplos JSON (ejecutivo, estudio GCP y clásico), prompts por herramienta, compilador `render_from_json.py` y linter UX `ux_lint.py`. |
-| **`{mcp_name}`** | `.zip` | Clientes MCP (Claude Desktop/Code, Cursor, Gemini CLI, Copilot) | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incluyendo fuentes oficiales GCP y buscador de imágenes), ejemplo de configuración `.mcp.json` y catálogos JSON. |
+| **`{ia_name}`** | `.zip` | Gemini, Claude Projects y ChatGPT | Protocolo narrativo en 4 fases, esquema JSON v3 sin límite de láminas, 3 ejemplos JSON (ejecutivo, estudio GCP y clásico), prompts por herramienta, compilador `render_from_json.py`, linter UX `ux_lint.py` y catálogos con qué es y uso de cada icono (`catalog.json`, `catalogo-iconos-2026.md`, `catalogo-iconos-legacy.md`). |
+| **`{mcp_name}`** | `.zip` | Clientes MCP (Claude Desktop/Code, Cursor, Gemini CLI, Copilot) | Servidor MCP Python stdio (`mcp/server.py`, 9 tools incluyendo fuentes oficiales GCP, búsqueda con descripción/uso de iconos 2026, SVG Repo y 216 legacy, y buscador de imágenes), ejemplo `.mcp.json` y catálogos. |
 | **`{ms_name}`** | `.zip` | Diseñadores / bancos completos de UI | Colección completa de **{counts['material_symbols_total']:,}+ iconos Material Symbols Outlined (48px SVG)** bajo licencia Apache 2.0 e índice `codepoints`. |
-| **`{legacy_name}`** | `.zip` | Solo diagramas heredados | Los {counts['legacy_all']} iconos antiguos de 2 tonos azul (**deprecados desde 2026**). |
+| **`{legacy_name}`** | `.zip` | Solo diagramas heredados | Los {counts['legacy_all']} iconos antiguos de 2 tonos azul (**deprecados desde 2026**) con catálogo descriptivo (`docs/catalogo-iconos-legacy.md`) indicando qué es cada uno y su reemplazo 2026. |
 
 ---
 
@@ -331,11 +333,13 @@ def main() -> int:
             "docs/metodologia-presentaciones-ejecutivas.md",
             "docs/guia-diagramas-arquitectura.md",
             "docs/catalogo-iconos-2026.md",
+            "docs/catalogo-iconos-legacy.md",
             "docs/catalogo-material-symbols.md",
             "docs/catalogo-imagenes.md",
             "docs/guia-captura-imagenes-apis.md",
             "assets/icons/core",
             "assets/icons/category",
+            "assets/icons/community",
             "assets/icons/material-symbols/svg",
             "assets/icons/material-symbols/LICENSE-APACHE-2.0.txt",
             "assets/photos",
@@ -384,6 +388,7 @@ def main() -> int:
             "assets/photos",
             "assets/icons/core",
             "assets/icons/category",
+            "assets/icons/community",
             "assets/icons/legacy/cloud_armor",
             "assets/icons/legacy/identity_and_access_management",
             "assets/icons/legacy/key_management_service",
@@ -399,6 +404,8 @@ def main() -> int:
             "assets/icons/material-symbols/catalog.json",
             "docs/metodologia-presentaciones-ejecutivas.md",
             "docs/fuentes-oficiales-gcp.md",
+            "docs/catalogo-iconos-2026.md",
+            "docs/catalogo-iconos-legacy.md",
             "CREDITS.md",
             "LICENSE",
         ],
@@ -408,6 +415,8 @@ def main() -> int:
             "scripts/fetch_gcp_images.py",
             "docs/mcp-integraciones.md",
             "docs/fuentes-oficiales-gcp.md",
+            "docs/catalogo-iconos-2026.md",
+            "docs/catalogo-iconos-legacy.md",
             "brand-kit/brand-tokens.json",
             "assets/icons/catalog.json",
             "assets/icons/material-symbols/catalog.json",
@@ -422,6 +431,8 @@ def main() -> int:
         ],
         f"gcp-icons-legacy-opcional-{ver}.zip": [
             "assets/icons/legacy",
+            "assets/icons/catalog.json",
+            "docs/catalogo-iconos-legacy.md",
             "CREDITS.md",
             "LICENSE",
         ],

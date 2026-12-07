@@ -16,7 +16,8 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 | **Producto oficial específico o categoría de Google Cloud** | `03_Icons_PNG/` (`core-*` o `category-*`) | Mantén proporción 1:1 y escribe debajo: **Nombre oficial** + **función cotidiana (3–5 palabras)**. Nunca pongas *"Core (4 colores)"* debajo. |
 | **Actores, riesgos, métricas, mapas, energía eco, hardware físico o navegación** | `03_Icons_UI_SVG/` (`ms-*.svg` Material Symbols Outlined) | Úsalos solo para conceptos no exclusivos de un servicio GCP; nunca reemplacen un producto Google Cloud existente. |
 | **Portadas, contexto humano, centros de datos reales o casos temáticos** | `02_Images/` (fotografías 16:9 y fondos) | Asegura alto contraste si pones texto encima y respeta créditos/co-branding cuando aparezca el logo Google Cloud. |
-| **Iconos azules hexagonales de 2 tonos** | *Prohibidos en presentaciones nuevas* | Deprecados desde 2026; úsalos solo en diagramas heredados antiguos. |
+| **Iconos complementarios de comunidad e identidad histórica (`assets/icons/community/`, SVG Repo)** | `gcp-folder`, `gcp-folder-opened`, `gcp-logo-hexagonal-legacy` | Úsalos solo para carpetas de proyecto GCP en demos/laboratorios o líneas de tiempo históricas (pre-2020). Nunca sustituyen los 45 iconos oficiales 2026 ni se suben a *Logos* de Copilot. |
+| **Iconos azules hexagonales de 2 tonos** | *Prohibidos en presentaciones nuevas* | Deprecados desde 2026; úsalos solo en diagramas heredados antiguos (inventario y reemplazo 2026 completo en `docs/catalogo-iconos-legacy.md`). |
 
 ---
 
@@ -103,7 +104,8 @@ Consulta esta guía dentro de Copilot antes de insertar iconos o fotografías en
 
 ## 6. Política de iconos del sistema "Google Cloud Executive" v3
 
-- **Por defecto:** iconos 2026 (core de 4 colores y categoría de 2 colores). Catálogo oficial: `cloud.google.com/icons` (core 19, category 26, legacy 216 deprecados desde 2026).
+- **Por defecto:** iconos 2026 (core de 4 colores y categoría de 2 colores). Catálogo oficial: `cloud.google.com/icons` (core 19, category 26, legacy 216 deprecados desde 2026 y documentados uno a uno en `docs/catalogo-iconos-legacy.md`).
+- **Complementarios de comunidad (`assets/icons/community/`, SVG Repo `svgrepo.com`):** `gcp-folder` (carpeta GCP cerrada para proyectos IaC o repositorios), `gcp-folder-opened` (carpeta GCP abierta para módulos activos en clase/demo) y `gcp-logo-hexagonal-legacy` (logotipo hexagonal previo a 2020, uso estrictamente histórico por restricciones de marca).
 - **Legacy solo del subconjunto semántico aprobado** (`legacy_semantic` en `assets/icons/catalog.json`: `cloud_armor`, `identity_and_access_management`, `key_management_service`, `secret_manager`, `cloud_monitoring`, `cloud_audit_logs`, `security_command_center`, `identity_aware_proxy`) y solo cuando ningún icono 2026 expresa la función (escudo de Cloud Armor, llave de Cloud KMS). Se usa en todo el grupo de tarjetas.
 - **Nunca mezcles core (4 colores) con legacy (azul mono) en un mismo grupo** (regla R5 del linter).
 - **Material Symbols (Apache 2.0)** (155 incluidos) se dibujan como formas vectoriales nativas (`scripts/svg_icons.py`) y se recolorean con los colores de marca, para conceptos genéricos. Los iconos de capítulo son Material Symbols genéricos recoloreados según el contexto (píldora, agenda, portadilla). Los iconos GCP de productos mantienen sus colores oficiales y nunca se recolorean. `python scripts/fetch_material_symbols.py` descarga más por nombre.

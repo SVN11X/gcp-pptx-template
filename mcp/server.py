@@ -67,7 +67,7 @@ OFFICIAL_GCP_RESOURCES: dict[str, list[dict[str, str]]] = {
 TOOLS = [
     {
         "name": "lookup_gcp_icon",
-        "description": "Busca un servicio de Google Cloud en el catálogo vigente 2026 (19 Core 4-color + 26 Categoría 2-color) y devuelve las rutas PNG/SVG recomendadas.",
+        "description": "Busca un servicio o icono de Google Cloud en el catálogo vigente 2026 (19 Core + 26 Categoría), los 3 complementarios de SVG Repo (community_icons) y los 216 heredados (legacy_archive) con qué es y cuándo usar.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -205,6 +205,8 @@ def tool_lookup_gcp_icon(query: str) -> dict[str, Any]:
                     "service": icon["name"],
                     "icon_type": "core (4 colores)",
                     "icon_id": icon["id"],
+                    "description_es": icon.get("description_es", ""),
+                    "when_to_use": icon.get("when_to_use", ""),
                     "png": icon["png"],
                     "svg": icon["svg"],
                     "note": icon.get("note", "Producto Core con icono único vigente 2026."),
@@ -224,6 +226,8 @@ def tool_lookup_gcp_icon(query: str) -> dict[str, Any]:
                     "category": svc["category"],
                     "icon_type": "core (4 colores)" if svc["icon_type"] == "core" else "category (2 colores)",
                     "icon_id": svc["icon_id"],
+                    "description_es": icon.get("description_es", ""),
+                    "when_to_use": icon.get("when_to_use", ""),
                     "png": icon["png"],
                     "svg": icon["svg"],
                     "note": "Acompañar siempre con el nombre oficial del servicio debajo o al lado. No usar iconos legacy/.",
@@ -232,22 +236,76 @@ def tool_lookup_gcp_icon(query: str) -> dict[str, Any]:
 
     if not matches:
         for cat in catalog["category_icons"]:
-            if q in cat["id"].lower() or q in cat["name"].lower():
+            hay = " ".join([cat["id"], cat["name"], cat.get("description_es", ""), cat.get("when_to_use", "")]).lower()
+            if q in hay:
                 matches.append(
                     {
                         "service": cat["name"],
                         "icon_type": "category (2 colores)",
                         "icon_id": cat["id"],
+                        "description_es": cat.get("description_es", ""),
+                        "when_to_use": cat.get("when_to_use", ""),
                         "png": cat["png"],
                         "svg": cat["svg"],
                     }
                 )
+
+    for citem in catalog.get("community_icons", {}).get("icons", []):
+        hay = " ".join(
+            [
+                citem["id"],
+                citem["name"],
+                citem.get("category", ""),
+                citem.get("description_es", ""),
+                citem.get("when_to_use", ""),
+            ]
+        ).lower()
+        if q in hay:
+            matches.append(
+                {
+                    "service": citem["name"],
+                    "category": citem.get("category", ""),
+                    "icon_type": "community (SVG Repo)",
+                    "icon_id": citem["id"],
+                    "description_es": citem.get("description_es", ""),
+                    "when_to_use": citem.get("when_to_use", ""),
+                    "brand_warning": citem.get("brand_warning", ""),
+                    "png": citem["png"],
+                    "svg": citem["svg"],
+                }
+            )
+
+    legacy_archive_matches: list[dict[str, Any]] = []
+    for litem in catalog.get("legacy_archive", {}).get("icons", []):
+        hay = " ".join(
+            [
+                litem["id"],
+                litem["name"],
+                litem.get("category", ""),
+                litem.get("description_es", ""),
+            ]
+        ).lower()
+        if q in hay:
+            legacy_archive_matches.append(
+                {
+                    "id": litem["id"],
+                    "name": litem["name"],
+                    "category": litem.get("category", ""),
+                    "deprecated_since_2026": True,
+                    "description_es": litem.get("description_es", ""),
+                    "when_to_use": litem.get("when_to_use", ""),
+                    "recommended_2026": litem.get("recommended_2026", {}),
+                    "png": litem["png"],
+                    "svg": litem["svg"],
+                }
+            )
 
     return {
         "query": query,
         "policy": catalog["policy"]["default_system"],
         "legacy_warning": catalog["policy"]["legacy_rule"],
         "matches": matches[:20],
+        "legacy_archive_matches": legacy_archive_matches[:10],
     }
 
 

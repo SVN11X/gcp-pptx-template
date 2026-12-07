@@ -52,9 +52,9 @@
           "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
           "icon_type": {
             "type": "string",
-            "enum": ["core", "category", "legacy"],
+            "enum": ["core", "category", "legacy", "community"],
             "default": "category",
-            "description": "Icono GCP del capítulo (se muestra en un círculo blanco en la agenda, el separador y la píldora de contexto, y viaja entre ellos con Morph)."
+            "description": "Icono GCP del capítulo (se muestra en un círculo blanco en la agenda, el separador y la píldora de contexto, y viaja entre ellos con Morph). community = solo los 3 iconos de assets/icons/catalog.json -> community_icons."
           },
           "icon_id": {"type": "string", "description": "Id del icono GCP en assets/icons/catalog.json (por ejemplo business-intelligence, security-identity, management-tools, migration)."},
           "color": {"type": "string", "description": "Color del capítulo: azul, verde, amarillo o rojo. Por defecto rota en ese orden. Pinta el separador, la píldora y las palabras clave del titular."}
@@ -195,8 +195,8 @@
                       "funcion": {"type": "string"},
                       "icon_type": {
                         "type": "string",
-                        "enum": ["core", "category", "legacy"],
-                        "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                        "enum": ["core", "category", "legacy", "community"],
+                        "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                       },
                       "icon_id": {"type": "string"}
                     }
@@ -217,8 +217,8 @@
                 "zona": {"type": "string"},
                 "icon_type": {
                   "type": "string",
-                  "enum": ["core", "category", "legacy"],
-                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                  "enum": ["core", "category", "legacy", "community"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                 },
                 "icon_id": {"type": "string"}
               }
@@ -279,8 +279,8 @@
                 "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
                 "icon_type": {
                   "type": "string",
-                  "enum": ["core", "category", "legacy"],
-                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                  "enum": ["core", "category", "legacy", "community"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                 },
                 "icon_id": {"type": "string"}
               }
@@ -437,8 +437,8 @@
                 "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
                 "icon_type": {
                   "type": "string",
-                  "enum": ["core", "category", "legacy"],
-                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                  "enum": ["core", "category", "legacy", "community"],
+                  "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                 },
                 "icon_id": {"type": "string"},
                 "subtitulo": {"type": "string"},
@@ -883,7 +883,7 @@
                 "titulo": {"type": "string"},
                 "detalle": {"type": "string"},
                 "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json."},
-                "icon_type": {"type": "string", "enum": ["core", "category", "legacy"]},
+                "icon_type": {"type": "string", "enum": ["core", "category", "legacy", "community"]},
                 "icon_id": {"type": "string"}
               }
             },
@@ -1428,8 +1428,8 @@
                   "servicio": {"type": "string"},
                   "icon_type": {
                     "type": "string",
-                    "enum": ["core", "category", "legacy"],
-                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                    "enum": ["core", "category", "legacy", "community"],
+                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                   },
                   "icon_id": {"type": "string"},
                   "zona": {"type": "string"},
@@ -1494,8 +1494,8 @@
                   "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
                   "icon_type": {
                     "type": "string",
-                    "enum": ["core", "category", "legacy"],
-                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo."
+                    "enum": ["core", "category", "legacy", "community"],
+                    "description": "core y category = sistema 2026. legacy solo ids de catalog.json -> legacy_semantic y para el grupo completo. community solo ids de community_icons."
                   },
                   "icon_id": {"type": "string"}
                 }

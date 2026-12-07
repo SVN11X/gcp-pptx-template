@@ -128,7 +128,7 @@ STATE_STYLES = {
     "futuro": ("MEJORA FUTURA", "blue", False),
 }
 
-ICON_STYLE = {"core": "core-4c", "category": "category-2c", "legacy": "legacy-mono"}
+ICON_STYLE = {"core": "core-4c", "category": "category-2c", "legacy": "legacy-mono", "community": "community-svgrepo"}
 LEARNING_MODES = ("aprendizaje_gcp", "aprendizaje")
 
 
@@ -531,7 +531,12 @@ def icon_path(catalog: dict[str, Any], icon_type: str, icon_id: str) -> Path:
         if icon_id not in approved:
             raise ValueError(f"Icono legacy no aprobado: '{icon_id}'. Solo se permiten los de catalog.json -> legacy_semantic.")
         return ROOT / approved[icon_id]["png"]
-    raise ValueError(f"Tipo de icono no soportado para insertar en láminas: '{icon_type}' (usa core, category o legacy aprobado)")
+    if icon_type == "community":
+        approved = {item["id"]: item for item in catalog.get("community_icons", {}).get("icons", [])}
+        if icon_id not in approved:
+            raise ValueError(f"Icono community no catalogado: '{icon_id}'. Consulta catalog.json -> community_icons.")
+        return ROOT / approved[icon_id]["png"]
+    raise ValueError(f"Tipo de icono no soportado para insertar en láminas: '{icon_type}' (usa core, category, legacy aprobado o community)")
 
 
 PAYBACK_RE = re.compile(r"(\d+)\s*meses", re.IGNORECASE)
@@ -5484,6 +5489,7 @@ ICON_CREDITS = {
     "core": "iconos Core 2026",
     "category": "iconos de Categoría 2026",
     "legacy": "iconos Legacy aprobados",
+    "community": "SVG Repo (iconos complementarios en assets/icons/community)",
 }
 MATERIAL_CREDIT = "Material Symbols (Apache 2.0)"
 PHOTO_CREDIT = "Fotografías con autor, licencia y fuente en las notas de cada lámina y en CREDITS.md"
@@ -5514,6 +5520,8 @@ def credits_text(fonts: list[str], icon_sets: set[str], photos: bool = False) ->
     parts = [f"Tipografías {font_part}"]
     if icon_part:
         parts.append(icon_part)
+    if "community" in icon_sets:
+        parts.append(ICON_CREDITS["community"])
     if "material" in icon_sets:
         parts.append(MATERIAL_CREDIT)
     if photos:

@@ -169,11 +169,13 @@ def check_single_root_readme(errors: list[str]) -> None:
 def check_assets(catalog: dict, errors: list[str]) -> None:
     core_dir = ROOT / "assets" / "icons" / "core"
     cat_dir = ROOT / "assets" / "icons" / "category"
+    community_dir = ROOT / "assets" / "icons" / "community"
     legacy_dir = ROOT / "assets" / "icons" / "legacy"
     photos_dir = ROOT / "assets" / "photos"
 
     core_icons = [f for f in core_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     cat_icons = [f for f in cat_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
+    community_icons = [f for f in community_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     legacy_icons = [f for f in legacy_dir.rglob("*") if f.is_file() and f.suffix.lower() in {".png", ".svg"}]
     jpgs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".jpg"]
     pngs = [f for f in photos_dir.iterdir() if f.is_file() and f.suffix.lower() == ".png"]
@@ -184,6 +186,8 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
         errors.append(f"Se esperaban 38 archivos Core (19 PNG + 19 SVG), encontrados: {len(core_icons)}")
     if len(cat_icons) != 52:
         errors.append(f"Se esperaban 52 archivos Category (26 PNG + 26 SVG), encontrados: {len(cat_icons)}")
+    if len(community_icons) != 6:
+        errors.append(f"Se esperaban 6 archivos Community (3 PNG + 3 SVG), encontrados: {len(community_icons)}")
     if len(legacy_icons) != 432:
         errors.append(f"Se esperaban 432 archivos Legacy (216 PNG + 216 SVG), encontrados: {len(legacy_icons)}")
     if len(jpgs) != 3:
@@ -250,11 +254,49 @@ def check_assets(catalog: dict, errors: list[str]) -> None:
     core_ids = {item["id"] for item in catalog["core_icons"]}
     cat_ids = {item["id"] for item in catalog["category_icons"]}
 
-    for item in catalog["core_icons"] + catalog["category_icons"]:
-        for key in ("png", "svg"):
-            p = ROOT / item[key]
-            if not p.exists():
-                errors.append(f"Falta archivo listado en catalog.json: {item[key]}")
+    comm_items = catalog.get("community_icons", {}).get("icons", [])
+    if len(comm_items) != 3:
+        errors.append(f"Se esperaban 3 iconos en catalog.json[community_icons], encontrados: {len(comm_items)}")
+
+    leg_arch_items = catalog.get("legacy_archive", {}).get("icons", [])
+    disk_legacy_ids = sorted(p.name for p in legacy_dir.iterdir() if p.is_dir())
+    arch_legacy_ids = sorted(item["id"] for item in leg_arch_items)
+    if arch_legacy_ids != disk_legacy_ids:
+        errors.append(
+            f"catalog.json[legacy_archive] ({len(arch_legacy_ids)}) no coincide con las carpetas en assets/icons/legacy/ ({len(disk_legacy_ids)})"
+        )
+
+    all_catalog_groups = (
+        ("core_icons", catalog["core_icons"]),
+        ("category_icons", catalog["category_icons"]),
+        ("legacy_semantic", catalog.get("legacy_semantic", {}).get("icons", [])),
+        ("community_icons", comm_items),
+        ("legacy_archive", leg_arch_items),
+    )
+    for grp_name, grp_items in all_catalog_groups:
+        for item in grp_items:
+            for key in ("png", "svg"):
+                p = ROOT / item.get(key, "")
+                if not item.get(key) or not p.exists():
+                    errors.append(f"Falta archivo listado en catalog.json[{grp_name}]: {item.get(key)}")
+            for txt_key in ("description_es", "when_to_use"):
+                val = str(item.get(txt_key, "")).strip()
+                if not val:
+                    errors.append(f"Falta campo '{txt_key}' en catalog.json[{grp_name}][{item.get('id')}]")
+                elif FORBIDDEN_SLIDE_WORDS_RE.search(val):
+                    errors.append(f"Palabra prohibida en catalog.json[{grp_name}][{item.get('id')}].{txt_key}")
+
+    for item in leg_arch_items:
+        rec = item.get("recommended_2026", {})
+        rec_type = rec.get("icon_type")
+        rec_id = rec.get("icon_id")
+        valid_rec = core_ids if rec_type == "core" else cat_ids if rec_type == "category" else set()
+        if rec_id not in valid_rec:
+            errors.append(f"recommended_2026 invalido en legacy_archive[{item.get('id')}]: {rec_type}/{rec_id}")
+
+    for doc_name in ("catalogo-iconos-2026.md", "catalogo-iconos-legacy.md"):
+        if not (ROOT / "docs" / doc_name).exists():
+            errors.append(f"Falta catalogo generado: docs/{doc_name}")
 
     for section in ("starter_pack", "services"):
         for entry in catalog[section]:
@@ -611,6 +653,7 @@ def check_all_in_one_pptx(pptx_path: Path, tokens: dict, catalog: dict, errors: 
         {f"GCP Core|{it['id']}" for it in catalog["core_icons"]}
         | {f"GCP Category|{it['id']}" for it in catalog["category_icons"]}
         | {f"GCP Legacy|{it['id']}" for it in catalog["legacy_semantic"]["icons"]}
+        | {f"GCP Community|{it['id']}" for it in catalog.get("community_icons", {}).get("icons", [])}
         | {f"Symbol|{it['id']}" for it in ms_catalog["bundled_icons"]}
         | {
             f"Kit Photo|{entry['path']}"

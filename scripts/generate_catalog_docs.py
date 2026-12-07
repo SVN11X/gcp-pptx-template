@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GCP_CATALOG_PATH = ROOT / "assets" / "icons" / "catalog.json"
 GCP_OUT_PATH = ROOT / "docs" / "catalogo-iconos-2026.md"
+LEGACY_OUT_PATH = ROOT / "docs" / "catalogo-iconos-legacy.md"
 
 MS_CATALOG_PATH = ROOT / "assets" / "icons" / "material-symbols" / "catalog.json"
 MS_OUT_PATH = ROOT / "docs" / "catalogo-material-symbols.md"
@@ -54,8 +55,8 @@ def generate_gcp_catalog() -> None:
             "",
             "## 2. Iconos únicos de productos Core (19 iconos a 4 colores)",
             "",
-            "| ID | Producto oficial | Alias / Notas | PNG | SVG |",
-            "| :--- | :--- | :--- | :--- | :--- |",
+            "| ID | Producto oficial | Alias / Notas | Qué es | Cuándo usar | PNG | SVG |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
     )
 
@@ -64,7 +65,7 @@ def generate_gcp_catalog() -> None:
         if icon.get("note"):
             aliases = f"{aliases} ({icon['note']})"
         lines.append(
-            f"| `{icon['id']}` | **{icon['name']}** | {aliases} | `{icon['png']}` | `{icon['svg']}` |"
+            f"| `{icon['id']}` | **{icon['name']}** | {aliases} | {icon.get('description_es', '')} | {icon.get('when_to_use', '')} | `{icon['png']}` | `{icon['svg']}` |"
         )
 
     lines.extend(
@@ -74,14 +75,14 @@ def generate_gcp_catalog() -> None:
             "",
             "## 3. Iconos generales de Categoría (26 iconos a 2 colores)",
             "",
-            "| ID | Categoría | PNG | SVG |",
-            "| :--- | :--- | :--- | :--- |",
+            "| ID | Categoría | Qué es | Cuándo usar | PNG | SVG |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
     )
 
     for icon in data["category_icons"]:
         lines.append(
-            f"| `{icon['id']}` | **{icon['name']}** | `{icon['png']}` | `{icon['svg']}` |"
+            f"| `{icon['id']}` | **{icon['name']}** | {icon.get('description_es', '')} | {icon.get('when_to_use', '')} | `{icon['png']}` | `{icon['svg']}` |"
         )
 
     lines.extend(
@@ -121,19 +122,47 @@ def generate_gcp_catalog() -> None:
                 f"> {legacy['rule']}",
                 f"> {data['policy'].get('style_group_rule', '')}",
                 "",
-                "| Icono | Servicio | Función que representa | Archivo PNG |",
-                "| :--- | :--- | :--- | :--- |",
+                "| Icono | Servicio | Qué es / Función | Cuándo usar | Archivo PNG |",
+                "| :--- | :--- | :--- | :--- | :--- |",
             ]
         )
         for item in legacy["icons"]:
-            lines.append(f"| `{item['id']}` | {item['name']} | {item['function']} | `{item['png']}` |")
+            lines.append(
+                f"| `{item['id']}` | {item['name']} | {item.get('description_es', item.get('function', ''))} | {item.get('when_to_use', '')} | `{item['png']}` |"
+            )
 
+    community = data.get("community_icons", {})
+    if community.get("icons"):
+        lines.extend(
+            [
+                "",
+                "---",
+                "",
+                f"## 6. Iconos complementarios de comunidad e históricos (`assets/icons/community/`, {len(community['icons'])} iconos de {community.get('source', 'SVG Repo')})",
+                "",
+                f"> **Fuente:** [{community.get('source', 'SVG Repo')}]({community.get('source_url', 'https://www.svgrepo.com/')})  ",
+                f"> **Regla:** {community['rule']}",
+                "",
+                "| ID | Nombre | Categoría | Qué es | Cuándo usar y aviso de marca | PNG | SVG |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+            ]
+        )
+        for item in community["icons"]:
+            usage = f"{item.get('when_to_use', '')} Aviso: {item.get('brand_warning', '')}".strip()
+            lines.append(
+                f"| `{item['id']}` | **{item['name']}** | {item.get('category', '')} | {item.get('description_es', '')} | {usage} | `{item['png']}` | `{item['svg']}` |"
+            )
+
+    legacy_arch = data.get("legacy_archive", {})
+    legacy_total = len(legacy_arch.get("icons", []))
     lines.extend(
         [
             "",
             "---",
             "",
-            "## 6. Créditos",
+            "## 7. Catálogo completo de iconos Legacy y Créditos",
+            "",
+            f"El inventario completo de los **{legacy_total} iconos heredados** en `assets/icons/legacy/` (con categoría, descripción y reemplazo 2026 recomendado) se encuentra en [docs/catalogo-iconos-legacy.md](catalogo-iconos-legacy.md).",
             "",
             "Consulta los créditos completos y términos de marca en [CREDITS.md](../CREDITS.md).",
             "",
@@ -143,6 +172,72 @@ def generate_gcp_catalog() -> None:
     GCP_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     GCP_OUT_PATH.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"Catalogo GCP generado en {GCP_OUT_PATH}")
+
+
+def generate_legacy_catalog() -> None:
+    data = json.loads(GCP_CATALOG_PATH.read_text(encoding="utf-8"))
+    legacy_arch = data.get("legacy_archive", {})
+    icons = legacy_arch.get("icons", [])
+    if not icons:
+        print("Aviso: legacy_archive vacio en catalog.json; se omite catalogo legacy.")
+        return
+
+    grouped: dict[str, list[dict]] = {}
+    for item in icons:
+        grouped.setdefault(item.get("category", "Otros"), []).append(item)
+
+    lines: list[str] = [
+        f"# Catálogo completo de iconos Legacy de Google Cloud ({len(icons)} iconos, deprecados desde 2026)",
+        "",
+        f"> **Fuente:** {legacy_arch.get('source', data['source'])} ([cloud.google.com/icons]({data['source_url']}))  ",
+        f"> **Estado:** Deprecados desde 2026. {legacy_arch.get('rule', '')}  ",
+        "> **Nota sobre SVG Repo:** 215 de estos 216 iconos coinciden con los archivos distribuidos bajo `google-cloud-solutions-icons` en SVG Repo (`svgrepo.com`); los 3 iconos nuevos de ese conjunto viven en [`assets/icons/community/`](../assets/icons/community/) y se documentan en [`docs/catalogo-iconos-2026.md`](catalogo-iconos-2026.md#6-iconos-complementarios-de-comunidad-e-hist%C3%B3ricos-assetsiconscommunity-3-iconos-de-svg-repo).",
+        "",
+        "Este documento se genera automáticamente desde [`assets/icons/catalog.json`](../assets/icons/catalog.json) mediante `python scripts/generate_catalog_docs.py`.",
+        "",
+        "---",
+        "",
+        "## Resumen por categoría",
+        "",
+        "| Categoría | Cantidad |",
+        "| :--- | :---: |",
+    ]
+    for cat_name in sorted(grouped):
+        lines.append(f"| {cat_name} | {len(grouped[cat_name])} |")
+
+    for cat_name in sorted(grouped):
+        items = sorted(grouped[cat_name], key=lambda x: x["id"])
+        lines.extend(
+            [
+                "",
+                "---",
+                "",
+                f"## {cat_name} ({len(items)})",
+                "",
+                "| ID | Servicio / Elemento | Qué es | Cuándo usar y reemplazo 2026 | PNG | SVG |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- |",
+            ]
+        )
+        for item in items:
+            lines.append(
+                f"| `{item['id']}` | **{item['name']}** | {item['description_es']} | {item['when_to_use']} | `{item['png']}` | `{item['svg']}` |"
+            )
+
+    lines.extend(
+        [
+            "",
+            "---",
+            "",
+            "## Créditos",
+            "",
+            "Consulta los créditos completos y términos de marca en [CREDITS.md](../CREDITS.md).",
+            "",
+        ]
+    )
+
+    LEGACY_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LEGACY_OUT_PATH.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"Catalogo Legacy generado en {LEGACY_OUT_PATH} ({len(icons)} iconos)")
 
 
 def generate_material_symbols_catalog() -> None:
@@ -275,6 +370,7 @@ def update_credits_assets() -> None:
 
 def main() -> int:
     generate_gcp_catalog()
+    generate_legacy_catalog()
     generate_material_symbols_catalog()
     update_credits_assets()
     return 0
