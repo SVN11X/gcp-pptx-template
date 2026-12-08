@@ -4764,14 +4764,51 @@ def r_decision_tree(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
         _after(deck, slide, children, "zoom")
 
 
-def _card_tag_h(tag: str, cw: float) -> float:
-    """Height of the small label under a card title, with every line it wraps to."""
-    if not tag:
-        return 0.3
-    return max(0.3, len(d.wrap_lines(tag, 11, cw - 1.2, d.FONT["medium"])) * d.line_height_in(11) + 0.04)
+CARD_SCALES = ((20, 16), (18, 15), (17, 14), (16, 13))
+CARD_COMPACT_SCALES = ((16, 13), (15, 12))
+CARD_BOTTOM = 6.30
+CARD_TAG_H = 0.30
+CARD_CHIP = 0.48
+CARD_MIN_FILL = 0.72
+
+
+def _card_tag_size(tag: str, room: float) -> float | None:
+    """Font size of a card badge, the largest that fits in one line, or None when it does not fit."""
+    for size in (11, 10):
+        if d.pill_width(tag, size) <= room:
+            return size
+    return None
+
+
+def _card_box(cw: float, compact: bool) -> tuple[float, float, float]:
+    """Padding, text column offset and text column width of a card."""
+    pad = 0.18 if compact else 0.22
+    tx = pad + CARD_CHIP + 0.22
+    return pad, tx, cw - tx - pad
+
+
+def _card_need(it: dict[str, Any], tag: str, cw: float, tsize: float, bsize: float, compact: bool, strict: bool = True) -> float:
+    """Height a card needs. Roomy cards put the badge on top, compact cards put it under the title."""
+    pad, _, inner = _card_box(cw, compact)
+    body = it.get("detalle", "")
+    if strict:
+        for content, size, family in ((it["titulo"], tsize, d.FONT["semibold"]), (body, bsize, d.FONT["regular"])):
+            if any(d.text_width_in(word, size, family) > inner for word in content.split()):
+                return float("inf")
+    title_h = len(d.wrap_lines(it["titulo"], tsize, inner, d.FONT["semibold"])) * d.line_height_in(tsize)
+    body_h = 0.1 + len(d.wrap_lines(body, bsize, inner)) * d.line_height_in(bsize) if body else 0.0
+    if compact:
+        return pad + max(CARD_CHIP, title_h + (0.06 + CARD_TAG_H if tag else 0.0)) + body_h + pad
+    return pad + (CARD_TAG_H + 0.12 if tag else 0.0) + max(CARD_CHIP, title_h) + body_h + pad
 
 
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Cards with a colored badge, sized to their text, and the takeaway band right under them.
+
+    The text takes the largest size that fits. Cards then grow until their content fills CARD_MIN_FILL of
+    their height, and the block of cards and band is centered in the body, so short cards do not leave the
+    lower part of the slide empty. When two rows do not fit with the badge on top, the badge moves under the title.
+    """
     tipo = lam["tipo"]
     if tipo == "indice_qa":
         return r_index(deck, slide, lam, n)
@@ -4780,51 +4817,73 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     if tipo == "prediccion":
         return r_prediction(deck, slide, lam, n)
     items = lam.get("tarjetas") or [{"titulo": q["pregunta"], "detalle": q["respuesta"], "etiqueta": q.get("etiqueta", "")} for q in lam.get("preguntas", [])]
-    y0 = d.Y_BODY
-    if lam.get("idea_clave"):
-        ik = lam["idea_clave"]
-        band(slide, y0, 0.62, f"{ik.get('etiqueta', '')}: {ik['texto']}" if ik.get("etiqueta") else ik["texto"], 14, "yellow", "lightbulb" if deck.learning else None)
-        y0 += 0.85
     risk = tipo == "riesgos"
+    tags = ["Mitigación" if risk else it.get("etiqueta", "") for it in items]
+    ik = lam.get("idea_clave")
+    band_text = (f"{ik['etiqueta']}: {ik['texto']}" if ik.get("etiqueta") else ik["texto"]) if ik else ""
+    band_h = 0.54 + (len(d.wrap_lines(band_text, 14, d.CONTENT_W - 0.95, d.FONT["medium"])) - 1) * d.line_height_in(14) if band_text else 0.0
+    band_gap = 0.22 if band_text else 0.0
     ncol = 2 if len(items) in (2, 4) else min(3, len(items))
     nrow = (len(items) + ncol - 1) // ncol
     gap = 0.3
     cw = (d.CONTENT_W - gap * (ncol - 1)) / ncol
-    ch = (d.Y_BODY_END - y0 - gap * (nrow - 1) - 0.05) / nrow
-    need = 0.0
-    for it in items:
-        lines_t = len(d.wrap_lines(it["titulo"], 16, cw - 1.2, d.FONT["semibold"]))
-        lines_b = len(d.wrap_lines(it.get("detalle", ""), 13, cw - 1.2))
-        need = max(need, 0.3 + 0.36 * lines_t + 0.12 + _card_tag_h(it.get("etiqueta", ""), cw) + lines_b * d.line_height_in(13) + 0.35)
-    ch = min(ch, max(1.6, need))
+    row_room = (CARD_BOTTOM - d.Y_BODY - band_h - band_gap - gap * (nrow - 1)) / nrow
+    plans = []
+    for compact, scales in ((False, CARD_SCALES), (True, CARD_COMPACT_SCALES)):
+        pad, _, inner = _card_box(cw, compact)
+        sizes = [_card_tag_size(tag, inner if compact else cw - 2 * pad) if tag else 0.0 for tag in tags]
+        if None not in sizes:
+            plans += [(compact, tsize, bsize, sizes) for tsize, bsize in scales]
+    if not plans:
+        raise ValueError(f"Una etiqueta de tarjeta no cabe en una línea: acórtala ({tags})")
+    for compact, tsize, bsize, tag_sizes in plans:
+        ch = max(_card_need(it, tag, cw, tsize, bsize, compact) for it, tag in zip(items, tags))
+        if ch <= row_room:
+            break
+    else:
+        ch = min(row_room, max(_card_need(it, tag, cw, tsize, bsize, compact, strict=False) for it, tag in zip(items, tags)))
+    need = ch
+    ch = min(row_room, need / CARD_MIN_FILL)
+    pad, tx, inner = _card_box(cw, compact)
+    block = nrow * ch + gap * (nrow - 1) + band_gap + band_h
+    y0 = d.Y_BODY + max(0.0, (CARD_BOTTOM - d.Y_BODY - block) / 2)
     for i, it in enumerate(items):
         x = d.X0 + (i % ncol) * (cw + gap)
         y = y0 + (i // ncol) * (ch + gap)
         col = "red" if risk else color_name(it.get("color_hex") or it.get("color"), CHAPTER_COLORS[i % 4])
         card = d.rect(slide, x, y, cw, ch, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.14, label=f"Card {i + 1}")
+        group = [card]
+        tag = tags[i]
+        badge_fill, badge_fg = d.chip_colors("green" if risk else col, tag_sizes[i] or 11)
+        cy = y + pad + (ch - need) / 2
+        if tag and not compact:
+            group.append(d.pill(slide, x + pad, cy, tag, badge_fill, badge_fg, size=tag_sizes[i], h=CARD_TAG_H, label_name=f"Verdict badge {i + 1}"))
+            cy += CARD_TAG_H + 0.12
         icon_id = it.get("icono") or ("help" if tipo in ("repaso", "repaso_progresivo") and deck.learning else None)
         if icon_id:
-            chip_shapes = deck.symbol(slide, icon_id, x + 0.26, y + 0.24, 0.52, col)
-            chip = chip_shapes[0]
+            group += deck.symbol(slide, icon_id, x + pad, cy, CARD_CHIP, col)
         else:
-            chip_shapes = []
-            chip = d.number_chip(slide, x + 0.28, y + 0.28, 0.46, str(i + 1), col, 14)
-        tsize = 16 if ch > 1.6 else 15
-        t = d.text(slide, x + 0.92, y + 0.26, cw - 1.2, 0.7, it["titulo"], tsize, d.C["text_primary"], "semibold")
-        ty = y + 0.3 + 0.36 * len(d.wrap_lines(it["titulo"], tsize, cw - 1.2, d.FONT["semibold"])) + 0.12
-        group = [card, chip, t] + chip_shapes[1:]
-        tag = "Mitigación" if risk else it.get("etiqueta", "")
-        if tag:
-            tag_h = _card_tag_h(tag, cw)
-            group.append(d.text(slide, x + 0.92, ty, cw - 1.2, tag_h - 0.02, tag, 11, d.C["text_green"] if risk else d.C["text_secondary"], "medium"))
-            ty += tag_h
-        body = d.text(slide, x + 0.92, ty, cw - 1.2, y + ch - ty - 0.15, it.get("detalle", ""), 13, d.C["text_secondary"], "regular")
-        group.append(body)
+            group.append(d.number_chip(slide, x + pad + 0.01, cy + 0.01, CARD_CHIP - 0.02, str(i + 1), col, 14))
+        title_h = len(d.wrap_lines(it["titulo"], tsize, inner, d.FONT["semibold"])) * d.line_height_in(tsize)
+        stack = title_h + (0.06 + CARD_TAG_H if tag and compact else 0.0)
+        head = max(CARD_CHIP, stack)
+        ty = cy + (head - stack) / 2
+        group.append(d.text(slide, x + tx, ty, inner, title_h, it["titulo"], tsize, d.C["text_primary"], "semibold"))
+        if tag and compact:
+            group.append(d.pill(slide, x + tx, ty + title_h + 0.06, tag, badge_fill, badge_fg, size=tag_sizes[i], h=CARD_TAG_H, label_name=f"Verdict badge {i + 1}"))
+        body = None
+        if it.get("detalle"):
+            by = cy + head + 0.1
+            body = d.text(slide, x + tx, by, inner, y + ch - (ch - need) / 2 - by - pad + 0.06, it["detalle"], bsize, d.C["text_secondary"], "regular")
         if tipo in ("repaso", "repaso_progresivo"):
-            deck.anim(slide, [card, chip, t] + chip_shapes[1:], "fade")
-            deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "wheel", "trigger": "click"})
+            deck.anim(slide, group, "fade")
+            if body is not None:
+                deck.anims.setdefault(id(slide), []).append({"shapes": [body], "effect": "wheel", "trigger": "click"})
         else:
-            deck.anim(slide, group, ("circle" if tipo == "riesgos" else "zoom"))
+            deck.anim(slide, group + ([body] if body is not None else []), "circle" if risk else "zoom")
+    if band_text:
+        band_y = y0 + nrow * ch + gap * (nrow - 1) + band_gap
+        deck.anim(slide, band(slide, band_y, band_h, band_text, 14, "green", "lightbulb" if deck.learning else None), "fade")
 
 
 def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
