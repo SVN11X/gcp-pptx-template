@@ -32,8 +32,10 @@ for b, c in zip(badges, cards):
     bx0, by0, _, by1 = box(b)
     cx0, cy0, _, _ = box(c)
     assert by0 >= cy0 + 0.1 and bx0 - cx0 < 0.3, "the badge sits on top of its card"
+    assert (by0 - cy0) / (box(c)[3] - cy0) <= 0.16, "a card stays at most 30% empty, half above and half below its content"
 top, bottom = box(cards[0])[1], max(box(s)[3] for s in s1.shapes if s.has_text_frame and "Importante" in s.text_frame.text)
 assert (bottom - top) / (gl.CARD_BOTTOM - d.Y_BODY) >= 0.7, f"cards and band leave the body empty: {top:.2f} to {bottom:.2f}"
+assert abs((top - d.Y_BODY) - (gl.CARD_BOTTOM - bottom)) < 0.05, "the block of cards and band is centered in the body"
 assert bottom - box(cards[0])[3] < 1.0, "the takeaway band sits right under the cards"
 assert_inside(s1, ("Card ", "Verdict badge"))
 

@@ -4769,7 +4769,7 @@ CARD_COMPACT_SCALES = ((16, 13), (15, 12))
 CARD_BOTTOM = 6.30
 CARD_TAG_H = 0.30
 CARD_CHIP = 0.48
-CARD_MIN_FILL = 0.72
+CARD_MIN_FILL = 0.70
 
 
 def _card_tag_size(tag: str, room: float) -> float | None:
@@ -4805,9 +4805,9 @@ def _card_need(it: dict[str, Any], tag: str, cw: float, tsize: float, bsize: flo
 def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Cards with a colored badge, sized to their text, and the takeaway band right under them.
 
-    The text takes the largest size that fits. Cards then grow until their content fills CARD_MIN_FILL of
-    their height, and the block of cards and band is centered in the body, so short cards do not leave the
-    lower part of the slide empty. When two rows do not fit with the badge on top, the badge moves under the title.
+    The text takes the largest size that fits. Cards then grow while their visible content still fills
+    CARD_MIN_FILL of their height, and the block of cards and band is centered in the body, so short cards
+    do not leave the lower part of the slide empty. When two rows do not fit with the badge on top, the badge moves under the title.
     """
     tipo = lam["tipo"]
     if tipo == "indice_qa":
@@ -4842,9 +4842,9 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             break
     else:
         ch = min(row_room, max(_card_need(it, tag, cw, tsize, bsize, compact, strict=False) for it, tag in zip(items, tags)))
-    need = ch
-    ch = min(row_room, need / CARD_MIN_FILL)
     pad, tx, inner = _card_box(cw, compact)
+    need = ch
+    ch = min(row_room, max(need, (need - 2 * pad) / CARD_MIN_FILL))
     block = nrow * ch + gap * (nrow - 1) + band_gap + band_h
     y0 = d.Y_BODY + max(0.0, (CARD_BOTTOM - d.Y_BODY - block) / 2)
     for i, it in enumerate(items):
