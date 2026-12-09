@@ -103,3 +103,34 @@ for ic, v in zip(sorted(icons(k1), key=lambda x: x.left), values):
     assert box(ic)[3] <= box(v)[1] + 1.0, "the icon sits above the value"
     assert abs(box(ic)[0] - box(v)[0]) < 0.12, "the icon starts at the value's left edge"
 print("iconos opcionales kpi_heroe OK")
+
+# bucle_reconciliacion: icon at the start of the event card, and larger tiles and text with 1 or 2 events
+loop = {
+    "tipo": "bucle_reconciliacion", "titular": "Kubernetes compara lo deseado con lo real y actúa hasta que coincidan",
+    "objeto": "Pod", "deseado": {"texto": "replicas: 3", "cantidad": 3},
+    "eventos": [
+        {"accion": "Se cae un Pod por un error del nodo.", "real": 2, "reaccion": "El controlador crea un Pod nuevo.", "final": 3, "icono": "cloud_off"},
+        {"accion": "Alguien borra un Pod a mano.", "real": 2, "reaccion": "El controlador crea otro.", "final": 3, "icono": "delete"},
+    ],
+}
+three = {**loop, "eventos": [*loop["eventos"], {"accion": "Se agrega un Pod extra.", "real": 4, "reaccion": "Borra el sobrante.", "icono": "add_circle"}]}
+plain_loop = {**loop, "eventos": [{k: v for k, v in e.items() if k != "icono"} for e in loop["eventos"]]}
+prs, rep = render([loop, three, plain_loop])
+assert_clean(rep)
+l2, l3, l0 = slide_of(prs, 1), slide_of(prs, 2), slide_of(prs, 3)
+assert len(icons(l2, "cloud_off")) == 1 and len(icons(l2, "delete")) == 1
+assert len(icons(l3, "add_circle")) == 1 and len(icons(l3, "cloud_off")) == 1 and len(icons(l3, "delete")) == 1
+assert not any(icons(l0, n) for n in ("cloud_off", "delete", "add_circle"))
+card = next(x for x in l2.shapes if x.name == "Loop step 1")
+ic = icons(l2, "cloud_off")[0]
+assert box(card)[0] < box(ic)[0] and box(ic)[2] < box(card)[2], "the icon sits inside the event card, at its start"
+txt = next(x for x in l2.shapes if x.name == "Loop event 1")
+assert box(ic)[2] <= box(txt)[0] + 0.01, "the event text starts after the icon"
+def tile_h(sl):
+    return box(next(x for x in sl.shapes if x.name == "Loop real tile"))[3] - box(next(x for x in sl.shapes if x.name == "Loop real tile"))[1]
+def row_h(sl):
+    return box(next(x for x in sl.shapes if x.name == "Loop step 1"))[3] - box(next(x for x in sl.shapes if x.name == "Loop step 1"))[1]
+assert tile_h(l2) > tile_h(l3) and row_h(l2) > row_h(l3), "with 2 events the freed height goes to tiles and rows"
+assert next(x for x in l2.shapes if x.name == "Loop event 1").text_frame.paragraphs[0].runs[0].font.size.pt > next(x for x in l3.shapes if x.name == "Loop event 1").text_frame.paragraphs[0].runs[0].font.size.pt
+expect_error([{**loop, "eventos": [{**loop["eventos"][0], "icono": 3}]}], "icono")
+print("iconos opcionales bucle_reconciliacion OK")

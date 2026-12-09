@@ -998,7 +998,8 @@
                     "accion": {"type": "string"},
                     "real": {"type": "integer", "minimum": 0, "maximum": 6},
                     "reaccion": {"type": "string"},
-                    "final": {"type": "integer", "minimum": 0, "maximum": 6}
+                    "final": {"type": "integer", "minimum": 0, "maximum": 6},
+                    "icono": {"type": "string", "description": "Id de Material Symbol opcional al inicio de la tarjeta del evento, por ejemplo delete, cloud_off o add_circle."}
                   }
                 }
               ]

@@ -3747,6 +3747,8 @@ def _validate_reconcile_loop(lam: dict[str, Any], where: str) -> None:
             raise ValueError(f"{where}: 'real' del evento {k} es un entero de 0 a 6")
         if "final" in ev and not _is_count(ev["final"]):
             raise ValueError(f"{where}: 'final' del evento {k} es un entero de 0 a 6")
+        if "icono" in ev and not (isinstance(ev["icono"], str) and ev["icono"].strip()):
+            raise ValueError(f"{where}: 'icono' del evento {k} es el id de un Material Symbol")
     _key_concept(lam, where)
 
 
@@ -3770,16 +3772,19 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     rows = -(-slots_n // cols)
     cell_w = (pw - 0.4) / cols
     tile_w = cell_w - 0.12
-    name_sz = 12.0 if d.text_width_in(f"{obj} {slots_n}", 12.0, d.FONT["semibold"]) + 0.16 <= tile_w else 11.0
+    few = len(events) <= 2
+    name_sz = next((sz for sz in ((14.0, 12.0) if few else (12.0,)) if d.text_width_in(f"{obj} {slots_n}", sz, d.FONT["semibold"]) + 0.16 <= tile_w), 11.0)
+    ev_sz = 14.0 if few else 12.5
     cw = (d.CONTENT_W - 0.46 - 0.3) / 2
     chip_w = max(d.pill_width(f"Real {a} de {want}", 11.0, pad=0.14) for a in range(0, 7))
     row_lines = 1
     for ev in events:
         for txt in (f"Evento: {ev['accion']}", f"Reacción: {ev['reaccion']}"):
-            row_lines = max(row_lines, len(d.wrap_lines(txt, 12.5, cw - chip_w - 0.5)))
+            ind = 0.42 if ev.get("icono") and txt.startswith("Evento") else 0.0
+            row_lines = max(row_lines, len(d.wrap_lines(txt, ev_sz, cw - chip_w - 0.5 - ind)))
     if row_lines > 2:
         raise ValueError(f"Los textos de los eventos de '{who}' ocupan más de 2 líneas: acórtalos")
-    row_h = max(0.44, row_lines * d.line_height_in(12.5) + 0.16)
+    row_h = max(0.44, row_lines * d.line_height_in(ev_sz) + 0.16)
     row_gap = 0.06
 
     band_h = _key_band_h(lam)
@@ -3791,12 +3796,13 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     if need(tile_h) > avail + 1e-6:
         raise ValueError(f"La lámina '{who}' no cabe: usa menos eventos, menos Pods o un concepto_clave más corto")
     spare = avail - need(tile_h)
-    tile_h = min(0.7, tile_h + spare * 0.4 / rows)
-    row_h = min(0.8, row_h + (avail - need(tile_h)) / len(events))
+    tile_h = min(1.0 if few else 0.7, tile_h + spare * (0.55 if few else 0.4) / rows)
+    row_h = min(1.1 if few else 0.8, row_h + (avail - need(tile_h)) / len(events))
     ph = max(head_h + rows * (tile_h + 0.30) + 0.06, 1.3)
     ph = min(ph, avail - 0.14 - len(events) * row_h - row_gap * (len(events) - 1))
+    leftover = avail - (ph + 0.14 + len(events) * row_h + row_gap * (len(events) - 1))
 
-    y0 = d.Y_BODY
+    y0 = d.Y_BODY + (max(0.0, leftover) / 2 if few else 0.0)
     lx, rx = d.X0, d.X0 + pw + loop_w
 
     def cell(i: int, px: float) -> tuple[float, float]:
@@ -3910,7 +3916,10 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
                 shapes.append(d_chip)
             else:
                 shapes.append(d.line(slide, x - 0.28, yy + row_h / 2, x - 0.04, yy + row_h / 2, d.C[col], 2.0, arrow=True, label=f"Loop link {k}"))
-            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Loop event {idx + 1}"))
+            ind = 0.42 if part == "a" and ev.get("icono") else 0.0
+            if ind:
+                shapes += deck.symbol(slide, ev["icono"], x + 0.14, yy + (row_h - 0.30) / 2, 0.30, col, chip=False)
+            shapes.append(d.text(slide, x + 0.16 + ind, yy, cw - pw_chip - 0.46 - ind, row_h, txt, ev_sz, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Loop event {idx + 1}"))
             shapes.append(d.pill(slide, x + cw - 0.14 - pw_chip, yy + (row_h - 0.30) / 2, shown, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.0, size=11.0, h=0.30, w=pw_chip, label_name=f"Tile count {idx + 1}"))
             for item in overlays[idx]:
                 if isinstance(item, tuple):
