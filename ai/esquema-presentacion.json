@@ -140,7 +140,12 @@
               "divisor_trafico",
               "laboratorio_prompt",
               "selector_modelo",
-              "anatomia_agente"
+              "anatomia_agente",
+              "bucle_reconciliacion",
+              "selector_etiquetas",
+              "rollout_en_vivo",
+              "detective_sintomas",
+              "reto_pistas"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -173,7 +178,8 @@
                 "valor": {"type": "string"},
                 "etiqueta": {"type": "string"},
                 "evidencia": {"type": "string"},
-                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."},
+                "icono": {"type": "string", "description": "Id de Material Symbol opcional, encima del valor y en el color del KPI."}
               }
             }
           },
@@ -235,7 +241,8 @@
                 "actual": {"type": "string"},
                 "propuesta": {"type": "string"},
                 "delta": {"type": "string"},
-                "delta_color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+                "delta_color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."},
+                "icono": {"type": "string", "description": "Id de Material Symbol opcional, en el color de delta_color, antes del criterio y antes del delta."}
               }
             },
             "description": "Antes y después (M06): arriba situación actual, abajo propuesta con delta."
@@ -340,18 +347,30 @@
           "pasos": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 4,
+            "maxItems": 6,
             "items": {
-              "type": "object",
-              "required": ["titulo"],
-              "properties": {
-                "titulo": {"type": "string"},
-                "detalle": {"type": "string"},
-                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
-                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
-              }
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": ["titulo"],
+                  "properties": {
+                    "titulo": {"type": "string"},
+                    "detalle": {"type": "string"},
+                    "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                    "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["texto", "pods"],
+                  "properties": {
+                    "texto": {"type": "string"},
+                    "pods": {"type": "array", "items": {"enum": ["actual", "nueva", "creando", "terminando", "falla"]}}
+                  }
+                }
+              ]
             },
-            "description": "Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
+            "description": "rollout_en_vivo: de 2 a 6 filas {texto, pods} con el estado de cada Pod en ese momento, una por clic. Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
           },
           "hallazgo": {"type": "string", "description": "Recuadro 'Concepto clave' con icono de ampolleta."},
           "nota": {"type": "string", "description": "pilares: franja amarilla bajo las columnas con una indicación de una línea, por ejemplo cómo leer una etiqueta del mazo."},
@@ -487,7 +506,8 @@
                 "pregunta": {"type": "string"},
                 "respuesta": {"type": "string"},
                 "etiqueta": {"type": "string"},
-                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo). Sin él, todas las tarjetas llevan el signo de pregunta."},
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo o HEX de la paleta. Sin él, los colores van en orden."}
               }
             },
             "description": "repaso: la respuesta aparece con un clic (práctica de recuperación)."
@@ -510,7 +530,8 @@
                 "letra": {"type": "string", "description": "Letra de la alternativa (A, B, C...)."},
                 "texto": {"type": "string", "description": "Texto de la alternativa tal como en la fuente. Puede quedar vacío si la alternativa es una imagen."},
                 "imagen": {"type": "string", "description": "Imagen de la alternativa (por ejemplo un fragmento de código)."},
-                "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."}
+                "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."},
+                "motivo": {"type": "string", "description": "Opcional, en español: por qué esta alternativa es incorrecta (unas 25 palabras como máximo). Si una alternativa lo lleva, toda incorrecta lo lleva y la correcta no. Va bajo la alternativa en la lámina de respuesta o en una lámina extra Descartes, nunca en la pregunta."}
               }
             },
             "description": "quiz: alternativas. Entran solas tras la transición y el primer clic marca la correcta en verde y atenúa las demás."
@@ -520,6 +541,10 @@
           "claves": {"type": "array", "maxItems": 3, "items": {"type": "string"}, "description": "quiz: hasta 3 frases copiadas tal cual de 'pregunta' que deciden la respuesta. Se ven en azul y subrayadas desde el inicio."},
           "resumen": {"type": "string", "description": "quiz: una línea en español, de hasta 25 palabras, que resume el escenario del enunciado. capas_imagen: conclusión inferior opcional."},
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
+          "retrato": {"type": "string", "description": "origen: foto abierta registrada en assets/photos/manifest.json, recortada en círculo en lugar de las iniciales (su crédito va a las notas)."},
+          "retrato_foco": {"type": "object", "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}, "additionalProperties": false, "description": "origen: centro del recorte del retrato como fracciones de la foto. Por defecto x 0.5 e y 0.4."},
+          "imagen_pie": {"type": "string", "description": "origen: pie de hasta 2 líneas bajo la imagen de la derecha, por ejemplo para aclarar quién aparece en la foto."},
+          "retrato_pie": {"type": "string", "description": "origen: pie corto bajo el círculo del retrato, por ejemplo 'Foto: TNW 2015'."},
           "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},
           "notas_respuesta": {"type": "string", "description": "quiz: notas del orador para la lámina de respuesta cuando la pregunta no cabe en una sola lámina."},
@@ -532,7 +557,8 @@
               "required": ["texto"],
               "properties": {
                 "texto": {"type": "string"},
-                "correcta": {"type": "boolean", "description": "true en la opción correcta. Al menos una."}
+                "correcta": {"type": "boolean", "description": "true en la opción correcta. Al menos una."},
+                "motivo": {"type": "string", "description": "Opcional: una frase (hasta unas 16 palabras) con la razón por la que esta opción es incorrecta. Se ve bajo la tarjeta solo en la lámina de respuesta. Si una opción lo lleva, toda opción incorrecta lo lleva y la correcta no."}
               }
             },
             "description": "prediccion: de 2 a 4 opciones que entran solas. Un clic marca la correcta y atenúa las demás."
@@ -641,8 +667,14 @@
             "type": "array",
             "minItems": 2,
             "maxItems": 4,
-            "items": {"type": "object", "required": ["frase", "nota"], "properties": {"frase": {"type": "string", "description": "Copia exacta de un trozo del enunciado."}, "nota": {"type": "string"}}},
-            "description": "anatomia_pregunta: de 2 a 4 frases que deciden la respuesta. Cada clic resalta una y explica qué pide."
+            "items": {
+              "anyOf": [
+                {"type": "object", "required": ["frase", "nota"], "properties": {"frase": {"type": "string", "description": "Copia exacta de un trozo del enunciado."}, "nota": {"type": "string"}}},
+                {"type": "object", "required": ["comando", "salida", "lectura"], "properties": {"comando": {"type": "string"}, "salida": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string"}}, "lectura": {"type": "string"}}},
+                {"type": "string"}
+              ]
+            },
+            "description": "anatomia_pregunta: de 2 a 4 frases que deciden la respuesta. Cada clic resalta una y explica qué pide. detective_sintomas: 2 o 3 pistas {comando, salida, lectura}, una por clic. reto_pistas: 2 o 3 frases de texto, de lo general a lo específico, una por clic."
           },
           "respuesta": {"type": "string", "description": "anatomia_pregunta: letra de la opción correcta."},
           "por_que": {"type": "string", "description": "anatomia_pregunta y completa_comando: por qué esa opción, en una o dos frases."},
@@ -658,7 +690,7 @@
             "type": "array",
             "minItems": 3,
             "maxItems": 4,
-            "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}}},
+            "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}, "icono": {"type": "string", "description": "Id de Material Symbol opcional que reemplaza el número: rojo si es mito, verde si es realidad."}}},
             "description": "mito_realidad: de 3 a 4 frases que un principiante podría creer, mezclando mitos y realidades. Cada clic da vuelta una."
           },
           "capas_imagen": {
@@ -857,6 +889,62 @@
             },
             "description": "anatomia_agente: de 4 a 5 piezas del ciclo de un agente reveladas una por clic."
           },
+          "objeto": {"type": "string", "maxLength": 12, "description": "bucle_reconciliacion: nombre del objeto que se cuenta, por ejemplo Pod."},
+          "deseado": {
+            "type": "object",
+            "required": ["texto", "cantidad"],
+            "properties": {"texto": {"type": "string"}, "cantidad": {"type": "integer", "minimum": 1, "maximum": 6}},
+            "description": "bucle_reconciliacion: estado deseado, con su texto de configuración y la cantidad de objetos."
+          },
+          "pods": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["nombre", "etiquetas"],
+              "properties": {"nombre": {"type": "string"}, "etiquetas": {"type": "object", "minProperties": 1, "maxProperties": 3, "additionalProperties": {"type": "string", "maxLength": 18}}}
+            },
+            "description": "selector_etiquetas: de 3 a 6 pods con 1 a 3 etiquetas clave: valor (hasta 18 caracteres cada una)."
+          },
+          "selectores": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["servicio", "selector", "explicacion"],
+              "properties": {
+                "servicio": {"type": "string"},
+                "selector": {"type": "object", "minProperties": 1, "maxProperties": 2, "additionalProperties": {"type": "string", "maxLength": 18}},
+                "explicacion": {"type": "string"},
+                "sin_coincidencias": {"type": "boolean"}
+              }
+            },
+            "description": "selector_etiquetas: de 1 a 3 selectores de Service, uno por clic. Cada uno coincide con al menos un pod salvo sin_coincidencias."
+          },
+          "version_actual": {"type": "string", "maxLength": 10, "description": "rollout_en_vivo: versión que corre hoy, por ejemplo v1."},
+          "version_nueva": {"type": "string", "maxLength": 10, "description": "rollout_en_vivo: versión a la que se actualiza, por ejemplo v2."},
+          "replicas": {"type": "integer", "minimum": 2, "maximum": 6, "description": "rollout_en_vivo: número de réplicas del despliegue."},
+          "max_surge": {"type": "integer", "minimum": 0, "maximum": 6, "description": "rollout_en_vivo: Pods extra permitidos durante la actualización."},
+          "max_unavailable": {"type": "integer", "minimum": 0, "maximum": 6, "description": "rollout_en_vivo: Pods que pueden faltar durante la actualización."},
+          "sintoma": {
+            "type": "object",
+            "required": ["titulo"],
+            "properties": {"titulo": {"type": "string"}, "evidencia": {"type": "string"}},
+            "description": "detective_sintomas: lo que ve la persona usuaria, con una línea de evidencia opcional."
+          },
+          "causa": {"type": "string", "description": "detective_sintomas: la causa, en una frase."},
+          "solucion": {
+            "anyOf": [
+              {"type": "string"},
+              {"type": "object", "required": ["lineas", "explicacion"], "properties": {"lineas": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "string"}}, "explicacion": {"type": "string"}}}
+            ],
+            "description": "detective_sintomas: el arreglo, una frase o un comando. reto_pistas: objeto {lineas, explicacion} que va en su propia lámina."
+          },
+          "tarea": {"type": "string", "description": "reto_pistas: qué hay que lograr, en una o dos frases."},
+          "minutos": {"type": "integer", "minimum": 1, "maximum": 120, "description": "reto_pistas: minutos estimados, opcional."},
+          "concepto_clave": {"type": "string", "description": "Tipos de Kubernetes: banda inferior con la idea clave, de unas 20 palabras."},
           "nota_agente": {"type": "string", "description": "anatomia_agente: nota o conclusión inferior opcional."},
           "capa_transversal": {
             "type": "object",
@@ -891,19 +979,34 @@
           },
           "eventos": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 1,
             "maxItems": 5,
             "items": {
-              "type": "object",
-              "required": ["desde", "hasta", "evento", "detalle"],
-              "properties": {
-                "desde": {"type": "string", "description": "Id del nodo de origen."},
-                "hasta": {"type": "string", "description": "Id del nodo de destino. Distinto de desde."},
-                "evento": {"type": "string"},
-                "detalle": {"type": "string"}
-              }
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": ["desde", "hasta", "evento", "detalle"],
+                  "properties": {
+                    "desde": {"type": "string", "description": "Id del nodo de origen."},
+                    "hasta": {"type": "string", "description": "Id del nodo de destino. Distinto de desde."},
+                    "evento": {"type": "string"},
+                    "detalle": {"type": "string"}
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["accion", "real", "reaccion"],
+                  "properties": {
+                    "accion": {"type": "string"},
+                    "real": {"type": "integer", "minimum": 0, "maximum": 6},
+                    "reaccion": {"type": "string"},
+                    "final": {"type": "integer", "minimum": 0, "maximum": 6},
+                    "icono": {"type": "string", "description": "Id de Material Symbol opcional al inicio de la tarjeta del evento, por ejemplo delete, cloud_off o add_circle."}
+                  }
+                }
+              ]
             },
-            "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos."
+            "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos. bucle_reconciliacion: de 1 a 3 eventos {accion, real, reaccion, final}, con dos clics cada uno."
           },
           "año": {"anyOf": [{"type": "integer"}, {"type": "string"}], "description": "origen: año en que se creó el concepto."},
           "nombre": {"type": "string", "description": "origen: quién lo creó. Las iniciales de la tarjeta salen de este nombre."},
@@ -992,7 +1095,8 @@
               "properties": {
                 "decision": {"type": "string"},
                 "responsable": {"type": "string"},
-                "semana": {"type": "string"}
+                "semana": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol opcional que reemplaza el número de la decisión."}
               }
             }
           },

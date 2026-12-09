@@ -1230,6 +1230,21 @@
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {
+      "path": "assets/photos/collected/wikimedia-kubernetes-talk-at-google-cloud-summit.jpg",
+      "provider": "wikimedia",
+      "title": "Kubernetes talk at Google Cloud Summit",
+      "topic": "GKE en 2017",
+      "when_to_use": "Escenario del Google Cloud Summit 2017 con el logotipo de Kubernetes y de Google Cloud. Para GKE en 2017. La persona que habla no está identificada: no la nombres en el pie.",
+      "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kubernetes_talk_at_Google_Cloud_Summit.jpg",
+      "width": 1920,
+      "height": 1272,
+      "sha256": "951af72fa388691801c1ac49499ac4dc8d368e928d2a533459939c309099ef4b",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
       "path": "assets/photos/collected/wikimedia-martin-fowler.jpg",
       "provider": "wikimedia",
       "title": "Martin Fowler, 2008",
@@ -1422,6 +1437,21 @@
       "width": 1920,
       "height": 1080,
       "sha256": "86ff7a03ae813ad4aef586a0589136e9665a15428758aef68e9c3cf21804aee1",
+      "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
+    },
+    {
+      "path": "assets/photos/collected/wikimedia-tnw-con-eu15-eric-brewer-scientist-2.jpg",
+      "provider": "wikimedia",
+      "title": "TNW Con EU15 - Eric Brewer (scientist)-2",
+      "topic": "Origen de Kubernetes",
+      "when_to_use": "Retrato de Eric Brewer para el origen de Kubernetes. La foto es de TNW 2015, no de DockerCon 2014. Mira a la cámara, con la cara cerca del centro horizontal y del tercio superior.",
+      "author": "Vera de Kok",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:TNW_Con_EU15_-_Eric_Brewer_(scientist)-2.jpg",
+      "width": 1920,
+      "height": 1280,
+      "sha256": "f344e3c57087fbb5fa012290bd1b0a9f3d4c094720d9f228e68e4a8bc87cf952",
       "trademark_note": "Verificar contexto de uso; atribuir autor y licencia al publicar."
     },
     {

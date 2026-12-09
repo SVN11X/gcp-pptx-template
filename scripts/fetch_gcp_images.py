@@ -167,6 +167,8 @@ DEVELOPER_TOPICS: list[tuple[tuple[str, ...], str, str]] = [
 # One purpose per collected photo, by file name, so photos that the keyword rules would group can be told apart.
 # validate_repo.py fails when two photos share a when_to_use, so a new photo gets its own line here.
 PHOTO_PURPOSES: dict[str, tuple[str, str]] = {
+    "wikimedia-tnw-con-eu15-eric-brewer-scientist-2.jpg": ("Origen de Kubernetes", "Retrato de Eric Brewer para el origen de Kubernetes. La foto es de TNW 2015, no de DockerCon 2014. Mira a la cámara, con la cara cerca del centro horizontal y del tercio superior."),
+    "wikimedia-kubernetes-talk-at-google-cloud-summit.jpg": ("GKE en 2017", "Escenario del Google Cloud Summit 2017 con el logotipo de Kubernetes y de Google Cloud. Para GKE en 2017. La persona que habla no está identificada: no la nombres en el pie."),
     "gcp-codelab-cloud-run-config.png": ("Consola de Google Cloud", "Captura de la consola: sección CONFIGURATION de Cloud Run con variables, secretos, red VPC y cuenta de servicio."),
     "gcp-codelab-eventarc-trigger.png": ("Consola de Google Cloud", "Captura de la consola: detalle de un disparador de Eventarc con proveedor, tipo de evento y destino. Para maquetas de Eventarc."),
     "gcp-codelab-scheduler-jobs.png": ("Consola de Google Cloud", "Captura de la consola: lista de trabajos de Cloud Scheduler con región, estado, frecuencia y destino."),

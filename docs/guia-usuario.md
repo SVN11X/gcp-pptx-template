@@ -44,6 +44,7 @@ Google Cloud renovó su sistema de iconos (vigente en 2025/2026):
 5. **Reglas de datos que el renderizador exige:** payback o ROI solo con la **inversión inicial visible** (payback = inversión inicial / ahorro mensual) y las columnas numéricas con cifras reales.
 6. **Modo aprendizaje GCP:** `python scripts/render_from_json.py --input ai/ejemplo-estudio-gcp.json --output dist/estudio-gcp.pptx` genera un deck de 40 láminas con `modo_uso` `aprendizaje_gcp`. El contenido aparece **una idea por clic**, las láminas `concepto_visual` combinan una foto (su crédito va a las notas del orador y a `CREDITS.md`), una terminal `gcloud`, un archivo de código (`visual.codigo` con `visual.archivo`, sin el prompt `$`) o un flujo corto de arriba abajo (`visual.flujo`, de 2 a 4 nodos con `texto`, `icono` y una `nota` opcional) con 2 a 4 pasos, las láminas `pilares` aceptan una `nota` de una línea bajo las columnas, hay llamadas **"Concepto clave"**, términos definidos en notas al pie y láminas **"Repaso rápido"** cuyas respuestas aparecen al clic. Está pensado para personas con dificultades de atención.
    - **Quiz tipo examen (`quiz`):** copia `pregunta` y `alternativas` tal como en la fuente (pueden ir en inglés, como en el examen) y escribe `explicacion` en español. Marca cada alternativa correcta con `"correcta": true`. Con `referencias` (hasta 2 `id` de otras láminas) aparece el botón **"Repasa lámina N"** con el titular de esa lámina. Si la fuente marcaba otra letra, ponla en `respuesta_fuente` y la lámina lo avisa en ámbar. Para quien estudia con poco inglés, `resumen` agrega una línea en español ("En corto") sobre el enunciado y `claves` (hasta 3 frases copiadas del enunciado) las muestra en azul y subrayadas. Las alternativas entran solas, el clic 1 marca la correcta en verde y atenúa las demás, y el clic 2 muestra la explicación. Si todo no cabe a 12 pt, el render agrega una lámina de respuesta con el botón "◂ Ver pregunta". `pregunta` también acepta una lista que mezcla texto y `{"imagen": ruta}` para dejar cada imagen en su lugar, y cada alternativa acepta `imagen`. Cuando las alternativas son imágenes grandes, el render usa tres láminas: enunciado, alternativas en dos columnas y respuesta. Con más de 5 capítulos la agenda pasa a dos columnas. El texto de la fuente queda fuera de las reglas de densidad, siglas y puntuación, porque se conserva tal cual.
+   - **Por qué se descartan las otras (`motivo`):** cada alternativa incorrecta puede llevar `motivo`, una frase en español (unas 25 palabras como máximo) con la razón por la que falla. Si una alternativa lo lleva, toda incorrecta lo lleva y la correcta no, o el render da error con la lámina. La pregunta y las alternativas nunca lo muestran. En la lámina de respuesta, si las alternativas con sus motivos caben en la columna derecha (modo con la pregunta a la izquierda), cada motivo sale bajo su alternativa atenuada, en rojo y con una cruz, y el panel izquierdo conserva la explicación de la correcta. Si no caben, o el quiz usa los modos `largo` o `rejilla`, aparece una lámina extra justo después de la respuesta, titulada "¿Por qué no las otras?" y con el subtema más " | Descartes". Muestra cada alternativa incorrecta atenuada con su motivo, una por clic, y su enlace "Ver pregunta" lleva a la pregunta. Si las filas no caben en una lámina (4,68 pulgadas de alto), se reparten en las láminas que hagan falta, en el orden de las alternativas, tituladas "¿Por qué no las otras? (1 de 2)", "(2 de 2)" y así. Una alternativa con imagen conserva la imagen solo si todo cabe en una lámina. Si no, la imagen se cambia por una etiqueta como "Opción B (imagen)" junto al motivo. Un solo motivo que no cabe solo en una lámina da error. El linter cuenta los motivos dentro del límite de 130 palabras de un quiz.
    - **Color e icono por capítulo:** en `capitulos` cada capítulo recibe color en orden (1 azul `#1A73E8`, 2 verde `#188038`, 3 amarillo `#FBBC04` con texto oscuro, 4 rojo `#C5221F`; `color` lo cambia), un `icono` (id de Material Symbols, recoloreado según el fondo) y un `resumen` de una línea. El color pinta la portadilla, la píldora de contexto y las palabras `[[...]]`.
    - **Términos al pie:** no hay lámina de glosario. Define siglas y conceptos en inglés en la clave `terminos` (`{termino, definicion}`, usa `A / B` para variantes). Cada uno se explica una sola vez al pie de la lámina donde aparece (máx. 3 por lámina, nunca en portada ni cierre). Si un término no aparece o hay más de 3 nuevos en una lámina, el render falla. Los `glosario` antiguos se convierten solos.
    - **Fotos reales:** las láminas `concepto_visual` llevan foto con autor y licencia. Para más imágenes abiertas usa `scripts/fetch_gcp_images.py`, siempre con créditos.
@@ -82,15 +83,20 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `ciclo_contenedor` | Estados del ciclo de vida de un contenedor con su cobro y transición | M07 |
 | `cascada_iam` | Jerarquía de recursos y herencia de políticas IAM de arriba hacia abajo | M07 |
 | `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
+| `bucle_reconciliacion` | Estado deseado contra estado real con el bucle observar, comparar y actuar | M07 |
+| `selector_etiquetas` | Un Service elige sus Pods por etiquetas, un selector por clic | M07 |
+| `rollout_en_vivo` | Actualización gradual de Pods en una línea de tiempo que crece, con parada por readiness | M07 |
+| `detective_sintomas` | Diagnóstico: de un síntoma a la causa con un comando por pista | M07 |
+| `reto_pistas` | Reto de laboratorio con pistas, una por clic, y la solución en su propia lámina | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
 
 ### `prediccion`
 
-- **Campos:** `titular`, `opciones` (2 a 4, cada una `{texto, correcta}` y al menos una correcta), `explicacion` y `consigna` (opcional, por defecto "Responde en voz alta antes del clic").
+- **Campos:** `titular`, `opciones` (2 a 4, cada una `{texto, correcta, motivo}` y al menos una correcta, `motivo` opcional), `explicacion` y `consigna` (opcional, por defecto "Responde en voz alta antes del clic").
 - **Qué aparece:** la consigna y las opciones entran solas. El clic 1 marca la correcta en verde y atenúa las demás. El clic 2 muestra "Por qué".
-- **Límites:** hasta 4 opciones, y la explicación debe caber bajo ellas.
+- **Límites:** hasta 4 opciones, y la explicación debe caber bajo ellas. `motivo` es una frase de hasta unas 16 palabras que explica por qué una opción es incorrecta. Se dibuja bajo su tarjeta, con un icono de cruz y en rojo, solo en la lámina de respuesta, y la pregunta nunca lo muestra. Si una opción lo lleva, toda opción incorrecta lo lleva y la correcta no (error con el número de lámina). La fila de tarjetas baja lo que ocupe el motivo más largo (2 a 3 líneas con 3 opciones), así que la explicación debe seguir cabiendo.
 
 ```json
 {"tipo": "prediccion", "capitulo": 2, "titular": "Antes del clic: ¿cuántas instancias quedan sin tráfico?",
@@ -174,11 +180,21 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
            ["GKE", {"semaforo": "rojo", "texto": "Difícil"}, "Hay clústeres que aprender"]], "notas": "..."}
 ```
 
+### Iconos opcionales de tipos existentes
+
+Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symbols/svg` y es opcional. Sin él, la lámina se dibuja igual que antes.
+
+- **`antes_despues`:** `icono` en cada `criterios[]`. Se dibuja en el color de `delta_color`, antes del nombre del criterio en la tarjeta de arriba y antes del delta en la tarjeta de abajo. Límites: el texto del criterio y el delta pierden 0,38 pulgadas de ancho, así que los criterios largos pueden ocupar una línea más.
+- **`mito_realidad`:** `icono` en cada `frases[]`. Se dibuja en un círculo en lugar de la insignia con el número de la frase, en rojo si el veredicto es `mito` y en verde si es `realidad`. Las frases sin `icono` conservan su número. Límites: ninguno nuevo, el círculo mide lo mismo que la insignia.
+- **`repaso`:** `icono` y `color` en cada `preguntas[]`. Cada tarjeta usa su propio icono y color (`azul`, `verde`, `amarillo` o `rojo`) en lugar del signo de pregunta y del color por orden. Se puede dar solo uno de los dos. Límites: ninguno nuevo, el icono ocupa el mismo lugar que el signo de pregunta.
+- **`kpi_heroe`:** `icono` en cada `kpis[]`. Se dibuja encima del valor, alineado a su borde izquierdo y en el color del KPI. Límites: con algún icono el valor llega a 66 pt como máximo (sin iconos, 80 pt), para dejarle sitio.
+- **`cierre`:** `icono` en cada `decisiones[]`. Se dibuja en el lugar de la insignia con el número, en el color de la tarjeta. Las decisiones sin `icono` conservan su número. Límites: ninguno nuevo.
+
 ### `origen`
 
-- **Campos:** `titular`, `año`, `nombre`, `rol`, `organizacion`, `problema`, `casos` (de 1 a 3 textos cortos) e `imagen` (opcional, una foto registrada en `assets/photos/manifest.json`, cuyo crédito va a las notas).
+- **Campos:** `titular`, `año`, `nombre`, `rol`, `organizacion`, `problema`, `casos` (de 1 a 3 textos cortos) `imagen` (opcional, una foto registrada en `assets/photos/manifest.json`, cuyo crédito va a las notas), `retrato` (opcional, otra foto registrada que se dibuja recortada en círculo en lugar de las iniciales, con su crédito en las notas), `retrato_foco` (opcional, `{x, y}` con fracciones de 0 a 1 de la foto para el centro del recorte, por defecto 0.5 y 0.4) y `retrato_pie` (opcional, un pie corto bajo el círculo, por ejemplo "Foto: TNW 2015") e `imagen_pie` (opcional, un pie bajo la `imagen` de la derecha, por ejemplo "Charla de Kubernetes, Google Cloud Summit 2017", útil para aclarar que quien habla en la foto no es la persona de la lámina).
 - **Qué aparece:** la tarjeta del retrato con las iniciales (salen de `nombre`), el nombre, el rol, la organización y el año, y el problema entran solos. Cada caso real entra con un clic. Con `imagen`, la foto queda a la derecha. Sin ella la lámina se dibuja igual.
-- **Límites:** el problema ocupa 3 líneas como máximo, cada caso 2, y 0 casos o más de 3 es un error.
+- **Límites:** el problema ocupa 3 líneas como máximo, cada caso 2, y 0 casos o más de 3 es un error. `retrato` e `imagen` pueden usarse en la misma lámina. En una foto horizontal el círculo muestra todo el alto y `retrato_foco.x` mueve el recorte a los lados. En una foto vertical `retrato_foco.y` lo mueve arriba o abajo. `retrato_pie` cabe en una línea (unos 30 caracteres) y, con él, el nombre, el rol y la organización deben ocupar 1 línea cada uno. `imagen_pie` exige `imagen` y ocupa hasta 2 líneas bajo la foto, que se acorta lo necesario. Nunca pongas el nombre de una persona sin identificar en un pie.
 
 ```json
 {"tipo": "origen", "capitulo": 2, "titular": "Los microservicios nacieron para cambiar una parte sin tocar todo",
@@ -354,6 +370,72 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **Qué aparece:** el escenario y las ranuras entran solos. Cada clic revela una etapa de tráfico con la barra proporcional, etiquetas de revisión en `0%` y nota explicativa.
 - **Límites:** las sumas por paso deben ser `100` y las notas caben en su fila.
 
+### `bucle_reconciliacion`
+
+- **Campos:** `titular`, `objeto` (por ejemplo `Pod`, hasta 12 caracteres), `deseado` (`{texto, cantidad}` con `cantidad` de 1 a 6), `eventos` (1 a 3 `{accion, real, reaccion, final opcional}` donde `real` es cuántos objetos existen justo después del evento y `final` cuántos quedan tras la reacción, por defecto `deseado.cantidad`) y `concepto_clave` opcional (unas 20 palabras, banda inferior). Cada evento admite `icono` (opcional, un Material Symbol como `delete`, `cloud_off` o `add_circle`), que se dibuja al inicio de la tarjeta del evento.
+- **Qué aparece:** los paneles "Estado deseado" y "Estado real" con el mismo número de fichas, el bucle Observar, Comparar, Actuar y las filas de eventos vacías entran solos. Cada evento usa dos clics: el primero muestra qué se rompe y el panel real cambia (hueco rojo punteado si falta, ficha amarilla con aviso si sobra). El segundo muestra la reacción y el panel vuelve al número final (fichas nuevas en verde con la etiqueta "nuevo").
+- **Límites:** hasta 6 fichas por panel. Con un `objeto` de hasta 4 caracteres (por ejemplo `Pod`) las fichas van en una sola fila por panel. Con un nombre más largo (por ejemplo `Service`) van en filas de 3 y la lámina puede no caber con 3 eventos. Cada texto de evento y de reacción ocupa hasta 2 líneas, unos 47 caracteres por línea, y el `concepto_clave` cabe en una o dos líneas. En la vista estática (PDF o impresión) el panel real muestra el estado final y las filas listan cada evento y su reacción en orden. Los textos de eventos y reacciones y el `concepto_clave` cuentan para el límite de 65 palabras de la lámina (R4): con 3 eventos y una banda de 15 palabras caben unas 7 palabras por frase. Con 1 o 2 eventos el alto libre se reparte: las fichas llegan a 1,0 pulgada de alto (con 3 eventos, 0,7), el texto de los eventos pasa de 12,5 a 14 pt, los nombres de ficha a 14 pt si caben y el bloque queda centrado en vertical. El icono resta 0,42 pulgadas al texto del evento, que sigue limitado a 2 líneas.
+
+```json
+{"tipo": "bucle_reconciliacion", "capitulo": 2, "titular": "Kubernetes compara lo deseado con lo real y actúa hasta que coincidan",
+ "objeto": "Pod", "deseado": {"texto": "replicas: 3", "cantidad": 3},
+ "eventos": [{"accion": "Se cae un Pod por un error del nodo.", "real": 2, "reaccion": "El controlador crea un Pod nuevo.", "final": 3}],
+ "concepto_clave": "El controlador observa, compara y actúa hasta igualar lo deseado.", "notas": "..."}
+```
+
+### `selector_etiquetas`
+
+- **Campos:** `titular`, `pods` (3 a 6 `{nombre, etiquetas}` con 1 a 3 pares clave: valor), `selectores` (1 a 3 `{servicio, selector, explicacion, sin_coincidencias opcional}` con 1 a 2 pares en `selector`) y `concepto_clave` opcional. Cada clave y cada valor tiene hasta 18 caracteres.
+- **Qué aparece:** las fichas de Pods con sus etiquetas como pegatinas y las filas vacías de selectores entran solas. Cada clic aplica un selector: su fila muestra el Service, el selector literal, la explicación y los nombres de los Pods que coinciden, y esos Pods reciben un borde con el color y el número del selector. Las coincidencias se calculan de las etiquetas: deben estar todos los pares del selector.
+- **Límites:** con 1 a 4 Pods van en una fila y con 5 o 6 en dos filas de 3. Un `nombre` de Pod admite unos 17 caracteres en la fila de 4 y unos 27 en las filas de 3 con 3 selectores. Cada etiqueta `clave: valor` admite unos 25 caracteres en la fila de 4 y unos 35 en las filas de 3, y se ve en una pegatina. Una clave o un valor admite 18 caracteres. Un selector sin coincidencias es un error salvo con `"sin_coincidencias": true` (caso didáctico válido, que entonces no puede coincidir con ningún Pod). La explicación con los Pods que coinciden ocupa hasta 2 líneas y cuenta, con el `concepto_clave`, para el límite de 65 palabras de la lámina (R4). Un texto con una opción como `--type=LoadBalancer` nunca se parte después de los guiones. En la vista estática cada fila nombra sus Pods, así que no depende de los bordes apilados.
+
+```json
+{"tipo": "selector_etiquetas", "capitulo": 3, "titular": "Un Service encuentra sus Pods por etiquetas y no por nombre",
+ "pods": [{"nombre": "web-a1", "etiquetas": {"app": "web", "tier": "front"}}, {"nombre": "api-c3", "etiquetas": {"app": "api"}}, {"nombre": "web-b2", "etiquetas": {"app": "web"}}],
+ "selectores": [{"servicio": "web-svc", "selector": {"app": "web"}, "explicacion": "Elige cada Pod con app web."}],
+ "concepto_clave": "El Service busca por etiquetas, nunca por nombre.", "notas": "..."}
+```
+
+### `rollout_en_vivo`
+
+- **Campos:** `titular`, `version_actual`, `version_nueva`, `replicas` (2 a 6), `max_surge` y `max_unavailable` (enteros), `pasos` (2 a 6 `{texto, pods}` donde `pods` lista el estado de cada Pod en ese momento: `actual`, `nueva`, `creando`, `terminando` o `falla`) y `concepto_clave` opcional.
+- **Qué aparece:** el encabezado con las dos insignias `maxSurge` y `maxUnavailable` y la fila inicial con todos los Pods en la versión actual entran solos. Cada clic agrega la siguiente fila hacia abajo con sus fichas de color y su etiqueta de texto, y la frase del paso a la derecha. `falla` dibuja la ficha con borde rojo y "readiness ✗", y la fila marca "Detenido".
+- **Límites:** cada fila tiene como máximo `replicas + max_surge` fichas. Toda fila tiene al menos `replicas - max_unavailable` Pods en `actual` o `nueva`, salvo la última si lleva `falla`. `falla` solo va en la última fila. En la vista estática se ven todas las filas en orden, como una línea de tiempo.
+
+```json
+{"tipo": "rollout_en_vivo", "capitulo": 5, "titular": "Una actualización gradual cambia Pods de uno en uno y se detiene si falla",
+ "version_actual": "v1", "version_nueva": "v2", "replicas": 3, "max_surge": 1, "max_unavailable": 0,
+ "pasos": [{"texto": "Crea un Pod v2 extra.", "pods": ["actual", "actual", "actual", "creando"]}, {"texto": "El Pod v2 queda listo y recibe tráfico.", "pods": ["actual", "actual", "actual", "nueva"]}],
+ "concepto_clave": "Solo los Pods listos reciben tráfico.", "notas": "..."}
+```
+
+### `detective_sintomas`
+
+- **Campos:** `titular`, `sintoma` (`{titulo, evidencia opcional}`), `pistas` (2 o 3 `{comando, salida, lectura}` con `salida` de 1 a 3 líneas), `causa` (una frase), `solucion` (una frase o un comando) y `concepto_clave` opcional.
+- **Qué aparece:** la tarjeta del síntoma con su lupa y los huecos de pistas y veredicto entran solos. Cada clic revela una pista como tarjeta de terminal (comando y salida) con su lectura debajo. El último clic revela la causa y el arreglo en la tarjeta de veredicto.
+- **Límites:** cada línea de comando y de salida admite hasta 78 caracteres a 11 pt y 86 a 10 pt, sin partirse. La lectura de cada pista va debajo de su terminal, de 1 a 2 líneas. Las lecturas, el síntoma, la causa, el arreglo en prosa y el `concepto_clave` cuentan para el límite de 65 palabras de la lámina (R4). Un texto con una opción como `--type=LoadBalancer` nunca se parte después de los guiones. Los comandos y las salidas son código literal, no se revisan como prosa. Una `solucion` que empieza por `kubectl`, `helm`, `gcloud`, `docker` o `curl` se dibuja como código. En la vista estática las pistas van apiladas en orden y el veredicto a la izquierda.
+
+```json
+{"tipo": "detective_sintomas", "capitulo": 1, "titular": "Ante un Pod que no arranca, cada comando acerca a la causa",
+ "sintoma": {"titulo": "La app no responde y el Pod reinicia sin parar.", "evidencia": "STATUS: CrashLoopBackOff"},
+ "pistas": [{"comando": "kubectl describe pod web-1", "salida": ["Last State: Terminated", "Reason: OOMKilled"], "lectura": "El contenedor murió por falta de memoria."}, {"comando": "kubectl logs web-1 --previous", "salida": ["Killed"], "lectura": "No hay error de código."}],
+ "causa": "El límite de memoria es menor que lo que usa la app.", "solucion": "kubectl set resources deploy/web --limits=memory=512Mi", "notas": "..."}
+```
+
+### `reto_pistas`
+
+- **Campos:** `titular`, `tarea` (1 o 2 frases), `criterio` (cómo lo comprueba el lab, una frase), `pistas` (2 o 3 frases cortas, de lo general a lo específico), `solucion` (`{lineas, explicacion}` con 1 a 8 líneas de comando o código), `minutos` opcional (insignia pequeña) y `concepto_clave` opcional.
+- **Qué aparece:** como `ordena_pasos` y `quiz`, el tipo se expande en dos láminas. En la lámina del reto entran solas la tarjeta de tarea con su criterio y los huecos "Pista 1", "Pista 2" (y "Pista 3") con un candado. Cada clic da vuelta una pista. La lámina siguiente, con el botón "◂ Ver reto", muestra las líneas de la solución en una tarjeta de código y la explicación, y al final el `concepto_clave`.
+- **Límites:** hasta 8 líneas de solución, de hasta 108 caracteres a 12 pt (118 a 11 pt y 130 a 10 pt), con la explicación y el `concepto_clave` en la misma lámina. Las líneas con continuación `\` son válidas. Las tarjetas de pista miden lo que pide su texto (unas 3 líneas) y el bloque de tarea y pistas va centrado en la lámina. Ninguna opción que empieza por `--` se parte después de los guiones. La solución nunca aparece en la lámina del reto, así el PDF no la revela.
+
+```json
+{"tipo": "reto_pistas", "capitulo": 4, "titular": "Reto: publica un Deployment y exponlo con un Service",
+ "tarea": "Crea un Deployment llamado web con 2 réplicas y exponlo en el puerto 80.", "criterio": "El lab comprueba 2 Pods listos y un Service con puerto 80.",
+ "pistas": ["Un Deployment mantiene el número de Pods que pides.", "Para exponerlo usa kubectl expose."],
+ "solucion": {"lineas": ["kubectl create deployment web --image=nginx --replicas=2", "kubectl expose deployment web --port=80"], "explicacion": "El Deployment crea los Pods y el Service les da una dirección estable."},
+ "minutos": 10, "concepto_clave": "Primero el Deployment, después el Service.", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -390,7 +472,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` o una pieza de `anatomia_agente` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo`, una pieza de `anatomia_agente`, un evento de `bucle_reconciliacion`, un selector de `selector_etiquetas`, una fila de `rollout_en_vivo`, una pista de `detective_sintomas` o una pista de `reto_pistas` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

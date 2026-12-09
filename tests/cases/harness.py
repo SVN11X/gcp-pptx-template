@@ -10,7 +10,7 @@ BOTTOM = 6.33
 EMU = 914400
 
 
-def render(slides, terms=None):
+def render(slides, terms=None, closing=None):
     spec = {
         "titulo_presentacion": "Prueba de tipos nuevos",
         "pie_marca": "Prueba",
@@ -24,7 +24,7 @@ def render(slides, terms=None):
             {"tipo": "portadilla_capitulo", "capitulo": 1, "notas": "Portadilla."},
             *[{**s, "capitulo": 1, "notas": s.get("notas", "Notas de prueba.")} for s in slides],
             {"tipo": "cierre", "capitulo": 1, "titular": "Cierre de la prueba", "conclusion": "Fin.",
-             "decisiones": [{"decision": "Revisar", "responsable": "Equipo", "semana": "Hoy"}], "notas": "Cierre."},
+             "decisiones": [{"decision": "Revisar", "responsable": "Equipo", "semana": "Hoy"}], "notas": "Cierre.", **(closing or {})},
         ],
     }
     prs = gl.render_deck(spec)

@@ -27,3 +27,25 @@ chips2 = {c.name.rsplit(" ", 1)[1]: c.text_frame.text for c in shapes(s2, "!!Qui
 assert chips2 == {"A": "A", "B": "B", "C": "C"}, f"las letras siguen visibles: {chips2}"
 expect_error([{**pred, "opciones": [{"texto": "Solo una", "correcta": True}]}], "opciones")
 print("T1a OK")
+
+# motivo: why each wrong option fails, shown only on the answer slide
+why = {**pred, "opciones": [
+    {"texto": "Un orquestador central", "motivo": "Un orquestador dirige cada paso, y eso es orquestación."},
+    {"texto": "Cada servicio al recibir un evento", "correcta": True},
+    {"texto": "El balanceador de carga", "motivo": "Reparte tráfico entre copias y no decide pasos."}]}
+prs, rep = render([why])
+assert_clean(rep)
+q, a = slide_of(prs, 1), slide_of(prs, 2)
+assert not shapes(q, "Why not"), "the question slide never shows a motivo"
+assert len(shapes(a, "Why not ")) == 4, "two wrong options give two texts and two icons"
+texts = [x for x in shapes(a, "Why not") if x.has_text_frame and x.text_frame.text]
+assert len(texts) == 2
+card = shapes(a, "!!Quiz option box A")[0]
+assert texts[0].top >= card.top + card.height, "the motivo sits under its card"
+assert_inside(a, ("Why not",))
+for bad, msg in (
+    ({**why, "opciones": [why["opciones"][0], why["opciones"][1], {"texto": "El balanceador de carga"}]}, "toda opción incorrecta"),
+    ({**why, "opciones": [why["opciones"][0], {**why["opciones"][1], "motivo": "No"}, why["opciones"][2]]}, "no lleva 'motivo'"),
+):
+    expect_error([bad], msg)
+print("prediccion motivo OK")

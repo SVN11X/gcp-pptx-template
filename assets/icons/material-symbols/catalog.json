@@ -1464,6 +1464,78 @@
       "domain": "Dispositivos y conectividad",
       "usage_es": "Temperatura o termómetro, como el conversor del laboratorio de funciones",
       "svg": "assets/icons/material-symbols/svg/device_thermostat.svg"
+    },
+    {
+      "id": "delete",
+      "domain": "Kubernetes",
+      "usage_es": "Crear, borrar y copiar objetos de Kubernetes, como un Pod.",
+      "svg": "assets/icons/material-symbols/svg/delete.svg"
+    },
+    {
+      "id": "add_circle",
+      "domain": "Kubernetes",
+      "usage_es": "Crear, borrar y copiar objetos de Kubernetes, como un Pod.",
+      "svg": "assets/icons/material-symbols/svg/add_circle.svg"
+    },
+    {
+      "id": "content_copy",
+      "domain": "Kubernetes",
+      "usage_es": "Crear, borrar y copiar objetos de Kubernetes, como un Pod.",
+      "svg": "assets/icons/material-symbols/svg/content_copy.svg"
+    },
+    {
+      "id": "location_on",
+      "domain": "Kubernetes",
+      "usage_es": "Ubicación del nodo, tiempo de espera agotado y red caída.",
+      "svg": "assets/icons/material-symbols/svg/location_on.svg"
+    },
+    {
+      "id": "timer_off",
+      "domain": "Kubernetes",
+      "usage_es": "Ubicación del nodo, tiempo de espera agotado y red caída.",
+      "svg": "assets/icons/material-symbols/svg/timer_off.svg"
+    },
+    {
+      "id": "wifi_off",
+      "domain": "Kubernetes",
+      "usage_es": "Ubicación del nodo, tiempo de espera agotado y red caída.",
+      "svg": "assets/icons/material-symbols/svg/wifi_off.svg"
+    },
+    {
+      "id": "thumb_up",
+      "domain": "Kubernetes",
+      "usage_es": "Sondas de salud, señal de Pod listo y vigilancia del estado.",
+      "svg": "assets/icons/material-symbols/svg/thumb_up.svg"
+    },
+    {
+      "id": "rss_feed",
+      "domain": "Kubernetes",
+      "usage_es": "Sondas de salud, señal de Pod listo y vigilancia del estado.",
+      "svg": "assets/icons/material-symbols/svg/rss_feed.svg"
+    },
+    {
+      "id": "health_and_safety",
+      "domain": "Kubernetes",
+      "usage_es": "Sondas de salud, señal de Pod listo y vigilancia del estado.",
+      "svg": "assets/icons/material-symbols/svg/health_and_safety.svg"
+    },
+    {
+      "id": "label",
+      "domain": "Kubernetes",
+      "usage_es": "Etiquetas, reinicio de contenedores y escalado de réplicas.",
+      "svg": "assets/icons/material-symbols/svg/label.svg"
+    },
+    {
+      "id": "restart_alt",
+      "domain": "Kubernetes",
+      "usage_es": "Etiquetas, reinicio de contenedores y escalado de réplicas.",
+      "svg": "assets/icons/material-symbols/svg/restart_alt.svg"
+    },
+    {
+      "id": "open_in_full",
+      "domain": "Kubernetes",
+      "usage_es": "Etiquetas, reinicio de contenedores y escalado de réplicas.",
+      "svg": "assets/icons/material-symbols/svg/open_in_full.svg"
     }
   ]
 }
