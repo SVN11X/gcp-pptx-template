@@ -75,6 +75,7 @@ TYPE_TO_LAYOUT = {
     "selector_modelo": "M07_Layered_Stack_Detail",
     "anatomia_agente": "M07_Layered_Stack_Detail",
     "bucle_reconciliacion": "M07_Layered_Stack_Detail",
+    "selector_etiquetas": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -716,6 +717,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_agent_anatomy(lam, f"laminas[{i}] (anatomia_agente)")
         if lam.get("tipo") == "bucle_reconciliacion":
             _validate_reconcile_loop(lam, f"laminas[{i}] (bucle_reconciliacion)")
+        if lam.get("tipo") == "selector_etiquetas":
+            _validate_label_selector(lam, f"laminas[{i}] (selector_etiquetas)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1818,6 +1821,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_agent_anatomy(deck, slide, lam, n)
     if lam.get("tipo") == "bucle_reconciliacion":
         return r_reconcile_loop(deck, slide, lam, n)
+    if lam.get("tipo") == "selector_etiquetas":
+        return r_label_selector(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -3869,6 +3874,133 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     _key_band(deck, slide, lam)
 
 
+def _label_pairs(obj: Any, lo: int, hi: int, where: str, what: str) -> list[tuple[str, str]]:
+    if not isinstance(obj, dict) or not lo <= len(obj) <= hi:
+        raise ValueError(f"{where}: {what} lleva entre {lo} y {hi} pares clave: valor")
+    pairs = []
+    for key, val in obj.items():
+        key, val = str(key).strip(), str(val).strip()
+        if not key or not val:
+            raise ValueError(f"{where}: {what} tiene una clave o un valor vacío")
+        if len(key) > 18 or len(val) > 18:
+            raise ValueError(f"{where}: en {what}, '{key}: {val}' pasa de 18 caracteres por clave o valor")
+        pairs.append((key, val))
+    return pairs
+
+
+def _selector_matches(pod: dict[str, Any], selector: dict[str, Any]) -> bool:
+    labels = {str(k): str(v) for k, v in pod["etiquetas"].items()}
+    return all(labels.get(str(k)) == str(v) for k, v in selector.items())
+
+
+def _validate_label_selector(lam: dict[str, Any], where: str) -> None:
+    pods = lam.get("pods") or []
+    if not 3 <= len(pods) <= 6:
+        raise ValueError(f"{where}: usa entre 3 y 6 'pods'")
+    names = [str(p.get("nombre", "")).strip() for p in pods]
+    if not all(names) or len(set(names)) != len(names):
+        raise ValueError(f"{where}: cada pod necesita un 'nombre' único")
+    for p in pods:
+        _label_pairs(p.get("etiquetas"), 1, 3, where, f"'etiquetas' de {p['nombre']}")
+    sels = lam.get("selectores") or []
+    if not 1 <= len(sels) <= 3:
+        raise ValueError(f"{where}: usa entre 1 y 3 'selectores'")
+    for k, sel in enumerate(sels, 1):
+        if not str(sel.get("servicio", "")).strip() or not str(sel.get("explicacion", "")).strip():
+            raise ValueError(f"{where}: el selector {k} necesita 'servicio' y 'explicacion'")
+        _label_pairs(sel.get("selector"), 1, 2, where, f"el 'selector' {k}")
+        hits = [p for p in pods if _selector_matches(p, sel["selector"])]
+        if not hits and not sel.get("sin_coincidencias"):
+            raise ValueError(f"{where}: el selector {k} no coincide con ningún pod: corrígelo o marca 'sin_coincidencias': true")
+        if hits and sel.get("sin_coincidencias"):
+            raise ValueError(f"{where}: el selector {k} dice 'sin_coincidencias' pero coincide con {len(hits)} pod(s)")
+    _key_concept(lam, where)
+
+
+def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Pods with label stickers. Each click applies one Service selector: its rings and numbered chips mark the matching Pods,
+    and its row lists the matches by name, so a static export reads without depending on the stacked rings."""
+    who = lam.get("titular", "")
+    pods, sels = lam["pods"], lam["selectores"]
+    count = len(pods)
+    gap = 0.12
+    tile_w = min(2.8, (d.CONTENT_W - gap * (count - 1)) / count)
+    row_x0 = d.X0 + (d.CONTENT_W - (tile_w * count + gap * (count - 1))) / 2
+    max_labels = max(len(p["etiquetas"]) for p in pods)
+    sticker_w = tile_w - 0.32
+    for p in pods:
+        if d.text_width_in(p["nombre"], 12.0, d.FONT["semibold"]) + len(sels) * 0.30 + 0.28 > tile_w:
+            raise ValueError(f"El nombre '{p['nombre']}' de '{who}' no cabe en la ficha junto a las marcas: acórtalo")
+        for k, v in p["etiquetas"].items():
+            if d.text_width_in(f"{k}: {v}", 11.0, d.FONT["mono"]) + 0.16 > sticker_w:
+                raise ValueError(f"La etiqueta '{k}: {v}' de '{who}' no cabe en la ficha: acórtala o usa menos pods")
+    tile_h = 0.42 + max_labels * 0.27 + 0.04
+
+    band_h = _key_band_h(lam)
+    row_w = d.CONTENT_W - 0.5
+    row_info = []
+    for k, sel in enumerate(sels, 1):
+        hits = [p["nombre"] for p in pods if _selector_matches(p, sel["selector"])]
+        tail = "Coincide con: " + (", ".join(hits) if hits else "ningún Pod")
+        lines = len(d.wrap_lines(f"{sel['explicacion']} {tail}", 12.5, row_w - 0.3))
+        if lines > 2:
+            raise ValueError(f"La explicación del selector {k} de '{who}' ocupa más de 2 líneas con los Pods que coinciden: acórtala")
+        row_info.append((hits, tail, 0.42 + lines * d.line_height_in(12.5) + 0.04))
+    rows_h = sum(r[2] for r in row_info) + 0.08 * (len(sels) - 1)
+    avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
+    if tile_h + 0.14 + rows_h > avail + 1e-6:
+        raise ValueError(f"La lámina '{who}' no cabe: usa menos etiquetas por pod, menos selectores o un concepto_clave más corto")
+    spare = avail - (tile_h + 0.14 + rows_h)
+    tile_h += min(0.3, spare * 0.4)
+    y0 = d.Y_BODY
+    tiles = []
+    base: list[Any] = []
+    for i, p in enumerate(pods):
+        x = row_x0 + i * (tile_w + gap)
+        tiles.append(x)
+        base.append(d.rect(slide, x, y0, tile_w, tile_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label="Tile pod"))
+        base.append(d.text(slide, x + 0.14, y0 + 0.08, tile_w - 0.28, 0.3, p["nombre"], 12.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        for j, (k, v) in enumerate(p["etiquetas"].items()):
+            sy = y0 + 0.44 + j * 0.27
+            base.append(d.rect(slide, x + 0.14, sy, tile_w - 0.28, 0.23, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.06, label="Tile sticker"))
+            base.append(d.text(slide, x + 0.2, sy, tile_w - 0.4, 0.23, f"{k}: {v}", 11.0, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code label"))
+    ry = y0 + tile_h + 0.14
+    slots = []
+    pos = ry
+    for _, _, rh in row_info:
+        slots.append(d.rect(slide, d.X0, pos, d.CONTENT_W, rh, line=d.C["border"], line_pt=1.0, radius=0.12, dash=True, label="Selector slot"))
+        pos += rh + 0.08
+    _after(deck, slide, [*base, *slots], "fade")
+
+    pos = ry
+    for k, (sel, (hits, tail, rh)) in enumerate(zip(sels, row_info), 1):
+        col = CHAPTER_COLORS[(k - 1) % 4]
+        shapes: list[Any] = [
+            d.rect(slide, d.X0, pos, d.CONTENT_W, rh, fill=d.C["bg_content"], line=d.C[col], line_pt=1.5, radius=0.12, label=f"Selector step {k}"),
+            d.number_chip(slide, d.X0 + 0.14, pos + 0.07, 0.30, str(k), col, 11),
+        ]
+        svc = f"Service {sel['servicio']}"
+        sw = d.pill_width(svc, 11.5, pad=0.14)
+        shapes.append(d.pill(slide, d.X0 + 0.56, pos + 0.07, svc, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.25, size=11.5, h=0.30, w=sw, label_name="Selector service"))
+        code = "selector: " + ", ".join(f"{a}: {b}" for a, b in sel["selector"].items())
+        shapes.append(d.text(slide, d.X0 + 0.56 + sw + 0.16, pos + 0.07, d.CONTENT_W - sw - 1.5, 0.30, code, 11.5, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code selector"))
+        count_txt = f"{len(hits)} de {count} Pods"
+        cpw = d.pill_width(count_txt, 11.0, pad=0.14)
+        shapes.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.14 - cpw, pos + 0.07, count_txt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.30, w=cpw, label_name="Tile count"))
+        shapes.append(d.text(slide, d.X0 + 0.56, pos + 0.41, row_w - 0.3, rh - 0.44, f"{sel['explicacion']} {tail}", 12.5, d.C["text_secondary"], "regular", label=f"Selector text {k}"))
+        for i, p in enumerate(pods):
+            if p["nombre"] not in hits:
+                continue
+            x = tiles[i]
+            inset = 0.02 + (k - 1) * 0.045
+            shapes.append(d.rect(slide, x + inset, y0 + inset, tile_w - 2 * inset, tile_h - 2 * inset, line=d.C[col], line_pt=2.25, radius=0.10, label=f"Tile ring {k}"))
+            cx = x + tile_w - 0.14 - 0.26 - (len(sels) - k) * 0.30
+            shapes.append(d.name(d.number_chip(slide, cx, y0 + 0.10, 0.26, str(k), col, 10.5), f"Tile mark {k}"))
+        _click(deck, slide, shapes, "fade")
+        pos += rh + 0.08
+    _key_band(deck, slide, lam)
+
+
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
 MINI_FLOW_BREATH = 0.07
 
@@ -5763,6 +5895,7 @@ DEFAULT_SUBTOPIC = {
     "selector_modelo": "Selector de modelo",
     "anatomia_agente": "Anatomía de agente",
     "bucle_reconciliacion": "Bucle de reconciliación",
+    "selector_etiquetas": "Selector de etiquetas",
 }
 
 

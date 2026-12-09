@@ -83,6 +83,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `cascada_iam` | Jerarquía de recursos y herencia de políticas IAM de arriba hacia abajo | M07 |
 | `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
 | `bucle_reconciliacion` | Estado deseado contra estado real con el bucle observar, comparar y actuar | M07 |
+| `selector_etiquetas` | Un Service elige sus Pods por etiquetas, un selector por clic | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
@@ -368,6 +369,19 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "concepto_clave": "El controlador observa, compara y actúa hasta igualar lo deseado.", "notas": "..."}
 ```
 
+### `selector_etiquetas`
+
+- **Campos:** `titular`, `pods` (3 a 6 `{nombre, etiquetas}` con 1 a 3 pares clave: valor), `selectores` (1 a 3 `{servicio, selector, explicacion, sin_coincidencias opcional}` con 1 a 2 pares en `selector`) y `concepto_clave` opcional. Cada clave y cada valor tiene hasta 18 caracteres.
+- **Qué aparece:** las fichas de Pods con sus etiquetas como pegatinas y las filas vacías de selectores entran solas. Cada clic aplica un selector: su fila muestra el Service, el selector literal, la explicación y los nombres de los Pods que coinciden, y esos Pods reciben un borde con el color y el número del selector. Las coincidencias se calculan de las etiquetas: deben estar todos los pares del selector.
+- **Límites:** un selector sin coincidencias es un error salvo con `"sin_coincidencias": true` (caso didáctico válido, que entonces no puede coincidir con ningún Pod). Las etiquetas y los nombres caben en la ficha y la explicación con los Pods que coinciden ocupa hasta 2 líneas. En la vista estática cada fila nombra sus Pods, así que no depende de los bordes apilados.
+
+```json
+{"tipo": "selector_etiquetas", "capitulo": 3, "titular": "Un Service encuentra sus Pods por etiquetas y no por nombre",
+ "pods": [{"nombre": "web-a1", "etiquetas": {"app": "web", "tier": "front"}}, {"nombre": "api-c3", "etiquetas": {"app": "api"}}, {"nombre": "web-b2", "etiquetas": {"app": "web"}}],
+ "selectores": [{"servicio": "web-svc", "selector": {"app": "web"}, "explicacion": "Elige cada Pod con app web."}],
+ "concepto_clave": "El Service busca por etiquetas, nunca por nombre.", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -404,7 +418,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` o un evento de `bucle_reconciliacion` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` o un selector de `selector_etiquetas` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
