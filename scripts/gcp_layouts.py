@@ -4104,7 +4104,7 @@ def r_rollout_live(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for r in rows:
         for s in r["pods"]:
             col, word, which = ROLLOUT_STATES[s]
-            label = f"{ver[which]} {word}"
+            label = f"{ver[which]} · {word}"
             if d.text_width_in(label, 11.0, d.FONT["semibold"]) + 0.12 > tile_w:
                 raise ValueError(f"La ficha '{label}' de '{who}' no cabe: usa menos réplicas o versiones más cortas")
     tx = tiles_x + tiles_w + 0.2
@@ -4156,7 +4156,7 @@ def r_rollout_live(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
                 fill, dash, lw = d.tint(d.C[col], 0.82), False, 1.25
             line_col = d.C["text_secondary"] if s == "terminando" else d.C[col]
             out.append(d.rect(slide, x, ty, tile_w, tile_h, fill=fill, line=line_col, line_pt=lw, radius=0.10, dash=dash, label="Tile pod"))
-            out.append(d.text(slide, x, ty, tile_w, tile_h, f"{ver[which]} {word}", 11.0, d.C["text_red"] if failed and s == "falla" else d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+            out.append(d.text(slide, x, ty, tile_w, tile_h, f"{ver[which]} · {word}", 11.0, d.C["text_red"] if failed and s == "falla" else d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
         w = tw - (pill_w + 0.1 if failed else 0.0)
         out.append(d.text(slide, tx, y, w, row_h, r["texto"], 12.0, d.C["text_primary"] if k else d.C["text_secondary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label=f"Rollout text {k}"))
         if failed:

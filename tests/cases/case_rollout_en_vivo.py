@@ -29,7 +29,7 @@ rows = sorted((x for x in s.shapes if x.name.startswith("Rollout step ")), key=l
 assert [ap[x.shape_id] for x in rows] == [1, 2, 3, 4], ap
 assert ap.get(next(x for x in s.shapes if x.name == "Rollout start").shape_id, 0) == 0, "the starting row waits for a click"
 names = [x.text_frame.text for x in shapes(s, "Tile name")]
-assert names.count("v1 lista") == 3 + 3 + 3 + 2 + 2 and "v2 readiness ✗" in names and "v1 terminando" in names, names
+assert names.count("v1 · lista") == 3 + 3 + 3 + 2 + 2 and "v2 · readiness ✗" in names and "v1 · terminando" in names, names
 fail_row = [x for x in shapes(s, "Tile badge stop")]
 assert len(fail_row) == 1 and ap[fail_row[0].shape_id] == 4
 assert len(shapes(s, "Terminal code param")) == 2
