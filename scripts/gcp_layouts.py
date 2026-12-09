@@ -756,6 +756,20 @@ def _validate_prediction(lam: dict[str, Any], where: str) -> None:
         raise ValueError(f"{where}: marca al menos una opción con 'correcta': true")
     if not str(lam.get("explicacion", "")).strip():
         raise ValueError(f"{where}: falta 'explicacion'")
+    _validate_motivos(opts, "correcta", where)
+
+
+def _validate_motivos(opts: list[dict[str, Any]], correct_key: str, where: str) -> None:
+    """With any motivo, every wrong option carries one and a correct option carries none."""
+    if not any("motivo" in o for o in opts):
+        return
+    for o in opts:
+        has = bool(str(o.get("motivo") or "").strip())
+        name = o.get("letra") or (opts.index(o) + 1)
+        if o.get(correct_key) and "motivo" in o:
+            raise ValueError(f"{where}: la opción correcta {name} no lleva 'motivo' (su razón va en 'explicacion')")
+        if not o.get(correct_key) and not has:
+            raise ValueError(f"{where}: si una opción lleva 'motivo', toda opción incorrecta lo lleva, falta en {name}")
 
 
 PAUSE_ACTION_W = (d.X1 - (d.X0 + 3.9)) - 0.8
@@ -5755,6 +5769,12 @@ def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         row = {"letter": letter, "shapes": [box, chip, txt], "correct": bool(o.get("correcta")), "y": ty, "h": th, "chip_y": chip_y, "x": x}
         rows.append(row)
     ey = ty + th + 0.35
+    why_h = 0.0
+    if part == "answer" and any(o.get("motivo") for o in opts):
+        why_w = tw - 0.58
+        why_lines = max(len(d.wrap_lines(str(o["motivo"]), 12, why_w, d.FONT["medium"])) for o in opts if o.get("motivo"))
+        why_h = why_lines * d.line_height_in(12) + 0.1
+        ey += why_h + 0.08
     text = f"Por qué: {lam['explicacion']}"
     eh = max(0.62, len(d.wrap_lines(text, 14, d.CONTENT_W - 1.0, d.FONT["medium"])) * d.line_height_in(14) + 0.25)
     if ey + eh > BOTTOM:
@@ -5767,6 +5787,12 @@ def r_prediction(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         d.link_button(slide, right, "◂ Ver pregunta", deck.slides[n - 2][1], False)
         for r in rows:
             _draw_marks(slide, [r], r["x"], tw)
+        for r, o in zip(rows, opts):
+            if o.get("motivo") and not o.get("correcta"):
+                wy = r["y"] + r["h"] + 0.1
+                ic = deck.symbol(slide, "close", r["x"] + 0.12, wy + 0.01, 0.26, "red", chip=False, label="Why not icon")
+                wt = d.text(slide, r["x"] + 0.46, wy, tw - 0.58, why_h, str(o["motivo"]), 12, d.C["text_red"], "medium", label=f"Why not {r['letter']}")
+                _after(deck, slide, [*ic, wt], "fade")
         expl = band(slide, ey, eh, text, 14, "green", "lightbulb")
         _after(deck, slide, expl, "wipe_right")
 

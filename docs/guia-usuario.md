@@ -93,9 +93,9 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 
 ### `prediccion`
 
-- **Campos:** `titular`, `opciones` (2 a 4, cada una `{texto, correcta}` y al menos una correcta), `explicacion` y `consigna` (opcional, por defecto "Responde en voz alta antes del clic").
+- **Campos:** `titular`, `opciones` (2 a 4, cada una `{texto, correcta, motivo}` y al menos una correcta, `motivo` opcional), `explicacion` y `consigna` (opcional, por defecto "Responde en voz alta antes del clic").
 - **Qué aparece:** la consigna y las opciones entran solas. El clic 1 marca la correcta en verde y atenúa las demás. El clic 2 muestra "Por qué".
-- **Límites:** hasta 4 opciones, y la explicación debe caber bajo ellas.
+- **Límites:** hasta 4 opciones, y la explicación debe caber bajo ellas. `motivo` es una frase de hasta unas 16 palabras que explica por qué una opción es incorrecta. Se dibuja bajo su tarjeta, con un icono de cruz y en rojo, solo en la lámina de respuesta, y la pregunta nunca lo muestra. Si una opción lo lleva, toda opción incorrecta lo lleva y la correcta no (error con el número de lámina). La fila de tarjetas baja lo que ocupe el motivo más largo (2 a 3 líneas con 3 opciones), así que la explicación debe seguir cabiendo.
 
 ```json
 {"tipo": "prediccion", "capitulo": 2, "titular": "Antes del clic: ¿cuántas instancias quedan sin tráfico?",

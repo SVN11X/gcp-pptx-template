@@ -556,7 +556,8 @@
               "required": ["texto"],
               "properties": {
                 "texto": {"type": "string"},
-                "correcta": {"type": "boolean", "description": "true en la opción correcta. Al menos una."}
+                "correcta": {"type": "boolean", "description": "true en la opción correcta. Al menos una."},
+                "motivo": {"type": "string", "description": "Opcional: una frase (hasta unas 16 palabras) con la razón por la que esta opción es incorrecta. Se ve bajo la tarjeta solo en la lámina de respuesta. Si una opción lo lleva, toda opción incorrecta lo lleva y la correcta no."}
               }
             },
             "description": "prediccion: de 2 a 4 opciones que entran solas. Un clic marca la correcta y atenúa las demás."
