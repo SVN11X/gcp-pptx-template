@@ -187,6 +187,7 @@ Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symb
 - **`mito_realidad`:** `icono` en cada `frases[]`. Se dibuja en un círculo en lugar de la insignia con el número de la frase, en rojo si el veredicto es `mito` y en verde si es `realidad`. Las frases sin `icono` conservan su número. Límites: ninguno nuevo, el círculo mide lo mismo que la insignia.
 - **`repaso`:** `icono` y `color` en cada `preguntas[]`. Cada tarjeta usa su propio icono y color (`azul`, `verde`, `amarillo` o `rojo`) en lugar del signo de pregunta y del color por orden. Se puede dar solo uno de los dos. Límites: ninguno nuevo, el icono ocupa el mismo lugar que el signo de pregunta.
 - **`kpi_heroe`:** `icono` en cada `kpis[]`. Se dibuja encima del valor, alineado a su borde izquierdo y en el color del KPI. Límites: con algún icono el valor llega a 66 pt como máximo (sin iconos, 80 pt), para dejarle sitio.
+- **`cierre`:** `icono` en cada `decisiones[]`. Se dibuja en el lugar de la insignia con el número, en el color de la tarjeta. Las decisiones sin `icono` conservan su número. Límites: ninguno nuevo.
 
 ### `origen`
 

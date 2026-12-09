@@ -6321,13 +6321,13 @@ def r_closure(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         x = d.X0 + i * (cw + gap)
         col = cols[i % 3]
         card = d.rect(slide, x, y, cw, h, fill=d.C["bg_content"], line=d.C[col], line_pt=2.0, radius=0.14, label=f"Decision {i + 1}")
-        chip = d.number_chip(slide, x + 0.28, y + 0.28, 0.46, str(i + 1), col, 13)
+        chip = deck.symbol(slide, item["icono"], x + 0.28, y + 0.28, 0.46, col) if item.get("icono") else d.number_chip(slide, x + 0.28, y + 0.28, 0.46, str(i + 1), col, 13)
         text_dec = re.sub(r"^\d+\.\s*", "", item["decision"])
         t = d.text(slide, x + 0.28, y + 0.9, cw - 0.56, 0.85, text_dec, 15, d.C["text_primary"], "semibold")
         r1 = d.text(slide, x + 0.28, y + 1.7, cw - 0.56, 0.26, lam.get("etiqueta_responsable", "Responsable"), 11, d.C["text_secondary"], "medium")
         r2 = d.text(slide, x + 0.28, y + 1.94, cw - 0.56, 0.4, item["responsable"], 13, d.C["text_primary"], "regular")
         wk = d.pill(slide, x + cw - 0.28 - d.pill_width(item["semana"]), y + 0.35, item["semana"], d.C["bg_content"], d.text_color(col, 10.5, True), d.C[col], label_name=f"Week {i + 1}")
-        deck.anim(slide, [card, chip, t, r1, r2, wk], "split")
+        deck.anim(slide, [card, *(chip if isinstance(chip, list) else [chip]), t, r1, r2, wk], "split")
     deck.credit_box = slide
 
 

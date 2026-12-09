@@ -1093,7 +1093,8 @@
               "properties": {
                 "decision": {"type": "string"},
                 "responsable": {"type": "string"},
-                "semana": {"type": "string"}
+                "semana": {"type": "string"},
+                "icono": {"type": "string", "description": "Id de Material Symbol opcional que reemplaza el número de la decisión."}
               }
             }
           },

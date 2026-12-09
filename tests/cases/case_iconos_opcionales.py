@@ -134,3 +134,21 @@ assert tile_h(l2) > tile_h(l3) and row_h(l2) > row_h(l3), "with 2 events the fre
 assert next(x for x in l2.shapes if x.name == "Loop event 1").text_frame.paragraphs[0].runs[0].font.size.pt > next(x for x in l3.shapes if x.name == "Loop event 1").text_frame.paragraphs[0].runs[0].font.size.pt
 expect_error([{**loop, "eventos": [{**loop["eventos"][0], "icono": 3}]}], "icono")
 print("iconos opcionales bucle_reconciliacion OK")
+
+# cierre: the icon takes the place of the number badge of a decision
+close = {
+    "titular": "Tres decisiones para seguir con el clúster",
+    "conclusion": "Empieza con el modo más simple y mide antes de cambiar.",
+    "decisiones": [
+        {"decision": "Crear el clúster de pruebas", "responsable": "Plataforma", "semana": "Semana 1", "icono": "add_circle"},
+        {"decision": "Definir las sondas de salud", "responsable": "Desarrollo", "semana": "Semana 2", "icono": "health_and_safety"},
+        {"decision": "Revisar los costos", "responsable": "Finanzas", "semana": "Semana 3"},
+    ],
+}
+prs, rep = render([], closing=close)
+assert_clean(rep)
+c = slide_of(prs, 1)
+assert len(icons(c, "add_circle")) == 1 and len(icons(c, "health_and_safety")) == 1
+nums = [x.text_frame.text for x in c.shapes if x.has_text_frame and x.text_frame.text in ("1", "2", "3")]
+assert nums == ["3"], "only the decision without icono keeps its number"
+print("iconos opcionales cierre OK")
