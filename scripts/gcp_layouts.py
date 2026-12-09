@@ -1341,7 +1341,8 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         x = d.X0 + i * col_w + (0.05 if i == 0 else 0.35)
         w = col_w - 0.45
         cname = color_name(k.get("color") or k.get("color_hex"), ["green", "blue", "text_primary"][i % 3])
-        size = next((sz for sz in (80, 76, 72, 68, 64, 58, 52, 46, 40) if len(d.wrap_lines(k["valor"], sz, w, d.FONT["medium"])) == 1), 40)
+        sizes = (66, 64, 58, 52, 46, 40) if any(x.get("icono") for x in kpis) else (80, 76, 72, 68, 64, 58, 52, 46, 40)
+        size = next((sz for sz in sizes if len(d.wrap_lines(k["valor"], sz, w, d.FONT["medium"])) == 1), 40)
         v = d.text(slide, x, 3.05, w, 1.25, k["valor"], size, d.C[cname], "medium", anchor=MSO_ANCHOR.BOTTOM, spacing=1.0, label=f"KPI {i + 1}")
         lab_h = len(d.wrap_lines(k["etiqueta"], 16, w, d.FONT["semibold"])) * d.line_height_in(16)
         lab = d.text(slide, x, 4.45, w, max(0.4, lab_h), k["etiqueta"], 16, d.C["text_primary"], "semibold")
@@ -1349,7 +1350,8 @@ def r_kpi(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         ev = d.text(slide, x, ev_y, w, 5.85 - ev_y, k.get("evidencia") or k.get("comparativa", ""), 13, d.C["text_secondary"], "regular")
         if i > 0:
             d.line(slide, d.X0 + i * col_w + 0.05, 3.2, d.X0 + i * col_w + 0.05, 5.75, d.C["border"], 1.0)
-        deck.anim(slide, [v], "zoom")
+        icon = deck.symbol(slide, k["icono"], x, 2.88, 0.5, cname, chip=False) if k.get("icono") else []
+        deck.anim(slide, [v, *icon], "zoom")
         deck.anims[id(slide)].append({"shapes": [v], "effect": "pulse", "trigger": "after"})
         deck.anim(slide, [lab, ev], "fade", follow=True)
     note = lam.get("nota_piloto")

@@ -80,3 +80,26 @@ assert len(icons(r2, "help")) == 3, "without icono every card keeps the question
 c1 = {x.name: x for x in r1.shapes if x.name.startswith("Symbol chip|")}
 assert str(c1["Symbol chip|deployed_code"].fill.fore_color.rgb) != str(c1["Symbol chip|lan"].fill.fore_color.rgb), "each card has its own color"
 print("iconos opcionales repaso OK")
+
+# kpi_heroe: an icon above each value, in the color of the KPI
+kpi = {
+    "tipo": "kpi_heroe", "titular": "Tres señales muestran que el clúster está sano",
+    "pregunta": "¿Cómo sabes que el despliegue salió bien?",
+    "kpis": [
+        {"valor": "3 de 3", "etiqueta": "Pods listos", "evidencia": "kubectl get pods", "color": "green", "icono": "thumb_up"},
+        {"valor": "0", "etiqueta": "Reinicios en la última hora", "evidencia": "Columna RESTARTS", "color": "blue", "icono": "health_and_safety"},
+        {"valor": "120 ms", "etiqueta": "Respuesta del Service", "evidencia": "Prueba con curl", "color": "red", "icono": "timer_off"},
+    ],
+}
+plain_kpi = {**kpi, "kpis": [{k: v for k, v in x.items() if k != "icono"} for x in kpi["kpis"]]}
+prs, rep = render([kpi, plain_kpi])
+assert_clean(rep)
+k1, k2 = slide_of(prs, 1), slide_of(prs, 2)
+assert len(icons(k1)) == 3 and not icons(k2)
+values = sorted((x for x in k1.shapes if x.name.startswith("KPI ")), key=lambda x: x.left)
+for ic, name in zip(sorted(icons(k1), key=lambda x: x.left), ("thumb_up", "health_and_safety", "timer_off")):
+    assert ic.name == ICON_PREFIX + name
+for ic, v in zip(sorted(icons(k1), key=lambda x: x.left), values):
+    assert box(ic)[3] <= box(v)[1] + 1.0, "the icon sits above the value"
+    assert abs(box(ic)[0] - box(v)[0]) < 0.12, "the icon starts at the value's left edge"
+print("iconos opcionales kpi_heroe OK")
