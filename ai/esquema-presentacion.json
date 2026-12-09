@@ -530,7 +530,8 @@
                 "letra": {"type": "string", "description": "Letra de la alternativa (A, B, C...)."},
                 "texto": {"type": "string", "description": "Texto de la alternativa tal como en la fuente. Puede quedar vacío si la alternativa es una imagen."},
                 "imagen": {"type": "string", "description": "Imagen de la alternativa (por ejemplo un fragmento de código)."},
-                "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."}
+                "correcta": {"type": "boolean", "description": "true en cada alternativa correcta. Con dos o más correctas la etiqueta muestra Elige 2."},
+                "motivo": {"type": "string", "description": "Opcional, en español: por qué esta alternativa es incorrecta (unas 25 palabras como máximo). Si una alternativa lo lleva, toda incorrecta lo lleva y la correcta no. Va bajo la alternativa en la lámina de respuesta o en una lámina extra Descartes, nunca en la pregunta."}
               }
             },
             "description": "quiz: alternativas. Entran solas tras la transición y el primer clic marca la correcta en verde y atenúa las demás."

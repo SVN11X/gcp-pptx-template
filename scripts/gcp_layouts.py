@@ -950,6 +950,7 @@ def _validate_quiz(lam: dict[str, Any], where: str) -> None:
     missing = [i for i in images if not quiz_image_path(i).exists()]
     if missing:
         raise ValueError(f"{where}: no existen las imágenes {missing}")
+    _validate_motivos(alts, "correcta", where)
     empty = [a.get("letra") for a in alts if not _quiz_paras(a.get("texto", "")) and not a.get("imagen")]
     if empty:
         raise ValueError(f"{where}: las alternativas {empty} no tienen texto ni imagen")
@@ -5928,6 +5929,23 @@ def _opts_h(lam: dict[str, Any], size: float, w: float) -> float:
     return sum(_opt_h(o, size, w) for o in alts) + QUIZ_OPT_GAP * (len(alts) - 1)
 
 
+def _why_h(opt: dict[str, Any], w: float) -> float:
+    """Height of the motivo block under a wrong option, 0 when it has none."""
+    if opt.get("correcta") or not str(opt.get("motivo") or "").strip():
+        return 0.0
+    return len(d.wrap_lines(str(opt["motivo"]).strip(), 12, w - 0.5, d.FONT["medium"])) * d.line_height_in(12) + 0.12
+
+
+def _opts_why_h(lam: dict[str, Any], size: float, w: float) -> float:
+    return _opts_h(lam, size, w) + sum(_why_h(o, w) + 0.04 for o in lam["alternativas"] if _why_h(o, w))
+
+
+def _draw_why(deck: Deck, slide: Any, o: dict[str, Any], x: float, y: float, w: float) -> list[Any]:
+    h = _why_h(o, w)
+    ic = deck.symbol(slide, "close", x + 0.14, y + 0.04, 0.24, "red", chip=False, label="Why not icon")
+    return [*ic, d.text(slide, x + 0.5, y, w - 0.5, h, str(o["motivo"]).strip(), 12, d.C["text_red"], "medium", label=f"Why not {o['letra']}")]
+
+
 def _grid_w() -> float:
     return (d.CONTENT_W - 0.3) / 2
 
@@ -6014,6 +6032,9 @@ def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
             out.append(lam)
             continue
         plan = quiz_plan(lam)
+        if any(o.get("motivo") for o in lam["alternativas"]):
+            fits = plan["mode"] != "rejilla" and _opts_why_h(lam, plan["size"], _quiz_right()[1]) <= QUIZ_BOTTOM - QUIZ_TOP
+            plan["why"] = "inline" if fits else "slide"
         out.append({**lam, "_quiz": {**plan, "part": "question"}})
         if plan["mode"] in ("largo", "rejilla"):
             options = {k: v for k, v in lam.items() if k != "id"}
@@ -6025,6 +6046,12 @@ def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
         answer["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Respuesta"
         answer["_quiz"] = {**plan, "part": "answer"}
         out.append(answer)
+        if plan.get("why") == "slide":
+            why = {k: v for k, v in answer.items() if k != "id"}
+            why["titular"] = "¿Por qué no las otras?"
+            why["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Descartes"
+            why["_quiz"] = {**plan, "part": "descartes"}
+            out.append(why)
     return out
 
 
@@ -6086,7 +6113,8 @@ def _draw_blocks(slide: Any, blocks: list[tuple[str, Any]], x: float, y: float, 
     return shapes
 
 
-def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float, size: float, highlight_correct: bool = False) -> list[dict[str, Any]]:
+def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float, size: float, highlight_correct: bool = False, deck: Deck | None = None) -> list[dict[str, Any]]:
+    """With a deck, the motivo of each wrong option is drawn under its card and kept in row['why']."""
     rows = []
     cy = y
     for o in lam["alternativas"]:
@@ -6099,8 +6127,12 @@ def _draw_options(slide: Any, lam: dict[str, Any], x: float, y: float, w: float,
         d.name(chip, f"!!Quiz option chip {letter}")
         content_h = _blocks_h(_option_blocks(o), size, w - 0.95, QUIZ_OPT_IMG_MAX_H)
         parts = _draw_blocks(slide, _option_blocks(o), x + 0.75, cy + (h - content_h) / 2, w - 0.95, size, QUIZ_OPT_IMG_MAX_H, f"option {letter}")
-        rows.append({"letter": letter, "shapes": [box, chip, *parts], "correct": bool(o.get("correcta")), "y": cy, "h": h, "chip_y": chip_y})
+        row = {"letter": letter, "shapes": [box, chip, *parts], "correct": bool(o.get("correcta")), "y": cy, "h": h, "chip_y": chip_y}
         cy += h + QUIZ_OPT_GAP
+        if deck is not None and _why_h(o, w):
+            row["why"] = _draw_why(deck, slide, o, x, cy - QUIZ_OPT_GAP + 0.04, w)
+            cy += _why_h(o, w) + 0.04
+        rows.append(row)
     return rows
 
 
@@ -6177,7 +6209,9 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         for r in rows:
             _after(deck, slide, r["shapes"], "fly_up")
         return
-    back = 3 if mode in ("largo", "rejilla") and part == "answer" else 2
+    back = 3 if mode in ("largo", "rejilla") and part in ("answer", "descartes") else 2
+    if part == "descartes":
+        back += 1
     right_x = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
     d.link_button(slide, right_x, "◂ Ver pregunta", deck.slides[n - back][1], False)
     if part == "options":
@@ -6197,16 +6231,38 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         for r in rows:
             _after(deck, slide, r["shapes"], "fly_up")
         return
+    if part == "descartes":
+        _draw_discards(deck, slide, lam, size)
+        return
     if mode == "rejilla":
         right = [o for o in lam["alternativas"] if o.get("correcta")]
         rows = _draw_options(slide, {"alternativas": right}, rx, QUIZ_TOP, rw, size, highlight_correct=True)
         _draw_marks(slide, rows, rx, rw)
         _after(deck, slide, _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size), "wipe_right")
         return
-    rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size, highlight_correct=True)
+    rows = _draw_options(slide, lam, rx, QUIZ_TOP, rw, size, highlight_correct=True, deck=deck if plan.get("why") == "inline" else None)
     _draw_marks(slide, rows, rx, rw)
+    for r in rows:
+        if r.get("why"):
+            _after(deck, slide, r["why"], "fade")
     expl = _draw_explanation(deck, slide, lam, d.X0, QUIZ_TOP, QUIZ_LEFT_W, size)
     _after(deck, slide, expl, "wipe_right")
+
+
+def _draw_discards(deck: Deck, slide: Any, lam: dict[str, Any], size: float) -> None:
+    """One row per wrong option, faded with its letter and text, and the reason it fails under it. Each row enters on a click."""
+    wrong = [o for o in lam["alternativas"] if not o.get("correcta")]
+    w = d.CONTENT_W
+    total = sum(_opt_h(o, size, w) + _why_h(o, w) + 0.04 for o in wrong) + 0.14 * (len(wrong) - 1)
+    if total > QUIZ_BOTTOM - QUIZ_TOP:
+        raise ValueError(f"Los descartes de '{d.strip_markup(lam.get('titular', ''))}' no caben en una lámina: acorta los 'motivo'")
+    y = QUIZ_TOP
+    for o in wrong:
+        row = _draw_options(slide, {"alternativas": [o]}, d.X0, y, w, size, highlight_correct=False, deck=deck)[0]
+        veil = d.rect(slide, d.X0, row["y"], w, row["h"], fill=d.C["bg_content"], radius=0.1, label=f"Quiz discard veil {row['letter']}")
+        _set_alpha(veil, QUIZ_DIM_OPACITY)
+        _click(deck, slide, [*row["shapes"], veil, *row.get("why", [])], "fade")
+        y += _opt_h(o, size, w) + _why_h(o, w) + 0.04 + 0.14
 
 
 def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
@@ -6681,7 +6737,7 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
             pm.set_transition_p14(slide, "prism", {"dir": "u"})  # turn into the annex
         elif lam.get("anexo"):
             pm.set_transition_p14(slide, "gallery", {"dir": "l"})  # flip through the backups
-        elif tipo == "quiz" and lam["_quiz"]["part"] in ("options", "answer"):
+        elif tipo == "quiz" and lam["_quiz"]["part"] in ("options", "answer", "descartes"):
             pm.set_transition_morph(slide, speed="med")  # the options stay and the explanation replaces the question
         elif tipo == "prediccion" and (lam.get("_pred") or {}).get("part") == "answer":
             pm.set_transition_morph(slide, speed="med")
