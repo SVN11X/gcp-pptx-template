@@ -9,7 +9,7 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 
 ---
 
-## 1. Selección curada incluida en el repositorio (242 SVG Outlined 48px)
+## 1. Selección curada incluida en el repositorio (254 SVG Outlined 48px)
 
 > Usar exclusivamente para actores, dispositivos, seguridad genérica, FinOps, alertas y navegación; nunca reemplaza un icono oficial de producto Google Cloud.
 
@@ -257,6 +257,18 @@ Este documento se genera automáticamente desde [`assets/icons/material-symbols/
 | Dispositivos y conectividad | `qr_code` | Código QR de una entrada o de un enlace | `assets/icons/material-symbols/svg/qr_code.svg` |
 | Actores y negocio | `music_note` | Música, festival o concierto | `assets/icons/material-symbols/svg/music_note.svg` |
 | Dispositivos y conectividad | `device_thermostat` | Temperatura o termómetro, como el conversor del laboratorio de funciones | `assets/icons/material-symbols/svg/device_thermostat.svg` |
+| Kubernetes | `delete` | Crear, borrar y copiar objetos de Kubernetes, como un Pod. | `assets/icons/material-symbols/svg/delete.svg` |
+| Kubernetes | `add_circle` | Crear, borrar y copiar objetos de Kubernetes, como un Pod. | `assets/icons/material-symbols/svg/add_circle.svg` |
+| Kubernetes | `content_copy` | Crear, borrar y copiar objetos de Kubernetes, como un Pod. | `assets/icons/material-symbols/svg/content_copy.svg` |
+| Kubernetes | `location_on` | Ubicación del nodo, tiempo de espera agotado y red caída. | `assets/icons/material-symbols/svg/location_on.svg` |
+| Kubernetes | `timer_off` | Ubicación del nodo, tiempo de espera agotado y red caída. | `assets/icons/material-symbols/svg/timer_off.svg` |
+| Kubernetes | `wifi_off` | Ubicación del nodo, tiempo de espera agotado y red caída. | `assets/icons/material-symbols/svg/wifi_off.svg` |
+| Kubernetes | `thumb_up` | Sondas de salud, señal de Pod listo y vigilancia del estado. | `assets/icons/material-symbols/svg/thumb_up.svg` |
+| Kubernetes | `rss_feed` | Sondas de salud, señal de Pod listo y vigilancia del estado. | `assets/icons/material-symbols/svg/rss_feed.svg` |
+| Kubernetes | `health_and_safety` | Sondas de salud, señal de Pod listo y vigilancia del estado. | `assets/icons/material-symbols/svg/health_and_safety.svg` |
+| Kubernetes | `label` | Etiquetas, reinicio de contenedores y escalado de réplicas. | `assets/icons/material-symbols/svg/label.svg` |
+| Kubernetes | `restart_alt` | Etiquetas, reinicio de contenedores y escalado de réplicas. | `assets/icons/material-symbols/svg/restart_alt.svg` |
+| Kubernetes | `open_in_full` | Etiquetas, reinicio de contenedores y escalado de réplicas. | `assets/icons/material-symbols/svg/open_in_full.svg` |
 
 ---
 
