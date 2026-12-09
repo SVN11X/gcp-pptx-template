@@ -5075,6 +5075,12 @@ def _validate_origin(lam: dict[str, Any], where: str, photos: set[str]) -> None:
         raise ValueError(f"{where}: 'casos' necesita entre 1 y 3 textos cortos")
     if lam.get("imagen") and lam["imagen"] not in photos:
         raise ValueError(f"{where}: 'imagen' debe ser una foto registrada en assets/photos/manifest.json: '{lam['imagen']}'")
+    if lam.get("imagen_pie") is not None:
+        cap = str(lam["imagen_pie"]).strip()
+        if not cap or not lam.get("imagen"):
+            raise ValueError(f"{where}: 'imagen_pie' necesita un texto y una 'imagen'")
+        if len(d.wrap_lines(cap, 12, ORIGIN_PHOTO_W)) > 2:
+            raise ValueError(f"{where}: 'imagen_pie' no cabe en dos líneas bajo la foto: acórtalo")
     if lam.get("retrato") and lam["retrato"] not in photos:
         raise ValueError(f"{where}: 'retrato' debe ser una foto registrada en assets/photos/manifest.json: '{lam['retrato']}'")
     foco = lam.get("retrato_foco")
@@ -5174,7 +5180,13 @@ def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         _click(deck, slide, [chip, t], "wipe_right")
         cy += 0.78
     if lam.get("imagen"):
-        _after(deck, slide, deck.photo(slide, lam["imagen"], d.X1 - ORIGIN_PHOTO_W, y, ORIGIN_PHOTO_W, h), "dissolve")
+        cap = str(lam.get("imagen_pie") or "").strip()
+        cap_lines = d.wrap_lines(cap, 12, ORIGIN_PHOTO_W) if cap else []
+        cap_h = len(cap_lines) * d.line_height_in(12) + 0.1 if cap else 0.0
+        shots = deck.photo(slide, lam["imagen"], d.X1 - ORIGIN_PHOTO_W, y, ORIGIN_PHOTO_W, h - cap_h)
+        if cap:
+            shots.append(d.text(slide, d.X1 - ORIGIN_PHOTO_W, y + h - cap_h + 0.08, ORIGIN_PHOTO_W, cap_h - 0.08, cap, 12, d.C["text_secondary"], "regular", label="Origin photo caption"))
+        _after(deck, slide, shots, "dissolve")
     deck.credit_box = slide
 
 

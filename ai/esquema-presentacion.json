@@ -539,6 +539,7 @@
           "referencias": {"type": "array", "maxItems": 2, "items": {"type": "string"}, "description": "quiz: ids de las láminas donde se explica el concepto. Cada una crea un botón Repasa lámina N con su titular."},
           "retrato": {"type": "string", "description": "origen: foto abierta registrada en assets/photos/manifest.json, recortada en círculo en lugar de las iniciales (su crédito va a las notas)."},
           "retrato_foco": {"type": "object", "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}, "additionalProperties": false, "description": "origen: centro del recorte del retrato como fracciones de la foto. Por defecto x 0.5 e y 0.4."},
+          "imagen_pie": {"type": "string", "description": "origen: pie de hasta 2 líneas bajo la imagen de la derecha, por ejemplo para aclarar quién aparece en la foto."},
           "retrato_pie": {"type": "string", "description": "origen: pie corto bajo el círculo del retrato, por ejemplo 'Foto: TNW 2015'."},
           "imagen": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}], "description": "origen: foto abierta registrada en assets/photos/manifest.json (opcional, su crédito va a las notas). quiz: imágenes que van después del texto del enunciado (código o diagrama). Ruta absoluta, o relativa a la raíz de la plantilla o a la carpeta de trabajo."},
           "etiqueta_pregunta": {"type": "string", "description": "quiz: texto antes de Elige N en la tarjeta del enunciado. Por defecto Pregunta."},

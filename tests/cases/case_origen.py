@@ -50,6 +50,15 @@ assert not shapes(s2, "Origin portrait caption")
 expect_error([{**origen, "retrato": "assets/photos/no-existe.jpg"}], "retrato")
 expect_error([{**con_retrato, "retrato_foco": {"x": 2, "y": 0.4}}], "retrato_foco")
 expect_error([{**con_retrato, "retrato_pie": "Una leyenda demasiado larga para caber en una sola línea bajo el círculo"}], "retrato_pie")
+prs3, rep3 = render([{**origen, "imagen": FOTO, "imagen_pie": "Charla de Kubernetes, Google Cloud Summit 2017", "casos": origen["casos"][:1]}])
+assert_clean(rep3)
+s3 = slide_of(prs3, 1)
+cap = shapes(s3, "Origin photo caption")[0]
+assert cap.text_frame.text.startswith("Charla de Kubernetes")
+assert box(cap)[1] >= box(shapes(s3, "Photo|")[0])[3], "the caption sits under the photo"
+assert shapes(s3, "Origin portrait")[0].text_frame.text == "AL", "initials stay when there is no retrato"
+expect_error([{**origen, "imagen_pie": "Sin foto"}], "imagen_pie")
+expect_error([{**origen, "imagen": FOTO, "imagen_pie": "palabra " * 20}], "imagen_pie")
 expect_error([{**origen, "casos": []}], "casos")
 expect_error([{**origen, "casos": ["a", "b", "c", "d"]}], "casos")
 expect_error([{**origen, "año": ""}], "año")
