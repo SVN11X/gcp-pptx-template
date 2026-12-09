@@ -4371,12 +4371,8 @@ def r_hint_challenge(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
     if task_h + 0.2 + hint_need > avail + 1e-6:
         raise ValueError(f"La lámina '{who}' no cabe: acorta la tarea, el criterio o las pistas")
-    spare = avail - task_h - 0.2 - hint_need
-    task_h += min(0.3, spare * 0.4)
-    hint_h = min(hint_need + 0.3, avail - task_h - 0.2)
-    hint_h = max(hint_h, hint_need)
-
-    y0 = d.Y_BODY
+    hint_h = hint_need
+    y0 = d.Y_BODY + (avail - task_h - 0.2 - hint_h) / 2
     base: list[Any] = [d.rect(slide, d.X0, y0, d.CONTENT_W, task_h, fill=d.C["bg_content"], line=d.C["blue"], line_pt=1.5, radius=0.14, label="Hint task card")]
     base.append(d.pill(slide, d.X0 + 0.2, y0 + 0.14, "Tarea", d.C["bg_content"], d.C["text_blue"], d.C["blue"], 1.0, size=11.0, h=0.28, w=d.pill_width("Tarea", 11.0, pad=0.14), label_name="Tile badge"))
     if mins:
@@ -4385,10 +4381,10 @@ def r_hint_challenge(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
         base += deck.symbol(slide, "timer", d.X0 + d.CONTENT_W - 0.2 - mw, y0 + 0.14, 0.28, "blue", chip=False)
         base.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.2 - mw + 0.32, y0 + 0.14, mtxt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.28, w=mw - 0.32, label_name="Tile badge"))
     ty = y0 + 0.14 + 0.28 + 0.08
-    base.append(d.text(slide, d.X0 + 0.25, ty, d.CONTENT_W - 0.5, th, task, 15.0, d.C["text_primary"], "medium", markup=True, label="Hint task"))
+    base.append(_prose(slide, d.X0 + 0.25, ty, d.CONTENT_W - 0.5, th, task, 15.0, d.C["text_primary"], "medium", label="Hint task"))
     cy = ty + th + 0.12
     base.append(d.pill(slide, d.X0 + 0.25, cy, "Criterio", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.28, w=pill_c, label_name="Tile badge"))
-    base.append(d.text(slide, d.X0 + 0.25 + pill_c + 0.12, cy, d.CONTENT_W - 0.5 - pill_c - 0.12, max(ch, 0.28), crit, 13.0, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label="Hint criterion"))
+    base.append(_prose(slide, d.X0 + 0.25 + pill_c + 0.12, cy, d.CONTENT_W - 0.5 - pill_c - 0.12, max(ch, 0.28), crit, 13.0, d.C["text_secondary"], anchor=MSO_ANCHOR.MIDDLE, label="Hint criterion"))
 
     hy = y0 + task_h + 0.2
     labels: list[Any] = []
@@ -4398,7 +4394,7 @@ def r_hint_challenge(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
         base.append(d.rect(slide, x, hy, hw, hint_h, line=d.C["border"], line_pt=1.25, radius=0.14, dash=True, label="Hint slot"))
         base += deck.symbol(slide, "lock", x + hw - 0.62, hy + (hint_h - 0.44) / 2 + 0.12, 0.44, "yellow")
         face: list[Any] = [d.rect(slide, x, hy, hw, hint_h, fill=d.tint(d.C["yellow"], 0.88), line=d.C["yellow"], line_pt=1.5, radius=0.14, label=f"Hint step {k}")]
-        face.append(d.text(slide, x + 0.2, hy + 0.46, tw, hint_h - 0.5, h, 15.0, d.C["text_primary"], "regular", markup=True, label=f"Hint text {k}"))
+        face.append(_prose(slide, x + 0.2, hy + 0.46, tw, hint_h - 0.5, h, 15.0, d.C["text_primary"], label=f"Hint text {k}"))
         faces.append(face)
         labels.append(d.pill(slide, x + 0.2, hy + 0.12, f"Pista {k}", d.C["bg_content"], d.C["text_primary"], d.C["yellow"], 1.25, size=11.0, h=0.28, w=d.pill_width(f"Pista {k}", 11.0, pad=0.14), label_name="Tile badge hint"))
     _after(deck, slide, [*base, *labels], "fade")
