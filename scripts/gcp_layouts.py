@@ -4322,21 +4322,25 @@ def r_hint_challenge(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
         d.link_button(slide, right, "◂ Ver reto", deck.slides[n - 2][1], False)
         lines = sol["lineas"]
         cw = d.CONTENT_W - 0.6
-        size = next((s for s in (14.0, 13.0, 12.0, 11.0, 10.0) if all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
-        if size is None:
-            raise ValueError(f"Una línea de la solución de '{who}' no cabe en la tarjeta de código: acórtala")
-        pitch = size * TERMINAL_STEP_PITCH / 72
-        code_h = 0.62 + len(lines) * pitch + 0.2
         expl = f"Por qué funciona: {sol['explicacion']}"
         eh = max(0.55, len(d.wrap_lines(expl, 14.0, d.CONTENT_W - 1.0, d.FONT["medium"])) * d.line_height_in(14.0) + 0.24)
         avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
-        if code_h + 0.18 + eh > avail + 1e-6:
-            raise ValueError(f"La solución de '{who}' no cabe: usa menos líneas o una explicación más corta")
+        size = code_h = pitch = None
+        for sz in (14.0, 13.0, 12.0, 11.0, 10.0):
+            if not all(d.text_width_in(ln, sz, d.FONT["mono"]) <= cw for ln in lines):
+                continue
+            p_ = sz * TERMINAL_STEP_PITCH / 72
+            h_ = 0.55 + len(lines) * p_ + 0.18
+            if h_ + 0.18 + eh <= avail + 1e-6:
+                size, pitch, code_h = sz, p_, h_
+                break
+        if size is None:
+            raise ValueError(f"La solución de '{who}' no cabe: usa menos líneas, líneas más cortas o una explicación más corta")
         extra = min(0.2, (avail - code_h - 0.18 - eh) * 0.5)
         code_h += extra
         card = _dark_card(slide, d.X0, d.Y_BODY, d.CONTENT_W, code_h, "Solución", "Terminal")
         paras = [[(ln or " ", d.C["text_inverse"])] for ln in lines]
-        code = _mono_box(slide, d.X0 + 0.3, d.Y_BODY + 0.6, cw, len(lines) * pitch, paras, size, "Terminal code solution")
+        code = _mono_box(slide, d.X0 + 0.3, d.Y_BODY + 0.55, cw, len(lines) * pitch, paras, size, "Terminal code solution")
         _after(deck, slide, [*card, code], "fade")
         _after(deck, slide, band(slide, d.Y_BODY + code_h + 0.18, eh, expl, 14.0, "green", "check_circle"), "wipe_right")
         _key_band(deck, slide, lam)

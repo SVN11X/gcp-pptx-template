@@ -415,11 +415,11 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 
 - **Campos:** `titular`, `tarea` (1 o 2 frases), `criterio` (cómo lo comprueba el lab, una frase), `pistas` (2 o 3 frases cortas, de lo general a lo específico), `solucion` (`{lineas, explicacion}` con 1 a 8 líneas de comando o código), `minutos` opcional (insignia pequeña) y `concepto_clave` opcional.
 - **Qué aparece:** como `ordena_pasos` y `quiz`, el tipo se expande en dos láminas. En la lámina del reto entran solas la tarjeta de tarea con su criterio y los huecos "Pista 1", "Pista 2" (y "Pista 3") con un candado. Cada clic da vuelta una pista. La lámina siguiente, con el botón "◂ Ver reto", muestra las líneas de la solución en una tarjeta de código y la explicación, y al final el `concepto_clave`.
-- **Límites:** cada línea de la solución cabe sin partirse a 10 pt como mínimo. La solución nunca aparece en la lámina del reto, así el PDF no la revela.
+- **Límites:** hasta 8 líneas de solución, de hasta 108 caracteres a 12 pt (118 a 11 pt y 130 a 10 pt), con la explicación y el `concepto_clave` en la misma lámina. Las líneas con continuación `\` son válidas. Cada pista ocupa unas 3 líneas en la tarjeta. La solución nunca aparece en la lámina del reto, así el PDF no la revela.
 
 ```json
-{"tipo": "reto_pistas", "capitulo": 4, "titular": "Reto: publica un Deployment y expónlo con un Service",
- "tarea": "Crea un Deployment llamado web con 2 réplicas y expónlo en el puerto 80.", "criterio": "El lab comprueba 2 Pods listos y un Service con puerto 80.",
+{"tipo": "reto_pistas", "capitulo": 4, "titular": "Reto: publica un Deployment y exponlo con un Service",
+ "tarea": "Crea un Deployment llamado web con 2 réplicas y exponlo en el puerto 80.", "criterio": "El lab comprueba 2 Pods listos y un Service con puerto 80.",
  "pistas": ["Un Deployment mantiene el número de Pods que pides.", "Para exponerlo usa kubectl expose."],
  "solucion": {"lineas": ["kubectl create deployment web --image=nginx --replicas=2", "kubectl expose deployment web --port=80"], "explicacion": "El Deployment crea los Pods y el Service les da una dirección estable."},
  "minutos": 10, "concepto_clave": "Primero el Deployment, después el Service.", "notas": "..."}

@@ -6,7 +6,7 @@ from harness import assert_clean, assert_inside, clicks, expect_error, render, s
 
 reto = {
     "tipo": "reto_pistas",
-    "titular": "Reto: publica un Deployment y expónlo con un Service",
+    "titular": "Reto: publica un Deployment y exponlo con un Service",
     "tarea": "Crea un Deployment llamado web con 2 réplicas y exponlo dentro del clúster en el puerto 80.",
     "criterio": "El lab comprueba que existen 2 Pods listos y un Service con puerto 80.",
     "pistas": [
@@ -45,6 +45,23 @@ sol_text = " ".join(x.text_frame.text for x in so.shapes if x.has_text_frame)
 assert "kubectl expose deployment web --port=80" in sol_text and "Por qué funciona" in sol_text
 assert not shapes(so, "Hint step "), "the hints stay on the challenge slide"
 assert_inside(so, ("Terminal ",))
+
+long_lines = [
+    "gcloud container clusters get-credentials liga \\",
+    "    --location=us-central1",
+    "kubectl create deployment liga-api \\",
+    "    --image=us-central1-docker.pkg.dev/PROJECT_ID/liga/api:1.0 \\",
+    "    --replicas=3",
+    "kubectl expose deployment liga-api --type=LoadBalancer \\",
+    "    --port=80 --target-port=4000",
+    "kubectl get service liga-api --watch",
+]
+prs2, rep2 = render([{**reto, "solucion": {**reto["solucion"], "lineas": long_lines}}])
+assert_clean(rep2)
+full = slide_of(prs2, 2)
+clicks(full)
+assert_inside(full, ("Terminal ",))
+assert "--target-port=4000" in " ".join(x.text_frame.text for x in full.shapes if x.has_text_frame)
 
 expect_error([{**reto, "pistas": reto["pistas"][:1]}], "pistas")
 expect_error([{**reto, "solucion": {**reto["solucion"], "lineas": []}}], "lineas")
