@@ -142,7 +142,8 @@
               "selector_modelo",
               "anatomia_agente",
               "bucle_reconciliacion",
-              "selector_etiquetas"
+              "selector_etiquetas",
+              "rollout_en_vivo"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -342,18 +343,30 @@
           "pasos": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 4,
+            "maxItems": 6,
             "items": {
-              "type": "object",
-              "required": ["titulo"],
-              "properties": {
-                "titulo": {"type": "string"},
-                "detalle": {"type": "string"},
-                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
-                "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
-              }
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": ["titulo"],
+                  "properties": {
+                    "titulo": {"type": "string"},
+                    "detalle": {"type": "string"},
+                    "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."},
+                    "color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["texto", "pods"],
+                  "properties": {
+                    "texto": {"type": "string"},
+                    "pods": {"type": "array", "items": {"enum": ["actual", "nueva", "creando", "terminando", "falla"]}}
+                  }
+                }
+              ]
             },
-            "description": "Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
+            "description": "rollout_en_vivo: de 2 a 6 filas {texto, pods} con el estado de cada Pod en ese momento, una por clic. Pasos que aparecen uno por clic en concepto_visual. En terminal_paso cada paso lleva 'comando' (texto o lista de hasta 6 líneas), 'salida' opcional (hasta 6 líneas), 'titulo' y 'detalle'."
           },
           "hallazgo": {"type": "string", "description": "Recuadro 'Concepto clave' con icono de ampolleta."},
           "nota": {"type": "string", "description": "pilares: franja amarilla bajo las columnas con una indicación de una línea, por ejemplo cómo leer una etiqueta del mazo."},
@@ -893,6 +906,11 @@
             },
             "description": "selector_etiquetas: de 1 a 3 selectores de Service, uno por clic. Cada uno coincide con al menos un pod salvo sin_coincidencias."
           },
+          "version_actual": {"type": "string", "maxLength": 10, "description": "rollout_en_vivo: versión que corre hoy, por ejemplo v1."},
+          "version_nueva": {"type": "string", "maxLength": 10, "description": "rollout_en_vivo: versión a la que se actualiza, por ejemplo v2."},
+          "replicas": {"type": "integer", "minimum": 2, "maximum": 6, "description": "rollout_en_vivo: número de réplicas del despliegue."},
+          "max_surge": {"type": "integer", "minimum": 0, "maximum": 6, "description": "rollout_en_vivo: Pods extra permitidos durante la actualización."},
+          "max_unavailable": {"type": "integer", "minimum": 0, "maximum": 6, "description": "rollout_en_vivo: Pods que pueden faltar durante la actualización."},
           "concepto_clave": {"type": "string", "description": "Tipos de Kubernetes: banda inferior con la idea clave, de unas 20 palabras."},
           "nota_agente": {"type": "string", "description": "anatomia_agente: nota o conclusión inferior opcional."},
           "capa_transversal": {

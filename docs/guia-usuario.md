@@ -84,6 +84,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
 | `bucle_reconciliacion` | Estado deseado contra estado real con el bucle observar, comparar y actuar | M07 |
 | `selector_etiquetas` | Un Service elige sus Pods por etiquetas, un selector por clic | M07 |
+| `rollout_en_vivo` | Actualización gradual de Pods en una línea de tiempo que crece, con parada por readiness | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
@@ -382,6 +383,19 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "concepto_clave": "El Service busca por etiquetas, nunca por nombre.", "notas": "..."}
 ```
 
+### `rollout_en_vivo`
+
+- **Campos:** `titular`, `version_actual`, `version_nueva`, `replicas` (2 a 6), `max_surge` y `max_unavailable` (enteros), `pasos` (2 a 6 `{texto, pods}` donde `pods` lista el estado de cada Pod en ese momento: `actual`, `nueva`, `creando`, `terminando` o `falla`) y `concepto_clave` opcional.
+- **Qué aparece:** el encabezado con las dos insignias `maxSurge` y `maxUnavailable` y la fila inicial con todos los Pods en la versión actual entran solos. Cada clic agrega la siguiente fila hacia abajo con sus fichas de color y su etiqueta de texto, y la frase del paso a la derecha. `falla` dibuja la ficha con borde rojo y "readiness ✗", y la fila marca "Detenido".
+- **Límites:** cada fila tiene como máximo `replicas + max_surge` fichas. Toda fila tiene al menos `replicas - max_unavailable` Pods en `actual` o `nueva`, salvo la última si lleva `falla`. `falla` solo va en la última fila. En la vista estática se ven todas las filas en orden, como una línea de tiempo.
+
+```json
+{"tipo": "rollout_en_vivo", "capitulo": 5, "titular": "Una actualización gradual cambia Pods de uno en uno y se detiene si falla",
+ "version_actual": "v1", "version_nueva": "v2", "replicas": 3, "max_surge": 1, "max_unavailable": 0,
+ "pasos": [{"texto": "Crea un Pod v2 extra.", "pods": ["actual", "actual", "actual", "creando"]}, {"texto": "El Pod v2 queda listo y recibe tráfico.", "pods": ["actual", "actual", "actual", "nueva"]}],
+ "concepto_clave": "Solo los Pods listos reciben tráfico.", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -418,7 +432,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` o un selector de `selector_etiquetas` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` un selector de `selector_etiquetas` o una fila de `rollout_en_vivo` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

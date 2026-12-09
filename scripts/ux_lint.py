@@ -25,7 +25,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
                    terminal command, instance bar, question clue, matrix cell, order number, myth label, image layer,
                    pipeline stage, duel phase, container state, IAM level, traffic step, prompt scenario, model verdict,
-                   agent piece reconciliation event or label selector waits for its own click, later than the step before it.
+                   agent piece reconciliation event label selector or rollout row waits for its own click, later than the step before it.
   R13 step markers  an arrow is longer than its step marker and the marker does not cover it. The number sits in a
                    circle of its own, never inside the arrow tip, and every tip keeps 0.06 in from the card it points to.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
@@ -446,7 +446,7 @@ def check_animation(info: SlideInfo, rep: Report) -> None:
         rep.err("R10", info.where, f"las alternativas {', '.join(late)} esperan un clic: deben verse todas antes de marcar la respuesta")
 
 
-STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight|Matrix step|Order step|Myth step|Layer step|Pipeline step|Duel step|Cycle step|Cascade step|Traffic step|Prompt step|Model step|Agent step|Loop step|Selector step) (\d+)[a-z]?$")
+STEP_NAME_RE = re.compile(r"^(Flow step|Tree edge|Code highlight|Bug step|Terminal code step|Instance step|Clue highlight|Matrix step|Order step|Myth step|Layer step|Pipeline step|Duel step|Cycle step|Cascade step|Traffic step|Prompt step|Model step|Agent step|Loop step|Selector step|Rollout step) (\d+)[a-z]?$")
 HIGHLIGHT_RE = re.compile(r"^Code highlight (\d+)$")
 
 

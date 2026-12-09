@@ -76,6 +76,7 @@ TYPE_TO_LAYOUT = {
     "anatomia_agente": "M07_Layered_Stack_Detail",
     "bucle_reconciliacion": "M07_Layered_Stack_Detail",
     "selector_etiquetas": "M07_Layered_Stack_Detail",
+    "rollout_en_vivo": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -719,6 +720,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_reconcile_loop(lam, f"laminas[{i}] (bucle_reconciliacion)")
         if lam.get("tipo") == "selector_etiquetas":
             _validate_label_selector(lam, f"laminas[{i}] (selector_etiquetas)")
+        if lam.get("tipo") == "rollout_en_vivo":
+            _validate_rollout(lam, f"laminas[{i}] (rollout_en_vivo)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1823,6 +1826,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_reconcile_loop(deck, slide, lam, n)
     if lam.get("tipo") == "selector_etiquetas":
         return r_label_selector(deck, slide, lam, n)
+    if lam.get("tipo") == "rollout_en_vivo":
+        return r_rollout_live(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -4001,6 +4006,131 @@ def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     _key_band(deck, slide, lam)
 
 
+ROLLOUT_STATES = {
+    "actual": ("blue", "lista", "old"),
+    "nueva": ("green", "lista", "new"),
+    "creando": ("yellow", "creando", "new"),
+    "terminando": ("border", "terminando", "old"),
+    "falla": ("red", "readiness ✗", "new"),
+}
+
+
+def _validate_rollout(lam: dict[str, Any], where: str) -> None:
+    for key in ("version_actual", "version_nueva"):
+        v = str(lam.get(key, "")).strip()
+        if not v or len(v) > 10:
+            raise ValueError(f"{where}: '{key}' es un texto de 1 a 10 caracteres, por ejemplo 'v1'")
+    if lam["version_actual"] == lam["version_nueva"]:
+        raise ValueError(f"{where}: 'version_actual' y 'version_nueva' deben ser distintas")
+    reps = lam.get("replicas")
+    if not isinstance(reps, int) or isinstance(reps, bool) or not 2 <= reps <= 6:
+        raise ValueError(f"{where}: 'replicas' es un entero de 2 a 6")
+    for key in ("max_surge", "max_unavailable"):
+        v = lam.get(key)
+        if not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= reps:
+            raise ValueError(f"{where}: '{key}' es un entero de 0 a {reps}")
+    if lam["max_surge"] == 0 and lam["max_unavailable"] == 0:
+        raise ValueError(f"{where}: 'max_surge' y 'max_unavailable' no pueden ser 0 a la vez, el despliegue no avanzaría")
+    steps = lam.get("pasos") or []
+    if not 2 <= len(steps) <= 6:
+        raise ValueError(f"{where}: usa entre 2 y 6 'pasos'")
+    for k, st in enumerate(steps, 1):
+        if not str(st.get("texto", "")).strip():
+            raise ValueError(f"{where}: el paso {k} necesita 'texto'")
+        pods = st.get("pods")
+        if not isinstance(pods, list) or not pods or any(s not in ROLLOUT_STATES for s in pods):
+            raise ValueError(f"{where}: 'pods' del paso {k} es una lista con estados de {sorted(ROLLOUT_STATES)}")
+        if len(pods) > reps + lam["max_surge"]:
+            raise ValueError(f"{where}: el paso {k} tiene {len(pods)} Pods y 'replicas' + 'max_surge' permite {reps + lam['max_surge']}")
+        failed = "falla" in pods
+        if failed and k != len(steps):
+            raise ValueError(f"{where}: 'falla' solo va en el último paso, porque el despliegue se detiene ahí")
+        ready = sum(1 for s in pods if s in ("actual", "nueva"))
+        if ready < reps - lam["max_unavailable"] and not failed:
+            raise ValueError(f"{where}: el paso {k} deja {ready} Pods listos y 'max_unavailable' exige al menos {reps - lam['max_unavailable']}")
+    _key_concept(lam, where)
+
+
+def r_rollout_live(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Rolling update timeline: the starting row is there on entry and every click adds the next row of Pods and its sentence."""
+    who = lam.get("titular", "")
+    v_old, v_new = lam["version_actual"], lam["version_nueva"]
+    reps, steps = lam["replicas"], lam["pasos"]
+    rows = [{"texto": f"Inicio: {reps} Pods en {v_old}.", "pods": ["actual"] * reps}, *steps]
+    m = max(len(r["pods"]) for r in rows)
+    tiles_x = d.X0 + 0.52
+    tiles_w = 6.9
+    gap = 0.1
+    tile_w = min(1.45, (tiles_w - gap * (m - 1)) / m)
+    ver = {"old": v_old, "new": v_new}
+    for r in rows:
+        for s in r["pods"]:
+            col, word, which = ROLLOUT_STATES[s]
+            label = f"{ver[which]} {word}"
+            if d.text_width_in(label, 11.0, d.FONT["semibold"]) + 0.12 > tile_w:
+                raise ValueError(f"La ficha '{label}' de '{who}' no cabe: usa menos réplicas o versiones más cortas")
+    tx = tiles_x + tiles_w + 0.2
+    tw = d.X1 - tx - 0.16
+    pill_w = d.pill_width("Detenido", 11.0, pad=0.14)
+    need = 0.42
+    for k, r in enumerate(rows):
+        w = tw - (pill_w + 0.1 if "falla" in r["pods"] else 0.0)
+        need = max(need, len(d.wrap_lines(r["texto"], 12.0, w)) * d.line_height_in(12.0) + 0.12)
+    band_h = _key_band_h(lam)
+    head_h = 0.42
+    avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0) - head_h - 0.1
+    gap_r = 0.06
+    if len(rows) * need + gap_r * (len(rows) - 1) > avail + 1e-6:
+        raise ValueError(f"La lámina '{who}' no cabe: usa menos pasos, textos más cortos o quita el concepto_clave")
+    row_h = min(0.78, (avail - gap_r * (len(rows) - 1)) / len(rows))
+    tile_h = min(0.5, row_h - 0.1)
+
+    y0 = d.Y_BODY
+    head = [d.text(slide, d.X0, y0, 6.0, head_h, f"Actualización gradual {v_old} → {v_new}", 14.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Tile head")]
+    px = d.X1
+    for word, val in (("maxUnavailable", lam["max_unavailable"]), ("maxSurge", lam["max_surge"])):
+        txt = f"{word}: {val}"
+        w = d.text_width_in(txt, 11.5, d.FONT["mono"]) + 0.3
+        px -= w
+        head.append(d.rect(slide, px, y0 + 0.05, w, 0.32, fill=d.C["bg_architecture"], line=d.C["blue"], line_pt=1.25, radius=0.16, label="Tile badge"))
+        head.append(d.text(slide, px, y0 + 0.05, w, 0.32, txt, 11.5, d.C["text_primary"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code param"))
+        px -= 0.12
+    ry = y0 + head_h + 0.1
+
+    def draw(k: int, r: dict[str, Any]) -> list[Any]:
+        y = ry + k * (row_h + gap_r)
+        failed = "falla" in r["pods"]
+        edge = d.C["red"] if failed else d.C["border"]
+        name = f"Rollout step {k}" if k else "Rollout start"
+        out: list[Any] = [d.rect(slide, d.X0, y, d.CONTENT_W, row_h, fill=d.C["bg_content"], line=edge, line_pt=1.5 if failed else 1.0, radius=0.12, label=name)]
+        out.append(d.name(d.number_chip(slide, d.X0 + 0.1, y + (row_h - 0.30) / 2, 0.30, str(k), "blue", 11), f"Rollout chip {k}"))
+        for i, s in enumerate(r["pods"]):
+            col, word, which = ROLLOUT_STATES[s]
+            x = tiles_x + i * (tile_w + gap)
+            ty = y + (row_h - tile_h) / 2
+            if s == "creando":
+                fill, dash, lw = d.tint(d.C["yellow"], 0.70), True, 1.5
+            elif s == "terminando":
+                fill, dash, lw = d.tint(d.C["border"], 0.5), True, 1.5
+            elif s == "falla":
+                fill, dash, lw = d.C["bg_content"], False, 2.5
+            else:
+                fill, dash, lw = d.tint(d.C[col], 0.82), False, 1.25
+            line_col = d.C["text_secondary"] if s == "terminando" else d.C[col]
+            out.append(d.rect(slide, x, ty, tile_w, tile_h, fill=fill, line=line_col, line_pt=lw, radius=0.10, dash=dash, label="Tile pod"))
+            out.append(d.text(slide, x, ty, tile_w, tile_h, f"{ver[which]} {word}", 11.0, d.C["text_red"] if failed and s == "falla" else d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        w = tw - (pill_w + 0.1 if failed else 0.0)
+        out.append(d.text(slide, tx, y, w, row_h, r["texto"], 12.0, d.C["text_primary"] if k else d.C["text_secondary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label=f"Rollout text {k}"))
+        if failed:
+            out.append(d.pill(slide, d.X1 - 0.16 - pill_w, y + (row_h - 0.28) / 2, "Detenido", d.C["bg_content"], d.C["text_red"], d.C["red"], 1.25, size=11.0, h=0.28, w=pill_w, label_name="Tile badge stop"))
+        return out
+
+    _after(deck, slide, [*head, *draw(0, rows[0])], "fade")
+    for k in range(1, len(rows)):
+        _click(deck, slide, draw(k, rows[k]), "fade")
+    _key_band(deck, slide, lam)
+
+
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
 MINI_FLOW_BREATH = 0.07
 
@@ -5896,6 +6026,7 @@ DEFAULT_SUBTOPIC = {
     "anatomia_agente": "Anatomía de agente",
     "bucle_reconciliacion": "Bucle de reconciliación",
     "selector_etiquetas": "Selector de etiquetas",
+    "rollout_en_vivo": "Despliegue en vivo",
 }
 
 
