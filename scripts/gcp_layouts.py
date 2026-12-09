@@ -1078,6 +1078,32 @@ class Deck:
         self.photos_used.append(rel_path)
         return extra + [pic]
 
+    def portrait(self, slide: Any, rel_path: str, x: float, y: float, size: float, focus: tuple[float, float] = (0.5, 0.4)) -> Any:
+        """Photo cropped to a circle of `size` inches. `focus` is the crop center as fractions of the photo."""
+        from PIL import Image
+
+        path = ROOT / rel_path
+        with Image.open(path) as im:
+            iw, ih = im.size
+        pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(size), Inches(size))
+        fx, fy = focus
+        if iw >= ih:
+            span = ih / iw
+            left = min(max(fx - span / 2, 0.0), 1 - span)
+            pic.crop_left, pic.crop_right = left, 1 - span - left
+        else:
+            span = iw / ih
+            top = min(max(fy - span / 2, 0.0), 1 - span)
+            pic.crop_top, pic.crop_bottom = top, 1 - span - top
+        pic.auto_shape_type = MSO_SHAPE.OVAL
+        d.name(pic, f"Photo|{rel_path}")
+        meta = self.photo_meta.get(rel_path, {})
+        author = str(meta.get("author", "Autor sin registrar"))
+        credit = f"Foto: {author}, {meta.get('license', 'licencia en manifest.json')}, {meta.get('source_url', 'ver assets/photos/manifest.json')}"
+        self.photo_notes.setdefault(id(slide), []).append(credit)
+        self.photos_used.append(rel_path)
+        return pic
+
     def icon(self, slide: Any, icon_type: str, icon_id: str, x: float, y: float, size: float, group: str) -> Any:
         path = icon_path(self.catalog, icon_type, icon_id)
         self.icon_sets.add(icon_type)
@@ -5049,6 +5075,18 @@ def _validate_origin(lam: dict[str, Any], where: str, photos: set[str]) -> None:
         raise ValueError(f"{where}: 'casos' necesita entre 1 y 3 textos cortos")
     if lam.get("imagen") and lam["imagen"] not in photos:
         raise ValueError(f"{where}: 'imagen' debe ser una foto registrada en assets/photos/manifest.json: '{lam['imagen']}'")
+    if lam.get("retrato") and lam["retrato"] not in photos:
+        raise ValueError(f"{where}: 'retrato' debe ser una foto registrada en assets/photos/manifest.json: '{lam['retrato']}'")
+    foco = lam.get("retrato_foco")
+    if foco is not None:
+        ok = isinstance(foco, dict) and all(isinstance(foco.get(k, 0.5), (int, float)) and not isinstance(foco.get(k, 0.5), bool) and 0 <= foco.get(k, 0.5) <= 1 for k in ("x", "y")) and set(foco) <= {"x", "y"}
+        if not ok:
+            raise ValueError(f"{where}: 'retrato_foco' es {{x, y}} con fracciones de 0 a 1")
+    pie = str(lam.get("retrato_pie") or "").strip()
+    if lam.get("retrato_pie") is not None and not pie:
+        raise ValueError(f"{where}: 'retrato_pie' no puede estar vacío")
+    if pie and d.text_width_in(pie, 11, d.FONT["regular"]) > ORIGIN_CARD_W - 0.5:
+        raise ValueError(f"{where}: 'retrato_pie' no cabe en una línea bajo el retrato: acórtalo")
     text_w = ORIGIN_TEXT_W - (ORIGIN_PHOTO_W + 0.3 if lam.get("imagen") else 0)
     if len(d.wrap_lines(lam["problema"], 18, text_w, d.FONT["semibold"])) > 3:
         raise ValueError(f"{where}: el 'problema' no cabe en tres líneas: acórtalo")
@@ -5058,6 +5096,10 @@ def _validate_origin(lam: dict[str, Any], where: str, photos: set[str]) -> None:
     inner = ORIGIN_CARD_W - 0.5
     if len(d.wrap_lines(lam["nombre"], 18, inner, d.FONT["semibold"])) > 2 or len(d.wrap_lines(lam["rol"], 13, inner)) > 2 or len(d.wrap_lines(lam["organizacion"], 12, inner)) > 2:
         raise ValueError(f"{where}: el nombre, el rol o la organización no caben en la tarjeta del retrato")
+    if pie:
+        used = 2.35 + 0.32 * len(d.wrap_lines(lam["nombre"], 18, inner, d.FONT["semibold"])) + 0.06 + d.line_height_in(13) * len(d.wrap_lines(lam["rol"], 13, inner)) + 0.04 + d.line_height_in(12) * len(d.wrap_lines(lam["organizacion"], 12, inner))
+        if used > BOTTOM - d.Y_BODY - 0.1 - 0.82:
+            raise ValueError(f"{where}: con 'retrato_pie' el nombre, el rol y la organización no caben sobre el año: acórtalos")
 
 
 def _validate_mockup(lam: dict[str, Any], where: str) -> None:
@@ -5090,12 +5132,20 @@ def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     x, y, w, h = d.X0, d.Y_BODY, ORIGIN_CARD_W, BOTTOM - d.Y_BODY - 0.1
     card = d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Origin card")
     cx = x + w / 2
-    ring = d.rect(slide, cx - 0.95, y + 0.25, 1.9, 1.9, line=d.C[tone], line_pt=2.0, shape_type=MSO_SHAPE.OVAL, label="Origin ring")
-    fill, fg = d.chip_colors(tone, 40)
-    disc = d.rect(slide, cx - 0.78, y + 0.42, 1.56, 1.56, fill=fill, shape_type=MSO_SHAPE.OVAL, label="Origin portrait")
-    d.shape_text(disc, _origin_initials(lam["nombre"]), 40, fg, "semibold", inset=0.0)
+    up = 0.13 if lam.get("retrato_pie") else 0.0
+    ring = d.rect(slide, cx - 0.95, y + 0.25 - up, 1.9, 1.9, line=d.C[tone], line_pt=2.0, shape_type=MSO_SHAPE.OVAL, label="Origin ring")
+    if lam.get("retrato"):
+        foco = lam.get("retrato_foco") or {}
+        disc = deck.portrait(slide, lam["retrato"], cx - 0.78, y + 0.42 - up, 1.56, (float(foco.get("x", 0.5)), float(foco.get("y", 0.4))))
+    else:
+        fill, fg = d.chip_colors(tone, 40)
+        disc = d.rect(slide, cx - 0.78, y + 0.42 - up, 1.56, 1.56, fill=fill, shape_type=MSO_SHAPE.OVAL, label="Origin portrait")
+        d.shape_text(disc, _origin_initials(lam["nombre"]), 40, fg, "semibold", inset=0.0)
     inner = w - 0.5
     ty = y + 2.35
+    pie = None
+    if lam.get("retrato_pie"):
+        pie = d.text(slide, x + 0.25, y + 2.06, inner, 0.24, str(lam["retrato_pie"]).strip(), 11, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Origin portrait caption")
     n_lines = len(d.wrap_lines(lam["nombre"], 18, inner, d.FONT["semibold"]))
     name = d.text(slide, x + 0.25, ty, inner, 0.32 * n_lines, lam["nombre"], 18, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, label="Origin name")
     ty += 0.32 * n_lines + 0.06
@@ -5106,7 +5156,7 @@ def r_origin(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     org = d.text(slide, x + 0.25, ty, inner, o_h, lam["organizacion"], 12, d.C["text_secondary"], "regular", PP_ALIGN.CENTER, label="Origin organization")
     year = d.text(slide, x + 0.25, y + h - 0.7, inner, 0.5, str(lam["año"]), 28, d.C["text_blue"], "mono", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, spacing=1.0, label="Origin year")
     rule = d.line(slide, x + 0.6, y + h - 0.78, x + w - 0.6, y + h - 0.78, d.C["border"], 1.0)
-    _after(deck, slide, [card, ring, disc, name, role, org, year, rule], "fade")
+    _after(deck, slide, [card, ring, disc, pie, name, role, org, year, rule], "fade")
 
     tx = d.X0 + ORIGIN_CARD_W + 0.4
     tw = ORIGIN_TEXT_W - (ORIGIN_PHOTO_W + 0.3 if lam.get("imagen") else 0)

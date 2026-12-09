@@ -181,9 +181,9 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 
 ### `origen`
 
-- **Campos:** `titular`, `año`, `nombre`, `rol`, `organizacion`, `problema`, `casos` (de 1 a 3 textos cortos) e `imagen` (opcional, una foto registrada en `assets/photos/manifest.json`, cuyo crédito va a las notas).
+- **Campos:** `titular`, `año`, `nombre`, `rol`, `organizacion`, `problema`, `casos` (de 1 a 3 textos cortos) `imagen` (opcional, una foto registrada en `assets/photos/manifest.json`, cuyo crédito va a las notas), `retrato` (opcional, otra foto registrada que se dibuja recortada en círculo en lugar de las iniciales, con su crédito en las notas), `retrato_foco` (opcional, `{x, y}` con fracciones de 0 a 1 de la foto para el centro del recorte, por defecto 0.5 y 0.4) y `retrato_pie` (opcional, un pie corto bajo el círculo, por ejemplo "Foto: TNW 2015").
 - **Qué aparece:** la tarjeta del retrato con las iniciales (salen de `nombre`), el nombre, el rol, la organización y el año, y el problema entran solos. Cada caso real entra con un clic. Con `imagen`, la foto queda a la derecha. Sin ella la lámina se dibuja igual.
-- **Límites:** el problema ocupa 3 líneas como máximo, cada caso 2, y 0 casos o más de 3 es un error.
+- **Límites:** el problema ocupa 3 líneas como máximo, cada caso 2, y 0 casos o más de 3 es un error. `retrato` e `imagen` pueden usarse en la misma lámina. En una foto horizontal el círculo muestra todo el alto y `retrato_foco.x` mueve el recorte a los lados. En una foto vertical `retrato_foco.y` lo mueve arriba o abajo. `retrato_pie` cabe en una línea (unos 30 caracteres) y, con él, el nombre, el rol y la organización deben ocupar 1 línea cada uno. Nunca pongas el nombre de una persona sin identificar en el pie.
 
 ```json
 {"tipo": "origen", "capitulo": 2, "titular": "Los microservicios nacieron para cambiar una parte sin tocar todo",
