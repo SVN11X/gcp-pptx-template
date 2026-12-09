@@ -4245,7 +4245,7 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
         sol_h = sol_lines * (11.0 * TERMINAL_STEP_PITCH / 72) + 0.06
     else:
         sol_h = len(d.wrap_lines(sol, 12.5, iw)) * d.line_height_in(12.5)
-    verdict_h = 0.12 + 0.27 + cause_h + 0.08 + 0.27 + sol_h + 0.12
+    verdict_h = 0.12 + 0.27 + cause_h + 0.12 + 0.27 + sol_h + 0.12
     if sym_h + 0.15 + verdict_h > avail + 1e-6:
         raise ValueError(f"El síntoma, la causa y la solución de '{who}' no caben en la columna izquierda: acórtalos")
     left_spare = avail - (sym_h + 0.15 + verdict_h)
@@ -4280,7 +4280,7 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
         out = _mono_box(slide, rx + 0.15, pos + 0.11 + pitch, tw, len(c["salida"]) * pitch, [[(o, d.C["text_on_dark_muted"])] for o in c["salida"]], size, f"Terminal code output {k}")
         ry_ = pos + term_h + stretch + 0.04
         chip = d.number_chip(slide, read_x, ry_ + (read_h - 0.28) / 2, 0.28, str(k), "blue", 11)
-        read = d.text(slide, read_x + 0.4, ry_, read_w - 0.44, read_h, c["lectura"], 12.5, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Tile reading {k}")
+        read = _prose(slide, read_x + 0.4, ry_, read_w - 0.44, read_h, c["lectura"], 12.5, d.C["text_primary"], anchor=MSO_ANCHOR.MIDDLE, label=f"Detective reading {k}")
         _click(deck, slide, [card, cmd, out, chip, read], "fade")
         pos += h_ + cgap
 
@@ -4288,14 +4288,14 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     vy2 = vy + 0.12
     vs.append(d.pill(slide, d.X0 + 0.18, vy2, "Causa", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.26, w=d.pill_width("Causa", 11.0, pad=0.14), label_name="Tile badge"))
     vy2 += 0.27
-    vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, cause_h, lam["causa"], 12.5, d.C["text_primary"], "regular", markup=True, label="Detective cause"))
-    vy2 += cause_h + 0.08
+    vs.append(_prose(slide, d.X0 + 0.18, vy2, iw, cause_h, lam["causa"], 12.5, d.C["text_primary"], label="Detective cause"))
+    vy2 += cause_h + 0.12
     vs.append(d.pill(slide, d.X0 + 0.18, vy2, "Arreglo", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.26, w=d.pill_width("Arreglo", 11.0, pad=0.14), label_name="Tile badge"))
     vy2 += 0.27
     if is_code:
         vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, sol_h, sol, 11.0, d.C["text_primary"], "mono", label="Terminal code fix"))
     else:
-        vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, sol_h, sol, 12.5, d.C["text_primary"], "regular", markup=True, label="Detective fix"))
+        vs.append(_prose(slide, d.X0 + 0.18, vy2, iw, sol_h, sol, 12.5, d.C["text_primary"], label="Detective fix"))
     _click(deck, slide, vs, "fade")
     _key_band(deck, slide, lam)
 
