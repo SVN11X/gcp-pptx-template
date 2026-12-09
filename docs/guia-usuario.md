@@ -85,6 +85,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `bucle_reconciliacion` | Estado deseado contra estado real con el bucle observar, comparar y actuar | M07 |
 | `selector_etiquetas` | Un Service elige sus Pods por etiquetas, un selector por clic | M07 |
 | `rollout_en_vivo` | Actualización gradual de Pods en una línea de tiempo que crece, con parada por readiness | M07 |
+| `detective_sintomas` | Diagnóstico: de un síntoma a la causa con un comando por pista | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
@@ -396,6 +397,19 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "concepto_clave": "Solo los Pods listos reciben tráfico.", "notas": "..."}
 ```
 
+### `detective_sintomas`
+
+- **Campos:** `titular`, `sintoma` (`{titulo, evidencia opcional}`), `pistas` (2 o 3 `{comando, salida, lectura}` con `salida` de 1 a 3 líneas), `causa` (una frase), `solucion` (una frase o un comando) y `concepto_clave` opcional.
+- **Qué aparece:** la tarjeta del síntoma con su lupa y los huecos de pistas y veredicto entran solos. Cada clic revela una pista como tarjeta de terminal (comando y salida) con su lectura al lado. El último clic revela la causa y el arreglo en la tarjeta de veredicto.
+- **Límites:** cada línea de comando y de salida cabe sin partirse en la terminal a 10 pt como mínimo. Los comandos y las salidas son código literal, no se revisan como prosa. Una `solucion` que empieza por `kubectl`, `helm`, `gcloud`, `docker` o `curl` se dibuja como código. En la vista estática las pistas van apiladas en orden y el veredicto al final.
+
+```json
+{"tipo": "detective_sintomas", "capitulo": 1, "titular": "Ante un Pod que no arranca, cada comando acerca a la causa",
+ "sintoma": {"titulo": "La app no responde y el Pod reinicia sin parar.", "evidencia": "STATUS: CrashLoopBackOff"},
+ "pistas": [{"comando": "kubectl describe pod web-1", "salida": ["Last State: Terminated", "Reason: OOMKilled"], "lectura": "El contenedor murió por falta de memoria."}, {"comando": "kubectl logs web-1 --previous", "salida": ["Killed"], "lectura": "No hay error de código."}],
+ "causa": "El límite de memoria es menor que lo que usa la app.", "solucion": "kubectl set resources deploy/web --limits=memory=512Mi", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -432,7 +446,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` un selector de `selector_etiquetas` o una fila de `rollout_en_vivo` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` un selector de `selector_etiquetas` una fila de `rollout_en_vivo` o una pista de `detective_sintomas` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---

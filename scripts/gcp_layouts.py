@@ -77,6 +77,7 @@ TYPE_TO_LAYOUT = {
     "bucle_reconciliacion": "M07_Layered_Stack_Detail",
     "selector_etiquetas": "M07_Layered_Stack_Detail",
     "rollout_en_vivo": "M07_Layered_Stack_Detail",
+    "detective_sintomas": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -722,6 +723,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_label_selector(lam, f"laminas[{i}] (selector_etiquetas)")
         if lam.get("tipo") == "rollout_en_vivo":
             _validate_rollout(lam, f"laminas[{i}] (rollout_en_vivo)")
+        if lam.get("tipo") == "detective_sintomas":
+            _validate_symptom_detective(lam, f"laminas[{i}] (detective_sintomas)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1828,6 +1831,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_label_selector(deck, slide, lam, n)
     if lam.get("tipo") == "rollout_en_vivo":
         return r_rollout_live(deck, slide, lam, n)
+    if lam.get("tipo") == "detective_sintomas":
+        return r_symptom_detective(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -4131,6 +4136,136 @@ def r_rollout_live(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     _key_band(deck, slide, lam)
 
 
+DETECTIVE_CODE_PREFIXES = ("kubectl ", "helm ", "gcloud ", "docker ", "curl ")
+
+
+def _validate_symptom_detective(lam: dict[str, Any], where: str) -> None:
+    sym = lam.get("sintoma")
+    if not isinstance(sym, dict) or not str(sym.get("titulo", "")).strip():
+        raise ValueError(f"{where}: falta 'sintoma.titulo'")
+    clues = lam.get("pistas") or []
+    if not 2 <= len(clues) <= 3:
+        raise ValueError(f"{where}: usa 2 o 3 'pistas'")
+    for k, c in enumerate(clues, 1):
+        if not isinstance(c.get("comando"), str) or not c["comando"].strip():
+            raise ValueError(f"{where}: la pista {k} necesita 'comando' de una línea")
+        out = c.get("salida")
+        if not isinstance(out, list) or not 1 <= len(out) <= 3 or not all(isinstance(o, str) for o in out):
+            raise ValueError(f"{where}: la 'salida' de la pista {k} es una lista de 1 a 3 líneas")
+        if not str(c.get("lectura", "")).strip():
+            raise ValueError(f"{where}: la pista {k} necesita 'lectura'")
+    for key in ("causa", "solucion"):
+        if not str(lam.get(key, "")).strip():
+            raise ValueError(f"{where}: falta '{key}'")
+    _key_concept(lam, where)
+
+
+def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Symptom card on the left, one terminal clue per click on the right with its reading, and a verdict card at the end."""
+    who = lam.get("titular", "")
+    sym, clues = lam["sintoma"], lam["pistas"]
+    band_h = _key_band_h(lam)
+    avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
+    lw = 3.9
+    rx = d.X0 + lw + 0.25
+    term_w, read_gap = 4.7, 0.2
+    read_x = rx + term_w + read_gap
+    read_w = d.X1 - read_x - 0.05
+    tw = term_w - 0.3
+
+    size = None
+    for s in (11.0, 10.5, 10.0):
+        lines = [ln for c in clues for ln in (f"$ {c['comando']}", *c["salida"])]
+        if all(d.text_width_in(ln, s, d.FONT["mono"]) <= tw for ln in lines):
+            size = s
+            break
+    if size is None:
+        raise ValueError(f"Una línea de comando o salida de '{who}' no cabe en la terminal a 10 pt: acórtala")
+    pitch = size * TERMINAL_STEP_PITCH / 72
+    heights = []
+    for c in clues:
+        term_h = 0.28 + (1 + len(c["salida"])) * pitch
+        read_h = len(d.wrap_lines(c["lectura"], 12.5, read_w - 0.5)) * d.line_height_in(12.5) + 0.1
+        heights.append((term_h, read_h, max(term_h, read_h)))
+    cgap = 0.12
+    if sum(h[2] for h in heights) + cgap * (len(clues) - 1) > avail + 1e-6:
+        raise ValueError(f"Las pistas de '{who}' no caben: acorta las lecturas o las salidas")
+    spare = avail - sum(h[2] for h in heights) - cgap * (len(clues) - 1)
+    stretch = min(0.08, spare / len(clues))
+
+    # Left column: symptom card, then the verdict card.
+    evid = str(sym.get("evidencia", "")).strip()
+    iw = lw - 0.36
+    th = len(d.wrap_lines(sym["titulo"], 14.0, iw, d.FONT["semibold"])) * d.line_height_in(14.0)
+    ev_h = 0.0
+    if evid:
+        ev_w = [d.text_width_in(evid, s, d.FONT["mono"]) for s in (11.0, 10.5, 10.0)]
+        if min(ev_w) > iw:
+            raise ValueError(f"La evidencia de '{who}' no cabe en la tarjeta del síntoma: acórtala")
+        ev_h = 0.36
+    sym_h = 0.56 + th + ev_h + 0.10
+    sol = str(lam["solucion"]).strip()
+    is_code = sol.startswith(DETECTIVE_CODE_PREFIXES)
+    cause_h = len(d.wrap_lines(lam["causa"], 12.5, iw)) * d.line_height_in(12.5)
+    if is_code:
+        sol_lines = len(d.wrap_lines(sol, 11.0, iw, d.FONT["mono"]))
+        sol_h = sol_lines * (11.0 * TERMINAL_STEP_PITCH / 72) + 0.06
+    else:
+        sol_h = len(d.wrap_lines(sol, 12.5, iw)) * d.line_height_in(12.5)
+    verdict_h = 0.12 + 0.27 + cause_h + 0.08 + 0.27 + sol_h + 0.12
+    if sym_h + 0.15 + verdict_h > avail + 1e-6:
+        raise ValueError(f"El síntoma, la causa y la solución de '{who}' no caben en la columna izquierda: acórtalos")
+    left_spare = avail - (sym_h + 0.15 + verdict_h)
+    sym_h += min(0.3, left_spare * 0.4)
+    y0 = d.Y_BODY
+    vy = y0 + sym_h + 0.15
+
+    sym_shapes = [d.rect(slide, d.X0, y0, lw, sym_h, fill=d.C["bg_content"], line=d.C["red"], line_pt=1.5, radius=0.14, label="Detective symptom")]
+    sym_shapes += deck.symbol(slide, "search", d.X0 + 0.18, y0 + 0.16, 0.44, "red")
+    sym_shapes.append(d.pill(slide, d.X0 + 0.72, y0 + 0.2, "Síntoma", d.C["bg_content"], d.C["text_red"], d.C["red"], 1.0, size=11.0, h=0.26, w=d.pill_width("Síntoma", 11.0, pad=0.14), label_name="Tile badge"))
+    ty = y0 + 0.56
+    sym_shapes.append(d.text(slide, d.X0 + 0.18, ty, iw, th, sym["titulo"], 14.0, d.C["text_primary"], "semibold", label="Detective symptom text"))
+    if evid:
+        ey = ty + th + 0.08
+        sym_shapes.append(d.rect(slide, d.X0 + 0.18, ey, iw, 0.28, fill=d.C["bg_cover"], radius=0.06, label="Detective evidence"))
+        esz = next(s for s in (11.0, 10.5, 10.0) if d.text_width_in(evid, s, d.FONT["mono"]) <= iw - 0.16)
+        sym_shapes.append(d.text(slide, d.X0 + 0.26, ey, iw - 0.16, 0.28, evid, esz, d.C["text_on_dark_muted"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code evidence"))
+
+    slots = [d.rect(slide, d.X0, vy, lw, verdict_h, line=d.C["border"], line_pt=1.0, radius=0.14, dash=True, label="Detective slot")]
+    pos = y0
+    for (th_, rh_, h_) in heights:
+        slots.append(d.rect(slide, rx, pos, term_w, h_ + stretch, line=d.C["border"], line_pt=1.0, radius=0.12, dash=True, label="Detective slot"))
+        pos += h_ + stretch + cgap
+    _after(deck, slide, [*sym_shapes, *slots], "fade")
+
+    pos = y0
+    for k, (c, (term_h, read_h, h_)) in enumerate(zip(clues, heights), 1):
+        h_ += stretch
+        card = d.rect(slide, rx, pos, term_w, h_, fill=d.C["bg_cover"], radius=0.12, label=f"Detective clue {k}")
+        paras = [[("$ ", d.C["green_light"]), (c["comando"], d.C["text_inverse"])]]
+        cmd = _mono_box(slide, rx + 0.15, pos + 0.14, tw, pitch, paras, size, f"Terminal code step {k}")
+        out = _mono_box(slide, rx + 0.15, pos + 0.14 + pitch, tw, len(c["salida"]) * pitch, [[(o, d.C["text_on_dark_muted"])] for o in c["salida"]], size, f"Terminal code output {k}")
+        chip = d.number_chip(slide, read_x, pos + 0.02, 0.32, str(k), "blue", 11)
+        read = d.text(slide, read_x + 0.44, pos, read_w - 0.44, h_, c["lectura"], 12.5, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Detective reading {k}")
+        _click(deck, slide, [card, cmd, out, chip, read], "fade")
+        pos += h_ + cgap
+
+    vs: list[Any] = [d.rect(slide, d.X0, vy, lw, verdict_h, fill=d.tint(d.C["green"], 0.90), line=d.C["green"], line_pt=1.5, radius=0.14, label="Detective verdict")]
+    vy2 = vy + 0.12
+    vs.append(d.pill(slide, d.X0 + 0.18, vy2, "Causa", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.26, w=d.pill_width("Causa", 11.0, pad=0.14), label_name="Tile badge"))
+    vy2 += 0.27
+    vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, cause_h, lam["causa"], 12.5, d.C["text_primary"], "regular", markup=True, label="Detective cause"))
+    vy2 += cause_h + 0.08
+    vs.append(d.pill(slide, d.X0 + 0.18, vy2, "Arreglo", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.26, w=d.pill_width("Arreglo", 11.0, pad=0.14), label_name="Tile badge"))
+    vy2 += 0.27
+    if is_code:
+        vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, sol_h, sol, 11.0, d.C["text_primary"], "mono", label="Terminal code fix"))
+    else:
+        vs.append(d.text(slide, d.X0 + 0.18, vy2, iw, sol_h, sol, 12.5, d.C["text_primary"], "regular", markup=True, label="Detective fix"))
+    _click(deck, slide, vs, "fade")
+    _key_band(deck, slide, lam)
+
+
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
 MINI_FLOW_BREATH = 0.07
 
@@ -6027,6 +6162,7 @@ DEFAULT_SUBTOPIC = {
     "bucle_reconciliacion": "Bucle de reconciliación",
     "selector_etiquetas": "Selector de etiquetas",
     "rollout_en_vivo": "Despliegue en vivo",
+    "detective_sintomas": "Detective de síntomas",
 }
 
 

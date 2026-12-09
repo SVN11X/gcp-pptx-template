@@ -25,7 +25,7 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R12 learning steps  code highlights never show together, and each flow step, tree edge, code highlight, bug step,
                    terminal command, instance bar, question clue, matrix cell, order number, myth label, image layer,
                    pipeline stage, duel phase, container state, IAM level, traffic step, prompt scenario, model verdict,
-                   agent piece reconciliation event label selector or rollout row waits for its own click, later than the step before it.
+                   agent piece reconciliation event label selector, rollout row or detective clue waits for its own click, later than the step before it.
   R13 step markers  an arrow is longer than its step marker and the marker does not cover it. The number sits in a
                    circle of its own, never inside the arrow tip, and every tip keeps 0.06 in from the card it points to.
   R14 connectors   two flow arrows or tree edges of different hops never touch or overlap. Arrows of the same color never meet,
