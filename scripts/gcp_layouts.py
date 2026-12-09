@@ -6047,12 +6047,58 @@ def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
         answer["_quiz"] = {**plan, "part": "answer"}
         out.append(answer)
         if plan.get("why") == "slide":
-            why = {k: v for k, v in answer.items() if k != "id"}
-            why["titular"] = "¿Por qué no las otras?"
-            why["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Descartes"
-            why["_quiz"] = {**plan, "part": "descartes"}
-            out.append(why)
+            pages = _discard_pages(lam, plan["size"])
+            for k, letters in enumerate(pages, 1):
+                why = {k2: v for k2, v in answer.items() if k2 != "id"}
+                why["titular"] = "¿Por qué no las otras?" + (f" ({k} de {len(pages)})" if len(pages) > 1 else "")
+                why["subtema"] = f"{lam.get('subtema') or 'Quiz'} | Descartes"
+                why["_quiz"] = {**plan, "part": "descartes", "page": k, "letters": letters, "shown_images": pages.shown_images}
+                out.append(why)
     return out
+
+
+class _Pages(list):
+    shown_images = True
+
+
+def _discard_row_h(o: dict[str, Any], size: float) -> float:
+    return _opt_h(o, size, d.CONTENT_W) + _why_h(o, d.CONTENT_W) + 0.04 + 0.14
+
+
+def _discard_opts(lam: dict[str, Any], size: float, images: bool) -> list[dict[str, Any]]:
+    """Wrong options for the Descartes slides. Without images, an image is replaced by a short label with the letter."""
+    out = []
+    for o in lam["alternativas"]:
+        if o.get("correcta"):
+            continue
+        if not images and o.get("imagen"):
+            label = f"Opción {o['letra']} (imagen)"
+            o = {**{k: v for k, v in o.items() if k != "imagen"}, "texto": f"{o['texto'].strip()}\n\n{label}" if str(o.get("texto", "")).strip() else label}
+        out.append(o)
+    return out
+
+
+def _discard_pages(lam: dict[str, Any], size: float) -> _Pages:
+    """Wrong options in order, as many slides as needed. Images stay only when everything fits on one slide."""
+    room = QUIZ_BOTTOM - QUIZ_TOP + 0.14
+    pages = _Pages()
+    for images in (True, False):
+        pages.clear()
+        opts = _discard_opts(lam, size, images)
+        used = 0.0
+        for o in opts:
+            h = _discard_row_h(o, size)
+            if h > room:
+                raise ValueError(f"El descarte de la alternativa {o['letra']} de '{d.strip_markup(lam.get('titular', ''))}' no cabe en una lámina: acorta su 'motivo'")
+            if not pages or used + h > room:
+                pages.append([])
+                used = 0.0
+            pages[-1].append(o["letra"])
+            used += h
+        pages.shown_images = images
+        if len(pages) == 1 or not any(o.get("imagen") for o in lam["alternativas"] if not o.get("correcta")):
+            break
+    return pages
 
 
 def _set_alpha(shape: Any, opacity_pct: int) -> None:
@@ -6211,7 +6257,7 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return
     back = 3 if mode in ("largo", "rejilla") and part in ("answer", "descartes") else 2
     if part == "descartes":
-        back += 1
+        back += plan["page"]
     right_x = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
     d.link_button(slide, right_x, "◂ Ver pregunta", deck.slides[n - back][1], False)
     if part == "options":
@@ -6232,7 +6278,7 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
             _after(deck, slide, r["shapes"], "fly_up")
         return
     if part == "descartes":
-        _draw_discards(deck, slide, lam, size)
+        _draw_discards(deck, slide, lam, size, plan)
         return
     if mode == "rejilla":
         right = [o for o in lam["alternativas"] if o.get("correcta")]
@@ -6249,20 +6295,18 @@ def r_quiz(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     _after(deck, slide, expl, "wipe_right")
 
 
-def _draw_discards(deck: Deck, slide: Any, lam: dict[str, Any], size: float) -> None:
-    """One row per wrong option, faded with its letter and text, and the reason it fails under it. Each row enters on a click."""
-    wrong = [o for o in lam["alternativas"] if not o.get("correcta")]
+def _draw_discards(deck: Deck, slide: Any, lam: dict[str, Any], size: float, plan: dict[str, Any]) -> None:
+    """One row per wrong option of this page, faded with its letter and text, and the reason it fails under it. Each row enters on a click."""
+    opts = {o["letra"]: o for o in _discard_opts(lam, size, plan["shown_images"])}
     w = d.CONTENT_W
-    total = sum(_opt_h(o, size, w) + _why_h(o, w) + 0.04 for o in wrong) + 0.14 * (len(wrong) - 1)
-    if total > QUIZ_BOTTOM - QUIZ_TOP:
-        raise ValueError(f"Los descartes de '{d.strip_markup(lam.get('titular', ''))}' no caben en una lámina: acorta los 'motivo'")
     y = QUIZ_TOP
-    for o in wrong:
+    for letter in plan["letters"]:
+        o = opts[letter]
         row = _draw_options(slide, {"alternativas": [o]}, d.X0, y, w, size, highlight_correct=False, deck=deck)[0]
         veil = d.rect(slide, d.X0, row["y"], w, row["h"], fill=d.C["bg_content"], radius=0.1, label=f"Quiz discard veil {row['letter']}")
         _set_alpha(veil, QUIZ_DIM_OPACITY)
         _click(deck, slide, [*row["shapes"], veil, *row.get("why", [])], "fade")
-        y += _opt_h(o, size, w) + _why_h(o, w) + 0.04 + 0.14
+        y += _discard_row_h(o, size)
 
 
 def r_index(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:

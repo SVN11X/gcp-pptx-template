@@ -53,6 +53,37 @@ assert all(ap.get(r.shape_id, 0) >= 1 for r in rows) and len({ap[r.shape_id] for
 for r in rows:
     assert box(r)[3] <= 6.45, "inside the slide"
 
+# Four very long options with 30-word motivos need two Descartes slides, filled in option order
+words30 = ("Esta alternativa falla porque obliga a administrar servidores, parches y escalado manual, no reparte el tráfico entre revisiones, no permite volver atrás con rapidez y deja al equipo con trabajo operativo que el enunciado pide evitar.")
+assert len(words30.split()) >= 30
+huge = " ".join([long_opt] * 2)
+many = {**exam, "alternativas": [{"letra": k, "texto": huge, "motivo": words30} for k in "ABD"] + [{"letra": "C", "texto": "Deploy to Cloud Run.", "correcta": True}, {"letra": "E", "texto": huge, "motivo": words30}]}
+prs, rep = render([many])
+assert_clean(rep)
+slides = list(prs.slides)
+disc = [s for s in slides if any(x.name.startswith("Why not") for x in s.shapes) and not any(x.name.startswith("Quiz explanation") for x in s.shapes)]
+assert len(disc) == 2, "four long options with long motivos need two slides"
+letters = [sorted(x.name.rsplit(" ", 1)[1] for x in s.shapes if x.name.startswith("Why not ") and x.has_text_frame and x.text_frame.text) for s in disc]
+assert letters == [["A", "B"], ["D", "E"]] or letters[0] + letters[1] == ["A", "B", "D", "E"], letters
+assert all(any(x.has_text_frame and "de 2)" in x.text_frame.text for x in s.shapes) for s in disc), "titled (1 de 2) and (2 de 2)"
+qi = next(i for i, s in enumerate(slides) if any(x.name.startswith("!!Quiz source stem") for x in s.shapes))
+for s in disc:
+    link = [x for x in s.shapes if x.click_action.target_slide is not None]
+    assert link and link[0].click_action.target_slide.slide_id == slides[qi].slide_id, "Ver pregunta points to the question"
+    ap = clicks(s)
+    assert len({ap[shapes(s, f"Why not {k}")[0].shape_id] for k in letters[disc.index(s)]}) == len(letters[disc.index(s)]), "one row per click"
+
+# Image options: the image is replaced by a label with the letter when it does not fit
+IMG = "assets/photos/collected/wikimedia-tnw-con-eu15-eric-brewer-scientist-2.jpg"
+imgs = {**exam, "alternativas": [{"letra": k, "texto": "", "imagen": IMG, "motivo": "Este diagrama usa una sola zona y exige operar las máquinas a mano, sin escalado automático ni plan de vuelta atrás."} for k in "ABDE"] + [{"letra": "C", "texto": "", "imagen": IMG, "correcta": True}]}
+prs, rep = render([imgs])
+assert_clean(rep)
+slides = list(prs.slides)
+disc = [s for s in slides if any(x.name.startswith("Why not") for x in s.shapes) and not any(x.name.startswith("Quiz explanation") for x in s.shapes)]
+txt = " ".join(x.text_frame.text for s in disc for x in s.shapes if x.has_text_frame)
+assert "Opción A (imagen)" in txt and "Opción E (imagen)" in txt, "image options show their letter and a label"
+assert not any(x.name.startswith("!!Quiz source image") for s in disc for x in s.shapes), "no image on the Descartes slides"
+
 for bad, msg in (
     ({**short, "alternativas": [short["alternativas"][0], short["alternativas"][1], {k: v for k, v in short["alternativas"][2].items() if k != "motivo"}]}, "toda opción incorrecta"),
     ({**short, "alternativas": [{**short["alternativas"][0], "motivo": "No"}, *short["alternativas"][1:]]}, "no lleva 'motivo'"),
