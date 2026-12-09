@@ -3876,7 +3876,7 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
                 shapes.append(d_chip)
             else:
                 shapes.append(d.line(slide, x - 0.28, yy + row_h / 2, x - 0.04, yy + row_h / 2, d.C[col], 2.0, arrow=True, label=f"Loop link {k}"))
-            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Tile event {idx + 1}"))
+            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Loop event {idx + 1}"))
             shapes.append(d.pill(slide, x + cw - 0.14 - pw_chip, yy + (row_h - 0.30) / 2, shown, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.0, size=11.0, h=0.30, w=pw_chip, label_name=f"Tile count {idx + 1}"))
             for item in overlays[idx]:
                 if isinstance(item, tuple):

@@ -59,11 +59,11 @@ dense = {
     "titular": "Con cinco réplicas y textos largos la lámina sigue cabiendo",
     "deseado": {"texto": "replicas: 5", "cantidad": 5},
     "eventos": [
-        {"accion": "Un nodo falla el domingo a las 18:00 y se lleva dos Pods del marcador.", "real": 3, "reaccion": "El controlador crea dos Pods nuevos en otro nodo.", "final": 5},
-        {"accion": "Alguien crea a mano un Pod extra con las mismas etiquetas.", "real": 6, "reaccion": "El controlador borra el Pod que sobra.", "final": 5},
-        {"accion": "Borras un Pod con kubectl delete pod para probar.", "real": 4, "reaccion": "El controlador lo reemplaza en segundos.", "final": 5},
+        {"accion": "Un nodo falla y se lleva dos Pods.", "real": 3, "reaccion": "El controlador crea dos Pods nuevos.", "final": 5},
+        {"accion": "Alguien crea un Pod extra a mano.", "real": 6, "reaccion": "El controlador borra el que sobra.", "final": 5},
+        {"accion": "Borras un Pod para probar.", "real": 4, "reaccion": "El controlador lo reemplaza.", "final": 5},
     ],
-    "concepto_clave": "Declaras cuántos Pods quieres y el controlador corrige cualquier diferencia sin que lo pidas.",
+    "concepto_clave": "Declaras cuántos Pods quieres y el controlador corrige cualquier diferencia.",
 }
 prs2, rep2 = render([dense])
 assert_clean(rep2)
