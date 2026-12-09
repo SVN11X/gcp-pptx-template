@@ -2750,7 +2750,10 @@ def r_myth_reality(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for k, (f, h) in enumerate(zip(frases, heights), 1):
         acc, word, ink = MYTH_VALUES[f["veredicto"]]
         base.append(d.rect(slide, d.X0, y, d.CONTENT_W, h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label=f"Myth card {k}"))
-        base.append(d.number_chip(slide, d.X0 + 0.2, y + 0.18, 0.38, str(k), "blue", 12))
+        if f.get("icono"):
+            base += deck.symbol(slide, f["icono"], d.X0 + 0.2, y + 0.18, 0.38, acc)
+        else:
+            base.append(d.number_chip(slide, d.X0 + 0.2, y + 0.18, 0.38, str(k), "blue", 12))
         base.append(d.text(slide, d.X0 + 0.75, y + 0.18, lw - 0.9, h - 0.3, f["frase"], 15, d.C["text_primary"], "medium", markup=True, label=f"Myth statement {k}"))
         pill = d.pill(slide, rx, y + 0.16, word, d.C["bg_content"], d.C[ink], d.C[acc], 1.5, size=12, label_name=f"Myth step {k}")
         why = d.text(slide, rx, y + 0.16 + d.PILL_H + 0.08, rw, h - 0.3 - d.PILL_H, f["motivo"], 13, d.C["text_secondary"], "regular", markup=True, label=f"Myth reason {k}")

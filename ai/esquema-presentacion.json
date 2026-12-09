@@ -686,7 +686,7 @@
             "type": "array",
             "minItems": 3,
             "maxItems": 4,
-            "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}}},
+            "items": {"type": "object", "required": ["frase", "veredicto", "motivo"], "properties": {"frase": {"type": "string"}, "veredicto": {"type": "string", "enum": ["mito", "realidad"]}, "motivo": {"type": "string"}, "icono": {"type": "string", "description": "Id de Material Symbol opcional que reemplaza el número: rojo si es mito, verde si es realidad."}}},
             "description": "mito_realidad: de 3 a 4 frases que un principiante podría creer, mezclando mitos y realidades. Cada clic da vuelta una."
           },
           "capas_imagen": {

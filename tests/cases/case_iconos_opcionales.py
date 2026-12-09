@@ -35,3 +35,27 @@ for name in ("restart_alt", "open_in_full", "delete"):
     crit = next(x for x in s1.shapes if x.has_text_frame and x.text_frame.text in {c["criterio"] for c in ba["criterios"]} and abs(x.top - top.top) < 914400 * 0.1 and abs(x.left - top.left) < 914400 * 0.6)
     assert box(top)[2] <= box(crit)[0] + 0.01, "the icon sits before the criterion text"
 print("iconos opcionales antes_despues OK")
+
+# mito_realidad: the icon takes the place of the number badge, red for a myth and green for a reality
+myth = {
+    "tipo": "mito_realidad", "titular": "Lo que suele creerse de los Pods y lo que pasa de verdad",
+    "frases": [
+        {"frase": "Un Pod caído se arregla solo.", "veredicto": "mito", "motivo": "Solo si un controlador lo vigila.", "icono": "wifi_off"},
+        {"frase": "Un Deployment repone los Pods.", "veredicto": "realidad", "motivo": "Compara lo deseado con lo real.", "icono": "restart_alt"},
+        {"frase": "Dos Pods comparten IP.", "veredicto": "mito", "motivo": "Cada Pod tiene la suya."},
+    ],
+}
+prs, rep = render([myth, {**myth, "frases": [{k: v for k, v in f.items() if k != "icono"} for f in myth["frases"]]}])
+assert_clean(rep)
+m1, m2 = slide_of(prs, 1), slide_of(prs, 2)
+assert len(icons(m1, "wifi_off")) == 1 and len(icons(m1, "restart_alt")) == 1
+assert not icons(m2)
+chips1 = [x for x in m1.shapes if x.shape_type is not None and x.has_text_frame and x.text_frame.text in ("1", "2", "3")]
+assert sorted(x.text_frame.text for x in chips1) == ["3"], "only the phrase without icono keeps its number"
+chips2 = [x for x in m2.shapes if x.has_text_frame and x.text_frame.text in ("1", "2", "3")]
+assert len(chips2) == 3, "a slide without icono keeps all its number badges"
+def fill_of(shape):
+    return str(shape.fill.fore_color.rgb)
+circles = {x.name: x for x in m1.shapes if x.name.startswith("Symbol chip|")}
+assert fill_of(circles["Symbol chip|wifi_off"]) != fill_of(circles["Symbol chip|restart_alt"]), "mito and realidad use different tints"
+print("iconos opcionales mito_realidad OK")
