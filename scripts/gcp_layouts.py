@@ -74,6 +74,7 @@ TYPE_TO_LAYOUT = {
     "laboratorio_prompt": "M07_Layered_Stack_Detail",
     "selector_modelo": "M07_Layered_Stack_Detail",
     "anatomia_agente": "M07_Layered_Stack_Detail",
+    "bucle_reconciliacion": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -713,6 +714,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_model_selector(lam, f"laminas[{i}] (selector_modelo)")
         if lam.get("tipo") == "anatomia_agente":
             _validate_agent_anatomy(lam, f"laminas[{i}] (anatomia_agente)")
+        if lam.get("tipo") == "bucle_reconciliacion":
+            _validate_reconcile_loop(lam, f"laminas[{i}] (bucle_reconciliacion)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1813,6 +1816,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_model_selector(deck, slide, lam, n)
     if lam.get("tipo") == "anatomia_agente":
         return r_agent_anatomy(deck, slide, lam, n)
+    if lam.get("tipo") == "bucle_reconciliacion":
+        return r_reconcile_loop(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -3637,6 +3642,231 @@ def r_agent_anatomy(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None
 
     if nota:
         _after(deck, slide, band(slide, min(BOTTOM - band_h, next_y), band_h, nota, 13.5, "blue", "smart_toy"), "wipe_right")
+
+
+def _key_concept(lam: dict[str, Any], where: str) -> None:
+    """Validate the optional `concepto_clave` takeaway shared by the Kubernetes learning types."""
+    kc = lam.get("concepto_clave")
+    if kc is None:
+        return
+    if not isinstance(kc, str) or not kc.strip():
+        raise ValueError(f"{where}: 'concepto_clave' es un texto no vacío")
+    if len(kc.split()) > 24:
+        raise ValueError(f"{where}: 'concepto_clave' tiene {len(kc.split())} palabras: déjalo en unas 20")
+
+
+def _key_band_h(lam: dict[str, Any]) -> float:
+    kc = str(lam.get("concepto_clave") or "").strip()
+    if not kc:
+        return 0.0
+    return max(0.52, len(d.wrap_lines(kc, 13.5, d.CONTENT_W - 0.8)) * d.line_height_in(13.5) + 0.22)
+
+
+def _key_band(deck: Deck, slide: Any, lam: dict[str, Any]) -> None:
+    """Takeaway band at the bottom of the body, shown after the last click."""
+    h = _key_band_h(lam)
+    if h:
+        _after(deck, slide, band(slide, BOTTOM - h, h, str(lam["concepto_clave"]).strip(), 13.5, "blue", "lightbulb"), "wipe_right")
+
+
+def _is_count(v: Any, lo: int = 0, hi: int = 6) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi
+
+
+def _validate_reconcile_loop(lam: dict[str, Any], where: str) -> None:
+    if not str(lam.get("objeto", "")).strip():
+        raise ValueError(f"{where}: falta 'objeto' (por ejemplo 'Pod')")
+    if len(str(lam["objeto"])) > 12:
+        raise ValueError(f"{where}: 'objeto' admite hasta 12 caracteres")
+    want = lam.get("deseado")
+    if not isinstance(want, dict) or not str(want.get("texto", "")).strip():
+        raise ValueError(f"{where}: falta 'deseado.texto'")
+    if not _is_count(want.get("cantidad"), 1, 6):
+        raise ValueError(f"{where}: 'deseado.cantidad' es un entero de 1 a 6")
+    events = lam.get("eventos") or []
+    if not 1 <= len(events) <= 3:
+        raise ValueError(f"{where}: usa entre 1 y 3 'eventos'")
+    for k, ev in enumerate(events, 1):
+        if not str(ev.get("accion", "")).strip() or not str(ev.get("reaccion", "")).strip():
+            raise ValueError(f"{where}: el evento {k} necesita 'accion' y 'reaccion'")
+        if not _is_count(ev.get("real")):
+            raise ValueError(f"{where}: 'real' del evento {k} es un entero de 0 a 6")
+        if "final" in ev and not _is_count(ev["final"]):
+            raise ValueError(f"{where}: 'final' del evento {k} es un entero de 0 a 6")
+    _key_concept(lam, where)
+
+
+def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Desired vs actual state with an observe, compare, act loop. Each event takes two clicks: what breaks, then the reaction.
+    The tiles of the actual panel change by stacking opaque overlays in time order, so a static export ends on the final state."""
+    who = lam.get("titular", "")
+    obj = str(lam["objeto"]).strip()
+    want = lam["deseado"]["cantidad"]
+    events = lam["eventos"]
+    reals = [ev["real"] for ev in events]
+    finals = [ev.get("final", want) for ev in events]
+    slots_n = max([want, *reals, *finals])
+
+    loop_w = 2.7
+    pw = (d.CONTENT_W - loop_w) / 2
+    need_w = d.text_width_in(f"{obj} {slots_n}", 12.0, d.FONT["semibold"]) + 0.24
+    cols = next((c for c in (slots_n, 3, 2) if c <= slots_n and (pw - 0.4) / c - 0.12 >= need_w), None)
+    if cols is None:
+        raise ValueError(f"El objeto '{obj}' de '{who}' no cabe en una ficha: usa un nombre más corto")
+    rows = -(-slots_n // cols)
+    cell_w = (pw - 0.4) / cols
+    tile_w = cell_w - 0.12
+    cw = (d.CONTENT_W - 0.46 - 0.3) / 2
+    chip_w = max(d.pill_width(f"Real {a} de {want}", 11.0, pad=0.14) for a in range(0, 7))
+    row_lines = 1
+    for ev in events:
+        for txt in (f"Evento: {ev['accion']}", f"Reacción: {ev['reaccion']}"):
+            row_lines = max(row_lines, len(d.wrap_lines(txt, 12.5, cw - chip_w - 0.5)))
+    if row_lines > 2:
+        raise ValueError(f"Los textos de los eventos de '{who}' ocupan más de 2 líneas: acórtalos")
+    row_h = max(0.44, row_lines * d.line_height_in(12.5) + 0.16)
+    row_gap = 0.06
+
+    band_h = _key_band_h(lam)
+    avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
+    tile_h = 0.40
+    head_h = 0.40
+    ev_total = len(events) * row_h + row_gap * (len(events) - 1)
+    need = lambda th: max(head_h + rows * (th + 0.28) + 0.06, 1.5) + 0.14 + ev_total  # noqa: E731
+    if need(tile_h) > avail + 1e-6:
+        raise ValueError(f"La lámina '{who}' no cabe: usa menos eventos, menos Pods o un concepto_clave más corto")
+    spare = avail - need(tile_h)
+    tile_h = min(0.7, tile_h + spare * 0.4 / rows)
+    row_h = min(0.8, row_h + (avail - need(tile_h)) / len(events))
+    ph = max(head_h + rows * (tile_h + 0.30) + 0.06, 1.5)
+    ph = min(ph, avail - 0.14 - len(events) * row_h - row_gap * (len(events) - 1))
+
+    y0 = d.Y_BODY
+    lx, rx = d.X0, d.X0 + pw + loop_w
+
+    def cell(i: int, px: float) -> tuple[float, float]:
+        r, c = divmod(i, cols)
+        return px + 0.2 + c * cell_w + 0.06, y0 + head_h + r * (tile_h + 0.30)
+
+    code_w = d.text_width_in(lam["deseado"]["texto"], 11.0, d.FONT["mono"]) + 0.2
+    base: list[Any] = []
+    for px, title, edge in ((lx, "Estado deseado", "green"), (rx, "Estado real", "blue")):
+        base.append(d.rect(slide, px, y0, pw, ph, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.14, label="Loop panel"))
+        base.append(d.text(slide, px + 0.2, y0 + 0.08, pw - 0.4 - (code_w if edge == "green" else 0), 0.3, title, 14, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Tile panel title"))
+    base.append(d.text(slide, lx + pw - 0.2 - code_w, y0 + 0.08, code_w, 0.3, lam["deseado"]["texto"], 11.0, d.C["text_primary"], "mono", PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code desired"))
+
+    ok_fill, new_fill, extra_fill = d.tint(d.C["blue"], 0.82), d.tint(d.C["green"], 0.80), d.tint(d.C["yellow"], 0.70)
+    for i in range(want):
+        x, y = cell(i, lx)
+        base.append(d.rect(slide, x, y, tile_w, tile_h, fill=ok_fill, line=d.C["blue"], line_pt=1.25, radius=0.10, label="Loop desired tile"))
+    for i in range(slots_n):
+        x, y = cell(i, rx)
+        base.append(d.rect(slide, x, y, tile_w, tile_h, line=d.C["border"], line_pt=1.0, radius=0.10, dash=True, label="Loop slot"))
+    for i in range(want):
+        x, y = cell(i, rx)
+        base.append(d.rect(slide, x, y, tile_w, tile_h, fill=ok_fill, line=d.C["blue"], line_pt=1.25, radius=0.10, label="Loop real tile"))
+
+    # The loop in the middle: observe, compare, act, and back to observe.
+    cx = d.X0 + pw + loop_w / 2
+    pill_w, pill_h = 1.4, 0.32
+    top = y0 + (ph - (3 * pill_h + 2 * 0.24)) / 2
+    ys = [top + k * (pill_h + 0.24) for k in range(3)]
+    px0 = cx - pill_w / 2
+    for k, word in enumerate(("Observar", "Comparar", "Actuar")):
+        base.append(d.pill(slide, px0, ys[k], word, d.C["bg_content"], d.C["text_primary"], d.C["blue"], 1.5, size=12.0, h=pill_h, w=pill_w, label_name="Tile stage"))
+        if k < 2:
+            base.append(d.line(slide, px0 + pill_w / 2, ys[k] + pill_h + 0.02, px0 + pill_w / 2, ys[k + 1] - 0.03, d.C["blue"], 1.75, arrow=True, label="Loop stage arrow"))
+    ret = px0 - 0.22
+    mid = pill_h / 2
+    base.append(d.line(slide, px0 - 0.02, ys[2] + mid, ret, ys[2] + mid, d.C["blue"], 1.75, label="Loop return a"))
+    base.append(d.line(slide, ret, ys[2] + mid, ret, ys[0] + mid, d.C["blue"], 1.75, label="Loop return b"))
+    base.append(d.line(slide, ret, ys[0] + mid, px0 - 0.03, ys[0] + mid, d.C["blue"], 1.75, arrow=True, label="Loop return c"))
+    base.append(d.line(slide, rx - 0.03, ys[0] + mid, px0 + pill_w + 0.03, ys[0] + mid, d.C["green"], 1.75, arrow=True, label="Loop read real"))
+    base.append(d.line(slide, px0 + pill_w + 0.03, ys[2] + mid, rx - 0.03, ys[2] + mid, d.C["blue"], 1.75, arrow=True, label="Loop act real"))
+
+    # Event rows: what happens, then how the controller reacts.
+    ey = y0 + ph + 0.14
+    slots: list[Any] = []
+    for k in range(len(events)):
+        yy = ey + k * (row_h + row_gap)
+        slots.append(d.rect(slide, d.X0 + 0.46, yy, cw, row_h, line=d.C["border"], line_pt=1.0, radius=0.12, dash=True, label="Loop slot"))
+        slots.append(d.rect(slide, d.X0 + 0.46 + cw + 0.3, yy, cw, row_h, line=d.C["border"], line_pt=1.0, radius=0.12, dash=True, label="Loop slot"))
+
+    # Per slot, the state after each phase: ok, new, extra, missing or empty.
+    def state(p: int, target: int, before: str, part: str) -> str:
+        if p >= target:
+            return "missing" if p < want else "empty"
+        if p >= want:
+            return "extra"
+        if before in ("missing", "empty"):
+            return "new" if part == "b" else "ok"
+        return before
+
+    cur = ["ok" if p < want else "empty" for p in range(slots_n)]
+    overlays: list[list[Any]] = []
+    marks: list[list[Any]] = []
+    new_seen: set[int] = set()
+    for k, (ev, r, f) in enumerate(zip(events, reals, finals), 1):
+        for part, target in (("a", r), ("b", f)):
+            group: list[Any] = []
+            for p in range(slots_n):
+                nxt = state(p, target, cur[p], part)
+                if nxt == cur[p]:
+                    continue
+                x, y = cell(p, rx)
+                if nxt in ("ok", "new"):
+                    fill, line = (new_fill, d.C["green"]) if nxt == "new" else (ok_fill, d.C["blue"])
+                    group.append(d.rect(slide, x, y, tile_w, tile_h, fill=fill, line=line, line_pt=1.5, radius=0.10, label="Loop overlay"))
+                    if nxt == "new" and p not in new_seen:
+                        new_seen.add(p)
+                        group.append(("badge", p))
+                elif nxt == "extra":
+                    group.append(d.rect(slide, x, y, tile_w, tile_h, fill=extra_fill, line=d.C["yellow"], line_pt=1.5, radius=0.10, dash=True, label="Loop overlay"))
+                    group += deck.symbol(slide, "warning", x + tile_w - 0.30, y + 0.06, 0.24, "yellow", chip=False)
+                elif nxt == "missing":
+                    group.append(d.rect(slide, x, y, tile_w, tile_h, fill=d.C["bg_content"], line=d.C["red"], line_pt=1.5, radius=0.10, dash=True, label="Loop overlay"))
+                    group += deck.symbol(slide, "close", x + tile_w - 0.30, y + 0.06, 0.24, "red", chip=False)
+                else:
+                    group.append(d.rect(slide, x, y, tile_w, tile_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.10, dash=True, label="Loop overlay"))
+                cur[p] = nxt
+            overlays.append(group)
+
+    # Names go on top of every overlay, one per slot of the desired count.
+    names: list[Any] = []
+    for p in range(want):
+        x, y = cell(p, lx)
+        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", 12.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        x, y = cell(p, rx)
+        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", 12.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+
+    _after(deck, slide, [*base, *slots], "fade")
+    _after(deck, slide, names, "fade")
+    for k, ev in enumerate(events, 1):
+        yy = ey + (k - 1) * (row_h + row_gap)
+        d_chip = d.name(d.number_chip(slide, d.X0, yy + (row_h - 0.34) / 2, 0.34, str(k), "blue", 11), f"Loop chip {k}")
+        for part, txt, x, col, shown in (
+            ("a", f"Evento: {ev['accion']}", d.X0 + 0.46, "red", f"Real {ev['real']} de {want}"),
+            ("b", f"Reacción: {ev['reaccion']}", d.X0 + 0.46 + cw + 0.3, "green", f"Real {finals[k - 1]} de {want}"),
+        ):
+            idx = 2 * (k - 1) + (0 if part == "a" else 1)
+            pw_chip = d.pill_width(shown, 11.0, pad=0.14)
+            shapes: list[Any] = [d.rect(slide, x, yy, cw, row_h, fill=d.C["bg_content"], line=d.C[col], line_pt=1.5, radius=0.12, label=f"Loop step {idx + 1}")]
+            if part == "a":
+                shapes.append(d_chip)
+            else:
+                shapes.append(d.line(slide, x - 0.28, yy + row_h / 2, x - 0.04, yy + row_h / 2, d.C[col], 2.0, arrow=True, label=f"Loop link {k}"))
+            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Loop event {idx + 1}"))
+            shapes.append(d.pill(slide, x + cw - 0.14 - pw_chip, yy + (row_h - 0.30) / 2, shown, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.0, size=11.0, h=0.30, w=pw_chip, label_name=f"Tile count {idx + 1}"))
+            for item in overlays[idx]:
+                if isinstance(item, tuple):
+                    p = item[1]
+                    x2, y2 = cell(p, rx)
+                    bw = d.pill_width("nuevo", 11.0, pad=0.12)
+                    shapes.append(d.pill(slide, x2 + (tile_w - bw) / 2, y2 + tile_h + 0.03, "nuevo", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.24, w=bw, label_name="Tile badge"))
+                else:
+                    shapes.append(item)
+            _click(deck, slide, shapes, "fade")
+    _key_band(deck, slide, lam)
 
 
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
@@ -5532,6 +5762,7 @@ DEFAULT_SUBTOPIC = {
     "laboratorio_prompt": "Laboratorio de prompt",
     "selector_modelo": "Selector de modelo",
     "anatomia_agente": "Anatomía de agente",
+    "bucle_reconciliacion": "Bucle de reconciliación",
 }
 
 

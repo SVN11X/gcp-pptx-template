@@ -140,7 +140,8 @@
               "divisor_trafico",
               "laboratorio_prompt",
               "selector_modelo",
-              "anatomia_agente"
+              "anatomia_agente",
+              "bucle_reconciliacion"
             ],
             "description": "Tipo de lámina. Cada tipo usa uno de los 12 masters M01..M12 (ver docs/guia-usuario.md). Los alias antiguos siguen funcionando. El tipo 'glosario' ya no genera lámina: sus términos pasan a 'terminos'."
           },
@@ -857,6 +858,14 @@
             },
             "description": "anatomia_agente: de 4 a 5 piezas del ciclo de un agente reveladas una por clic."
           },
+          "objeto": {"type": "string", "maxLength": 12, "description": "bucle_reconciliacion: nombre del objeto que se cuenta, por ejemplo Pod."},
+          "deseado": {
+            "type": "object",
+            "required": ["texto", "cantidad"],
+            "properties": {"texto": {"type": "string"}, "cantidad": {"type": "integer", "minimum": 1, "maximum": 6}},
+            "description": "bucle_reconciliacion: estado deseado, con su texto de configuración y la cantidad de objetos."
+          },
+          "concepto_clave": {"type": "string", "description": "Tipos de Kubernetes: banda inferior con la idea clave, de unas 20 palabras."},
           "nota_agente": {"type": "string", "description": "anatomia_agente: nota o conclusión inferior opcional."},
           "capa_transversal": {
             "type": "object",
@@ -891,19 +900,33 @@
           },
           "eventos": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 1,
             "maxItems": 5,
             "items": {
-              "type": "object",
-              "required": ["desde", "hasta", "evento", "detalle"],
-              "properties": {
-                "desde": {"type": "string", "description": "Id del nodo de origen."},
-                "hasta": {"type": "string", "description": "Id del nodo de destino. Distinto de desde."},
-                "evento": {"type": "string"},
-                "detalle": {"type": "string"}
-              }
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": ["desde", "hasta", "evento", "detalle"],
+                  "properties": {
+                    "desde": {"type": "string", "description": "Id del nodo de origen."},
+                    "hasta": {"type": "string", "description": "Id del nodo de destino. Distinto de desde."},
+                    "evento": {"type": "string"},
+                    "detalle": {"type": "string"}
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["accion", "real", "reaccion"],
+                  "properties": {
+                    "accion": {"type": "string"},
+                    "real": {"type": "integer", "minimum": 0, "maximum": 6},
+                    "reaccion": {"type": "string"},
+                    "final": {"type": "integer", "minimum": 0, "maximum": 6}
+                  }
+                }
+              ]
             },
-            "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos."
+            "description": "flujo_eventos: de 2 a 5 pasos. Cada clic dibuja una flecha y escribe una línea en el registro de eventos. bucle_reconciliacion: de 1 a 3 eventos {accion, real, reaccion, final}, con dos clics cada uno."
           },
           "año": {"anyOf": [{"type": "integer"}, {"type": "string"}], "description": "origen: año en que se creó el concepto."},
           "nombre": {"type": "string", "description": "origen: quién lo creó. Las iniciales de la tarjeta salen de este nombre."},

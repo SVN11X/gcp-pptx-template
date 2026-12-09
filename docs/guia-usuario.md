@@ -82,6 +82,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `ciclo_contenedor` | Estados del ciclo de vida de un contenedor con su cobro y transición | M07 |
 | `cascada_iam` | Jerarquía de recursos y herencia de políticas IAM de arriba hacia abajo | M07 |
 | `divisor_trafico` | Revisiones inmutables y migración porcentual de tráfico paso a paso | M07 |
+| `bucle_reconciliacion` | Estado deseado contra estado real con el bucle observar, comparar y actuar | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
@@ -354,6 +355,19 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 - **Qué aparece:** el escenario y las ranuras entran solos. Cada clic revela una etapa de tráfico con la barra proporcional, etiquetas de revisión en `0%` y nota explicativa.
 - **Límites:** las sumas por paso deben ser `100` y las notas caben en su fila.
 
+### `bucle_reconciliacion`
+
+- **Campos:** `titular`, `objeto` (por ejemplo `Pod`, hasta 12 caracteres), `deseado` (`{texto, cantidad}` con `cantidad` de 1 a 6), `eventos` (1 a 3 `{accion, real, reaccion, final opcional}` donde `real` es cuántos objetos existen justo después del evento y `final` cuántos quedan tras la reacción, por defecto `deseado.cantidad`) y `concepto_clave` opcional (unas 20 palabras, banda inferior).
+- **Qué aparece:** los paneles "Estado deseado" y "Estado real" con el mismo número de fichas, el bucle Observar, Comparar, Actuar y las filas de eventos vacías entran solos. Cada evento usa dos clics: el primero muestra qué se rompe y el panel real cambia (hueco rojo punteado si falta, ficha amarilla con aviso si sobra). El segundo muestra la reacción y el panel vuelve al número final (fichas nuevas en verde con la etiqueta "nuevo").
+- **Límites:** `eventos` en filas de hasta 2 líneas por texto. En la vista estática (PDF o impresión) el panel real muestra el estado final y las filas listan cada evento y su reacción en orden.
+
+```json
+{"tipo": "bucle_reconciliacion", "capitulo": 2, "titular": "Kubernetes compara lo deseado con lo real y actúa hasta que coincidan",
+ "objeto": "Pod", "deseado": {"texto": "replicas: 3", "cantidad": 3},
+ "eventos": [{"accion": "Se cae un Pod por un error del nodo.", "real": 2, "reaccion": "El controlador crea un Pod nuevo.", "final": 3}],
+ "concepto_clave": "El controlador observa, compara y actúa hasta igualar lo deseado.", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -390,7 +404,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` o una pieza de `anatomia_agente` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` o un evento de `bucle_reconciliacion` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
