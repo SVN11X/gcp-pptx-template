@@ -54,6 +54,24 @@ clicks(s2)
 assert len(shapes(s2, "Tile name")) == 12
 assert_inside(s2, ("Loop ",))
 
+dense = {
+    **loop,
+    "titular": "Con cinco réplicas y textos largos la lámina sigue cabiendo",
+    "deseado": {"texto": "replicas: 5", "cantidad": 5},
+    "eventos": [
+        {"accion": "Un nodo falla el domingo a las 18:00 y se lleva dos Pods del marcador.", "real": 3, "reaccion": "El controlador crea dos Pods nuevos en otro nodo.", "final": 5},
+        {"accion": "Alguien crea a mano un Pod extra con las mismas etiquetas.", "real": 6, "reaccion": "El controlador borra el Pod que sobra.", "final": 5},
+        {"accion": "Borras un Pod con kubectl delete pod para probar.", "real": 4, "reaccion": "El controlador lo reemplaza en segundos.", "final": 5},
+    ],
+    "concepto_clave": "Declaras cuántos Pods quieres y el controlador corrige cualquier diferencia sin que lo pidas.",
+}
+prs2, rep2 = render([dense])
+assert_clean(rep2)
+sd = slide_of(prs2, 1)
+clicks(sd)
+assert len(shapes(sd, "Tile name")) == 10
+assert_inside(sd, ("Loop ", "Tile "))
+
 expect_error([{**loop, "eventos": []}], "eventos")
 expect_error([{**loop, "deseado": {"texto": "replicas: 9", "cantidad": 9}}], "cantidad")
 expect_error([{**loop, "eventos": [{**loop["eventos"][0], "real": 8}]}], "real")

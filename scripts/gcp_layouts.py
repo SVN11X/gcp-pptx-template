@@ -3727,15 +3727,16 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     finals = [ev.get("final", want) for ev in events]
     slots_n = max([want, *reals, *finals])
 
-    loop_w = 2.7
+    loop_w = 2.5
     pw = (d.CONTENT_W - loop_w) / 2
-    need_w = d.text_width_in(f"{obj} {slots_n}", 12.0, d.FONT["semibold"]) + 0.24
+    need_w = d.text_width_in(f"{obj} {slots_n}", 11.0, d.FONT["semibold"]) + 0.16
     cols = next((c for c in (slots_n, 3, 2) if c <= slots_n and (pw - 0.4) / c - 0.12 >= need_w), None)
     if cols is None:
         raise ValueError(f"El objeto '{obj}' de '{who}' no cabe en una ficha: usa un nombre más corto")
     rows = -(-slots_n // cols)
     cell_w = (pw - 0.4) / cols
     tile_w = cell_w - 0.12
+    name_sz = 12.0 if d.text_width_in(f"{obj} {slots_n}", 12.0, d.FONT["semibold"]) + 0.16 <= tile_w else 11.0
     cw = (d.CONTENT_W - 0.46 - 0.3) / 2
     chip_w = max(d.pill_width(f"Real {a} de {want}", 11.0, pad=0.14) for a in range(0, 7))
     row_lines = 1
@@ -3752,13 +3753,13 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     tile_h = 0.40
     head_h = 0.40
     ev_total = len(events) * row_h + row_gap * (len(events) - 1)
-    need = lambda th: max(head_h + rows * (th + 0.28) + 0.06, 1.5) + 0.14 + ev_total  # noqa: E731
+    need = lambda th: max(head_h + rows * (th + 0.28) + 0.06, 1.3) + 0.14 + ev_total  # noqa: E731
     if need(tile_h) > avail + 1e-6:
         raise ValueError(f"La lámina '{who}' no cabe: usa menos eventos, menos Pods o un concepto_clave más corto")
     spare = avail - need(tile_h)
     tile_h = min(0.7, tile_h + spare * 0.4 / rows)
     row_h = min(0.8, row_h + (avail - need(tile_h)) / len(events))
-    ph = max(head_h + rows * (tile_h + 0.30) + 0.06, 1.5)
+    ph = max(head_h + rows * (tile_h + 0.30) + 0.06, 1.3)
     ph = min(ph, avail - 0.14 - len(events) * row_h - row_gap * (len(events) - 1))
 
     y0 = d.Y_BODY
@@ -3788,9 +3789,9 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
 
     # The loop in the middle: observe, compare, act, and back to observe.
     cx = d.X0 + pw + loop_w / 2
-    pill_w, pill_h = 1.4, 0.32
-    top = y0 + (ph - (3 * pill_h + 2 * 0.24)) / 2
-    ys = [top + k * (pill_h + 0.24) for k in range(3)]
+    pill_w, pill_h = 1.3, 0.30
+    top = y0 + (ph - (3 * pill_h + 2 * 0.2)) / 2
+    ys = [top + k * (pill_h + 0.2) for k in range(3)]
     px0 = cx - pill_w / 2
     for k, word in enumerate(("Observar", "Comparar", "Actuar")):
         base.append(d.pill(slide, px0, ys[k], word, d.C["bg_content"], d.C["text_primary"], d.C["blue"], 1.5, size=12.0, h=pill_h, w=pill_w, label_name="Tile stage"))
@@ -3855,9 +3856,9 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     names: list[Any] = []
     for p in range(want):
         x, y = cell(p, lx)
-        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", 12.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", name_sz, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
         x, y = cell(p, rx)
-        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", 12.0, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        names.append(d.text(slide, x, y, tile_w, tile_h, f"{obj} {p + 1}", name_sz, d.C["text_primary"], "semibold", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
 
     _after(deck, slide, [*base, *slots], "fade")
     _after(deck, slide, names, "fade")
@@ -3875,13 +3876,13 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
                 shapes.append(d_chip)
             else:
                 shapes.append(d.line(slide, x - 0.28, yy + row_h / 2, x - 0.04, yy + row_h / 2, d.C[col], 2.0, arrow=True, label=f"Loop link {k}"))
-            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Loop event {idx + 1}"))
+            shapes.append(d.text(slide, x + 0.16, yy, cw - pw_chip - 0.46, row_h, txt, 12.5, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Tile event {idx + 1}"))
             shapes.append(d.pill(slide, x + cw - 0.14 - pw_chip, yy + (row_h - 0.30) / 2, shown, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.0, size=11.0, h=0.30, w=pw_chip, label_name=f"Tile count {idx + 1}"))
             for item in overlays[idx]:
                 if isinstance(item, tuple):
                     p = item[1]
                     x2, y2 = cell(p, rx)
-                    bw = d.pill_width("nuevo", 11.0, pad=0.12)
+                    bw = min(d.pill_width("nuevo", 11.0, pad=0.04), tile_w + 0.06)
                     shapes.append(d.pill(slide, x2 + (tile_w - bw) / 2, y2 + tile_h + 0.03, "nuevo", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.24, w=bw, label_name="Tile badge"))
                 else:
                     shapes.append(item)
