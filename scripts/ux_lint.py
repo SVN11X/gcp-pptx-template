@@ -33,6 +33,8 @@ Rules (errors fail with exit code 1, warnings are printed only):
   R15 tree labels  a decision tree label stays at least 0.08 in from every box.
   R16 static view  no two texts overlap when every shape shows at once, as in a PDF export or a printout.
   R17 card geometry no thin straight bar protruding over a rounded card corner and no identical repeated labels inside a card.
+  R18 covered text no painted line of text runs under an opaque shape (solid fill without transparency, or a picture)
+                   drawn after it, because a PDF export or a printout hides that line.
   W1 overflow      estimated text height larger than its box (warning).
   W2 whitespace    estimated ink coverage leaves < 30 % (content) or < 50 % (cover, section) free (warning).
 """
@@ -344,18 +346,25 @@ def _text_h(shp: Any) -> float:
     return total
 
 
-def _ink_box(shp: Any) -> tuple[float, float, float, float]:
-    """Box of what a plain text box really paints: its text, not the empty room below it."""
+def _ink_box(shp: Any, exact: bool = False) -> tuple[float, float, float, float]:
+    """Box of what a plain text box really paints: its text, not the empty room below it.
+    With exact, a filled or outlined shape also gives its text box, inside its margins, instead of its whole box."""
     box = _bbox(shp)
-    if not shp.has_text_frame or not shp.text_frame.text.strip() or _solid_fill_hex(shp):
+    if not shp.has_text_frame or not shp.text_frame.text.strip():
         return box
-    try:
-        if shp.line.fill.type is not None:
+    if not exact:
+        if _solid_fill_hex(shp):
             return box
-    except (AttributeError, TypeError):
-        pass
+        try:
+            if shp.line.fill.type is not None:
+                return box
+        except (AttributeError, TypeError):
+            pass
     h = _text_h(shp)
     x0, y0, x1, y1 = box
+    if exact:
+        y0 += (shp.text_frame.margin_top or 0) / 914400
+        y1 -= (shp.text_frame.margin_bottom or 0) / 914400
     anchor = shp.text_frame.vertical_anchor
     top = (y0 + y1 - h) / 2 if anchor == MSO_ANCHOR.MIDDLE else y1 - h if anchor == MSO_ANCHOR.BOTTOM else y0
     return x0, top, x1, top + h
@@ -675,17 +684,19 @@ def check_single_lines(info: SlideInfo, rep: Report) -> None:
 STATIC_OVERLAP_MIN = 0.05
 
 
-def _ink_lines(shp: Any) -> list[tuple[float, float, float, float]]:
+def _ink_lines(shp: Any, exact: bool = False) -> list[tuple[float, float, float, float]]:
     """One box per painted line of text, so a chip beside a short code line does not count as covering it.
-    A filled or outlined shape paints its whole box. A monospaced line has an exact width, so it skips the safety margin."""
-    box = _ink_box(shp)
-    if _solid_fill_hex(shp):
-        return [box]
-    try:
-        if shp.line.fill.type is not None:
+    A filled or outlined shape paints its whole box, unless exact asks for its text lines only.
+    A monospaced line has an exact width, so it skips the safety margin."""
+    box = _ink_box(shp, exact)
+    if not exact:
+        if _solid_fill_hex(shp):
             return [box]
-    except (AttributeError, TypeError):
-        pass
+        try:
+            if shp.line.fill.type is not None:
+                return [box]
+        except (AttributeError, TypeError):
+            pass
     tf = shp.text_frame
     x0, y, x1, _ = box
     w = shp.width / 914400
@@ -721,6 +732,34 @@ def check_static_overlap(info: SlideInfo, rep: Report) -> None:
     if pairs:
         ta, tb = pairs[0]
         rep.err("R16", info.where, f"en vista estática se tapan {len(pairs)} pares de textos, por ejemplo '{ta[:30]}' y '{tb[:30]}': dales lugares propios")
+
+
+def _is_opaque_cover(shp: Any) -> bool:
+    if shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
+        return True
+    if shp.shape_type != MSO_SHAPE_TYPE.AUTO_SHAPE or not _solid_fill_hex(shp):
+        return False
+    ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    sp_pr = shp._element.find("{http://schemas.openxmlformats.org/presentationml/2006/main}spPr")
+    for clr in sp_pr.findall(f"{ns}solidFill/{ns}srgbClr") + sp_pr.findall(f"{ns}gradFill/{ns}gsLst/{ns}gs/{ns}srgbClr"):
+        alpha = clr.find(f"{ns}alpha")
+        if alpha is not None and int(alpha.get("val", "100000")) < 100000:
+            return False
+    return True
+
+
+def check_covered_text(info: SlideInfo, rep: Report) -> None:
+    """A line of text must not run under an opaque shape drawn later, because the export hides it."""
+    shapes = list(info.slide.shapes)
+    for k, shp in enumerate(shapes):
+        if not shp.has_text_frame or not shp.text_frame.text.strip():
+            continue
+        lines = _ink_lines(shp, exact=True)
+        for cover in shapes[k + 1:]:
+            if _is_opaque_cover(cover) and _boxes_meet(lines, [_bbox(cover)]):
+                text = shp.text_frame.text.strip().replace("\n", " ")
+                rep.err("R18", info.where, f"el texto '{text[:30]}...' queda tapado por '{cover.name}': dale lugar o acórtalo")
+                return
 
 
 CARD_CONTAINERS = ("Prompt step ", "Prompt input card", "Model card ", "Agent step ", "Card ", "Pillar ", "Pipeline step ", "Cycle step ", "Cascade step ", "Layer step ")
@@ -905,6 +944,7 @@ def lint_presentation(prs: Any, name: str = "deck") -> Report:
         check_connectors(i, rep)
         check_single_lines(i, rep)
         check_static_overlap(i, rep)
+        check_covered_text(i, rep)
         check_card_geometry(i, rep)
         check_whitespace(i, rep)
 
