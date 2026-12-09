@@ -3935,22 +3935,37 @@ def _validate_label_selector(lam: dict[str, Any], where: str) -> None:
 
 def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     """Pods with label stickers. Each click applies one Service selector: its rings and numbered chips mark the matching Pods,
-    and its row lists the matches by name, so a static export reads without depending on the stacked rings."""
+    and its row lists the matches by name, so a static export reads without depending on the stacked rings.
+    Up to 4 Pods share one row, 5 or 6 go in two rows of 3 so the tiles stay wide."""
     who = lam.get("titular", "")
     pods, sels = lam["pods"], lam["selectores"]
     count = len(pods)
     gap = 0.12
-    tile_w = min(2.8, (d.CONTENT_W - gap * (count - 1)) / count)
-    row_x0 = d.X0 + (d.CONTENT_W - (tile_w * count + gap * (count - 1))) / 2
-    max_labels = max(len(p["etiquetas"]) for p in pods)
-    sticker_w = tile_w - 0.32
+    cols = count if count <= 4 else 3
+    nrows = -(-count // cols)
+    tile_w = min(4.0, (d.CONTENT_W - gap * (cols - 1)) / cols)
+    row_x0 = d.X0 + (d.CONTENT_W - (tile_w * cols + gap * (cols - 1))) / 2
+    inner = tile_w - 0.28
+    sticker_gap = 0.06
+    flow: list[list[list[tuple[str, float]]]] = []
     for p in pods:
         if d.text_width_in(p["nombre"], 12.0, d.FONT["semibold"]) + len(sels) * 0.30 + 0.28 > tile_w:
             raise ValueError(f"El nombre '{p['nombre']}' de '{who}' no cabe en la ficha junto a las marcas: acórtalo")
+        lines: list[list[tuple[str, float]]] = [[]]
+        used = 0.0
         for k, v in p["etiquetas"].items():
-            if d.text_width_in(f"{k}: {v}", 11.0, d.FONT["mono"]) + 0.16 > sticker_w:
-                raise ValueError(f"La etiqueta '{k}: {v}' de '{who}' no cabe en la ficha: acórtala o usa menos pods")
-    tile_h = 0.42 + max_labels * 0.27 + 0.04
+            w = d.text_width_in(f"{k}: {v}", 11.0, d.FONT["mono"]) + 0.2
+            if w > inner:
+                raise ValueError(f"La etiqueta '{k}: {v}' de '{who}' no cabe en la ficha: acórtala")
+            if lines[-1] and used + sticker_gap + w > inner:
+                lines.append([])
+                used = 0.0
+            used += (sticker_gap if lines[-1] else 0.0) + w
+            lines[-1].append((f"{k}: {v}", w))
+        flow.append(lines)
+    max_lines = max(len(x) for x in flow)
+    tile_h = 0.36 + max_lines * 0.27 + 0.03
+    tgap = 0.06
 
     band_h = _key_band_h(lam)
     row_w = d.CONTENT_W - 0.5
@@ -3958,34 +3973,38 @@ def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     for k, sel in enumerate(sels, 1):
         hits = [p["nombre"] for p in pods if _selector_matches(p, sel["selector"])]
         tail = "Coincide con: " + (", ".join(hits) if hits else "ningún Pod")
-        lines = len(d.wrap_lines(f"{sel['explicacion']} {tail}", 12.5, row_w - 0.3))
-        if lines > 2:
+        lines_n = len(d.wrap_lines(f"{sel['explicacion']} {tail}", 12.5, row_w - 0.3))
+        if lines_n > 2:
             raise ValueError(f"La explicación del selector {k} de '{who}' ocupa más de 2 líneas con los Pods que coinciden: acórtala")
-        row_info.append((hits, tail, 0.42 + lines * d.line_height_in(12.5) + 0.04))
-    rows_h = sum(r[2] for r in row_info) + 0.08 * (len(sels) - 1)
+        row_info.append((hits, tail, 0.40 + lines_n * d.line_height_in(12.5) + 0.02))
+    rgap = 0.05
+    rows_h = sum(r[2] for r in row_info) + rgap * (len(sels) - 1)
+    grid_h = nrows * tile_h + (nrows - 1) * tgap
     avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
-    if tile_h + 0.14 + rows_h > avail + 1e-6:
+    if grid_h + 0.12 + rows_h > avail + 1e-6:
         raise ValueError(f"La lámina '{who}' no cabe: usa menos etiquetas por pod, menos selectores o un concepto_clave más corto")
-    spare = avail - (tile_h + 0.14 + rows_h)
-    tile_h += min(0.3, spare * 0.4)
+    spare = avail - (grid_h + 0.12 + rows_h)
+    tile_h += min(0.3 / nrows, spare * 0.4 / nrows)
+    grid_h = nrows * tile_h + (nrows - 1) * tgap
     y0 = d.Y_BODY
-    tiles = []
+    pos_xy = [(row_x0 + (i % cols) * (tile_w + gap), y0 + (i // cols) * (tile_h + tgap)) for i in range(count)]
     base: list[Any] = []
-    for i, p in enumerate(pods):
-        x = row_x0 + i * (tile_w + gap)
-        tiles.append(x)
-        base.append(d.rect(slide, x, y0, tile_w, tile_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label="Tile pod"))
-        base.append(d.text(slide, x + 0.14, y0 + 0.08, tile_w - 0.28, 0.3, p["nombre"], 12.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
-        for j, (k, v) in enumerate(p["etiquetas"].items()):
-            sy = y0 + 0.44 + j * 0.27
-            base.append(d.rect(slide, x + 0.14, sy, tile_w - 0.28, 0.23, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.06, label="Tile sticker"))
-            base.append(d.text(slide, x + 0.2, sy, tile_w - 0.4, 0.23, f"{k}: {v}", 11.0, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code label"))
-    ry = y0 + tile_h + 0.14
+    for (x, y), p, lines in zip(pos_xy, pods, flow):
+        base.append(d.rect(slide, x, y, tile_w, tile_h, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12, label="Tile pod"))
+        base.append(d.text(slide, x + 0.14, y + 0.05, tile_w - 0.28 - len(sels) * 0.30, 0.28, p["nombre"], 12.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Tile name"))
+        for j, line in enumerate(lines):
+            sx = x + 0.14
+            sy = y + 0.36 + j * 0.27
+            for label, w in line:
+                base.append(d.rect(slide, sx, sy, w, 0.23, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=0.75, radius=0.06, label="Tile sticker"))
+                base.append(d.text(slide, sx + 0.06, sy, w - 0.12, 0.23, label, 11.0, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code label"))
+                sx += w + sticker_gap
+    ry = y0 + grid_h + 0.12
     slots = []
     pos = ry
     for _, _, rh in row_info:
         slots.append(d.rect(slide, d.X0, pos, d.CONTENT_W, rh, line=d.C["border"], line_pt=1.0, radius=0.12, dash=True, label="Selector slot"))
-        pos += rh + 0.08
+        pos += rh + rgap
     _after(deck, slide, [*base, *slots], "fade")
 
     pos = ry
@@ -3993,27 +4012,26 @@ def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
         col = CHAPTER_COLORS[(k - 1) % 4]
         shapes: list[Any] = [
             d.rect(slide, d.X0, pos, d.CONTENT_W, rh, fill=d.C["bg_content"], line=d.C[col], line_pt=1.5, radius=0.12, label=f"Selector step {k}"),
-            d.number_chip(slide, d.X0 + 0.14, pos + 0.07, 0.30, str(k), col, 11),
+            d.number_chip(slide, d.X0 + 0.14, pos + 0.05, 0.28, str(k), col, 11),
         ]
         svc = f"Service {sel['servicio']}"
         sw = d.pill_width(svc, 11.5, pad=0.14)
-        shapes.append(d.pill(slide, d.X0 + 0.56, pos + 0.07, svc, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.25, size=11.5, h=0.30, w=sw, label_name="Selector service"))
+        shapes.append(d.pill(slide, d.X0 + 0.52, pos + 0.05, svc, d.C["bg_content"], d.C[d.TEXT_SAFE.get(col, "text_primary")], d.C[col], 1.25, size=11.5, h=0.28, w=sw, label_name="Selector service"))
         code = "selector: " + ", ".join(f"{a}: {b}" for a, b in sel["selector"].items())
-        shapes.append(d.text(slide, d.X0 + 0.56 + sw + 0.16, pos + 0.07, d.CONTENT_W - sw - 1.5, 0.30, code, 11.5, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code selector"))
+        shapes.append(d.text(slide, d.X0 + 0.52 + sw + 0.16, pos + 0.05, d.CONTENT_W - sw - 1.5, 0.28, code, 11.5, d.C["text_primary"], "mono", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Terminal code selector"))
         count_txt = f"{len(hits)} de {count} Pods"
         cpw = d.pill_width(count_txt, 11.0, pad=0.14)
-        shapes.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.14 - cpw, pos + 0.07, count_txt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.30, w=cpw, label_name="Tile count"))
-        shapes.append(d.text(slide, d.X0 + 0.56, pos + 0.41, row_w - 0.3, rh - 0.44, f"{sel['explicacion']} {tail}", 12.5, d.C["text_secondary"], "regular", label=f"Selector text {k}"))
-        for i, p in enumerate(pods):
+        shapes.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.14 - cpw, pos + 0.05, count_txt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.28, w=cpw, label_name="Tile count"))
+        shapes.append(d.text(slide, d.X0 + 0.52, pos + 0.37, row_w - 0.26, rh - 0.39, f"{sel['explicacion']} {tail}", 12.5, d.C["text_secondary"], "regular", label=f"Tile selector text {k}"))
+        for (x, y), p in zip(pos_xy, pods):
             if p["nombre"] not in hits:
                 continue
-            x = tiles[i]
             inset = 0.02 + (k - 1) * 0.045
-            shapes.append(d.rect(slide, x + inset, y0 + inset, tile_w - 2 * inset, tile_h - 2 * inset, line=d.C[col], line_pt=2.25, radius=0.10, label=f"Tile ring {k}"))
+            shapes.append(d.rect(slide, x + inset, y + inset, tile_w - 2 * inset, tile_h - 2 * inset, line=d.C[col], line_pt=2.25, radius=0.10, label=f"Tile ring {k}"))
             cx = x + tile_w - 0.14 - 0.26 - (len(sels) - k) * 0.30
-            shapes.append(d.name(d.number_chip(slide, cx, y0 + 0.10, 0.26, str(k), col, 10.5), f"Tile mark {k}"))
+            shapes.append(d.name(d.number_chip(slide, cx, y + 0.06, 0.26, str(k), col, 10.5), f"Tile mark {k}"))
         _click(deck, slide, shapes, "fade")
-        pos += rh + 0.08
+        pos += rh + rgap
     _key_band(deck, slide, lam)
 
 

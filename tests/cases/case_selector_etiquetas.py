@@ -34,9 +34,33 @@ by = {}
 for r in rings:
     by.setdefault(r.name.split()[-1], []).append(ap[r.shape_id])
 assert by == {"1": [1, 1], "2": [2]}, by
-texts = {x.name: x.text_frame.text for x in s.shapes if x.name.startswith("Selector text ")}
-assert "web-a1, web-b2" in texts["Selector text 1"] and "api-c3" in texts["Selector text 2"] and "ningún Pod" in texts["Selector text 3"], texts
+texts = {x.name: x.text_frame.text for x in s.shapes if x.name.startswith("Tile selector text ")}
+assert "web-a1, web-b2" in texts["Tile selector text 1"] and "api-c3" in texts["Tile selector text 2"] and "ningún Pod" in texts["Tile selector text 3"], texts
 assert_inside(s, ("Selector ", "Tile "))
+
+six = {
+    **selector,
+    "titular": "Seis Pods con nombres largos caben en dos filas de tres",
+    "pods": [
+        {"nombre": "marcador-7f2", "etiquetas": {"app": "marc", "track": "stable"}},
+        {"nombre": "marcador-9c1", "etiquetas": {"app": "marc", "track": "canary"}},
+        {"nombre": "auth-1", "etiquetas": {"app": "auth", "track": "stable"}},
+        {"nombre": "auth-2", "etiquetas": {"app": "auth", "track": "stable"}},
+        {"nombre": "secure-fortune", "etiquetas": {"app": "web"}},
+        {"nombre": "frontend-8e0", "etiquetas": {"app": "frontend", "secure": "enabled"}},
+    ],
+    "selectores": [
+        {"servicio": "marcador", "selector": {"app": "marc"}, "explicacion": "Toma los dos Pods del marcador, estables y canary."},
+        {"servicio": "marcador-estable", "selector": {"app": "marc", "track": "stable"}, "explicacion": "Exige los dos pares, así que deja fuera al canary."},
+        {"servicio": "pagos", "selector": {"app": "pagos"}, "explicacion": "Ningún Pod tiene app pagos, así que no hay destinos.", "sin_coincidencias": True},
+    ],
+}
+prs2, rep2 = render([six])
+assert_clean(rep2)
+s6 = slide_of(prs2, 1)
+clicks(s6)
+assert len(shapes(s6, "Tile pod")) == 6
+assert_inside(s6, ("Selector ", "Tile "))
 
 expect_error([{**selector, "selectores": [{**selector["selectores"][2], "sin_coincidencias": False}]}], "ningún pod")
 expect_error([{**selector, "selectores": [{**selector["selectores"][0], "sin_coincidencias": True}]}], "sin_coincidencias")
