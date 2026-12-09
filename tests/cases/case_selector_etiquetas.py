@@ -34,8 +34,8 @@ by = {}
 for r in rings:
     by.setdefault(r.name.split()[-1], []).append(ap[r.shape_id])
 assert by == {"1": [1, 1], "2": [2]}, by
-texts = {x.name: x.text_frame.text for x in s.shapes if x.name.startswith("Tile selector text ")}
-assert "web-a1, web-b2" in texts["Tile selector text 1"] and "api-c3" in texts["Tile selector text 2"] and "ningún Pod" in texts["Tile selector text 3"], texts
+texts = {x.name: x.text_frame.text for x in s.shapes if x.name.startswith("Selector text ")}
+assert "web-a1, web-b2" in texts["Selector text 1"] and "api-c3" in texts["Selector text 2"] and "ningún Pod" in texts["Selector text 3"], texts
 assert_inside(s, ("Selector ", "Tile "))
 
 six = {

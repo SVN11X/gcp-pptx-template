@@ -3890,6 +3890,15 @@ def r_reconcile_loop(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     _key_band(deck, slide, lam)
 
 
+def _prose(slide: Any, x: float, y: float, w: float, h: float, content: str, size: float, color: Any, weight: str = "regular", anchor: Any = MSO_ANCHOR.TOP, label: str | None = None) -> Any:
+    """Prose that breaks only at spaces. Each wrapped line is its own paragraph and the box does not wrap on its own,
+    so a token such as --type=LoadBalancer never splits after its hyphens."""
+    if "[[" in content or "{{" in content:
+        return d.text(slide, x, y, w, h, content, size, color, weight, anchor=anchor, markup=True, label=label)
+    lines = [ln for ln in d.wrap_lines(content, size, w, d.FONT[weight]) if ln]
+    return d.text(slide, x, y, w, h, lines, size, color, weight, anchor=anchor, para_gap_pt=0.0, wrap=False, label=label)
+
+
 def _label_pairs(obj: Any, lo: int, hi: int, where: str, what: str) -> list[tuple[str, str]]:
     if not isinstance(obj, dict) or not lo <= len(obj) <= hi:
         raise ValueError(f"{where}: {what} lleva entre {lo} y {hi} pares clave: valor")
@@ -4022,7 +4031,7 @@ def r_label_selector(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
         count_txt = f"{len(hits)} de {count} Pods"
         cpw = d.pill_width(count_txt, 11.0, pad=0.14)
         shapes.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.14 - cpw, pos + 0.05, count_txt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.28, w=cpw, label_name="Tile count"))
-        shapes.append(d.text(slide, d.X0 + 0.52, pos + 0.37, row_w - 0.26, rh - 0.39, f"{sel['explicacion']} {tail}", 12.5, d.C["text_secondary"], "regular", label=f"Tile selector text {k}"))
+        shapes.append(_prose(slide, d.X0 + 0.52, pos + 0.37, row_w - 0.26, rh - 0.39, f"{sel['explicacion']} {tail}", 12.5, d.C["text_secondary"], label=f"Selector text {k}"))
         for (x, y), p in zip(pos_xy, pods):
             if p["nombre"] not in hits:
                 continue
