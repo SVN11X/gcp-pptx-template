@@ -78,6 +78,7 @@ TYPE_TO_LAYOUT = {
     "selector_etiquetas": "M07_Layered_Stack_Detail",
     "rollout_en_vivo": "M07_Layered_Stack_Detail",
     "detective_sintomas": "M07_Layered_Stack_Detail",
+    "reto_pistas": "M07_Layered_Stack_Detail",
     "concepto_visual": "M07_Layered_Stack_Detail",
     "origen": "M07_Layered_Stack_Detail",
     "maqueta": "M07_Layered_Stack_Detail",
@@ -725,6 +726,8 @@ def validate_spec(spec: dict[str, Any], catalog: dict[str, Any]) -> None:
             _validate_rollout(lam, f"laminas[{i}] (rollout_en_vivo)")
         if lam.get("tipo") == "detective_sintomas":
             _validate_symptom_detective(lam, f"laminas[{i}] (detective_sintomas)")
+        if lam.get("tipo") == "reto_pistas":
+            _validate_hint_challenge(lam, f"laminas[{i}] (reto_pistas)")
         if lam.get("progreso") is not None:
             _validate_footer_progress(lam, f"laminas[{i}] ({lam.get('tipo')})")
         for ref in lam.get("referencias", []) or []:
@@ -1833,6 +1836,8 @@ def r_layers(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_rollout_live(deck, slide, lam, n)
     if lam.get("tipo") == "detective_sintomas":
         return r_symptom_detective(deck, slide, lam, n)
+    if lam.get("tipo") == "reto_pistas":
+        return r_hint_challenge(deck, slide, lam, n)
     if lam.get("variante") == "responsabilidad" or lam.get("tipo") == "matriz_responsabilidad":
         return r_responsibility(deck, slide, lam, n)
     if lam.get("tipo") == "concepto_visual":
@@ -4266,6 +4271,108 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     _key_band(deck, slide, lam)
 
 
+def _validate_hint_challenge(lam: dict[str, Any], where: str) -> None:
+    for key in ("tarea", "criterio"):
+        if not str(lam.get(key, "")).strip():
+            raise ValueError(f"{where}: falta '{key}'")
+    hints = lam.get("pistas") or []
+    if not 2 <= len(hints) <= 3 or not all(isinstance(h, str) and h.strip() for h in hints):
+        raise ValueError(f"{where}: usa 2 o 3 'pistas', cada una una frase corta de texto")
+    sol = lam.get("solucion")
+    lines = sol.get("lineas") if isinstance(sol, dict) else None
+    if not isinstance(lines, list) or not 1 <= len(lines) <= 8 or not all(isinstance(x, str) for x in lines):
+        raise ValueError(f"{where}: 'solucion.lineas' es una lista de 1 a 8 líneas de comando o código")
+    if not str(sol.get("explicacion", "")).strip():
+        raise ValueError(f"{where}: falta 'solucion.explicacion'")
+    mins = lam.get("minutos")
+    if mins is not None and (not isinstance(mins, int) or isinstance(mins, bool) or not 1 <= mins <= 120):
+        raise ValueError(f"{where}: 'minutos' es un entero de 1 a 120")
+    _key_concept(lam, where)
+
+
+def r_hint_challenge(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
+    """Challenge lab split into two slides. The challenge shows the task, the check and hints that turn face up one per click.
+    The solution slide holds the code and its explanation, so the challenge never carries the answer."""
+    who = lam.get("titular", "")
+    part = (lam.get("_reto") or {}).get("part", "challenge")
+    band_h = _key_band_h(lam)
+    if part == "solution":
+        sol = lam["solucion"]
+        right = deck.badge_left.get(id(slide), d.X1) - (0.12 if id(slide) in deck.badge_left else 0.0)
+        d.link_button(slide, right, "◂ Ver reto", deck.slides[n - 2][1], False)
+        lines = sol["lineas"]
+        cw = d.CONTENT_W - 0.6
+        size = next((s for s in (14.0, 13.0, 12.0, 11.0, 10.0) if all(d.text_width_in(ln, s, d.FONT["mono"]) <= cw for ln in lines)), None)
+        if size is None:
+            raise ValueError(f"Una línea de la solución de '{who}' no cabe en la tarjeta de código: acórtala")
+        pitch = size * TERMINAL_STEP_PITCH / 72
+        code_h = 0.62 + len(lines) * pitch + 0.2
+        expl = f"Por qué funciona: {sol['explicacion']}"
+        eh = max(0.55, len(d.wrap_lines(expl, 14.0, d.CONTENT_W - 1.0, d.FONT["medium"])) * d.line_height_in(14.0) + 0.24)
+        avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
+        if code_h + 0.18 + eh > avail + 1e-6:
+            raise ValueError(f"La solución de '{who}' no cabe: usa menos líneas o una explicación más corta")
+        extra = min(0.2, (avail - code_h - 0.18 - eh) * 0.5)
+        code_h += extra
+        card = _dark_card(slide, d.X0, d.Y_BODY, d.CONTENT_W, code_h, "Solución", "Terminal")
+        paras = [[(ln or " ", d.C["text_inverse"])] for ln in lines]
+        code = _mono_box(slide, d.X0 + 0.3, d.Y_BODY + 0.6, cw, len(lines) * pitch, paras, size, "Terminal code solution")
+        _after(deck, slide, [*card, code], "fade")
+        _after(deck, slide, band(slide, d.Y_BODY + code_h + 0.18, eh, expl, 14.0, "green", "check_circle"), "wipe_right")
+        _key_band(deck, slide, lam)
+        return
+
+    band_h = 0.0  # the takeaway belongs to the solution slide
+    hints = lam["pistas"]
+    count = len(hints)
+    gap = 0.2
+    hw = (d.CONTENT_W - gap * (count - 1)) / count
+    tw = hw - 0.4
+    task, crit = lam["tarea"].strip(), lam["criterio"].strip()
+    mins = lam.get("minutos")
+    pill_c = d.pill_width("Criterio", 11.0, pad=0.14)
+    th = len(d.wrap_lines(task, 15.0, d.CONTENT_W - 0.5, d.FONT["medium"])) * d.line_height_in(15.0)
+    ch = len(d.wrap_lines(crit, 13.0, d.CONTENT_W - 0.5 - pill_c - 0.12)) * d.line_height_in(13.0)
+    task_h = 0.14 + 0.28 + 0.08 + th + 0.12 + max(ch, 0.28) + 0.14
+    hint_need = max(0.46 + len(d.wrap_lines(h, 15.0, tw)) * d.line_height_in(15.0) + 0.16 for h in hints)
+    avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
+    if task_h + 0.2 + hint_need > avail + 1e-6:
+        raise ValueError(f"La lámina '{who}' no cabe: acorta la tarea, el criterio o las pistas")
+    spare = avail - task_h - 0.2 - hint_need
+    task_h += min(0.3, spare * 0.4)
+    hint_h = min(hint_need + 0.3, avail - task_h - 0.2)
+    hint_h = max(hint_h, hint_need)
+
+    y0 = d.Y_BODY
+    base: list[Any] = [d.rect(slide, d.X0, y0, d.CONTENT_W, task_h, fill=d.C["bg_content"], line=d.C["blue"], line_pt=1.5, radius=0.14, label="Hint task card")]
+    base.append(d.pill(slide, d.X0 + 0.2, y0 + 0.14, "Tarea", d.C["bg_content"], d.C["text_blue"], d.C["blue"], 1.0, size=11.0, h=0.28, w=d.pill_width("Tarea", 11.0, pad=0.14), label_name="Tile badge"))
+    if mins:
+        mtxt = f"{mins} min"
+        mw = d.pill_width(mtxt, 11.0, pad=0.14) + 0.34
+        base += deck.symbol(slide, "timer", d.X0 + d.CONTENT_W - 0.2 - mw, y0 + 0.14, 0.28, "blue", chip=False)
+        base.append(d.pill(slide, d.X0 + d.CONTENT_W - 0.2 - mw + 0.32, y0 + 0.14, mtxt, d.C["bg_content"], d.C["text_primary"], d.C["border"], 1.0, size=11.0, h=0.28, w=mw - 0.32, label_name="Tile badge"))
+    ty = y0 + 0.14 + 0.28 + 0.08
+    base.append(d.text(slide, d.X0 + 0.25, ty, d.CONTENT_W - 0.5, th, task, 15.0, d.C["text_primary"], "medium", markup=True, label="Hint task"))
+    cy = ty + th + 0.12
+    base.append(d.pill(slide, d.X0 + 0.25, cy, "Criterio", d.C["bg_content"], d.C["text_green"], d.C["green"], 1.0, size=11.0, h=0.28, w=pill_c, label_name="Tile badge"))
+    base.append(d.text(slide, d.X0 + 0.25 + pill_c + 0.12, cy, d.CONTENT_W - 0.5 - pill_c - 0.12, max(ch, 0.28), crit, 13.0, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label="Hint criterion"))
+
+    hy = y0 + task_h + 0.2
+    labels: list[Any] = []
+    faces: list[list[Any]] = []
+    for k, h in enumerate(hints, 1):
+        x = d.X0 + (k - 1) * (hw + gap)
+        base.append(d.rect(slide, x, hy, hw, hint_h, line=d.C["border"], line_pt=1.25, radius=0.14, dash=True, label="Hint slot"))
+        base += deck.symbol(slide, "lock", x + hw - 0.62, hy + (hint_h - 0.44) / 2 + 0.12, 0.44, "yellow")
+        face: list[Any] = [d.rect(slide, x, hy, hw, hint_h, fill=d.tint(d.C["yellow"], 0.88), line=d.C["yellow"], line_pt=1.5, radius=0.14, label=f"Hint step {k}")]
+        face.append(d.text(slide, x + 0.2, hy + 0.46, tw, hint_h - 0.5, h, 15.0, d.C["text_primary"], "regular", markup=True, label=f"Hint text {k}"))
+        faces.append(face)
+        labels.append(d.pill(slide, x + 0.2, hy + 0.12, f"Pista {k}", d.C["bg_content"], d.C["text_primary"], d.C["yellow"], 1.25, size=11.0, h=0.28, w=d.pill_width(f"Pista {k}", 11.0, pad=0.14), label_name="Tile badge hint"))
+    _after(deck, slide, [*base, *labels], "fade")
+    for face in faces:
+        _click(deck, slide, face, "fade")
+
+
 MINI_FLOW_GAP = 0.32  # room between two cards of a small flow for a short arrow and its breathing space
 MINI_FLOW_BREATH = 0.07
 
@@ -5744,7 +5851,7 @@ def quiz_plan(lam: dict[str, Any], allow_narrow: bool | None = None) -> dict[str
 
 
 def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand each quiz, prediccion and ordena_pasos into question/challenge and answer/solution slides."""
+    """Expand each quiz, prediccion, ordena_pasos and reto_pistas into question/challenge and answer/solution slides."""
     out: list[dict[str, Any]] = []
     for lam in laminas:
         tipo = lam.get("tipo")
@@ -5754,6 +5861,13 @@ def expand_quiz(laminas: list[dict[str, Any]]) -> list[dict[str, Any]]:
             ans["subtema"] = f"{lam.get('subtema') or 'Predice'} | Respuesta"
             ans["_pred"] = {"part": "answer"}
             out.append(ans)
+            continue
+        if tipo == "reto_pistas":
+            out.append({**lam, "_reto": {"part": "challenge"}})
+            sol = {k: v for k, v in lam.items() if k != "id"}
+            sol["subtema"] = f"{lam.get('subtema') or 'Reto'} | Solución"
+            sol["_reto"] = {"part": "solution"}
+            out.append(sol)
             continue
         if tipo == "ordena_pasos":
             out.append({**lam, "_order": {"part": "challenge"}})
@@ -6163,6 +6277,7 @@ DEFAULT_SUBTOPIC = {
     "selector_etiquetas": "Selector de etiquetas",
     "rollout_en_vivo": "Despliegue en vivo",
     "detective_sintomas": "Detective de síntomas",
+    "reto_pistas": "Reto con pistas",
 }
 
 
@@ -6437,6 +6552,8 @@ def _motion_and_sections(deck: Deck, prs: Presentation, spec: dict[str, Any]) ->
         elif tipo == "prediccion" and (lam.get("_pred") or {}).get("part") == "answer":
             pm.set_transition_morph(slide, speed="med")
         elif tipo == "ordena_pasos" and (lam.get("_order") or {}).get("part") == "solution":
+            pm.set_transition_morph(slide, speed="med")
+        elif tipo == "reto_pistas" and (lam.get("_reto") or {}).get("part") == "solution":
             pm.set_transition_morph(slide, speed="med")
         elif tipo == "quiz":
             pm.set_transition_p14(slide, "gallery", {"dir": "r"})  # turn the page to the next question

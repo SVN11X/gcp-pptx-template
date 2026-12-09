@@ -86,6 +86,7 @@ Ocho tipos de lámina y dos campos pensados para estudiar con práctica de recup
 | `selector_etiquetas` | Un Service elige sus Pods por etiquetas, un selector por clic | M07 |
 | `rollout_en_vivo` | Actualización gradual de Pods en una línea de tiempo que crece, con parada por readiness | M07 |
 | `detective_sintomas` | Diagnóstico: de un síntoma a la causa con un comando por pista | M07 |
+| `reto_pistas` | Reto de laboratorio con pistas, una por clic, y la solución en su propia lámina | M07 |
 | `laboratorio_prompt` | Entrada multimodal a la izquierda y salidas por configuración paso a paso | M07 |
 | `selector_modelo` | Escenario de carga frente a 3 o 4 modelos: veredicto y costo paso a paso | M07 |
 | `anatomia_agente` | Ciclo de un agente de IA en 4 o 5 piezas con capa y conectores por clic | M07 |
@@ -410,6 +411,20 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
  "causa": "El límite de memoria es menor que lo que usa la app.", "solucion": "kubectl set resources deploy/web --limits=memory=512Mi", "notas": "..."}
 ```
 
+### `reto_pistas`
+
+- **Campos:** `titular`, `tarea` (1 o 2 frases), `criterio` (cómo lo comprueba el lab, una frase), `pistas` (2 o 3 frases cortas, de lo general a lo específico), `solucion` (`{lineas, explicacion}` con 1 a 8 líneas de comando o código), `minutos` opcional (insignia pequeña) y `concepto_clave` opcional.
+- **Qué aparece:** como `ordena_pasos` y `quiz`, el tipo se expande en dos láminas. En la lámina del reto entran solas la tarjeta de tarea con su criterio y los huecos "Pista 1", "Pista 2" (y "Pista 3") con un candado. Cada clic da vuelta una pista. La lámina siguiente, con el botón "◂ Ver reto", muestra las líneas de la solución en una tarjeta de código y la explicación, y al final el `concepto_clave`.
+- **Límites:** cada línea de la solución cabe sin partirse a 10 pt como mínimo. La solución nunca aparece en la lámina del reto, así el PDF no la revela.
+
+```json
+{"tipo": "reto_pistas", "capitulo": 4, "titular": "Reto: publica un Deployment y expónlo con un Service",
+ "tarea": "Crea un Deployment llamado web con 2 réplicas y expónlo en el puerto 80.", "criterio": "El lab comprueba 2 Pods listos y un Service con puerto 80.",
+ "pistas": ["Un Deployment mantiene el número de Pods que pides.", "Para exponerlo usa kubectl expose."],
+ "solucion": {"lineas": ["kubectl create deployment web --image=nginx --replicas=2", "kubectl expose deployment web --port=80"], "explicacion": "El Deployment crea los Pods y el Service les da una dirección estable."},
+ "minutos": 10, "concepto_clave": "Primero el Deployment, después el Service.", "notas": "..."}
+```
+
 ### `laboratorio_prompt`
 
 - **Campos:** `titular`, `prompt_entrada` (`{texto, adjuntos opcional}` con hasta 3 adjuntos), `parametros` opcional (hasta 4 `{clave, valor}`), `escenarios` (2 o 3 `{etiqueta, config, salida, efecto}` con `efecto` `preciso`, `creativo`, `bloqueado` o `estructurado`) y `regla` opcional.
@@ -446,7 +461,7 @@ También `concepto_visual` admite `visual.tokens` (`oracion`, `chips`, `capacida
 - **R16 vista estática:** dos textos nunca se tapan cuando todas las formas se ven a la vez, como en un PDF o una impresión. Mide cada línea pintada, así una ficha junto a una línea corta de código no cuenta.
 - **R17 geometría de tarjetas:** ninguna barra recta delgada puede sobresalir sobre la esquina redondeada de una tarjeta y ninguna tarjeta puede repetir etiquetas idénticas.
 - **R18 texto tapado:** ninguna línea pintada de texto queda bajo una forma opaca (relleno sólido sin transparencia o imagen) dibujada después, porque un PDF o una impresión la esconde.
-- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo` una pieza de `anatomia_agente` un evento de `bucle_reconciliacion` un selector de `selector_etiquetas` una fila de `rollout_en_vivo` o una pista de `detective_sintomas` no espere su propio clic en orden.
+- **R12 pasos de aprendizaje:** el linter marca como error que dos resaltados de código se vean a la vez, que uno aparezca antes del primer clic, o que un paso de `flujo_eventos`, una arista de `arbol_decision`, un paso de `caza_error`, un comando de `terminal_paso`, un tramo de `linea_instancias`, una pista de `anatomia_pregunta`, una celda de `matriz_permisos`, un número de `ordena_pasos`, una etiqueta de `mito_realidad`, una capa de `capas_imagen`, una etapa de `pipeline_cicd`, un paso de `duelo_plataformas`, un estado de `ciclo_contenedor`, un nivel de `cascada_iam`, un paso de `divisor_trafico`, un escenario de `laboratorio_prompt`, un modelo de `selector_modelo`, una pieza de `anatomia_agente`, un evento de `bucle_reconciliacion`, un selector de `selector_etiquetas`, una fila de `rollout_en_vivo`, una pista de `detective_sintomas` o una pista de `reto_pistas` no espere su propio clic en orden.
 - **`fade_out`:** efecto de salida del módulo `scripts/pptx_motion.py` que usa `codigo_paso` para retirar el resalte anterior. Se pide con `_after(deck, slide, formas, "fade_out")` en el código de los tipos.
 
 ---
