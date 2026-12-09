@@ -4192,9 +4192,9 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     avail = BOTTOM - d.Y_BODY - (band_h + 0.14 if band_h else 0.0)
     lw = 3.9
     rx = d.X0 + lw + 0.25
-    term_w, read_gap = 4.7, 0.2
-    read_x = rx + term_w + read_gap
-    read_w = d.X1 - read_x - 0.05
+    term_w = d.X1 - rx
+    read_x = rx
+    read_w = term_w
     tw = term_w - 0.3
 
     size = None
@@ -4208,14 +4208,14 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     pitch = size * TERMINAL_STEP_PITCH / 72
     heights = []
     for c in clues:
-        term_h = 0.28 + (1 + len(c["salida"])) * pitch
-        read_h = len(d.wrap_lines(c["lectura"], 12.5, read_w - 0.5)) * d.line_height_in(12.5) + 0.1
-        heights.append((term_h, read_h, max(term_h, read_h)))
-    cgap = 0.12
+        term_h = 0.22 + (1 + len(c["salida"])) * pitch
+        read_h = max(0.3, len(d.wrap_lines(c["lectura"], 12.5, read_w - 0.44)) * d.line_height_in(12.5) + 0.06)
+        heights.append((term_h, read_h, term_h + 0.04 + read_h))
+    cgap = 0.08
     if sum(h[2] for h in heights) + cgap * (len(clues) - 1) > avail + 1e-6:
         raise ValueError(f"Las pistas de '{who}' no caben: acorta las lecturas o las salidas")
     spare = avail - sum(h[2] for h in heights) - cgap * (len(clues) - 1)
-    stretch = min(0.08, spare / len(clues))
+    stretch = min(0.1, spare / len(clues))
 
     # Left column: symptom card, then the verdict card.
     evid = str(sym.get("evidencia", "")).strip()
@@ -4265,12 +4265,13 @@ def r_symptom_detective(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> 
     pos = y0
     for k, (c, (term_h, read_h, h_)) in enumerate(zip(clues, heights), 1):
         h_ += stretch
-        card = d.rect(slide, rx, pos, term_w, h_, fill=d.C["bg_cover"], radius=0.12, label=f"Detective clue {k}")
+        card = d.rect(slide, rx, pos, term_w, term_h + stretch, fill=d.C["bg_cover"], radius=0.12, label=f"Detective clue {k}")
         paras = [[("$ ", d.C["green_light"]), (c["comando"], d.C["text_inverse"])]]
-        cmd = _mono_box(slide, rx + 0.15, pos + 0.14, tw, pitch, paras, size, f"Terminal code step {k}")
-        out = _mono_box(slide, rx + 0.15, pos + 0.14 + pitch, tw, len(c["salida"]) * pitch, [[(o, d.C["text_on_dark_muted"])] for o in c["salida"]], size, f"Terminal code output {k}")
-        chip = d.number_chip(slide, read_x, pos + 0.02, 0.32, str(k), "blue", 11)
-        read = d.text(slide, read_x + 0.44, pos, read_w - 0.44, h_, c["lectura"], 12.5, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Detective reading {k}")
+        cmd = _mono_box(slide, rx + 0.15, pos + 0.11, tw, pitch, paras, size, f"Terminal code step {k}")
+        out = _mono_box(slide, rx + 0.15, pos + 0.11 + pitch, tw, len(c["salida"]) * pitch, [[(o, d.C["text_on_dark_muted"])] for o in c["salida"]], size, f"Terminal code output {k}")
+        ry_ = pos + term_h + stretch + 0.04
+        chip = d.number_chip(slide, read_x, ry_ + (read_h - 0.28) / 2, 0.28, str(k), "blue", 11)
+        read = d.text(slide, read_x + 0.4, ry_, read_w - 0.44, read_h, c["lectura"], 12.5, d.C["text_primary"], "regular", anchor=MSO_ANCHOR.MIDDLE, markup=True, label=f"Tile reading {k}")
         _click(deck, slide, [card, cmd, out, chip, read], "fade")
         pos += h_ + cgap
 

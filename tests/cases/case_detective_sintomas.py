@@ -32,6 +32,21 @@ fix = shapes(s, "Terminal code fix")
 assert fix and fix[0].text_frame.text.startswith("kubectl set resources")
 assert_inside(s, ("Detective ", "Terminal code "))
 
+wide = {
+    **detective,
+    "titular": "Una terminal de 55 caracteres por línea cabe sin partirse",
+    "pistas": [
+        {"comando": "docker ps -a", "salida": ["CONTAINER ID   IMAGE          STATUS", "3f9c2e1a7b4d   liga-api:0.2   Exited (1)"], "lectura": "El contenedor terminó con error."},
+        {"comando": "docker logs 3f9c2e1a7b4d", "salida": ["Error: Cannot find module '/app/server.js'"], "lectura": "No encuentra el archivo de inicio."},
+        {"comando": "docker inspect --format='{{.Config.Cmd}}' liga-api:0.2", "salida": ["[node server.js]"], "lectura": "La imagen arranca otro archivo."},
+    ],
+}
+prs2, rep2 = render([wide])
+assert_clean(rep2)
+sw = slide_of(prs2, 1)
+clicks(sw)
+assert_inside(sw, ("Detective ", "Terminal code ", "Tile "))
+
 expect_error([{**detective, "pistas": detective["pistas"][:1]}], "pistas")
 expect_error([{**detective, "pistas": [{**detective["pistas"][0], "salida": ["a", "b", "c", "d"]}, detective["pistas"][1]]}], "salida")
 expect_error([{**detective, "pistas": [{**detective["pistas"][0], "comando": "kubectl get pods " + "x" * 80}, detective["pistas"][1]]}], "no cabe")

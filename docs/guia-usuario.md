@@ -401,8 +401,8 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
 ### `detective_sintomas`
 
 - **Campos:** `titular`, `sintoma` (`{titulo, evidencia opcional}`), `pistas` (2 o 3 `{comando, salida, lectura}` con `salida` de 1 a 3 líneas), `causa` (una frase), `solucion` (una frase o un comando) y `concepto_clave` opcional.
-- **Qué aparece:** la tarjeta del síntoma con su lupa y los huecos de pistas y veredicto entran solos. Cada clic revela una pista como tarjeta de terminal (comando y salida) con su lectura al lado. El último clic revela la causa y el arreglo en la tarjeta de veredicto.
-- **Límites:** cada línea de comando y de salida cabe sin partirse en la terminal a 10 pt como mínimo. Los comandos y las salidas son código literal, no se revisan como prosa. Una `solucion` que empieza por `kubectl`, `helm`, `gcloud`, `docker` o `curl` se dibuja como código. En la vista estática las pistas van apiladas en orden y el veredicto al final.
+- **Qué aparece:** la tarjeta del síntoma con su lupa y los huecos de pistas y veredicto entran solos. Cada clic revela una pista como tarjeta de terminal (comando y salida) con su lectura debajo. El último clic revela la causa y el arreglo en la tarjeta de veredicto.
+- **Límites:** cada línea de comando y de salida admite hasta 78 caracteres a 11 pt y 86 a 10 pt, sin partirse. La lectura de cada pista va debajo de su terminal, de 1 a 2 líneas. Los comandos y las salidas son código literal, no se revisan como prosa. Una `solucion` que empieza por `kubectl`, `helm`, `gcloud`, `docker` o `curl` se dibuja como código. En la vista estática las pistas van apiladas en orden y el veredicto a la izquierda.
 
 ```json
 {"tipo": "detective_sintomas", "capitulo": 1, "titular": "Ante un Pod que no arranca, cada comando acerca a la causa",
