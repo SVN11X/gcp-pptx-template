@@ -505,7 +505,8 @@
                 "pregunta": {"type": "string"},
                 "respuesta": {"type": "string"},
                 "etiqueta": {"type": "string"},
-                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo)."}
+                "icono": {"type": "string", "description": "Id de Material Symbol incluido en assets/icons/material-symbols/catalog.json (se dibuja como vector nativo). Sin él, todas las tarjetas llevan el signo de pregunta."},
+                "color": {"type": "string", "description": "azul, verde, amarillo, rojo o HEX de la paleta. Sin él, los colores van en orden."}
               }
             },
             "description": "repaso: la respuesta aparece con un clic (práctica de recuperación)."

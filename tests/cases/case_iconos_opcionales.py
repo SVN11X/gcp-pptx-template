@@ -59,3 +59,24 @@ def fill_of(shape):
 circles = {x.name: x for x in m1.shapes if x.name.startswith("Symbol chip|")}
 assert fill_of(circles["Symbol chip|wifi_off"]) != fill_of(circles["Symbol chip|restart_alt"]), "mito and realidad use different tints"
 print("iconos opcionales mito_realidad OK")
+
+# repaso: its own icon and color per card instead of the same question mark
+review = {
+    "tipo": "repaso", "titular": "Repasa qué hace cada objeto de Kubernetes",
+    "preguntas": [
+        {"pregunta": "¿Qué hace un Pod?", "respuesta": "Agrupa uno o más contenedores.", "icono": "deployed_code", "color": "red"},
+        {"pregunta": "¿Y un Service?", "respuesta": "Da una dirección estable a los Pods.", "icono": "lan", "color": "green"},
+        {"pregunta": "¿Y un Deployment?", "respuesta": "Mantiene el número de Pods deseado.", "icono": "restart_alt"},
+    ],
+}
+plain_review = {**review, "preguntas": [{k: v for k, v in q.items() if k not in ("icono", "color")} for q in review["preguntas"]]}
+prs, rep = render([review, plain_review])
+assert_clean(rep)
+r1, r2 = slide_of(prs, 1), slide_of(prs, 2)
+for name in ("deployed_code", "lan", "restart_alt"):
+    assert len(icons(r1, name)) == 1
+assert not icons(r1, "help"), "no card keeps the shared question mark"
+assert len(icons(r2, "help")) == 3, "without icono every card keeps the question mark"
+c1 = {x.name: x for x in r1.shapes if x.name.startswith("Symbol chip|")}
+assert str(c1["Symbol chip|deployed_code"].fill.fore_color.rgb) != str(c1["Symbol chip|lan"].fill.fore_color.rgb), "each card has its own color"
+print("iconos opcionales repaso OK")

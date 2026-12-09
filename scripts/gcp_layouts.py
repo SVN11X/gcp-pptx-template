@@ -5647,7 +5647,7 @@ def r_cards(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
         return r_quiz(deck, slide, lam, n)
     if tipo == "prediccion":
         return r_prediction(deck, slide, lam, n)
-    items = lam.get("tarjetas") or [{"titulo": q["pregunta"], "detalle": q["respuesta"], "etiqueta": q.get("etiqueta", "")} for q in lam.get("preguntas", [])]
+    items = lam.get("tarjetas") or [{"titulo": q["pregunta"], "detalle": q["respuesta"], "etiqueta": q.get("etiqueta", ""), **{k: q[k] for k in ("icono", "color") if q.get(k)}} for q in lam.get("preguntas", [])]
     risk = tipo == "riesgos"
     tags = ["Mitigación" if risk else it.get("etiqueta", "") for it in items]
     ik = lam.get("idea_clave")

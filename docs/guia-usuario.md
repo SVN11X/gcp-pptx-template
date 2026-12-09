@@ -185,6 +185,7 @@ Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symb
 
 - **`antes_despues`:** `icono` en cada `criterios[]`. Se dibuja en el color de `delta_color`, antes del nombre del criterio en la tarjeta de arriba y antes del delta en la tarjeta de abajo. Límites: el texto del criterio y el delta pierden 0,38 pulgadas de ancho, así que los criterios largos pueden ocupar una línea más.
 - **`mito_realidad`:** `icono` en cada `frases[]`. Se dibuja en un círculo en lugar de la insignia con el número de la frase, en rojo si el veredicto es `mito` y en verde si es `realidad`. Las frases sin `icono` conservan su número. Límites: ninguno nuevo, el círculo mide lo mismo que la insignia.
+- **`repaso`:** `icono` y `color` en cada `preguntas[]`. Cada tarjeta usa su propio icono y color (`azul`, `verde`, `amarillo` o `rojo`) en lugar del signo de pregunta y del color por orden. Se puede dar solo uno de los dos. Límites: ninguno nuevo, el icono ocupa el mismo lugar que el signo de pregunta.
 
 ### `origen`
 
