@@ -240,7 +240,8 @@
                 "actual": {"type": "string"},
                 "propuesta": {"type": "string"},
                 "delta": {"type": "string"},
-                "delta_color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."}
+                "delta_color": {"type": "string", "description": "azul, verde, amarillo, rojo, oscuro o HEX de la paleta (#4285F4, #34A853, #FBBC04, #EA4335)."},
+                "icono": {"type": "string", "description": "Id de Material Symbol opcional, en el color de delta_color, antes del criterio y antes del delta."}
               }
             },
             "description": "Antes y después (M06): arriba situación actual, abajo propuesta con delta."

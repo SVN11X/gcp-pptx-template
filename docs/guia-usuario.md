@@ -179,6 +179,12 @@ Una celda de `filas` puede ser un texto o un objeto `{semaforo, texto}`. El `sem
            ["GKE", {"semaforo": "rojo", "texto": "Difícil"}, "Hay clústeres que aprender"]], "notas": "..."}
 ```
 
+### Iconos opcionales de tipos existentes
+
+Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symbols/svg` y es opcional. Sin él, la lámina se dibuja igual que antes.
+
+- **`antes_despues`:** `icono` en cada `criterios[]`. Se dibuja en el color de `delta_color`, antes del nombre del criterio en la tarjeta de arriba y antes del delta en la tarjeta de abajo. Límites: el texto del criterio y el delta pierden 0,38 pulgadas de ancho, así que los criterios largos pueden ocupar una línea más.
+
 ### `origen`
 
 - **Campos:** `titular`, `año`, `nombre`, `rol`, `organizacion`, `problema`, `casos` (de 1 a 3 textos cortos) `imagen` (opcional, una foto registrada en `assets/photos/manifest.json`, cuyo crédito va a las notas), `retrato` (opcional, otra foto registrada que se dibuja recortada en círculo en lugar de las iniciales, con su crédito en las notas), `retrato_foco` (opcional, `{x, y}` con fracciones de 0 a 1 de la foto para el centro del recorte, por defecto 0.5 y 0.4) y `retrato_pie` (opcional, un pie corto bajo el círculo, por ejemplo "Foto: TNW 2015") e `imagen_pie` (opcional, un pie bajo la `imagen` de la derecha, por ejemplo "Charla de Kubernetes, Google Cloud Summit 2017", útil para aclarar que quien habla en la foto no es la persona de la lámina).

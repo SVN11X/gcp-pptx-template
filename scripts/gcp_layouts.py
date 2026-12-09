@@ -1733,17 +1733,20 @@ def r_before_after(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     for i, r in enumerate(rows):
         x = d.X0 + i * (col_w + gap)
         top = d.rect(slide, x, 2.55, col_w, 1.38, fill=d.C["bg_current_state"], radius=0.12)
-        crit_h = len(d.wrap_lines(r["criterio"], 14, col_w - 0.44, d.FONT["semibold"])) * d.line_height_in(14)
-        c1 = d.text(slide, x + 0.22, 2.72, col_w - 0.44, max(0.34, crit_h), r["criterio"], 14, d.C["text_primary"], "semibold")
+        ind = 0.38 if r.get("icono") else 0.0
+        crit_h = len(d.wrap_lines(r["criterio"], 14, col_w - 0.44 - ind, d.FONT["semibold"])) * d.line_height_in(14)
+        c1 = d.text(slide, x + 0.22 + ind, 2.72, col_w - 0.44 - ind, max(0.34, crit_h), r["criterio"], 14, d.C["text_primary"], "semibold")
         c2_y = max(3.1, 2.72 + crit_h + 0.06)
         c2 = d.text(slide, x + 0.22, c2_y, col_w - 0.44, 3.85 - c2_y, r["actual"], 13, d.C["text_secondary"], "regular")
         card = d.rect(slide, x, 4.67, col_w, 1.72, fill=d.C["bg_content"], line=d.C["border"], line_pt=1.0, radius=0.12)
         dcol = color_name(r.get("delta_color"), "green" if str(r.get("delta", "")).strip().startswith(("-", "+")) else "blue")
-        size = d.fit_size(r.get("delta", ""), col_w - 0.44, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
-        dv = d.text(slide, x + 0.22, 4.85, col_w - 0.44, 0.45, r.get("delta", ""), size, d.text_color(dcol, size, True), "semibold", spacing=1.0, label=f"Delta {i + 1}")
+        size = d.fit_size(r.get("delta", ""), col_w - 0.44 - ind, 0.42, (24, 22, 20, 18, 16), d.FONT["semibold"], 1.0)
+        dv = d.text(slide, x + 0.22 + ind, 4.85, col_w - 0.44 - ind, 0.45, r.get("delta", ""), size, d.text_color(dcol, size, True), "semibold", spacing=1.0, label=f"Delta {i + 1}")
         c3 = d.text(slide, x + 0.22, 5.42, col_w - 0.44, 0.9, r["propuesta"], 13, d.C["text_primary"], "regular")
-        deck.anim(slide, [top, c1, c2], "fade")
-        deck.anim(slide, [card, dv, c3], "split", follow=True)
+        icons_top = deck.symbol(slide, r["icono"], x + 0.22, 2.72 + 0.02, 0.28, dcol, chip=False) if ind else []
+        icons_bottom = deck.symbol(slide, r["icono"], x + 0.22, 4.85 + 0.07, 0.30, dcol, chip=False) if ind else []
+        deck.anim(slide, [top, c1, c2, *icons_top], "fade")
+        deck.anim(slide, [card, dv, c3, *icons_bottom], "split", follow=True)
 
 
 def r_table(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
