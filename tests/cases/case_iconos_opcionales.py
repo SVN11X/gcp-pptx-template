@@ -72,7 +72,7 @@ review = {
 plain_review = {**review, "preguntas": [{k: v for k, v in q.items() if k not in ("icono", "color")} for q in review["preguntas"]]}
 prs, rep = render([review, plain_review])
 assert_clean(rep)
-r1, r2 = slide_of(prs, 1), slide_of(prs, 2)
+r1, r2 = slide_of(prs, 1), slide_of(prs, 3)
 for name in ("deployed_code", "lan", "restart_alt"):
     assert len(icons(r1, name)) == 1
 assert not icons(r1, "help"), "no card keeps the shared question mark"

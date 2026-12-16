@@ -186,7 +186,7 @@ Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symb
 
 - **`antes_despues`:** `icono` en cada `criterios[]`. Se dibuja en el color de `delta_color`, antes del nombre del criterio en la tarjeta de arriba y antes del delta en la tarjeta de abajo. Límites: el texto del criterio y el delta pierden 0,38 pulgadas de ancho, así que los criterios largos pueden ocupar una línea más.
 - **`mito_realidad`:** `icono` en cada `frases[]`. Se dibuja en un círculo en lugar de la insignia con el número de la frase, en rojo si el veredicto es `mito` y en verde si es `realidad`. Las frases sin `icono` conservan su número. Límites: ninguno nuevo, el círculo mide lo mismo que la insignia.
-- **`repaso`:** `icono` y `color` en cada `preguntas[]`. Cada tarjeta usa su propio icono y color (`azul`, `verde`, `amarillo` o `rojo`) en lugar del signo de pregunta y del color por orden. Se puede dar solo uno de los dos. Límites: ninguno nuevo, el icono ocupa el mismo lugar que el signo de pregunta.
+- **`repaso`:** el tipo se expande en dos láminas. La de preguntas muestra solo cada `pregunta`. La siguiente, con "◂ Ver preguntas", agrega cada `respuesta` y la `idea_clave`, para que un PDF no junte pregunta y respuesta. `icono` y `color` en cada `preguntas[]`. Cada tarjeta usa su propio icono y color (`azul`, `verde`, `amarillo` o `rojo`) en lugar del signo de pregunta y del color por orden. Se puede dar solo uno de los dos. Límites: ninguno nuevo, el icono ocupa el mismo lugar que el signo de pregunta.
 - **`kpi_heroe`:** `icono` en cada `kpis[]`. Se dibuja encima del valor, alineado a su borde izquierdo y en el color del KPI. Límites: con algún icono el valor llega a 66 pt como máximo (sin iconos, 80 pt), para dejarle sitio.
 - **`cierre`:** `icono` en cada `decisiones[]`. Se dibuja en el lugar de la insignia con el número, en el color de la tarjeta. Las decisiones sin `icono` conservan su número. Límites: ninguno nuevo.
 
@@ -272,7 +272,7 @@ Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symb
 ### `completa_comando`
 
 - **Campos:** `titular`, `titulo` opcional de la terminal (Cloud Shell por defecto), `lineas` (1 a 8 líneas de un comando real con un solo hueco `____`, sin el prompt `$`), `pista` opcional, `opciones` (2 a 4, cada una `{letra, texto}`), `respuesta` (una letra) y `por_que`.
-- **Qué aparece:** el comando con el hueco marcado y las opciones entran solos. Un clic escribe la respuesta en el hueco, marca en verde la opción correcta y muestra el porqué.
+- **Qué aparece:** el tipo se expande en dos láminas, como `quiz`. La lámina de la pregunta muestra el comando con el hueco vacío, la pista y las opciones, sin la respuesta. La lámina siguiente, con el botón "◂ Ver pregunta", escribe la respuesta en el hueco, marca en verde la opción correcta y muestra el porqué. Así un PDF nunca junta pregunta y respuesta.
 - **Límites:** cada línea con la respuesta escrita cabe en la tarjeta, de 14 a 10 pt. Cada palabra de una opción cabe en el panel sin cortarse. El código y las opciones son texto literal: el linter no les aplica las reglas de prosa.
 
 ```json
@@ -297,7 +297,7 @@ Cada campo `icono` es el id de un Material Symbol de `assets/icons/material-symb
 ### `ordena_pasos`
 
 - **Campos:** `titular`, `consigna` opcional, `pasos` (3 a 5 `{titulo, detalle opcional, icono opcional}` escritos en el orden correcto) y `desorden` (el número de paso que va en cada posición, de izquierda a derecha, distinto del orden correcto).
-- **Qué aparece:** las tarjetas entran mezcladas. Cada clic pone el número 1, luego el 2 y así, sobre su tarjeta, con un borde de color.
+- **Qué aparece:** las tarjetas entran mezcladas bajo el aviso del reto. Cada clic de la lámina de solución pone el número 1, luego el 2 y así, sobre su tarjeta, con un borde de color. La solución lleva su propio rótulo "Orden correcto" y no repite la consigna del reto. Las tarjetas miden lo que pide su texto y se centran en el cuerpo.
 - **Límites:** los textos caben en la altura disponible.
 
 ```json
