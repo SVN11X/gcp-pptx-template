@@ -113,4 +113,25 @@ foot = shapes(s, "Term footnote")[0]
 low = max(box(c)[3] for c in rows)
 assert box(foot)[1] - low >= 0.1, f"the footnote touches the cards: cards end at {low:.2f}, footnote starts at {box(foot)[1]:.2f}"
 assert_centered(s, min(box(x)[1] for x in s.shapes if x.has_text_frame and x.text_frame.text == "Situación actual"), low, "comparison cards", gl.COMPARE_BOTTOM)
+LONG_DETAIL = "Explica qué hace este comando en el laboratorio."
+steps = {"tipo": "terminal_paso", "titular": "Cuatro comandos cortos junto a un panel largo",
+         "pasos": [{"comando": f"kubectl config {c}", "titulo": f"Paso {k}", "detalle": LONG_DETAIL}
+                   for k, c in enumerate(("get-contexts", "current-context", "use-context my-cluster", "view"), 1)]}
+bug = {"tipo": "caza_error", "titular": "Una ruta con barras rompe el separador de sed", "archivo": "deploy.sh",
+       "pista": "Cuenta las barras de la segunda línea después de reemplazar la variable.",
+       "lineas": ["IMG=us-docker.pkg.dev/proyecto/repo/app:v1", "sed -i \"s/IMAGE_HERE/${IMG}/g\" k8s/deployment.yaml", "kubectl apply -f k8s/deployment.yaml"],
+       "error": {"desde": 2, "hasta": 2, "titulo": "Barras repetidas", "detalle": "La ruta de la variable trae barras y sed las toma como parte de su orden."},
+       "arreglo": {"lineas": ["sed -i \"s#IMAGE_HERE#${IMG}#g\" \\", "  k8s/deployment.yaml"], "titulo": "Otro separador", "detalle": "Con # la ruta ya no estorba."}}
+fill = {"tipo": "completa_comando", "titular": "Una bandera enciende el autoscaler del clúster",
+        "lineas": ["gcloud container clusters create mi-cluster \\", "  --enable-____ \\", "  --location=us-central1"],
+        "pista": "Nodos que se suman solos.",
+        "opciones": [{"letra": "A", "texto": "autorepair"}, {"letra": "B", "texto": "autoscaling"}, {"letra": "C", "texto": "vertical-pod-autoscaling"}],
+        "respuesta": "B", "por_que": "Suma y quita nodos según la demanda."}
+prs, rep = render([steps, bug, fill])
+assert_clean(rep)
+for k, name in ((1, "Terminal card"), (2, "Bug card"), (3, "Fill card"), (4, "Fill card")):
+    s = slide_of(prs, k)
+    card = shapes(s, name)[0]
+    share = empty_share(s, card)
+    assert share <= MAX_EMPTY + 0.005, f"slide {k} '{name}' is {share:.0%} empty under short code (limit {MAX_EMPTY:.0%})"
 print("card fill OK")

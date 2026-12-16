@@ -2160,7 +2160,7 @@ def r_bug_hunt(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     panel_h = (hint_h + 0.18 if hint else 0.0) + t1 + 0.04 + b1 + 0.18 + t2 + 0.04 + fix_h + 0.12 + b2
     if panel_h > max_h:
         raise ValueError(f"La pista, el error y la corrección de la lámina '{who}' no caben junto al código: acorta sus textos")
-    card_h = min(max_h, max(0.9 + len(lines) * pitch, panel_h))
+    card_h = min(max_h, 0.9 + len(lines) * pitch)
     card = _dark_card(slide, d.X0, d.Y_BODY, card_w, card_h, lam["archivo"], "Bug")
     top = d.Y_BODY + 0.6
     hy = top + (err["desde"] - 1) * pitch - 0.02
@@ -2257,7 +2257,7 @@ def r_terminal_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     if panel_h > max_h:
         raise ValueError(f"Las explicaciones de la lámina '{who}' no caben junto a la terminal: acorta los 'detalle' de los pasos")
     used = sum((_mono_rows(c, size, tw) + _mono_rows(o, size, tw)) * pitch for c, o in shown) + gap * (len(shown) - 1)
-    card_h = min(card_max, max(0.8 + used, panel_h))
+    card_h = min(card_max, 0.8 + used)
     card = _dark_card(slide, d.X0, d.Y_BODY, term_w, card_h, lam.get("titulo", "Cloud Shell"), "Terminal")
     extra = []
     if note:
@@ -2576,7 +2576,7 @@ def r_fill_command(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> None:
     panel_h = (hint_h + 0.18 if hint else 0.0) + sum(h + 0.1 for h in opt_h) + 0.1 + answer_h
     if panel_h > max_h:
         raise ValueError(f"La pista, las opciones y la respuesta de la lámina '{who}' no caben: acórtalas")
-    card_h = min(max_h, max(0.9 + len(lines) * pitch, 2.4))
+    card_h = min(max_h, 0.9 + len(lines) * pitch)
     card = _dark_card(slide, d.X0, d.Y_BODY, card_w, card_h, lam.get("titulo", "Cloud Shell"), "Fill")
     top = d.Y_BODY + 0.6
     tx = d.X0 + 0.3
