@@ -2258,7 +2258,7 @@ def r_terminal_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     card_max = max_h - (0.4 if note else 0.0)
     tw = term_w - 0.6
     gap = 0.14
-    shown = [([f"$ {c}" if i == 0 else f"  {c}" for i, c in enumerate(_command_lines(p))], p.get("salida", [])) for p in pasos]
+    shown = [([f"$ {c}" if prompted else f"  {c}" for c, prompted in zip(_command_lines(p), _prompted(_command_lines(p)))], p.get("salida", [])) for p in pasos]
     size = next((s for s in TERMINAL_STEP_SIZES if sum((_mono_rows(c, s, tw) + _mono_rows(o, s, tw)) * s * TERMINAL_STEP_PITCH / 72 for c, o in shown) + gap * (len(shown) - 1) <= card_max - 0.8), None)
     if size is None:
         raise ValueError(f"Los comandos de la lámina '{who}' no caben en la terminal: acorta los comandos o las salidas")
@@ -2279,7 +2279,7 @@ def r_terminal_steps(deck: Deck, slide: Any, lam: dict[str, Any], n: int) -> Non
     y, py = d.Y_BODY + 0.6, d.Y_BODY
     for k, ((cmd, out), p, (th, bh)) in enumerate(zip(shown, pasos, heights), 1):
         ch = _mono_rows(cmd, size, tw) * pitch
-        paras = [[("$ ", d.C["green_light"]), (c[2:], d.C["text_inverse"])] if i == 0 else [(c, d.C["text_inverse"])] for i, c in enumerate(cmd)]
+        paras = [[("$ ", d.C["green_light"]), (c[2:], d.C["text_inverse"])] if c.startswith("$ ") else [(c, d.C["text_inverse"])] for c in cmd]
         cmd_box = _mono_box(slide, d.X0 + 0.3, y, tw, ch, paras, size, f"Terminal code step {k}")
         y += ch
         out_box = None
