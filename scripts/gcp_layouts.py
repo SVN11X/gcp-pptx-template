@@ -1955,17 +1955,30 @@ TERMINAL_GAP = 6 / 12.5  # space after each command line
 TERMINAL_BOTTOM = 0.25  # margin under the last line of a terminal
 
 
+def _prompted(lines: list[str]) -> list[bool]:
+    """Which lines get the $ prompt: commands, not comments, and not a line that continues the one above it."""
+    out, cont = [], False
+    for ln in lines:
+        out.append(not cont and not ln.strip().startswith("#"))
+        cont = ln.rstrip().endswith("\\")
+    return out
+
+
+def _shown(lines: list[str]) -> list[str]:
+    return [f"$ {ln}" if p else ln for ln, p in zip(lines, _prompted(lines))]
+
+
 def _terminal_size(lines: list[str], w: float, h: float) -> float:
     """Largest code size whose wrapped lines fit the terminal, so long commands never spill out of the card."""
     for size in TERMINAL_SIZES:
-        rows = sum(len(d.wrap_lines(ln if ln.strip().startswith("#") else f"$ {ln}", size, w, d.FONT["mono"])) for ln in lines)
+        rows = sum(len(d.wrap_lines(ln, size, w, d.FONT["mono"])) for ln in _shown(lines))
         if (rows * TERMINAL_LEADING + len(lines) * TERMINAL_GAP) * size / 72 <= h:
             return size
     return TERMINAL_SIZES[-1]
 
 
 def _terminal_code_h(lines: list[str], w: float, size: float) -> float:
-    rows = sum(len(d.wrap_lines(ln if ln.strip().startswith("#") else f"$ {ln}", size, w, d.FONT["mono"])) for ln in lines)
+    rows = sum(len(d.wrap_lines(ln, size, w, d.FONT["mono"])) for ln in _shown(lines))
     return (rows * TERMINAL_LEADING + len(lines) * TERMINAL_GAP) * size / 72
 
 
@@ -1989,12 +2002,12 @@ def terminal(slide: Any, x: float, y: float, w: float, h: float, lines: list[str
     tf = box.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-    for i, ln in enumerate(lines):
+    for i, (ln, prompted) in enumerate(zip(lines, _prompted(lines))):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.line_spacing = Pt(size * TERMINAL_LEADING)
         p.space_after = Pt(size * TERMINAL_GAP)
         comment = ln.strip().startswith("#")
-        if prompt and not comment:
+        if prompt and prompted:
             r0 = p.add_run()
             r0.text = "$ "
             d._style_run(r0, size, d.C["green_light"], d.FONT["mono"])
