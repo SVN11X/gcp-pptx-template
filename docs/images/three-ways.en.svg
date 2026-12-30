@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" role="img" aria-labelledby="t">
+<title id="t">Three ways to use the template: by hand in PowerPoint, with an AI assistant or with a program that reads a file.</title>
+<rect width="840" height="310" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">How do you build your deck?</text>
+<rect x="20" y="84" width="240" height="206" rx="14" fill="#ccfbf1"/>
+<g transform="translate(140 154)" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -38 H46 M-38 -38 V16 H38 V-38 M0 16 V28 M-20 44 L0 28 L20 44 M-18 2 V-10 M0 2 V-22 M18 2 V-14"/></g>
+<text x="140" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">By hand</text>
+<text x="140" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">in PowerPoint</text>
+<rect x="300" y="84" width="240" height="206" rx="14" fill="#ffedd5"/>
+<g transform="translate(420 154)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-36 -22 H36 V36 H-36 Z M0 -22 V-42 M-14 0 V8 M14 0 V8 M-14 22 H14 M-46 0 V14 M46 0 V14"/></g>
+<text x="420" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">With AI</text>
+<text x="420" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">you give it the rules</text>
+<rect x="580" y="84" width="240" height="206" rx="14" fill="#ffedd5"/>
+<g transform="translate(700 154)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -36 H46 V36 H-46 Z M-28 -14 L-12 0 L-28 14 M0 16 H24"/></g>
+<text x="700" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">With a program</text>
+<text x="700" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">that reads a file</text>
+</svg>
