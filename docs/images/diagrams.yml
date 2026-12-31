@@ -1,0 +1,25 @@
+# The content of each image. The style and the icons live in SVN11X/standards. Never edit an SVG by hand.
+# From a clone of standards: python scripts/diagrams.py build --folder ../gcp-pptx-template/docs/images
+
+diagrams:
+  three-ways:
+    format: compare
+    title: {es: "¿Cómo armas tu presentación?", en: "How do you build your deck?"}
+    alt:
+      es: "Tres formas de usar la plantilla: a mano en PowerPoint, con un asistente de IA o con un programa que lee un archivo."
+      en: "Three ways to use the template: by hand in PowerPoint, with an AI assistant or with a program that reads a file."
+    cards:
+      - {role: person, icon: slides, es: ["A mano", "en PowerPoint"], en: ["By hand", "in PowerPoint"]}
+      - {role: work, icon: ai, es: ["Con IA", "le das las reglas"], en: ["With AI", "you give it the rules"]}
+      - {role: work, icon: command, es: ["Con programa", "que lee un archivo"], en: ["With a program", "that reads a file"]}
+
+  how-it-works:
+    format: steps
+    title: {es: "¿Cómo se arma desde un archivo?", en: "How is it built from a file?"}
+    alt:
+      es: "Escribes el contenido en un archivo, un programa arma la presentación y otro programa la revisa."
+      en: "You write the content in a file, a program builds the deck and another program checks it."
+    cards:
+      - {role: person, icon: document, es: ["Tu contenido", "en un archivo JSON"], en: ["Your content", "in a JSON file"]}
+      - {brand: python, es: ["Python", "arma las láminas"], en: ["Python", "builds the slides"]}
+      - {role: check, icon: check, es: ["Otro revisa", "contraste y texto"], en: ["Another checks", "contrast and text"]}
